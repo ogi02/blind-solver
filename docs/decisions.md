@@ -63,7 +63,8 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - One word + optional note per pair. Same word on two pairs allowed with a warning.
 - Changing the word resets its flashcard; editing the note keeps it. An empty word cannot be saved; "Clear pair" (confirmed) removes word + card, keeps review logs.
 - Import preview: new / changed / invalid, "overwrite changed" toggle on by default. CSV export.
-- All 576 pairs listed; progress counts 552 (doubles excluded). Layout decided in Design concepts.
+- All 576 pairs listed; progress counts 552 (doubles excluded). Layout: **sections** (one section per first letter, 6-column grid, A–Z jump bar, search, "Only empty" toggle); the 24×24 matrix was rejected.
+- Scrambler event picker: all six types visible at once (3×2 grid), no horizontal scrolling.
 - Proposals: built-in ~15k imageable English words + **CMUdict** pronunciation; vowel second letter = first vowel sound; generated adjective+noun phrases ranked below words; used words ranked lower and tagged; no "hide forever" in v1. Downloaded on first use, cached offline, licenses credited.
 
 ## Flashcards (FSRS)
