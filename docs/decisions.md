@@ -14,6 +14,7 @@ Everything agreed with the product owner. The critique agent reads this file and
 | Visuals | No cube rendering; text only (notation and letters). |
 | Design deliverable | **One interactive prototype artifact** using real Tailwind tokens (CSS variables), light/dark + en/bg toggles, **every page mocked** (incl. login, first-run setup, dialogs, toast, sync badge). Letter-pair overview: **two layouts mocked**, owner picks. Approved tokens go straight into the theme; screenshots committed to `docs/design/`. |
 | Fonts | Self-hosted variable sans (Latin + Cyrillic, subset, precached); monospace for notation, memo and letters. |
+| Visual direction | **Night Focus**: dark-first, light theme too. Inter + JetBrains Mono. Accent **Glacier** `#99F6E4` (dark text on it; links/badges on light theme `#115E59`). Grades: Again coral `#F2836B`, Hard orange `#F6A35B`, Good yellow `#F5DC5A`, Easy green `#5FD39A`. Full tokens in `docs/design.md` once approved. |
 | Letter input | **Custom on-screen letter pad** on phones (display letters, space, backspace); physical keyboard on desktop. |
 | Timer | Not included. |
 
