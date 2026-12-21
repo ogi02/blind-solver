@@ -1,101 +1,101 @@
-## idea: How it works
-Orozco solves one corner at a time, like OP. But instead of setup moves and a Y-perm, every target gets a short commutator.
-The **buffer** is UFR, with its sticker on the U face: {C}. The **helper** is UBR, with {B} on the U face. For a target you need its **insert**: moves that bring the target sticker to {B} and leave the rest of the U layer as it was. For {O} (RDB) that is `R D R'`.
-Then it goes like this:
-- `R D R'`: the insert brings the target up to UBR.
-- `U'`: the interchange. The buffer piece goes to UBR, and the target piece moves on to UBL.
-- `R D' R'`: undo the insert. It takes the buffer piece down to {O}, where it belongs.
-- `U`: turn the U layer back.
-Together that is the commutator `[R D R', U']`. The piece from the buffer is solved, the target piece is now at UBR, and the helper piece is in the buffer.
-**The second target of a pair** is done backwards: `[U', R D R']`, or `U'`, insert, `U`, undo the insert. It solves the piece at UBR and brings the helper piece back home.
-In a pair, the `U` at the end of the first target and the `U'` at the start of the second cancel. So a pair is: first insert, `U'`, undo it, second insert, `U`, undo it.
-> This lesson follows the community "Orozco tutorial" on Google Docs, which solves pairs the same way. The method is by Gabriel Orozco Casillas, from 2013.
-## letters: Buffer and helper
-The buffer is {C}, with {J} and {M} on its sides. You never go to these three, so there are 21 targets. All three stickers of UBR are among them:
-- {B} needs nothing. Just go on to the next target, in either place of a pair.
-- {N} and {Q} are the other sides of UBR. Their algs turn UBR and the buffer in place, and are in the chapter on special targets.
-In OP you started from {A}. Now you start from {C}, and {A} is a target like the others.
-## inserts: Inserts
-After the insert, the U layer must be as it was, with only the target at UBR. So inserts use R, B and D, and every R or B is undone before the `U'`.
-- {O} (RDB) needs `R D R'`, {H} (LDB) `R D' R'`, and {L} (FDL) `R D2 R'`.
-- {T} (BDR) needs `B' D' B`, {K} (FDR) `B' D B`, and {G} (LDF) `B' D2 B`.
-- {P} and {S} need one D move first: {P} is `D` and the insert of {T}, `D B' D' B`. {S} is `D'` and the insert of {O}, `D' R D R'`.
-- The D face has one insert of its own, for {W}: `R2 D R2 D' R2`. The others are a D move and that insert: {V} needs `D R2 D R2 D' R2`, {U} starts with `D2`, and {X} with `D'`.
-All inserts are in the Algs tab. Try to find them on a solved cube before you look.
-> Say the steps while you practice: in, U', out, U. For the second target: U', in, U, out.
-## special: Special targets
-UFL and UBL are in the U layer themselves. An insert would move them, and `U'` would then move the wrong pieces. These six stickers have algs of their own, marked as special in the Algs tab:
+## idea: Как работи
+Orozco нарежда по един ъгъл наведнъж, както OP. Но вместо setup ходове и Y-perm всяка цел получава кратък комутатор.
+**Buffer-ът** е UFR, със стикера му на страната U: {C}. **Helper-ът** е UBR, с {B} на страната U. За всяка цел ти трябва нейният **insert**: ходове, които довеждат стикера на целта на {B} и оставят останалото от слоя U както си е било. За {O} (RDB) това е `R D R'`.
+После става така:
+- `R D R'`: insert-ът качва целта на UBR.
+- `U'`: interchange. Парчето от buffer-а отива на UBR, а парчето на целта продължава към UBL.
+- `R D' R'`: върни insert-а. Той сваля парчето от buffer-а на {O}, където му е мястото.
+- `U`: върни слоя U.
+Заедно това е комутаторът `[R D R', U']`. Парчето от buffer-а е наредено, парчето на целта вече е на UBR, а парчето на helper-а е в buffer-а.
+**Втората цел в двойка** правиш отзад напред: `[U', R D R']`, или `U'`, insert, `U`, insert-ът наобратно. Тя нарежда парчето на UBR и връща парчето на helper-а на мястото му.
+В двойката `U` в края на първата цел и `U'` в началото на втората се съкращават. Така двойката е: първи insert, `U'`, връщаш го, втори insert, `U`, връщаш го.
+> Урокът следва „Orozco tutorial“ на общността в Google Docs, който нарежда двойките по същия начин. Методът е на Gabriel Orozco Casillas, от 2013 г.
+## letters: Buffer и helper
+Buffer-ът е {C}, а отстрани са {J} и {M}. До тези три никога не ходиш, затова целите са 21. И трите стикера на UBR са сред тях:
+- За {B} не трябва нищо. Просто продължи със следващата цел, на което и място в двойката да е.
+- {N} и {Q} са другите страни на UBR. Техните алгоритми завъртат UBR и buffer-а на място и са в главата за special целите.
+При OP започваше от {A}. Сега започваш от {C}, а {A} е цел като другите.
+## inserts: Insert-и
+След insert-а слоят U трябва да е както си е бил, само с целта на UBR. Затова insert-ите ползват R, B и D, и всяко R или B е върнато преди `U'`.
+- За {O} (RDB) трябва `R D R'`, за {H} (LDB) `R D' R'`, а за {L} (FDL) `R D2 R'`.
+- За {T} (BDR) трябва `B' D' B`, за {K} (FDR) `B' D B`, а за {G} (LDF) `B' D2 B`.
+- За {P} и {S} трябва първо един ход D: {P} е `D` и insert-ът на {T}, `D B' D' B`. {S} е `D'` и insert-ът на {O}, `D' R D R'`.
+- Страната D има един свой insert, за {W}: `R2 D R2 D' R2`. Другите са ход D и този insert: за {V} трябва `D R2 D R2 D' R2`, {U} започва с `D2`, а {X} с `D'`.
+Всички insert-и са в раздела „Алгоритми“. Опитай първо да ги намериш на нареден куб.
+> Казвай стъпките, докато тренираш: вътре, U', вън, U. За втората цел: U', вътре, U, вън.
+## special: Special цели
+UFL и UBL са в слоя U. Insert би ги преместил и `U'` би разменил грешните парчета. Тези шест стикера имат свои алгоритми, отбелязани като special в раздела „Алгоритми“:
 @case D | | U' R' F R' B2 R F' R' B2 R2 U
 @case A | | R' F R' B2 R F' R' B2 R2
 @case F | | R' U' R' D' R U R' D R2
 @case E | | R2 D R' U R D' R' U' R'
 @case I | | R2 D R' U2 R D' R' U2 R'
 @case R | | R' U2 R' D' R U2 R' D R2
-The first two are A-perms, and the tutorial calls the other four COLLs.
-If you do not know them yet, take two steps. An L move brings the target to the D layer, and does not touch the buffer or UBR. Then do the commutator of the place where it is now, and undo the L move:
+Първите два са A-perm, а „Orozco tutorial“ нарича другите четири COLL.
+Докато не ги знаеш, действай на две стъпки. Ход L сваля целта в слоя D и не пипа buffer-а и UBR. После направи комутатора за мястото, където е сега, и върни хода L:
 @case D | L | [R D2 R', U']
 @case F | L | [B' D2 B, U']
 @case A | L' | [D' R D R', U']
 @case E | L' | [R D' R', U']
 @case R | L2 | [R D2 R', U']
 @case I | L2 | [D' R D R', U']
-{N} and {Q} are UBR itself. Their algs turn UBR and the buffer in place:
+{N} и {Q} са самият UBR. Алгоритмите им завъртат UBR и buffer-а на място:
 @case N | | [U, R' D R D' R' D R]
 @case Q | | [R' D R D' R' D R, U]
-Every special alg is done backwards in the second place of a pair too. For {D} that is `[L: [U', R D2 R']]`.
-## tracing: Memorizing
-Memorize as in OP, but start from the buffer UFR. This is the scramble from the lesson on OP, with white on top and green in front:
+Всеки special алгоритъм също правиш отзад напред, когато е втори в двойка. За {D} това е `[L: [U', R D2 R']]`.
+## tracing: Мемоизиране
+Мемоизирай както при OP, но започни от buffer-а UFR. Това е scramble-ът от урока за OP, с бяло отгоре и зелено отпред:
 @solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | NRFKSU
-- At {C}, the U sticker of the buffer, is a red sticker. The piece also has white and blue: it belongs to UBR, on the R face: {N}.
-- At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.
-- At {R} is an orange sticker, with white and green. On the L face, at UFL: {F}.
-Go on until the buffer piece turns up: {NRFKSU}, in pairs {NR}, {FK} and {SU}. The first letter of each pair is solved with its alg, and the second with its alg backwards.
-> The example solves the corners before the edges. Why, you see in the chapter on parity.
-## breaks: Cycle breaks and twisted corners
-Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
+- На {C}, горния стикер на buffer-а, има червен стикер. Парчето има и бяло, и синьо: мястото му е UBR, на страната R: {N}.
+- На {N} има син стикер, с бяло и оранжево. На страната B, на UBL: {R}.
+- На {R} има оранжев стикер, с бяло и зелено. На страната L, на UFL: {F}.
+Продължи, докато се появи парчето на buffer-а: {NRFKSU}, на двойки {NR}, {FK} и {SU}. Първата буква на всяка двойка нареждаш с нейния алгоритъм, а втората – с нейния алгоритъм отзад напред.
+> Примерът нарежда ъглите преди ръбовете. Защо, ще видиш в главата за parity.
+## breaks: Нов цикъл и завъртени ъгли
+Новите цикли са както при OP. Ако парчето на buffer-а се появи твърде рано, иди на който и да е ненареден ъгъл и продължи, докато се върнеш на него. Запиши буквата, на която се връщаш.
 @solve B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | TGEND HVH
-The first cycle is {TGEND}. The second starts at {H}, goes on to {V}, and comes back to {H}. Pairs do not care about cycles: {VH} is one pair, with {H} backwards.
-If UBR is not solved, start a new cycle there, at {B}. It costs nothing.
-A **twisted corner** is two letters, as in OP: any sticker of the corner, and then the letter where that sticker belongs.
+Първият цикъл е {TGEND}. Вторият започва от {H}, продължава с {V} и се връща на {H}. Двойките не се интересуват от циклите: {VH} е една двойка, с {H} отзад напред.
+Ако UBR не е нареден, започни новия цикъл там, от {B}. Това не струва нищо.
+**Завъртяният ъгъл** е две букви, както при OP: който и да е стикер на ъгъла, а после буквата, където е мястото на този стикер.
 ## parity: Parity
-If the number of targets is odd, the last one has no partner. Do its alg as for a first target, as if {B} came after it. Then UFR and UBR have changed places. The number of edge targets is odd too, and what comes next depends on your method for edges.
+Ако броят на целите е нечетен, последната няма двойка. Направи алгоритъма ѝ като за първа цел, сякаш след нея идва {B}. Тогава UFR и UBR са си сменили местата. Броят на целите при ръбовете също е нечетен и какво следва, зависи от метода ти за ръбовете.
 @basic
-**With OP edges**, solve the corners first and the edges after them. Every T-perm swaps UFR and UBR, so after an odd number of them they are back in their places. You need no parity alg.
+**С OP за ръбовете** нареди първо ъглите, а след тях ръбовете. Всеки T-perm разменя UFR и UBR, така че след нечетен брой те са пак на местата си. Не ти трябва алгоритъм за parity.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | HQWVAIG
-**With M2 edges**, do as the lesson on M2 says. Solve the edges, do the parity alg of M2, and solve the corners. Then UFR and UBR are swapped, together with UB and UL, and the parity alg that you know from OP swaps both back.
+**С M2 за ръбовете** направи както казва урокът за M2. Нареди ръбовете, направи алгоритъма за parity на M2 и нареди ъглите. Тогава UFR и UBR са разменени, заедно с UB и UL, а алгоритъмът за parity, който знаеш от OP, връща и двете.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHINB | HQWVAIG | parity | m2
-**With 3-style edges** and the buffer UF, trace the edges as if UF and UR had changed places. At the end UF and UR are swapped, and so are UFR and UBR. This J-perm swaps both:
+**С 3-style за ръбовете** и buffer UF проследи ръбовете, сякаш UF и UR са си сменили местата. Накрая UF и UR са разменени, а също и UFR и UBR. Този J-perm разменя и двете:
 `R U R' F' R U R' U' R' F R2 U' R' U'`
 @advanced
-This way is for M2 edges. Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places, as in the lesson on M2: {edge:A} becomes {edge:D}, {edge:Q} becomes {edge:E}, and the other way round.
-The number of edge targets is even now, and you need no parity alg for M2. Solve the edges and the corners, and at the end the parity alg of OP:
+Този начин е за M2 при ръбовете. Първо проследи ъглите. Ако броят им е нечетен, проследи ръбовете, сякаш UB и UL са си сменили местата, както в урока за M2: {edge:A} става {edge:D}, {edge:Q} става {edge:E} и обратно.
+Сега броят на целите при ръбовете е четен и не ти трябва алгоритъмът за parity на M2. Нареди ръбовете и ъглите, а накрая направи алгоритъма за parity на OP:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOEJSLHINB | HQWVAIG | | m2
 @end
-## solve: A whole solve
-- Trace the corners first, so that you know if their number is odd. Then trace the edges.
-- With OP edges, solve the corners first. With M2 edges, solve the edges first.
-- Each pair: the first target with its alg, the second backwards.
-If exactly three corners are wrong at the end, you probably forgot to do a second target backwards. With {N} or {Q} as the second target, two corners are twisted instead. If UFR and UBR are swapped, together with UB and UL, you forgot the parity alg of OP.
-Begin with the corners only, eyes open. Learn the special algs last, and use the two steps until then.
-## tip-cancel: Pairs in fewer moves
-Between two inserts, moves often cancel. In {OH} the undoing of {O} is `R D' R'`, and the insert of {H} is `R D' R'` too. Together they are `R D2 R'`:
+## solve: Цяло нареждане
+- Първо проследи ъглите, за да знаеш дали броят им е нечетен. После проследи ръбовете.
+- С OP за ръбовете нареди първо ъглите. С M2 нареди първо ръбовете.
+- Всяка двойка: първата цел с нейния алгоритъм, втората отзад напред.
+Ако накрая точно три ъгъла не са наред, вероятно си забравил да направиш втора цел отзад напред. Ако втората цел е {N} или {Q}, вместо това два ъгъла са завъртени. Ако UFR и UBR са разменени, заедно с UB и UL, забравил си алгоритъма за parity на OP.
+Започни само с ъглите, с отворени очи. Научи special алгоритмите последни и дотогава ползвай двете стъпки.
+## tip-cancel: Двойки с по-малко ходове
+Между два insert-а ходовете често се съкращават. В {OH} връщането на {O} е `R D' R'`, а insert-ът на {H} също е `R D' R'`. Заедно са `R D2 R'`:
 `R D R' U' R D2 R' U R D R'`
-## tip-forms: The other form
-Some targets can also be solved with an insert to the buffer, as the tutorial does. These do the same as the algs in the app:
+## tip-forms: Другата форма
+Някои цели може да наредиш и с insert към buffer-а, както прави „Orozco tutorial“. Те правят същото като алгоритмите в приложението:
 @case G | | [U, R' D R]
 @case K | | [U, D' R' D R]
 @case P | | [U, R' D' R]
 @case S | | [U, R' D2 R]
-## tip-dface: Shorter algs for the D face
-The tutorial solves the D face with 8-move commutators, after a cube rotation:
+## tip-dface: По-кратки алгоритми за страната D
+„Orozco tutorial“ нарежда страната D с комутатори от 8 хода, след завъртане на куба:
 @case U | | [x': [R U R', D2]]
 @case V | | [D' x': [R U R', D2]]
 @case X | | [x: [D2, R' U' R]]
 @case W | | [D x: [D2, R' U' R]]
-To use one of them all the time, save it as your own alg in the Algs tab.
-## tip-twists: Two twisted corners
-The twist alg from OP works here too. It turns UFR clockwise and UFL counterclockwise, and moves nothing else. It replaces four targets:
+За да ползваш някой от тях винаги, запази го като свой алгоритъм в раздела „Алгоритми“.
+## tip-twists: Два завъртени ъгъла
+Алгоритъмът за завъртане от OP работи и тук. Той завърта UFR по часовниковата стрелка и UFL обратно на нея и не мести нищо друго. Замества четири цели:
 `R' D R D' R' D R U' R' D' R D R' D' R U`
-## tip-next: What comes after Orozco
-In 3-style, the helper is not fixed: each pair is one commutator for both targets. Orozco already teaches you inserts and interchanges, so the step is small. With the buffer UFR you can keep it.
+## tip-next: Какво следва след Orozco
+При 3-style helper-ът не е фиксиран: всяка двойка е един комутатор за двете цели. Orozco вече те учи на insert-и и interchange, така че стъпката е малка. С buffer UFR можеш да го запазиш.

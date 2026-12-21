@@ -23,6 +23,8 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | half turned (M slice) | завъртян на 180° |
 | flipped edge / twisted corner | обърнат ръб / завъртян ъгъл |
 | setup, setups | setup, setup-и |
+| insert, inserts | insert, insert-и |
+| backwards (an alg) | отзад напред |
 | settings | настройки |
 
-**Stay in English:** buffer, parity, setup, helper, insert, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).
+**Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).
