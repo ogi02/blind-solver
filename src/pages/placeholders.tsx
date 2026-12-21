@@ -5,6 +5,7 @@ import { primaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { useDeviceSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { SyncButton } from '../sync/SyncStatus.tsx'
 
 function ComingSoon({ text }: { text: string }) {
   const { t } = useTranslation()
@@ -19,18 +20,21 @@ function ComingSoon({ text }: { text: string }) {
 export function HomePage() {
   const { t } = useTranslation()
   const [{ setupDone }] = useDeviceSettings()
-  if (!setupDone) return <Navigate to="/setup" replace />
+  if (!setupDone) return <Navigate to="/login" replace />
   return (
     <Page
       title={t('pages.home.title')}
       actions={
-        <Link
-          to="/settings"
-          aria-label={t('nav.settings')}
-          className="flex size-11 items-center justify-center rounded-chip text-muted lg:hidden"
-        >
-          <Icon name="settings" />
-        </Link>
+        <div className="flex lg:hidden">
+          <SyncButton />
+          <Link
+            to="/settings"
+            aria-label={t('nav.settings')}
+            className="flex size-11 items-center justify-center rounded-chip text-muted"
+          >
+            <Icon name="settings" />
+          </Link>
+        </div>
       }
     >
       <ComingSoon text={t('pages.home.text')} />

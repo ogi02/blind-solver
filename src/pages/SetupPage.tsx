@@ -70,6 +70,8 @@ export function SetupPage() {
   const next = () => {
     if (!isLast) return void navigate(pathOf(step + 1))
     setDevice((s) => ({ ...s, setupDone: true }))
+    // Asks the browser not to clear the data when space runs low.
+    void navigator.storage?.persist?.()
     void navigate('/', { replace: true })
   }
 

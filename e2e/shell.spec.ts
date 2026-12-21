@@ -20,6 +20,7 @@ const ROUTES = [
   '/settings/buffers',
   '/settings/order',
   '/settings/orientation',
+  '/login',
   '/setup',
   '/setup/methods',
   '/setup/done',
@@ -28,6 +29,8 @@ const ROUTES = [
 
 test('first start: setup saves the choices and opens Home', async ({ page }) => {
   await page.goto('/')
+  await expect(page).toHaveURL('/login')
+  await page.getByRole('link', { name: 'Continue without an account' }).click()
   await expect(page).toHaveURL('/setup')
   await page.getByRole('radio', { name: 'Speffz, Z instead of X' }).check()
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -94,7 +97,7 @@ test.describe('with a Bulgarian browser', () => {
   test.use({ locale: 'bg-BG' })
   test('starts in Bulgarian', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Твоите букви' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Изпрати ми код' })).toBeVisible()
   })
 })
 

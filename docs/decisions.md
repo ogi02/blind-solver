@@ -131,3 +131,9 @@ Made without the owner, as agreed above. Listed in the final report.
 | #2 | Typing a letter that is already used swaps the two positions | The scheme stays valid at every moment, so there is no error state |
 | #2 | New users start with standard Speffz and OP; the setup asks right away | OP is where beginners start |
 | #2 | Choosing a method during setup makes it the only one being learned; changing it later in Settings keeps the earlier ones | Trying out options in the setup should not fill the learning list |
+| #4 | One `records` table for all kinds of data (settings, pairs, algs, review logs) instead of one table each | One access rule and one sync path to get right; new features need no migration |
+| #4 | The account numbers every accepted change per user, instead of using a server time as the sync position | Two changes can share a time, and a slow one can appear late; a number cannot be skipped |
+| #4 | Login comes first on a new device, and settings from the account skip the setup | Otherwise the setup's choices would replace the ones in the account |
+| #4 | The link in the email works only in the browser that asked for the code | Otherwise someone could send you a link that logs you in to their account and collects your data |
+| #4 | Logging out without keeping data also shows the first start again | The next person on a shared device starts clean |
+| #4 | Restoring by replacing also deletes on the user's other devices | It should make the account exactly like the backup |

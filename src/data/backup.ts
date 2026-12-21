@@ -1,0 +1,89 @@
+// Export everything to one JSON file, and read it back.
+import { isStorable, type Database, type StoredRecord } from './db.ts'
+
+const SCHEMA_VERSION = 1
+
+type BackupRecord = Pick<StoredRecord, 'kind' | 'id' | 'data' | 'updatedAt'>
+export type Backup = { app: 'blind-learner'; schemaVersion: number; exportedAt: string; records: BackupRecord[] }
+
+export type BackupErrorCode = 'not-a-backup' | 'newer-version'
+
+export class BackupError extends Error {
+  readonly code: BackupErrorCode
+
+  constructor(code: BackupErrorCode) {
+    super(code)
+    this.name = 'BackupError'
+    this.code = code
+  }
+}
+
+export async function createBackup(db: Database): Promise<Backup> {
+  const records = await db.records.filter((record) => !record.deleted).toArray()
+  return {
+    app: 'blind-learner',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    records: records.map(({ kind, id, data, updatedAt }) => ({ kind, id, data, updatedAt })),
+  }
+}
+
+function isRecord(value: unknown): value is BackupRecord {
+  if (typeof value !== 'object' || value === null) return false
+  const { kind, id, data, updatedAt } = value as Record<string, unknown>
+  return (
+    typeof kind === 'string' &&
+    typeof id === 'string' &&
+    data !== undefined &&
+    data !== null &&
+    isStorable(kind, id, data) &&
+    Number.isSafeInteger(updatedAt)
+  )
+}
+
+/** Throws a `BackupError` unless the whole file is valid: a half-restored backup would be worse than none. */
+export function parseBackup(text: string): Backup {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    throw new BackupError('not-a-backup')
+  }
+  const backup = value as Partial<Backup> | null
+  if (backup?.app !== 'blind-learner' || !Number.isInteger(backup.schemaVersion)) throw new BackupError('not-a-backup')
+  if (backup.schemaVersion! > SCHEMA_VERSION) throw new BackupError('newer-version')
+  if (!Array.isArray(backup.records) || !backup.records.every(isRecord)) throw new BackupError('not-a-backup')
+  return backup as Backup
+}
+
+/**
+ * `merge` keeps the newer version of each record, also if that is a deletion made after the backup.
+ * `replace` makes the data exactly that of the backup, here and on the user's other devices.
+ */
+export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'replace') {
+  return db.transaction('rw', db.records, async () => {
+    const existing = new Map((await db.records.toArray()).map((record) => [`${record.kind}/${record.id}`, record]))
+    const now = Date.now()
+    const changes: StoredRecord[] = []
+    for (const { kind, id, data, updatedAt } of backup.records) {
+      const key = `${kind}/${id}`
+      const current = existing.get(key)
+      existing.delete(key)
+      if (mode === 'replace') {
+        const later = Math.max(now, (current?.updatedAt ?? 0) + 1)
+        changes.push({ kind, id, data, deleted: false, updatedAt: later, dirty: 1 })
+      } else if (!current || updatedAt > current.updatedAt) {
+        changes.push({ kind, id, data, deleted: false, updatedAt: Math.min(updatedAt, now), dirty: 1 })
+      }
+    }
+    if (mode === 'replace') {
+      for (const record of existing.values()) {
+        if (record.deleted) continue
+        const later = Math.max(now, record.updatedAt + 1)
+        changes.push({ ...record, data: null, deleted: true, updatedAt: later, dirty: 1 })
+      }
+    }
+    await db.records.bulkPut(changes)
+    return changes.length
+  })
+}

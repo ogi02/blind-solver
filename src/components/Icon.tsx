@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react'
 
+function CloudWith({ path }: { path: string }) {
+  return (
+    <>
+      <path d="M7 18a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z" />
+      <path d={path} />
+    </>
+  )
+}
+
 const PATHS = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
   learn: (
@@ -41,6 +50,10 @@ const PATHS = {
   forward: <path d="M9 6l6 6-6 6" />,
   up: <path d="M6 15l6-6 6 6" />,
   down: <path d="M6 9l6 6 6-6" />,
+  synced: <CloudWith path="M9.5 13.5l2 2 3.5-3.5" />,
+  syncing: <CloudWith path="M12 16v-5M9.5 13.5L12 11l2.5 2.5" />,
+  offline: <CloudWith path="M4 4l16 16" />,
+  syncFailed: <CloudWith path="M12 11v3M12 16.5v.01" />,
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

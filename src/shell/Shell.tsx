@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
+import { SyncButton } from '../sync/SyncStatus.tsx'
 
 const TABS = [
   { to: '/', name: 'home' },
@@ -65,7 +66,10 @@ function Sidebar() {
           {t(`nav.${name}`)}
         </NavLink>
       ))}
-      <NavLink to="/settings" className={`${sidebarLink} mt-auto`}>
+      <div className="mt-auto">
+        <SyncButton withText />
+      </div>
+      <NavLink to="/settings" className={sidebarLink}>
         <Icon name="settings" size={20} />
         {t('nav.settings')}
       </NavLink>

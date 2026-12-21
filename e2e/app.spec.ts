@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-// The first start opens the setup; unknown addresses show the not-found page.
-const setup = { name: 'Your letters', level: 1 }
+// The first start opens the login; unknown addresses show the not-found page.
+const setup = { name: 'Blind Learner', level: 1 }
 const notFound = { name: 'Page not found', level: 1 }
 
 test('opens, and deep links load the app', async ({ page }) => {

@@ -4,6 +4,7 @@ import { methodName, schemeOf } from '../settings/labels.ts'
 import { ALL_PIECE_TYPES, THEMES } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { AccountSection, DataSection } from './accountSettings.tsx'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -13,6 +14,7 @@ export function SettingsPage() {
 
   return (
     <Page title={t('settings.title')} back="/">
+      <AccountSection />
       <Section title={t('settings.app')} note={t('settings.deviceNote')}>
         <Row label={t('settings.language')}>
           <SegmentedControl
@@ -91,6 +93,8 @@ export function SettingsPage() {
           onChange={(showPositions) => setUser((s) => ({ ...s, showPositions }))}
         />
       </Section>
+
+      <DataSection />
     </Page>
   )
 }
