@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { isCubeCount } from '../settings/schema.ts'
+import { useDeviceSettings } from '../settings/store.ts'
+import { Page } from '../shell/Page.tsx'
+import { MAX_CUBES } from './events.ts'
+import { asText } from './history.ts'
+import { BottomBar, MakingFailed, ScrambleActions } from './parts.tsx'
+import { ScrambleList } from './ScrambleList.tsx'
+import { useCopy } from './useCopy.tsx'
+import { useScrambles } from './useScrambles.ts'
+
+export function MbldPage() {
+  const { t } = useTranslation()
+  const [device, setDevice] = useDeviceSettings()
+  const { cubes, mbld } = device.scramble
+  const { current, progress, hasFailed, cancel, makeNew, changeCount } = useScrambles('mbld', cubes)
+  const { copy, toast } = useCopy()
+  const list = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    if (!mbld) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: true } }))
+  }, [mbld, setDevice])
+
+  const setCubes = (count: number) => setDevice((s) => ({ ...s, scramble: { ...s.scramble, cubes: count } }))
+  // What is on the screen counts: the set can be older than the setting.
+  const count = progress?.total ?? (hasFailed ? cubes : (current?.scrambles.length ?? cubes))
+  const change = (wanted: number) => {
+    if (wanted === count) return
+    setCubes(wanted)
+    changeCount(wanted)
+  }
+  const stop = () => {
+    cancel()
+    if (current) setCubes(current.scrambles.length)
+  }
+
+  const scrambles = progress?.scrambles ?? current?.scrambles ?? []
+  return (
+    <Page
+      title="MBLD"
+      back="/scramble"
+      backState={{ choose: true }}
+      actions={<ScrambleActions isShown={scrambles.length > 0} />}
+    >
+      <div className="-mb-8 flex flex-col gap-3">
+        <CubeCount value={count} onChange={change} />
+        {hasFailed && <MakingFailed onRetry={() => changeCount(cubes)} />}
+        {progress && progress.total > 1 && (
+          <div className="flex items-center gap-3">
+            <progress
+              value={progress.scrambles.length}
+              max={progress.total}
+              aria-label={t('scramble.making')}
+              className="h-2 min-w-0 flex-1 accent-accent-strong"
+            />
+            <span className="font-mono text-sm">
+              {progress.scrambles.length}/{progress.total}
+            </span>
+            <button type="button" onClick={stop} className="min-h-11 rounded-chip px-3 font-semibold text-accent-text">
+              {t('common.cancel')}
+            </button>
+          </div>
+        )}
+        {scrambles.length > 0 && <ScrambleList ref={list} scrambles={scrambles} />}
+        {!scrambles.length && !progress && !hasFailed && <p className="text-muted">{t('scramble.noSet')}</p>}
+        <BottomBar>
+          <button type="button" onClick={() => makeNew(count)} className={`${secondaryButton} flex-1`}>
+            {t('scramble.newSet')}
+          </button>
+          <button
+            type="button"
+            disabled={!current || !!progress}
+            onClick={() => current && void copy(asText(current), list)}
+            className={`${primaryButton} flex-[1.5] disabled:bg-surface-2 disabled:text-muted`}
+          >
+            {t('scramble.copyAll')}
+          </button>
+        </BottomBar>
+      </div>
+      {toast}
+    </Page>
+  )
+}
+
+const step = 'size-12 text-[22px] -outline-offset-2 disabled:text-muted'
+
+function CubeCount({ value, onChange }: { value: number; onChange: (count: number) => void }) {
+  const { t } = useTranslation()
+  // Only while typing: 100 cubes should not start with a set of 1, then of 10.
+  const [typed, setTyped] = useState<string | null>(null)
+  const finish = () => {
+    setTyped(null)
+    if (typed && isCubeCount(Number(typed))) onChange(Number(typed))
+  }
+  return (
+    <div className="flex items-center gap-3">
+      <label htmlFor="cubes" className="flex-1 font-medium">
+        {t('scramble.cubes')}
+      </label>
+      <div className="flex rounded-button border border-border bg-surface">
+        <button type="button" aria-label={t('scramble.fewer')} disabled={value <= 1} onClick={() => onChange(value - 1)} className={step}>
+          −
+        </button>
+        <input
+          id="cubes"
+          inputMode="numeric"
+          enterKeyHint="done"
+          autoComplete="off"
+          value={typed ?? value}
+          onFocus={(event) => event.target.select()}
+          onChange={({ target }) => /^\d{0,3}$/.test(target.value) && setTyped(target.value)}
+          onBlur={finish}
+          onKeyDown={(event) => event.key === 'Enter' && finish()}
+          className="w-13 border-x border-border bg-transparent text-center font-mono text-lg font-bold -outline-offset-2"
+        />
+        <button
+          type="button"
+          aria-label={t('scramble.more')}
+          disabled={value >= MAX_CUBES}
+          onClick={() => onChange(value + 1)}
+          className={step}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  )
+}

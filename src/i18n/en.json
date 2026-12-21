@@ -26,7 +26,7 @@
     "learn": { "title": "Learn" },
     "pairs": { "title": "Letter pairs", "text": "Your words for every letter pair, with flashcards." },
     "train": { "title": "Alg trainer", "text": "Practice the algs of the methods you are learning." },
-    "scramble": { "title": "Scramble", "text": "Scrambles for 3BLD, 4BLD, 5BLD and more." }
+    "scramble": { "title": "Scramble" }
   },
   "pieces": {
     "edge": "3x3 edges",
@@ -229,6 +229,36 @@
     "keepEditing": "Keep editing",
     "discard": "Discard"
   },
+  "scramble": {
+    "event": "Event",
+    "note": "WCA notation · no orientation moves",
+    "making": "Making a scramble…",
+    "makingFirst4x4": "The first 4x4 scramble takes a few seconds.",
+    "failed": "The scramble could not be made. If this happens again, connect to the internet and reload the app.",
+    "retry": "Try again",
+    "new": "New scramble",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "copyFailed": "Copying is blocked here. The text is selected, so you can copy it yourself.",
+    "screenOn": "Screen stays on",
+    "cubes": "Number of cubes",
+    "fewer": "Fewer cubes",
+    "more": "More cubes",
+    "newSet": "New set",
+    "copyAll": "Copy all",
+    "noSet": "No scrambles yet.",
+    "cubeCount_one": "{{count}} cube",
+    "cubeCount_other": "{{count}} cubes",
+    "history": "Previous scrambles",
+    "historyNote": "The last 20 are kept, on this device only.",
+    "historyEmpty": "The scrambles before the current one appear here.",
+    "clear": "Clear history",
+    "clearTitle": "Clear history?",
+    "clearText": "This deletes the previous scrambles. The current one stays.",
+    "settings": "Scrambles",
+    "keepAwake": "Keep the screen on",
+    "keepAwakeHint": "While a scramble is shown, on this device"
+  },
   "about": {
     "title": "About",
     "row": "Version, credits and licenses",
@@ -239,6 +269,7 @@
     "licenses": "All license texts",
     "uses": {
       "reviews": "Spaced repetition",
+      "scrambles": "Scrambles",
       "fonts": "Fonts",
       "storage": "Offline storage",
       "sync": "Sync and login"

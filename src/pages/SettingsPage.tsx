@@ -102,6 +102,15 @@ export function SettingsPage() {
         />
       </Section>
 
+      <Section title={t('scramble.settings')}>
+        <SwitchRow
+          label={t('scramble.keepAwake')}
+          hint={t('scramble.keepAwakeHint')}
+          checked={device.scramble.keepAwake}
+          onChange={(keepAwake) => setDevice((s) => ({ ...s, scramble: { ...s.scramble, keepAwake } }))}
+        />
+      </Section>
+
       <DataSection />
 
       <Section title={t('about.title')}>

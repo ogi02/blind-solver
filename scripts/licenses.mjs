@@ -9,10 +9,12 @@ const SHIPPED = ['tailwindcss', 'vite-plugin-pwa', 'workbox-window', 'workbox-co
 const folders = execSync('npm ls --omit=dev --all --parseable', { encoding: 'utf8' }).trim().split(/\r?\n/).slice(1)
 folders.push(...SHIPPED.map((name) => path.resolve('node_modules', name)))
 const packages = folders.map((folder) => {
-  const { name, version, license, homepage } = JSON.parse(readFileSync(path.join(folder, 'package.json'), 'utf8'))
+  const { name, version, license, homepage, repository } = JSON.parse(readFileSync(path.join(folder, 'package.json'), 'utf8'))
   const files = readdirSync(folder).filter((file) => /^(licen[cs]e|notice)/i.test(file))
   const texts = files.map((file) => readFileSync(path.join(folder, file), 'utf8').trim())
-  return [`${name} ${version} (${license})`, homepage, ...texts].filter(Boolean).join('\n\n')
+  // cubing.js only names its license. This is the text of the same one.
+  if (name === 'cubing') texts.push(readFileSync('node_modules/axe-core/LICENSE', 'utf8').trim())
+  return [`${name} ${version} (${license})`, homepage ?? repository?.url, ...texts].filter(Boolean).join('\n\n')
 })
 const line = `\n\n${'-'.repeat(72)}\n`
 writeFileSync('public/licenses.txt', `\uFEFFBlind Learner uses these works. Thank you!\n\n${[...new Set(packages)].sort().join(line)}\n`)

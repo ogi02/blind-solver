@@ -14,7 +14,7 @@ function ComingSoon({ text }: { text: string }) {
   )
 }
 
-export function SectionPage({ name }: { name: 'train' | 'scramble' }) {
+export function SectionPage({ name }: { name: 'train' }) {
   const { t } = useTranslation()
   return (
     <Page title={t(`pages.${name}.title`)}>

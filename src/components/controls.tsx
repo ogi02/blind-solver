@@ -39,7 +39,7 @@ export function SegmentedControl<T extends string>({ label, options, value, onCh
   )
 }
 
-const chip = `relative flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold has-checked:border-accent-strong has-checked:bg-accent has-checked:text-on-accent ${focusRing}`
+export const chip = `relative flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] border-border bg-surface px-4 text-sm font-semibold has-checked:border-accent-strong has-checked:bg-accent has-checked:text-on-accent ${focusRing}`
 
 export function Chips<T extends string>({ label, options, value, onChange }: ChoiceProps<T>) {
   const name = useId()

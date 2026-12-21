@@ -1,4 +1,4 @@
-import { liveQuery } from 'dexie'
+import { liveQuery, type Dexie } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { db } from './db.ts'
 
@@ -23,8 +23,9 @@ export const useStorageFailed = () => useSyncExternalStore(subscribeToFailures, 
  * A hook for data from the database that follows every change, from any tab or device.
  * The query starts with the first component that needs it and then stays, so that
  * coming back to a screen shows it at once. `null` until the first result.
+ * `database` is the one that the query reads.
  */
-export function createLive<T>(read: () => Promise<T>): () => T | null {
+export function createLive<T>(read: () => Promise<T>, database: Dexie = db): () => T | null {
   const query = Symbol()
   let value: T | null = null
   let isStarted = false
@@ -46,7 +47,7 @@ export function createLive<T>(read: () => Promise<T>): () => T | null {
           // It would go on listening, next to the new one.
           subscription.unsubscribe()
           // Dexie does not open again by itself after a failure.
-          void db.open().then(start, start)
+          void database.open().then(start, start)
         }, RETRY_AFTER)
       },
     })

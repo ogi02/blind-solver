@@ -1,0 +1,67 @@
+// Makes scrambles with cubing.js. Runs in the scramble worker, never in the page.
+import { KPattern, type KPatternData } from 'cubing/kpuzzle'
+import { cube3x3x3 } from 'cubing/puzzles'
+import { randomScrambleForEvent } from 'cubing/scramble'
+import { experimentalSolve3x3x3IgnoringCenters, setSearchDebug } from 'cubing/search'
+import type { SingleEvent } from './events.ts'
+
+setSearchDebug({
+  logPerf: false,
+  // The page asks for the next scramble early by itself.
+  scramblePrefetchLevel: 'none',
+  // The way that works in a bundled app. The others are tried first otherwise, and request missing files.
+  prioritizeEsbuildWorkaroundForWorkerInstantiation: true,
+})
+
+/** `444bf` and the like would add rotations at the end. */
+const CUBING_EVENTS = { '3bld': '333', '4bld': '444', '5bld': '555' } as const
+
+type RandomBelow = (limit: number) => number
+
+const cryptoRandomBelow: RandomBelow = (limit) => {
+  const [value] = crypto.getRandomValues(new Uint32Array(1))
+  // Skips the few highest values, which would make some results more likely.
+  return value < 2 ** 32 - (2 ** 32 % limit) ? value % limit : cryptoRandomBelow(limit)
+}
+
+/** Random places and orientations that can be reached with every other piece solved, but never the solved state. */
+export function randomPieces(
+  count: number,
+  orientations: number,
+  randomBelow: RandomBelow = cryptoRandomBelow,
+): KPatternData[string] {
+  const pieces = Array.from({ length: count }, (_, i) => i)
+  let isOdd = false
+  for (let i = count - 1; i > 0; i--) {
+    const j = randomBelow(i + 1)
+    if (i === j) continue
+    ;[pieces[i], pieces[j]] = [pieces[j], pieces[i]]
+    isOdd = !isOdd
+  }
+  // An odd permutation is parity, which the other pieces would have to share.
+  if (isOdd) [pieces[0], pieces[1]] = [pieces[1], pieces[0]]
+
+  const orientation = Array.from({ length: count - 1 }, () => randomBelow(orientations))
+  const sum = orientation.reduce((a, b) => a + b, 0)
+  orientation.push((orientations - (sum % orientations)) % orientations)
+
+  const isSolved = pieces.every((piece, i) => piece === i) && orientation.every((o) => o === 0)
+  return isSolved ? randomPieces(count, orientations, randomBelow) : { pieces, orientation }
+}
+
+async function scrambleOnly(type: 'corners' | 'edges') {
+  const kpuzzle = await cube3x3x3.kpuzzle()
+  const solved = kpuzzle.defaultPattern().patternData
+  const changed: KPatternData = type === 'corners' ? { CORNERS: randomPieces(8, 3) } : { EDGES: randomPieces(12, 2) }
+  const solution = await experimentalSolve3x3x3IgnoringCenters(new KPattern(kpuzzle, { ...solved, ...changed }))
+  return solution.invert()
+}
+
+export async function makeScramble(event: SingleEvent): Promise<string> {
+  const alg =
+    event === 'corners' || event === 'edges'
+      ? await scrambleOnly(event)
+      : await randomScrambleForEvent(CUBING_EVENTS[event])
+  // Inverting turns `R2` into `R2'`, which WCA scrambles do not use.
+  return alg.toString().replaceAll("2'", '2')
+}
