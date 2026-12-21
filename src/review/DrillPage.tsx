@@ -11,6 +11,7 @@ import { useReviews, type Grade, type Review } from './logs.ts'
 import { pairCards, pairsWith, type Asks, type PairCard } from './pairCards.ts'
 import { getProgress, isWeak, sameAnswer } from './schedule.ts'
 import { Answer, bigButton, Finished, FlashCard, GradeButtons, Numbers, PairList, PairText, SessionFrame, ShowButton, WordText } from './Session.tsx'
+import { useTapGuard } from './useTapGuard.ts'
 
 type Filter = { weak: boolean; first: string; second: string; asks: Asks; typing: boolean }
 
@@ -264,6 +265,7 @@ function TypedAnswer({ label, question, answers, onReveal, onAnswer }: TypedAnsw
   const [isRight, setRight] = useState<boolean | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
+  const guard = useTapGuard(isRight)
   useEffect(() => {
     if (isRight === null) input.current?.focus()
     else nextButton.current?.focus()
@@ -304,11 +306,11 @@ function TypedAnswer({ label, question, answers, onReveal, onAnswer }: TypedAnsw
       <p role="status" className={`text-center font-semibold ${isRight ? 'text-accent-text' : 'text-danger'}`}>
         {isRight ? t('drill.right') : typed ? t('drill.wrong', { text: typed }) : t('drill.unknown')}
       </p>
-      <button ref={nextButton} type="button" onClick={() => onAnswer(isRight)} className={bigButton}>
+      <button ref={nextButton} type="button" onClick={guard(() => onAnswer(isRight))} className={bigButton}>
         {t('drill.next')}
       </button>
       {!isRight && typed && (
-        <button type="button" onClick={() => onAnswer(true)} className="min-h-11 text-sm font-semibold text-accent-text">
+        <button type="button" onClick={guard(() => onAnswer(true))} className="min-h-11 text-sm font-semibold text-accent-text">
           {t('drill.countAnyway')}
         </button>
       )}

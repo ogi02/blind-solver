@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import type { Grade } from './logs.ts'
+import { useTapGuard } from './useTapGuard.ts'
 
 type FrameProps = {
   title: string
@@ -75,6 +76,7 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: Fla
   const [offset, setOffset] = useState(0)
   const start = useRef<number | null>(null)
   const result = useRef<HTMLDivElement>(null)
+  const guard = useTapGuard()
   const canSwipe = isRevealed && onSwipe !== undefined
 
   // The button that showed the answer is gone. Screen readers read the answer from here.
@@ -93,7 +95,7 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: Fla
     // The button below does the same for the keyboard and screen readers.
     <div
       data-testid="card"
-      onClick={isRevealed ? undefined : onReveal}
+      onClick={isRevealed || !onReveal ? undefined : guard(onReveal)}
       onPointerDown={(event) => {
         if (!canSwipe || !event.isPrimary || event.pointerType === 'mouse') return
         start.current = event.clientX
@@ -149,10 +151,11 @@ export const bigButton =
 export function ShowButton({ label, question, onShow }: { label: string; question: string; onShow: () => void }) {
   const button = useRef<HTMLButtonElement>(null)
   const id = useId()
+  const guard = useTapGuard()
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
   return (
     <>
-      <button ref={button} type="button" aria-describedby={id} onClick={onShow} className={bigButton}>
+      <button ref={button} type="button" aria-describedby={id} onClick={guard(onShow)} className={bigButton}>
         {label}
       </button>
       <span id={id} hidden>
@@ -174,6 +177,7 @@ type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, strin
 /** The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
 export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
   const { t } = useTranslation()
+  const guard = useTapGuard()
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
@@ -194,7 +198,7 @@ export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
         <button
           key={grade}
           type="button"
-          onClick={() => onGrade(grade)}
+          onClick={guard(() => onGrade(grade))}
           className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-button text-on-grade ${GRADE_STYLES[grade].colour}`}
         >
           <span className="text-[15px] font-semibold">{t(`review.grades.${GRADE_STYLES[grade].name}`)}</span>

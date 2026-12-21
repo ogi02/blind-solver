@@ -10,6 +10,7 @@ import { createReview, GRADES, saveReview, sortReviews, undoReview, type Grade, 
 import { pairsWith, type PairCard } from './pairCards.ts'
 import { getProgress, getQueue, getStats, isWeak, nextCard, nextDay, previewGrades } from './schedule.ts'
 import { Answer, Finished, FlashCard, GradeButtons, Numbers, PairList, PairText, SessionFrame, ShowButton, WordText } from './Session.tsx'
+import { useNow } from './useNow.ts'
 import { usePairCards } from './usePairCards.ts'
 
 export function ReviewPage() {
@@ -40,15 +41,26 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     const queue = getQueue(cards, progress, now, newPerDay)
     return { progress, queue, next: nextCard(queue, progress, now) }
   }
-  // The card stays until it is graded, also when a sync brings other reviews meanwhile.
   const [turn, setTurn] = useState(() => {
     const now = Date.now()
     return { id: look(all, now).next?.id ?? null, now }
   })
   const [isRevealed, setRevealed] = useState(false)
-  const { progress, queue, next } = look(all, turn.now)
-  // Its pair can have lost its word on another device.
-  const card = turn.id === null ? null : (cards.find(({ id }) => id === turn.id) ?? next)
+  const { progress, queue } = look(all, turn.now)
+  const waiting = new Set([...queue.learning, ...queue.due, ...queue.fresh].map(({ id }) => id))
+  const card = cards.find(({ id }) => id === turn.id) ?? null
+
+  // Two reasons to look again: the session is over, and time or a sync has brought new cards;
+  // or this card was graded or lost its word elsewhere. A card with a visible answer stays.
+  const clock = Math.max(useNow(), turn.now)
+  const isGone = turn.id !== null && (!card || (!isRevealed && !waiting.has(card.id)))
+  if (turn.id === null || isGone) {
+    const id = look(all, clock).next?.id ?? null
+    if (id !== turn.id) {
+      setTurn({ id, now: clock })
+      setRevealed(false)
+    }
+  }
 
   const show = (id: string | null, now: number) => {
     setTurn({ id, now })
@@ -79,7 +91,11 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     if (!last) return
     drop(last.id)
     show(last.card, Date.now())
-    undoReview(db, last.id).catch(() => setFailed(true))
+    undoReview(db, last.id).catch(() => {
+      // It still counts, so it must not be hidden either.
+      setUndone((ids) => new Set([...ids].filter((id) => id !== last.id)))
+      setFailed(true)
+    })
   }
 
   const failure = hasFailed && (
@@ -89,9 +105,11 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   )
 
   if (!card) {
-    const stats = getStats(progress, turn.now)
-    const upcoming = nextDay(cards, progress, turn.now, newPerDay)
-    const weak = [...new Set(cards.filter(({ id }) => isWeak(progress.get(id))).map(({ pair }) => pair))]
+    const stats = getStats(progress, clock)
+    const upcoming = nextDay(cards, progress, clock, newPerDay)
+    const weakCards = cards.filter(({ id }) => isWeak(progress.get(id)))
+    const weak = [...new Set(weakCards.map(({ pair }) => pair))]
+    const drill = weakCards.some(({ asks }) => asks === 'word') ? '/drill?weak=1' : '/drill?weak=1&asks=pair'
     return (
       <Finished
         title={t('review.done')}
@@ -111,7 +129,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         />
         {weak.length > 0 && <PairList title={t('review.weak')} pairs={weak} />}
         <div className="mt-auto flex flex-col gap-2.5">
-          <Link to={weak.length ? '/drill?weak=1' : '/drill'} className={primaryButton}>
+          <Link to={weak.length ? drill : '/drill'} className={primaryButton}>
             {t(weak.length ? 'review.drillWeak' : 'review.drill')}
           </Link>
           <Link to="/" className={secondaryButton}>
@@ -128,7 +146,6 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     )
   }
 
-  const waiting = new Set([...queue.learning, ...queue.due, ...queue.fresh].map(({ id }) => id))
   const done = new Set(added.map((review) => review.card).filter((id) => !waiting.has(id))).size
   const asksWord = card.asks === 'word'
   const own = progress.get(card.id)

@@ -132,7 +132,9 @@ export function nextCard<T extends Card>(
   const soonest = learning.at(0)
   const wait = soonest ? progress.get(soonest.id)!.due - now : Infinity
   if (soonest && wait <= 0) return soonest
-  return due.at(0) ?? fresh.at(0) ?? (soonest && wait <= AHEAD ? soonest : null)
+  // A review "from the future" comes from a device with a wrong clock. Its card would not come back today.
+  const isReady = ({ id }: T) => progress.get(id)!.due - now <= AHEAD || progress.get(id)!.outcomes.at(-1)!.at > now
+  return due.at(0) ?? fresh.at(0) ?? learning.find(isReady) ?? null
 }
 
 /** How long until the card comes back, for each grade, in milliseconds. */
@@ -179,8 +181,10 @@ export function nextDay(
   newPerDay: number,
 ): { days: number; count: number } | null {
   const today = dayOf(now)
-  // By tomorrow every card that waits for another one has had its day.
-  const fresh = Math.min(newPerDay, cards.filter(({ id }) => !progress.has(id)).length)
+  const ids = new Set(cards.map(({ id }) => id))
+  // A card that waits for another one can come the day after that one.
+  const canCome = ({ id, after }: Card) => !progress.has(id) && (!after || !ids.has(after) || progress.has(after))
+  const fresh = Math.min(newPerDay, cards.filter(canCome).length)
   const days = cards
     .filter(({ id }) => progress.has(id))
     .map(({ id }) => Math.max(1, dayOf(progress.get(id)!.due) - today))

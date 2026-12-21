@@ -18,6 +18,8 @@ async function addWords(page: Page, list: string) {
   await expect(page).toHaveURL('/pairs')
 }
 const card = (page: Page) => page.getByTestId('card')
+/** Taps right after a button appears are ignored, so wait like a person would. */
+const settle = (page: Page) => page.waitForTimeout(350)
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 const nextNoon = (page: Page, days: number) => page.clock.setSystemTime(new Date(2026, 2, 10 + days, 12))
@@ -36,12 +38,14 @@ test('learn new cards, undo a grade, and come back on another day', async ({ pag
   await expect(page.getByText('1 of 2')).toBeVisible()
   await expect(button(page, 'Show word')).toBeFocused()
   await isAccessible(page)
+  await settle(page)
   await card(page).click()
   await expect(card(page)).toContainText('abbey')
   await expect(card(page)).toContainText('a big one')
   await expect(button(page, /^Again/)).toContainText('1m')
   await expect(button(page, /^Good/)).toContainText('10m')
   await isAccessible(page)
+  await settle(page)
   await button(page, /^Easy/).click()
 
   // AC: with the keyboard only.
@@ -85,6 +89,7 @@ test('the limit of new cards, and swiping', async ({ page }) => {
   await page.getByRole('switch', { name: 'Also ask from word to pair' }).click()
   await page.goto('/review')
   await expect(page.getByText('1 of 1')).toBeVisible()
+  await settle(page)
   await button(page, 'Show word').click()
 
   const swipe = (to: number) =>
@@ -107,6 +112,7 @@ test('the limit of new cards, and swiping', async ({ page }) => {
   await expect(button(page, /^Good/)).toBeVisible()
   await swipe(350)
   await expect(button(page, 'Show word')).toBeVisible()
+  await settle(page)
   await button(page, 'Show word').click()
   await swipe(350)
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
@@ -116,6 +122,7 @@ test('the limit of new cards, and swiping', async ({ page }) => {
   await nextNoon(page, 1)
   await page.goto('/review')
   await expect(card(page)).toContainText('abbey')
+  await settle(page)
   await button(page, 'Show pair').click()
   await expect(card(page)).toContainText('AB')
 })
@@ -138,6 +145,7 @@ test('drill with typed answers does not change the schedule', async ({ page }) =
   await input.fill(' Black  KNIGHT ')
   await page.keyboard.press('Enter')
   await expect(page.getByText('Right!')).toBeVisible()
+  await settle(page)
   await button(page, 'Next').click()
   await expect(page.getByRole('heading', { name: 'Drill finished' })).toBeVisible()
   await expect(page.getByText('0%')).toBeVisible()
@@ -153,4 +161,40 @@ test('drill with typed answers does not change the schedule', async ({ page }) =
   await expect(page.getByText('0 cards learned')).toBeVisible()
   await page.goto('/drill?weak=1')
   await expect(page.getByText('No cards match.')).toBeVisible()
+})
+
+test('a double tap grades nothing', async ({ page }) => {
+  await addWords(page, 'AB abbey')
+  await page.goto('/review')
+  await settle(page)
+  const box = (await button(page, 'Show word').boundingBox())!
+  await page.mouse.dblclick(box.x + box.width * 0.6, box.y + box.height / 2)
+  await expect(button(page, /^Good/)).toBeVisible()
+  await expect(button(page, 'Undo last grade')).toHaveCount(0)
+})
+
+test('the finished screen continues the next day', async ({ page }) => {
+  await addWords(page, 'AB abbey')
+  await page.goto('/review')
+  await expect(button(page, 'Show word')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('4')
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
+  await nextNoon(page, 30)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(card(page)).toContainText('AB')
+  await expect(button(page, 'Show word')).toBeVisible()
+})
+
+test('a card graded in another tab is not asked again', async ({ page, context }) => {
+  await addWords(page, 'AB abbey\nAC acid')
+  await page.goto('/review')
+  await expect(card(page)).toContainText('AB')
+  const other = await context.newPage()
+  await other.goto('/review')
+  await expect(button(other, 'Show word')).toBeFocused()
+  await other.keyboard.press('Enter')
+  await other.keyboard.press('4')
+  await expect(card(other)).toContainText('AC')
+  await expect(card(page)).toContainText('AC')
 })
