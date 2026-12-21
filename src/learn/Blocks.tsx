@@ -140,7 +140,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
       }
       case 'remark':
         return (
-          <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px]">
+          <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
             <Spans spans={block.spans} />
           </p>
         )

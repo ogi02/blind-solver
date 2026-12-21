@@ -9,7 +9,7 @@ Then it goes like this:
 Together that is the commutator `[R D R', U']`. The piece from the buffer is solved, the target piece is now at UBR, and the helper piece is in the buffer.
 **The second target of a pair** is done backwards: `[U', R D R']`, or `U'`, insert, `U`, undo the insert. It solves the piece at UBR and brings the helper piece back home.
 In a pair, the `U` at the end of the first target and the `U'` at the start of the second cancel. So a pair is: first insert, `U'`, undo it, second insert, `U`, undo it.
-> This lesson follows the community "Orozco tutorial" on Google Docs, which solves pairs the same way. The method is by Gabriel Orozco Casillas, from 2013.
+> This lesson follows the community "Orozco tutorial" on Google Docs, which solves pairs the same way: https://docs.google.com/document/d/1sPvzowlU1M6PV_CQhQnf6RthclGAMJEvf5wXNSZJQAg. The method is by Gabriel Alejandro Orozco Casillas, who showed it in a video in November 2013.
 ## letters: Buffer and helper
 The buffer is {C}, with {J} and {M} on its sides. You never go to these three, so there are 21 targets. All three stickers of UBR are among them:
 - {B} needs nothing. Just go on to the next target, in either place of a pair.
