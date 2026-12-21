@@ -100,6 +100,35 @@ test('a setup is enough, and brackets work', async ({ page }) => {
   await expect(setup(page, 'FL')).toContainText("D D' L'")
 })
 
+test('algs typed without spaces fit on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  await page.goto('/learn/edge/op/C')
+  await field(page).fill(J_PERM.replaceAll(' ', ''))
+  expect(await fits()).toBe(true)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(setup(page, 'UF')).toContainText(J_PERM)
+  expect(await fits()).toBe(true)
+  await setup(page, 'UF').click()
+  await expect(field(page)).toHaveValue(J_PERM)
+  // Even a text without any spaces breaks.
+  await page.locator('main .font-mono[translate=no]').first().evaluate((alg) => (alg.textContent = 'RU'.repeat(100)))
+  expect(await fits()).toBe(true)
+})
+
+test('the chapter stays open while looking at algs and tips', async ({ page }) => {
+  await page.goto('/learn/edge/op?chapter=breaks')
+  const views = page.getByRole('navigation', { name: 'Parts of this lesson' })
+  await views.getByRole('link', { name: 'Tips & tricks' }).click()
+  await expect(page.getByRole('heading', { name: 'No parity alg' })).toBeVisible()
+  await views.getByRole('link', { name: 'Algs' }).click()
+  await setup(page, 'FL').click()
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(setup(page, 'FL')).toBeFocused()
+  await views.getByRole('link', { name: 'Lesson' }).click()
+  await expect(page.getByText('Chapter 5 of 7')).toBeVisible()
+})
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))

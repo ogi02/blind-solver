@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { AlgError, formatAlg, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
@@ -23,6 +23,8 @@ import { Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
 
 const MAX_ALG = 300
+/** The chapter stays in the address, so that the lesson opens there again. */
+const algsAddress = (set: CaseSet, chapter: string) => `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter })}`
 const backTo = (letters: string) => ({ opened: letters, keepFocus: true })
 
 /** One target: its alg, and a field for the user's own. */
@@ -31,12 +33,14 @@ export function CasePage() {
   const { type = '', method = '', letters = '' } = useParams()
   const [{ letters: scheme }] = useUserSettings()
   const overrides = useOverrides()
+  const [params] = useSearchParams()
   const set = findCaseSet(type, method)
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
   const name = toDisplay(letters, scheme)
+  const list = algsAddress(set, params.get('chapter') ?? '')
   const own = overrides?.get(overrideId(set, letters)) ?? null
   return (
-    <Page title={t('learn.case', { letters: name })} back={`/learn/${set.id}?view=algs`} backState={backTo(letters)}>
+    <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters)}>
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="font-mono text-[56px] leading-none font-bold">
           {name}
@@ -52,7 +56,7 @@ export function CasePage() {
         <AlgText set={set} alg={defaultAlg(set, letters)} />
       </section>
       {/* The field starts with the saved alg, so it waits for it. */}
-      {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} />}
+      {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} list={list} />}
     </Page>
   )
 }
@@ -75,9 +79,9 @@ function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   )
 }
 
-type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg | null }
+type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg | null; list: string }
 
-function OwnAlg({ set, letters, name, own }: OwnAlgProps) {
+function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [text, setText] = useState(own?.text ?? '')
@@ -97,11 +101,10 @@ function OwnAlg({ set, letters, name, own }: OwnAlgProps) {
     if (!(checked.error instanceof AlgError)) return t('learn.wrong', { letters: name })
     // The whole word around the place, so that "Rx2" and not only "x" is shown.
     const { code, position } = checked.error
-    const typed = text.trim().replace(/\s+/g, ' ')
-    const found = /^[^\s[\](),:;]+/.exec(typed.slice(position))?.[0] ?? typed.charAt(position)
+    const found = /^[^\s[\](),:;]+/.exec(text.slice(position))?.[0] ?? text.charAt(position)
     return t(`learn.errors.${code}`, { found })
   }
-  const back = () => navigate(`/learn/${set.id}?view=algs`, { state: backTo(letters) })
+  const back = () => navigate(list, { state: backTo(letters) })
   const change = (work: Promise<unknown>) => void work.then(back, () => setFailed(true))
 
   return (
@@ -150,7 +153,7 @@ function OwnAlg({ set, letters, name, own }: OwnAlgProps) {
         </button>
       )}
       <div className="mt-2 flex gap-2.5 *:flex-1 *:last:flex-2">
-        <Link to={`/learn/${set.id}?view=algs`} state={backTo(letters)} className={secondaryButton}>
+        <Link to={list} state={backTo(letters)} className={secondaryButton}>
           {t('common.cancel')}
         </Link>
         <button type="submit" disabled={!canSave} className={`${primaryButton} disabled:bg-surface-2 disabled:text-muted`}>

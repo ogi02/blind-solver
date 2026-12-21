@@ -1,5 +1,5 @@
 // The algs of a method, one per target, and the user's own versions of them.
-import { AlgError, invert, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
 import { createLive } from '../data/live.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
@@ -39,8 +39,9 @@ export type CheckedAlg = { alg: CaseAlg } | { error: AlgError | 'wrong' }
 
 /** Reads an alg for a case: setup moves if the method has them, or an alg that does everything itself. */
 export function checkAlg(set: CaseSet, letters: string, input: string): CheckedAlg {
-  const text = input.trim().replace(/\s+/g, ' ')
   try {
+    // With spaces between the moves, however it was typed. Brackets stay.
+    const text = formatAlg(parseAlg(input, set.size), set.size)
     for (const isSetup of set.swap ? [true, false] : [false]) {
       const alg = { text, isSetup }
       if (permutesExactly(set.size, wholeAlg(set, alg), set.effect(letters))) return { alg }

@@ -23,6 +23,8 @@ test('every target has a setup that swaps it with the buffer, and nothing more',
 test('accepts other setups and whole algs, and says what is wrong', () => {
   expect(checkAlg(edges, 'L', " L Lw2  ")).toEqual({ alg: { text: 'L Lw2', isSetup: true } })
   expect(checkAlg(edges, 'C', "R U R' F' R U R' U' R' F R2 U' R' U'")).toMatchObject({ alg: { isSetup: false } })
+  expect(checkAlg(edges, 'C', "RUR'F'RUR'U'R'FR2U'R'U'")).toMatchObject({ alg: { text: "R U R' F' R U R' U' R' F R2 U' R' U'" } })
+  expect(checkAlg(edges, 'I', "[M':R'U2RUR'U2LU'RUL']")).toMatchObject({ alg: { text: "[M': R' U2 R U R' U2 L U' R U L']" } })
   // The other sticker of the same edge.
   expect(checkAlg(edges, 'L', 'L')).toEqual({ error: 'wrong' })
   expect(checkAlg(edges, 'L', '')).toEqual({ error: 'wrong' })

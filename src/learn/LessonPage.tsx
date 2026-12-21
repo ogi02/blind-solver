@@ -30,14 +30,16 @@ export function LessonPage() {
   const view: View = VIEWS.find((name) => name === params.get('view')) ?? 'lesson'
   const asked = lesson.chapters.findIndex(({ id }) => id === params.get('chapter'))
   // Without one in the address, where the user stopped reading.
-  const chapter = asked >= 0 ? asked : lesson.chapters.findIndex(({ id }) => finished && !finished.has(chapterId(set.id, id)))
+  const unread = lesson.chapters.findIndex(({ id }) => finished && !finished.has(chapterId(set.id, id)))
+  const index = Math.max(0, asked >= 0 ? asked : unread)
+  const chapter = lesson.chapters[index].id
   return (
     <Page title={`${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`} back="/learn">
       <nav aria-label={t('learn.views')} className="-mt-2 flex border-b border-border">
         {VIEWS.map((name) => (
           <Link
             key={name}
-            to={name === 'lesson' ? `/learn/${set.id}` : `?view=${name}`}
+            to={name === 'lesson' ? `?chapter=${chapter}` : `?view=${name}&chapter=${chapter}`}
             replace
             state={{ keepFocus: true }}
             aria-current={name === view ? 'page' : undefined}
@@ -47,8 +49,8 @@ export function LessonPage() {
           </Link>
         ))}
       </nav>
-      {view === 'lesson' && <Lesson set={set} chapters={lesson.chapters} index={Math.max(0, chapter)} />}
-      {view === 'algs' && <Algs set={set} />}
+      {view === 'lesson' && <Lesson set={set} chapters={lesson.chapters} index={index} />}
+      {view === 'algs' && <Algs set={set} chapter={chapter} />}
       {view === 'tips' &&
         lesson.tips.map(({ id, title, blocks }) => (
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
@@ -117,7 +119,7 @@ function Lesson({ set, chapters, index }: { set: CaseSet; chapters: Chapter[]; i
   )
 }
 
-function Algs({ set }: { set: CaseSet }) {
+function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const overrides = useOverrides()
@@ -147,7 +149,7 @@ function Algs({ set }: { set: CaseSet }) {
             <li key={letter}>
               <Link
                 id={`case-${letter}`}
-                to={`/learn/${set.id}/${letter}`}
+                to={`/learn/${set.id}/${letter}?chapter=${chapter}`}
                 className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
               >
                 <CaseText type={set.type} letter={letter}>

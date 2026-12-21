@@ -158,3 +158,4 @@ Made without the owner, as agreed above. Listed in the final report.
 | #9 | The progress in lessons is synced and part of the backup | People read on the computer and on the phone |
 | #9 | The Notation page has only 3x3 moves and brackets; big cubes join with their methods | Nothing in the app uses them before that |
 | #9 | The lessons are part of the main app file, not loaded separately | They are small, and a separate file could be missing after an update in another tab |
+| #9 | The parity alg for OP comes between edges and corners, not at the end as the issue says | After an odd number of edges UBR and UFR are swapped, so the corner memo would put them in the wrong places |

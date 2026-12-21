@@ -36,6 +36,11 @@ const skeleton = (chapters: Chapter[]) =>
     })),
   }))
 
+const solveMemo = (type: PieceType, memo: string) => {
+  const set = findCaseSet(type, 'op')!
+  return [...memo.replaceAll(' ', '')].flatMap((letter) => wholeAlg(set, defaultAlg(set, letter)))
+}
+
 describe.each(names)('%s', (name) => {
   test('says the same in both languages', () => {
     expect(skeleton(chaptersOf(name, 'bg'))).toEqual(skeleton(chaptersOf(name, 'en')))
@@ -58,15 +63,11 @@ describe.each(names)('%s', (name) => {
   test('every example ends with a solved cube', () => {
     for (const block of blocks) {
       if (block.kind !== 'solve') continue
-      const run = (type: PieceType, memo: string) => {
-        const set = findCaseSet(type, 'op')!
-        return [...memo.replaceAll(' ', '')].flatMap((letter) => wholeAlg(set, defaultAlg(set, letter)))
-      }
       const moves = [
         ...parseMoves(block.scramble, 3),
-        ...run('edge', block.edges),
+        ...solveMemo('edge', block.edges),
         ...(block.parity ? parseMoves(OP_PARITY, 3) : []),
-        ...run('corner', block.corners),
+        ...solveMemo('corner', block.corners),
       ]
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
@@ -77,6 +78,17 @@ const algsIn = (name: string, chapter: string) =>
   flatten(chaptersOf(name, 'en').find(({ id }) => id === chapter)!.blocks)
     .flatMap(spansOf)
     .flatMap((span) => (span.kind === 'alg' ? [parseMoves(span.text, 3)] : []))
+
+test('the parity alg belongs between the edges and the corners, not at the end', () => {
+  const blocks = flatten(chaptersOf('edge/op', 'en').find(({ id }) => id === 'parity')!.blocks)
+  const example = blocks.find((block) => block.kind === 'solve' && block.parity !== '')
+  if (example?.kind !== 'solve') throw new Error('No example with the parity alg')
+  const scrambled = applyMoves(solvedCube(3), parseMoves(example.scramble, 3))
+  const [edges, corners] = [solveMemo('edge', example.edges), solveMemo('corner', example.corners)]
+  const parity = parseMoves(OP_PARITY, 3)
+  expect(isSolved(applyMoves(scrambled, [...edges, ...parity, ...corners]))).toBe(true)
+  expect(isSolved(applyMoves(scrambled, [...edges, ...corners, ...parity]))).toBe(false)
+})
 
 test('the flip and twist algs do what the tips say', () => {
   const [flip] = algsIn('edge/op', 'tip-flips')

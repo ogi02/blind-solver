@@ -41,7 +41,7 @@ Each target takes one T-perm, and each T-perm swaps UBR and UFR. After an odd nu
 Memorize as usual. Solve the edges, do the parity alg, then solve the corners. The alg swaps both pairs back:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | IGCHQWV | parity
-> You may also do it at the very end. It fixes the same four pieces.
+> Always do it between the edges and the corners, not at the end. Your corner memo only works once UBR and UFR are back in their places.
 @advanced
 Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
 Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now. You need no parity alg.

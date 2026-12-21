@@ -6,9 +6,9 @@ import { stickerName, toDisplay, type PieceType } from '../cube'
 import { useUserSettings } from '../settings/store.ts'
 import type { Block, Span } from './lesson.ts'
 
-/** Notation can break between moves, but not inside one. */
+/** Breaks between moves, and inside them only when nothing else fits. */
 export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
-  <span lang="en" translate="no" className={`font-mono [word-spacing:-0.15em] ${className}`}>
+  <span lang="en" translate="no" className={`font-mono wrap-anywhere [word-spacing:-0.15em] ${className}`}>
     {children}
   </span>
 )

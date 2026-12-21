@@ -22,7 +22,7 @@ This is the scramble from the lesson for edges, with white on top and green in f
 - At {D} is a red sticker, with yellow and green. On the R face, between D and F: {P}.
 - At {P} is an orange sticker, with yellow and blue. On the L face, between D and B: {H}.
 Go on until the buffer piece turns up: {DPHGMB}.
-> You only have to look at two stickers. The one you follow tells you the face, and one more tells you the corner.
+> Look at all three stickers. The one you follow tells you the face, and the other two tell you the corner. One more is not enough: white and orange are on both UBL and UFL.
 ## breaks: Cycle breaks and twisted corners
 If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
 @solve B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | QFJOU HVH
