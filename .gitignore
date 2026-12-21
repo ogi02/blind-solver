@@ -30,3 +30,7 @@ coverage
 
 # Made by the build
 public/licenses.txt
+
+# Local settings, never committed (see docs/deploy.md)
+.env
+.env.*

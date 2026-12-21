@@ -1,5 +1,5 @@
 // Cube state and questions about it.
-import { expand, turnOf, type AlgNode, type Move } from './alg.ts'
+import { turnOf, type Move } from './alg.ts'
 import { faceOfIndex, pieceStickers, stickerIndex, turnPermutation, type Amount, type CubeSize } from './geometry.ts'
 import { letterTable, SPEFFZ, stickerOfLetter, type PieceType } from './lettering.ts'
 
@@ -24,8 +24,6 @@ export function applyMoves({ n, stickers }: CubeState, moves: readonly Move[]): 
   }
   return { n, stickers: current }
 }
-
-export const applyAlg = (state: CubeState, nodes: readonly AlgNode[]) => applyMoves(state, expand(nodes))
 
 type ColourOption = {
   /** Centers of the same colour count as equal. */

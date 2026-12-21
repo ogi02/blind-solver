@@ -44,7 +44,7 @@ function readSpans(line: string, type: PieceType): Span[] {
   return spans
 }
 
-export function parseLesson(source: string, type: PieceType): Chapter[] {
+function parseLesson(source: string, type: PieceType): Chapter[] {
   const chapters: Chapter[] = []
   let choice: Extract<Block, { kind: 'choice' }> | null = null
   let blocks: Block[] = []

@@ -28,7 +28,7 @@ function parseReview(id: string, data: unknown): Review | null {
 /** Oldest first; in the same order on every device. */
 export const sortReviews = (reviews: Review[]) => reviews.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))
 
-export async function readReviews(database: Database): Promise<Review[]> {
+async function readReviews(database: Database): Promise<Review[]> {
   const records = await database.list('reviewLog')
   return sortReviews(records.map(({ id, data }) => parseReview(id, data)).filter((review) => review !== null))
 }
