@@ -38,6 +38,11 @@ test('fill, find, edit and clear a pair', async ({ page, isMobile }) => {
   await expect(page.getByText('1 pair found')).toBeVisible()
   await cell(page, 'TZ: topaz').click()
   await expect(page.getByLabel(/^Note/)).toHaveValue('a yellow stone')
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(cell(page, 'TZ: topaz')).toBeFocused()
+    await cell(page, 'TZ: topaz').click()
+  }
   await page.getByRole('button', { name: 'Clear pair' }).click()
   await isAccessible(page)
   await page.getByRole('dialog').getByRole('button', { name: 'Clear pair' }).click()

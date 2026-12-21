@@ -26,15 +26,15 @@ const MAX_QUOTED = 5000
 /** The settings of a file and not a pair: Anki's "#separator:tab", Excel's "sep=;", and empty table rows. */
 const isSkipped = (line: string) => /^#[\w ]+:|^sep=.?$|^[\s,;]*$/i.test(line.trim())
 
-/** Splits "AB word", "AB, word, note" and quoted CSV, where a note may contain line breaks. */
+/** Splits "AB word", "AB, word, note" and quoted CSV, where a field may contain line breaks. */
 function readRows(text: string): Row[] {
   const rows: Row[] = []
   let at = text.startsWith('\uFEFF') ? 1 : 0
 
   /** The text between quotes, or `null` when these are not quotes around a whole field. */
-  const readQuoted = (ends: RegExp, allowBreaks: boolean) => {
+  const readQuoted = (ends: RegExp, maxLength: number) => {
     let field = ''
-    for (let i = at + 1; i < text.length && i < at + MAX_QUOTED; i++) {
+    for (let i = at + 1; i < text.length && i <= at + maxLength; i++) {
       if (text[i] === '"') {
         if (text[i + 1] !== '"') {
           let end = i + 1
@@ -44,15 +44,15 @@ function readRows(text: string): Row[] {
           return field
         }
         i++
-      } else if (!allowBreaks && /[\r\n]/.test(text[i])) return null
+      }
       field += text[i]
     }
     return null
   }
   /** Reads up to one of the `ends`, which is left for the caller. */
-  const readField = (ends: RegExp, allowBreaks = false) => {
+  const readField = (ends: RegExp, maxQuoted = MAX_QUOTED) => {
     while (text[at] === ' ') at++
-    const quoted = text[at] === '"' ? readQuoted(ends, allowBreaks) : null
+    const quoted = text[at] === '"' ? readQuoted(ends, maxQuoted) : null
     if (quoted !== null) return quoted.trim()
     const start = at
     while (at < text.length && !ends.test(text[at])) at++
@@ -86,7 +86,7 @@ function readRows(text: string): Row[] {
       const ends = separator === '\t' ? /[\t\r\n]/ : new RegExp(`[${separator}\\r\\n]`)
       while (text[at] === separator) {
         at++
-        fields.push(readField(ends, fields.length > 0))
+        fields.push(readField(ends, fields.length ? MAX_QUOTED : 2 * MAX_WORD))
       }
     } else {
       while (/[:=–—-]/.test(text[at] ?? '')) at++
@@ -110,8 +110,10 @@ export function decodeText(bytes: ArrayBuffer): string {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   } catch {
     const cyrillic = new TextDecoder('windows-1251').decode(bytes)
-    // "cafй": a Western file, not a Bulgarian one.
-    return /[a-z][а-я]|[а-я][a-z]/i.test(cyrillic) ? new TextDecoder('windows-1252').decode(bytes) : cyrillic
+    // Mostly words like "cafй": a Western file, not a Bulgarian one.
+    const words = cyrillic.match(/[a-zа-я]*[а-я][a-zа-я]*/gi) ?? []
+    const mixed = words.filter((word) => /[a-z]/i.test(word)).length
+    return mixed > words.length / 2 ? new TextDecoder('windows-1252').decode(bytes) : cyrillic
   }
 }
 

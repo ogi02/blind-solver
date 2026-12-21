@@ -132,6 +132,10 @@ describe('import', () => {
     ])
   })
 
+  test('reads a word with a line break in quotes', () => {
+    expect(words('AB,"black\nknight",note\nAC,acid')).toEqual([['AB', 'black knight', 'note'], ['AC', 'acid', '']])
+  })
+
   test('keeps the whole note when it contains the separator', () => {
     expect(words('BK, book, a heavy, old one\nBR;bread;;')).toEqual([
       ['BK', 'book', 'a heavy, old one'],
@@ -162,6 +166,8 @@ describe('import', () => {
     expect(decode(0xfe, 0xff, 0, 0x41, 0x04, 0x3a)).toBe('Aк')
     expect(decode(0x41, 0x20, 0xea, 0xee, 0xf2)).toBe('A кот')
     expect(decode(0x63, 0x61, 0x66, 0xe9)).toBe('café')
+    // One mixed word does not make a Bulgarian file a Western one: "кот CDто маса".
+    expect(decode(0xea, 0xee, 0xf2, 0x20, 0x43, 0x44, 0xf2, 0xee, 0x20, 0xec, 0xe0, 0xf1, 0xe0)).toBe('кот CDто маса')
     expect(previewImport('AB,\uFFFD', OWN, 'own', new Map()).problems).toMatchObject([{ reason: 'unreadable' }])
   })
 

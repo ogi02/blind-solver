@@ -221,7 +221,7 @@ function useShowEdited(isLoaded: boolean) {
     if (!isLoaded || !edited) return
     const cells = [...document.querySelectorAll<HTMLElement>('[id^="pair-"]')]
     // With "Only empty" on, a pair that just got its word is gone: the next one is up.
-    const cell = cells.find(({ id }) => id >= `pair-${edited}`) ?? cells.at(-1)
+    const cell = document.getElementById(`pair-${edited}`) ?? cells.find(({ id }) => id >= `pair-${edited}`) ?? cells.at(-1)
     cell?.scrollIntoView({ block: 'center' })
     ;(cell ?? document.querySelector<HTMLElement>('h1'))?.focus({ preventScroll: true })
   }, [isLoaded, edited])

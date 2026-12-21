@@ -30,9 +30,11 @@ export function createLive<T>(read: () => Promise<T>): () => T | null {
   let isStarted = false
   const listeners = new Set<() => void>()
 
-  const start = () =>
+  const start = () => {
     // Live queries say nothing about a database that does not open, so give that error another name.
-    liveQuery(() => read().catch((cause) => Promise.reject(new Error('Cannot read the database', { cause })))).subscribe({
+    const subscription = liveQuery(() =>
+      read().catch((cause) => Promise.reject(new Error('Cannot read the database', { cause }))),
+    ).subscribe({
       next(result) {
         value = result
         setFailing(query, false)
@@ -40,10 +42,15 @@ export function createLive<T>(read: () => Promise<T>): () => T | null {
       },
       error() {
         setFailing(query, true)
-        // Dexie does not open again by itself after a failure.
-        setTimeout(() => void db.open().then(start, start), RETRY_AFTER)
+        setTimeout(() => {
+          // It would go on listening, next to the new one.
+          subscription.unsubscribe()
+          // Dexie does not open again by itself after a failure.
+          void db.open().then(start, start)
+        }, RETRY_AFTER)
       },
     })
+  }
   const subscribe = (listener: () => void) => {
     listeners.add(listener)
     if (!isStarted) {
