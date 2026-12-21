@@ -267,6 +267,7 @@
     "source": "Кодът в GitHub",
     "credits": "Благодарности и лицензи",
     "licenses": "Пълните текстове на лицензите",
+    "license": "Blind Learner се разпространява под лиценза MIT.",
     "uses": {
       "reviews": "Интервално повторение",
       "scrambles": "Scrambles",
