@@ -180,12 +180,12 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   )
 }
 
-export function CustomBadge() {
+function CustomBadge() {
   const { t } = useTranslation()
   return <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-accent-text">{t('learn.custom')}</span>
 }
 
-export function AlgCard({ title, alg, note }: { title: string; alg: string; note?: string }) {
+function AlgCard({ title, alg, note }: { title: string; alg: string; note?: string }) {
   return (
     <section className="rounded-card border border-border bg-surface px-4 py-3.5">
       <h2 className="text-[13px] text-muted">{title}</h2>

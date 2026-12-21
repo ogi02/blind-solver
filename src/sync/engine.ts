@@ -11,8 +11,8 @@ export type Remote = {
   pull: (after: number, limit: number) => Promise<RemoteRecord[]>
 }
 
-export const PUSH_SIZE = 200
-export const PULL_SIZE = 500
+const PUSH_SIZE = 200
+const PULL_SIZE = 500
 /** The account forgets deletions after 90 days; a day is left as margin. */
 const FULL_SYNC_AFTER_MS = 89 * 86_400_000
 

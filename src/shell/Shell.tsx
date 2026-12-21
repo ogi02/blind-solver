@@ -11,7 +11,7 @@ const TABS = [
   { to: '/scramble', name: 'scramble' },
 ] as const
 
-export function Logo() {
+function Logo() {
   return (
     <span
       aria-hidden="true"

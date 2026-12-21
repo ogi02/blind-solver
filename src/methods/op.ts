@@ -2,8 +2,8 @@
 import type { Cycle, PieceType } from '../cube'
 import type { CaseSet } from './cases.ts'
 
-export const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'"
-export const Y_PERM = "R U' R' U' R U R' F' R U R' U' R' F R"
+const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'"
+const Y_PERM = "R U' R' U' R U R' F' R U R' U' R' F R"
 /** Undoes what an odd number of both swaps leaves: UB and UL, and UBR and UFR, have changed places. */
 export const OP_PARITY = "R U R' F' R U2 R' U2 R' F R U R U2 R' U'"
 
