@@ -66,8 +66,11 @@ test('learn new cards, undo a grade, and come back on another day', async ({ pag
   await page.keyboard.press('4')
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
 
-  // All of it is saved.
-  await page.goto('/')
+  // All of it is saved. Home shows what is in the database, so wait for that before leaving the page.
+  await page.getByRole('link', { name: 'Back to Home' }).click()
+  await expect(page).toHaveURL('/')
+  await expect(page.getByText('2 cards learned')).toBeVisible()
+  await page.reload()
   await expect(page.getByText('Done for today')).toBeVisible()
   await expect(page.getByText('2 cards learned')).toBeVisible()
   await page.goto('/pairs/AB')
