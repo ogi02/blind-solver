@@ -31,6 +31,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['assets/404.html'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
       },
