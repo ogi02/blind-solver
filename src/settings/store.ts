@@ -1,6 +1,7 @@
-// Settings kept in localStorage. Components use the hooks only, so #4 can move the user
-// settings into the synced database without touching them.
+// Device settings are kept in localStorage, user settings in the synced database.
+import { liveQuery } from 'dexie'
 import { useSyncExternalStore } from 'react'
+import { db, type Database } from '../data/db.ts'
 import { parseDeviceSettings, parseUserSettings, type DeviceSettings, type UserSettings } from './schema.ts'
 
 export type Store<T> = {
@@ -8,6 +9,9 @@ export type Store<T> = {
   set: (update: (current: T) => T) => void
   subscribe: (listener: () => void) => () => void
 }
+
+const changedEntries = <T extends object>(before: T, after: T) =>
+  Object.entries(after).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(before[name as keyof T]))
 
 export function createLocalStore<T extends object>(key: string, parse: (stored: unknown) => T): Store<T> {
   const readRaw = (): unknown => {
@@ -37,9 +41,7 @@ export function createLocalStore<T extends object>(key: string, parse: (stored: 
       current = update(previous)
       // Writes only what changed: a newer version of the app, open in another tab or rolled back,
       // may have stored values that this one does not know.
-      const changed = Object.entries(current).filter(
-        ([name, value]) => JSON.stringify(value) !== JSON.stringify(previous[name as keyof T]),
-      )
+      const changed = changedEntries(previous, current)
       const raw = readRaw()
       const kept = typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
       try {
@@ -58,7 +60,110 @@ export function createLocalStore<T extends object>(key: string, parse: (stored: 
 
 /** The inline script in index.html reads the theme from this key too. */
 export const deviceStore = createLocalStore<DeviceSettings>('blind-learner:device', parseDeviceSettings)
-export const userStore = createLocalStore<UserSettings>('blind-learner:settings', parseUserSettings)
+
+/** Where user settings were kept before they had a database. */
+const OLD_SETTINGS_KEY = 'blind-learner:settings'
+
+/**
+ * Changes on their way into the database. That takes a moment, and closing the app right after a tap
+ * would lose them, so they are noted here first, which is instant.
+ */
+const UNSAVED_KEY = 'blind-learner:unsaved-settings'
+type Unsaved = Record<string, { data: unknown; at: number }>
+
+function changeUnsaved(update: (unsaved: Unsaved) => Unsaved) {
+  try {
+    const next = update(readUnsaved())
+    if (Object.keys(next).length) localStorage.setItem(UNSAVED_KEY, JSON.stringify(next))
+    else localStorage.removeItem(UNSAVED_KEY)
+  } catch {
+    // Storage blocked or full: the database write alone has to do.
+  }
+}
+function readUnsaved(): Unsaved {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(UNSAVED_KEY) ?? 'null')
+    return typeof stored === 'object' && stored !== null ? (stored as Unsaved) : {}
+  } catch {
+    return {}
+  }
+}
+/** Removes the changes that are saved now, but not newer ones of the same settings. */
+const forgetSaved = (saved: Unsaved) =>
+  changeUnsaved((unsaved) => Object.fromEntries(Object.entries(unsaved).filter(([id, { at }]) => at !== saved[id]?.at)))
+/** For logging out. */
+export const forgetUnsavedSettings = () => changeUnsaved(() => ({}))
+
+/** One record per setting, so that two devices can change different settings. */
+export function createUserStore(db: Database): Store<UserSettings> & { start: () => Promise<void> } {
+  let current = parseUserSettings(null)
+  let pendingWrites = 0
+  const listeners = new Set<() => void>()
+
+  const read = async () =>
+    parseUserSettings(Object.fromEntries((await db.list('setting')).map(({ id, data }) => [id, data])))
+  const show = (settings: UserSettings) => {
+    // While something is being written, what is stored is older than what is shown.
+    if (pendingWrites || !changedEntries(current, settings).length) return
+    current = settings
+    listeners.forEach((listener) => listener())
+  }
+
+  async function moveOldSettings() {
+    const old: unknown = JSON.parse(localStorage.getItem(OLD_SETTINGS_KEY) ?? 'null')
+    if (typeof old !== 'object' || old === null) return
+    await db.fill('setting', Object.entries(old).map(([id, data]) => ({ id, data })))
+    localStorage.removeItem(OLD_SETTINGS_KEY)
+  }
+
+  /** Changes that the app was closed on. */
+  async function saveUnsaved() {
+    const unsaved = readUnsaved()
+    for (const [id, { data, at }] of Object.entries(unsaved)) {
+      const stored = await db.records.get(['setting', id])
+      if (!stored || stored.updatedAt < at) await db.save('setting', [{ id, data }])
+    }
+    forgetSaved(unsaved)
+  }
+
+  return {
+    get: () => current,
+    set(update) {
+      const previous = current
+      current = update(previous)
+      const changed = changedEntries(previous, current)
+      listeners.forEach((listener) => listener())
+      if (!changed.length) return
+      const at = Date.now()
+      const unsaved: Unsaved = Object.fromEntries(changed.map(([id, data]) => [id, { data, at }]))
+      changeUnsaved((others) => ({ ...others, ...unsaved }))
+      pendingWrites++
+      void db
+        .save('setting', changed.map(([id, data]) => ({ id, data })))
+        .then(() => forgetSaved(unsaved))
+        // Storage blocked or full: the change still applies until the app closes.
+        .catch(() => {})
+        .then(async () => {
+          pendingWrites--
+          if (!pendingWrites) show(await read())
+        })
+        .catch(() => {})
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    /** Loads the settings, then follows changes from other tabs and devices. */
+    async start() {
+      await moveOldSettings().catch(() => {})
+      await saveUnsaved().catch(() => {})
+      show(await read())
+      liveQuery(read).subscribe({ next: show, error: () => {} })
+    },
+  }
+}
+
+export const userStore = createUserStore(db)
 
 function useStore<T>(store: Store<T>) {
   return [useSyncExternalStore(store.subscribe, store.get), store.set] as const

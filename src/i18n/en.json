@@ -1,5 +1,6 @@
 {
   "common": {
+    "cancel": "Cancel",
     "back": "Back",
     "comingSoon": "Coming soon",
     "notFoundTitle": "Page not found",
@@ -119,5 +120,78 @@
     "doneText": "You can change all of this later in Settings.",
     "continue": "Continue",
     "start": "Start learning"
+  },
+  "login": {
+    "title": "Log in",
+    "tagline": "Learn blindfolded solving. Your letter pairs, algs and progress on every device.",
+    "email": "Email",
+    "send": "Send me an email",
+    "sendHint": "We send you a code or a login link. No password needed.",
+    "codeLabel": "Enter the 6-digit code from the email to {{email}}",
+    "verify": "Log in",
+    "wait": "One moment…",
+    "retry": "Try again",
+    "changeEmail": "Change email",
+    "resend": "Send a new email",
+    "resendIn": "New email in {{seconds}} s",
+    "linkHint": "No code in the email? Open its link instead, in this same browser.",
+    "skip": "Continue without an account",
+    "skipHint": "Your data stays on this device. You can log in later to sync.",
+    "errors": {
+      "offline": "You are offline. Connect to the internet and try again.",
+      "unavailable": "The account service does not answer right now. Try again in a few minutes.",
+      "expired": "Your login has expired. Ask for a new code.",
+      "wrong-code": "This code is wrong or no longer valid.",
+      "bad-email": "This email address does not work. Check it for typos.",
+      "too-many": "Too many attempts. Wait a while, then try again.",
+      "failed": "Something went wrong. Try again.",
+      "link": "This link did not work here. Enter your email to get a new one.",
+      "first-sync": "You are logged in, but your data could not be loaded yet."
+    }
+  },
+  "sync": {
+    "now": "Sync now",
+    "synced": "Synced",
+    "syncing": "Syncing",
+    "offline": "Offline. Changes are sent later.",
+    "unavailable": "The account service does not answer. Your data is safe on this device.",
+    "expired": "Log in again to sync",
+    "failed": "Sync failed. Your data is safe on this device."
+  },
+  "account": {
+    "title": "Account",
+    "logIn": "Log in",
+    "logInHint": "Sync your data between your devices",
+    "logInAgain": "Log in again",
+    "logOut": "Log out",
+    "syncedAt": "Synced · {{time}}"
+  },
+  "logout": {
+    "title": "Log out?",
+    "text": "Your data is saved in your account. Keep a copy on this device too?",
+    "keep": "Keep data on this device",
+    "unsent_one": "{{count}} change is not in your account yet. Without a copy on this device it will be lost.",
+    "unsent_other": "{{count}} changes are not in your account yet. Without a copy on this device they will be lost."
+  },
+  "data": {
+    "title": "Data",
+    "export": "Export backup",
+    "restore": "Restore from backup",
+    "chooseFile": "Choose file",
+    "contents_one": "Backup from {{date}}, {{count}} entry.",
+    "contents_other": "Backup from {{date}}, {{count}} entries.",
+    "merge": "Merge",
+    "mergeHint": "Adds what is missing. Where both have an entry, the newer one stays.",
+    "replace": "Replace everything",
+    "replaceHint": "Deletes what is not in the backup, also on your other devices.",
+    "doMerge": "Merge",
+    "doReplace": "Replace",
+    "results": {
+      "restored": "Backup restored.",
+      "failed": "That did not work. Nothing was changed.",
+      "not-a-backup": "This file is not a Blind Learner backup.",
+      "needs-sync": "Replacing needs a connection to your account. Nothing was changed.",
+      "newer-version": "This backup comes from a newer version of the app. Update the app first."
+    }
   }
 }

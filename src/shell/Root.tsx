@@ -17,7 +17,7 @@ export function Root() {
   return (
     <>
       <Outlet />
-      <UpdateToast atTop={pathname.startsWith('/setup')} />
+      <UpdateToast atTop={/^\/(setup|login)/.test(pathname)} />
     </>
   )
 }

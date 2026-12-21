@@ -9,6 +9,7 @@ import {
   OrientationPage,
 } from './pages/settingsDetails.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
+import { LoginPage } from './pages/LoginPage.tsx'
 import { SetupPage } from './pages/SetupPage.tsx'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
   {
     element: <Root />,
     children: [
+      { path: '/login', element: <LoginPage /> },
       { path: '/setup/:step?', element: <SetupPage /> },
       {
         element: <Shell />,

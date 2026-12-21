@@ -28,7 +28,21 @@ Re-running the workflow for an older commit on `main` does not deploy it; use a 
 
 If a token expires, create a new one the same way and replace its secret. Nothing else changes.
 
-The Supabase secrets are not used yet; #4 adds the database.
+## Database and login
+
+Pull requests use the `blind-learner-preview` project, `main` uses `blind-learner`. `scripts/supabase.mjs` does three things in CI:
+
+- **env** puts the project's public address and key into the build. Both are visible in the app by design; the access rules in the database protect the data.
+- **deploy** applies new files from `supabase/migrations` and sets the login options (code length, email text, allowed addresses). It runs before the app is published. Change login settings in the script, not in the dashboard, or the next deploy changes them back.
+- **check** (preview only) logs in as two temporary users and checks saving, reading and the access rules.
+
+A migration that was already applied somewhere never runs again, so add a new file instead of editing it. Old app versions stay open in tabs, so a migration must keep working with the previous version. If two open pull requests both add migrations, the preview database accepts only one of them at a time.
+
+### Login emails
+
+Supabase's built-in email service has limits on the free plan: it sends only to members of the Supabase organization, only a few emails per hour, and its text cannot be changed. That text has a login link but **no code**. The link works only in the browser that asked for it, so it cannot log in the app installed on an iPhone home screen.
+
+To get codes, and to let other people log in, add an SMTP service in both projects under Authentication › Emails › SMTP Settings. The next deploy then sets the email text with the code by itself.
 
 ## Rolling back
 
