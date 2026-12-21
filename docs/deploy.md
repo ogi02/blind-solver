@@ -36,6 +36,8 @@ Pull requests use the `blind-learner-preview` project, `main` uses `blind-learne
 - **deploy** applies new files from `supabase/migrations` and sets the login options (code length, email text, allowed addresses). It runs before the app is published. Change login settings in the script, not in the dashboard, or the next deploy changes them back.
 - **check** (preview only) logs in as two temporary users and checks saving, reading and the access rules.
 
+The address and key are not in the repository. Where CI does not set them (local development, unit tests, and pull requests from forks and Dependabot), `vite.config.ts` uses placeholders: the app works, but logging in does not, and the browser tests answer the login calls themselves. To log in locally, put the public `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` of the preview project in `.env.local`, which git ignores. Never put a secret key there.
+
 A migration that was already applied somewhere never runs again, so add a new file instead of editing it. Old app versions stay open in tabs, so a migration must keep working with the previous version. If two open pull requests both add migrations, the preview database accepts only one of them at a time.
 
 ### Login emails
