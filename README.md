@@ -32,3 +32,7 @@ npm run dev
 Interface texts live in `src/i18n`, in English and Bulgarian; see the [glossary](docs/glossary.md).
 
 CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Every merge to `main` deploys to https://blind-learner.pages.dev, and every pull request gets a preview. See [docs/deploy.md](docs/deploy.md).
+
+## License
+
+[MIT](LICENSE). The app ships packages under other licenses, all of which allow this, such as cubing.js under the MPL-2.0; the build adds their texts to `licenses.txt`, linked from the About page. Why cubing.js's 3x3 and 4x4 solvers by Chen Shuang are used under MIT is in [scripts/cs0x7f-license.txt](scripts/cs0x7f-license.txt) and [docs/decisions.md](docs/decisions.md).

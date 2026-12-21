@@ -267,6 +267,7 @@
     "source": "Source code on GitHub",
     "credits": "Credits and licenses",
     "licenses": "All license texts",
+    "license": "Blind Learner is licensed under the MIT license.",
     "uses": {
       "reviews": "Spaced repetition",
       "scrambles": "Scrambles",

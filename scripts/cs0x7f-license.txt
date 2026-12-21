@@ -3,9 +3,18 @@ min2phase and TPR-4x4x4-Solver, by Chen Shuang (MIT)
 https://github.com/cs0x7f/min2phase
 https://github.com/cs0x7f/TPR-4x4x4-Solver
 
-cubing.js contains JavaScript versions of these 3x3 and 4x4 solvers. Their author offers them under the
-GPLv3 or the MIT license; this app uses them under the MIT license. The choice is stated in both READMEs,
-and in https://github.com/cs0x7f/min2phase/issues/17
+cubing.js contains JavaScript versions of these 3x3 and 4x4 solvers; its 4x4 solver comes from csTimer.
+This app uses them under the MIT license, for these reasons:
+
+- https://github.com/cs0x7f/min2phase/issues/17: cubing.js asked for another license for min2phase,
+  sq12phase and "the 4x4x4 reduction solver from cstimer". The author answered that he added MIT license
+  options for min2phase, TPR-4x4x4-Solver and sq12phase.
+- https://github.com/cs0x7f/TPR-4x4x4-Solver/commit/e432528210ddcc4fb75586a14163b172795caa9f adds the
+  MIT license, below, to the README of TPR-4x4x4-Solver, next to the GPLv3.
+- https://github.com/cubing/cubing.js/commit/b4e71392 moves this code to vendor/mit in cubing.js.
+
+What is not stated: the answer names the TPR-4x4x4-Solver repository, not csTimer's file, and the csTimer
+folder in cubing.js still holds csTimer's GPLv3 license file.
 
 Copyright (c) 2023 Chen Shuang
 

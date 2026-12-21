@@ -51,6 +51,7 @@ export function AboutPage() {
       <a href="/licenses.txt" className={`${link} flex min-h-11 items-center self-start`}>
         {t('about.licenses')}
       </a>
+      <p className="text-[13px] text-muted">{t('about.license')}</p>
     </Page>
   )
 }

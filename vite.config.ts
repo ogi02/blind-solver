@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { licenses, workerLicenses } from './scripts/licenses.ts'
 
 // The account service. CI sets the real address and key (scripts/supabase.mjs); a local
 // .env.local can too. Without them the app works, but logging in does not.
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      licenses(),
       VitePWA({
         registerType: 'prompt',
         // Registered by src/pwa/useAppUpdate.ts.
@@ -51,7 +53,7 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     // Lets the scramble worker load its parts when it needs them.
-    worker: { format: 'es' },
+    worker: { format: 'es', plugins: () => [workerLicenses()] },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],

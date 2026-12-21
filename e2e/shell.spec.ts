@@ -159,8 +159,11 @@ test('the About page has the credits, and links all licenses', async ({ page }) 
   await page.goto('/settings')
   await page.getByRole('link', { name: 'Version, credits and licenses' }).click()
   await expect(page.getByRole('link', { name: /ts-fsrs.*MIT/ })).toBeVisible()
+  await expect(page.getByText('Blind Learner is licensed under the MIT license.')).toBeVisible()
   await page.getByRole('link', { name: 'All license texts' }).click()
   await expect(page.locator('body')).toContainText('react-router')
+  await expect(page.locator('body')).toContainText('https://github.com/cs0x7f/min2phase/issues/17')
+  await expect(page.locator('body')).not.toContainText('@img/sharp-wasm32')
 })
 
 for (const language of ['en', 'bg']) {
