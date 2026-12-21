@@ -102,7 +102,10 @@ type CycleOptions = ColourOption & {
   upToRotation?: boolean
 }
 
-/** A piece type and the stickers that take each other's place, the last one going to the first. */
+/**
+ * A piece type and the stickers that take each other's place, the last one going to the first.
+ * All stickers of one piece turn it in place: ["U", "K"] is a flipped DF.
+ */
 export type Cycle = { type: PieceType; letters: readonly string[] }
 
 /**
@@ -125,15 +128,15 @@ export function permutesExactly(
   { centersByColour = false, upToRotation = false }: CycleOptions = {},
 ): boolean {
   const expected = solvedCube(n).stickers.slice()
-  const touched = new Set<number>()
+  const written = new Set<number>()
   for (const { type, letters } of cycles) {
     for (const [i, letter] of letters.entries()) {
       const from = pieceStickers(n, stickerOfLetter(n, type, letter))
       const to = pieceStickers(n, stickerOfLetter(n, type, letters[(i + 1) % letters.length]))
-      // Two stickers of the same piece cannot be in one cycle.
-      if (touched.has(from[0])) return false
+      // Two pieces, or two sides of one, cannot come to the same place.
+      if (from.some((sticker, side) => written.has(to[side]) && expected[to[side]] !== sticker)) return false
       from.forEach((sticker, side) => {
-        touched.add(sticker)
+        written.add(to[side])
         expected[to[side]] = sticker
       })
     }
