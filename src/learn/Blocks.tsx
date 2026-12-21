@@ -3,9 +3,9 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
 import { stickerName, toDisplay, type PieceType } from '../cube'
-import { letterToSolve, type CaseSet } from '../methods/cases.ts'
+import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
-import type { Block, Span } from './lesson.ts'
+import { solveSteps, type Block, type SolveBlock, type Span } from './lesson.ts'
 
 /** Breaks between moves, and inside them only when nothing else fits. */
 export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
@@ -61,40 +61,46 @@ function AdjustedMemo({ memo, set }: { memo: string; set: CaseSet }) {
   })
 }
 
-function Solve({ block, set }: { block: Extract<Block, { kind: 'solve' }>; set?: CaseSet }) {
+function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
   const { t } = useTranslation()
   const [{ letters, showAdjustedLetters }] = useUserSettings()
   const memo = (text: string) => toDisplay(text.replaceAll(' ', ''), letters)
-  const rows = [
-    { name: t('learn.scramble'), value: block.scramble },
-    { name: t('learn.edges'), value: inPairs(memo(block.edges)), isMemo: true },
-    { name: t('learn.corners'), value: inPairs(memo(block.corners)), isMemo: true },
-  ]
+  const steps = solveSteps(block, set ?? { type: 'edge', method: 'op' })
   return (
     <dl className="flex flex-col gap-2.5 rounded-card border border-border bg-surface px-4 py-3.5">
-      {rows.map(({ name, value, isMemo }, index) => (
-        <Fragment key={name}>
-          <div>
-            <dt className="text-xs text-muted">{name}</dt>
-            <dd className={isMemo ? 'text-lg font-bold text-accent-text' : 'font-semibold'}>
-              <Alg className={isMemo ? '[word-spacing:0]' : ''}>{value}</Alg>
+      <div>
+        <dt className="text-xs text-muted">{t('learn.scramble')}</dt>
+        <dd className="font-semibold">
+          <Alg>{block.scramble}</Alg>
+        </dd>
+      </div>
+      {steps.map((step, index) =>
+        step.kind === 'parity' ? (
+          <div key={index}>
+            <dt className="text-sm">{t('learn.parityAlg')}</dt>
+            <dd className="text-sm">
+              <Alg>{step.alg}</Alg>
             </dd>
           </div>
-          {index === 1 && set?.type === 'edge' && set.secondTarget && showAdjustedLetters && (
+        ) : (
+          <Fragment key={index}>
             <div>
-              <dt className="text-xs text-muted">{t('learn.adjusted')}</dt>
-              <dd lang="en" translate="no" className="font-mono text-lg font-bold">
-                <AdjustedMemo memo={block.edges.replaceAll(' ', '')} set={set} />
+              <dt className="text-xs text-muted">{t(`learn.${step.kind}`)}</dt>
+              <dd className="text-lg font-bold text-accent-text">
+                <Alg className="[word-spacing:0]">{inPairs(memo(step.memo))}</Alg>
               </dd>
             </div>
-          )}
-          {index === 1 && block.parity && (
-            <div>
-              <dt className="text-sm">{t('learn.parityAlg')}</dt>
-            </div>
-          )}
-        </Fragment>
-      ))}
+            {step.kind === 'edges' && findCaseSet('edge', step.method)?.secondTarget && showAdjustedLetters && (
+              <div>
+                <dt className="text-xs text-muted">{t('learn.adjusted')}</dt>
+                <dd lang="en" translate="no" className="font-mono text-lg font-bold">
+                  <AdjustedMemo memo={step.memo.replaceAll(' ', '')} set={findCaseSet('edge', step.method)!} />
+                </dd>
+              </div>
+            )}
+          </Fragment>
+        ),
+      )}
     </dl>
   )
 }
