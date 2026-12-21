@@ -148,7 +148,9 @@ for (const language of ['en', 'bg']) {
       for (const route of ROUTES) {
         await page.goto(route)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        const problems = await page.evaluate(() => {
+        const problems = await page.evaluate(async () => {
+          // The fallback font is wider.
+          await document.fonts.ready
           const found: string[] = []
           const { scrollWidth, clientWidth } = document.documentElement
           if (scrollWidth > clientWidth) found.push(`scrolls sideways: ${scrollWidth} > ${clientWidth}`)

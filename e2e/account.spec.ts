@@ -160,6 +160,41 @@ test('a new device waits for the settings in the account before the setup', asyn
   expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
 })
 
+test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page).toHaveURL('/setup')
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Show sticker positions' }).click()
+  await expect.poll(() => service.records.has('setting/showPositions')).toBe(true)
+  await expect(status(page)).toContainText('Synced ·')
+
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/rest\/v1\/records/, async (route) => {
+    await gate
+    await route.fallback()
+  })
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: 'Restore from backup' }).click(),
+  ])
+  const empty = { app: 'blind-learner', schemaVersion: 1, exportedAt: '2026-01-01T00:00:00Z', records: [] }
+  await chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(empty)) })
+  await page.getByRole('radio', { name: /Replace everything/ }).check()
+  await page.getByRole('button', { name: 'Replace', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'One moment…' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  release()
+  await expect(status(page)).toContainText('Synced ·')
+  // Long enough for a replace to have run and reached the account.
+  await page.waitForTimeout(3000)
+  await expect(page.getByRole('switch', { name: 'Show sticker positions' })).toBeChecked()
+  expect(service.records.get('setting/showPositions')).toMatchObject({ deleted: false })
+})
+
 test('a link opened in another browser offers a code instead', async ({ page, context }) => {
   await fakeService().connect(context)
   await page.goto('/login?code=from-another-browser')

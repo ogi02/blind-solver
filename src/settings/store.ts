@@ -64,6 +64,36 @@ export const deviceStore = createLocalStore<DeviceSettings>('blind-learner:devic
 /** Where user settings were kept before they had a database. */
 const OLD_SETTINGS_KEY = 'blind-learner:settings'
 
+/**
+ * Changes on their way into the database. That takes a moment, and closing the app right after a tap
+ * would lose them, so they are noted here first, which is instant.
+ */
+const UNSAVED_KEY = 'blind-learner:unsaved-settings'
+type Unsaved = Record<string, { data: unknown; at: number }>
+
+function changeUnsaved(update: (unsaved: Unsaved) => Unsaved) {
+  try {
+    const next = update(readUnsaved())
+    if (Object.keys(next).length) localStorage.setItem(UNSAVED_KEY, JSON.stringify(next))
+    else localStorage.removeItem(UNSAVED_KEY)
+  } catch {
+    // Storage blocked or full: the database write alone has to do.
+  }
+}
+function readUnsaved(): Unsaved {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(UNSAVED_KEY) ?? 'null')
+    return typeof stored === 'object' && stored !== null ? (stored as Unsaved) : {}
+  } catch {
+    return {}
+  }
+}
+/** Removes the changes that are saved now, but not newer ones of the same settings. */
+const forgetSaved = (saved: Unsaved) =>
+  changeUnsaved((unsaved) => Object.fromEntries(Object.entries(unsaved).filter(([id, { at }]) => at !== saved[id]?.at)))
+/** For logging out. */
+export const forgetUnsavedSettings = () => changeUnsaved(() => ({}))
+
 /** One record per setting, so that two devices can change different settings. */
 export function createUserStore(db: Database): Store<UserSettings> & { start: () => Promise<void> } {
   let current = parseUserSettings(null)
@@ -86,6 +116,16 @@ export function createUserStore(db: Database): Store<UserSettings> & { start: ()
     localStorage.removeItem(OLD_SETTINGS_KEY)
   }
 
+  /** Changes that the app was closed on. */
+  async function saveUnsaved() {
+    const unsaved = readUnsaved()
+    for (const [id, { data, at }] of Object.entries(unsaved)) {
+      const stored = await db.records.get(['setting', id])
+      if (!stored || stored.updatedAt < at) await db.save('setting', [{ id, data }])
+    }
+    forgetSaved(unsaved)
+  }
+
   return {
     get: () => current,
     set(update) {
@@ -94,9 +134,13 @@ export function createUserStore(db: Database): Store<UserSettings> & { start: ()
       const changed = changedEntries(previous, current)
       listeners.forEach((listener) => listener())
       if (!changed.length) return
+      const at = Date.now()
+      const unsaved: Unsaved = Object.fromEntries(changed.map(([id, data]) => [id, { data, at }]))
+      changeUnsaved((others) => ({ ...others, ...unsaved }))
       pendingWrites++
       void db
         .save('setting', changed.map(([id, data]) => ({ id, data })))
+        .then(() => forgetSaved(unsaved))
         // Storage blocked or full: the change still applies until the app closes.
         .catch(() => {})
         .then(async () => {
@@ -112,6 +156,7 @@ export function createUserStore(db: Database): Store<UserSettings> & { start: ()
     /** Loads the settings, then follows changes from other tabs and devices. */
     async start() {
       await moveOldSettings().catch(() => {})
+      await saveUnsaved().catch(() => {})
       show(await read())
       liveQuery(read).subscribe({ next: show, error: () => {} })
     },

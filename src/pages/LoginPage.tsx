@@ -132,7 +132,7 @@ export function LoginPage() {
   })
 
   // Also when the link was opened in another tab. A new device waits here for the account's settings.
-  const isDone = loggedInAs !== null && lastSync !== null && status === 'synced'
+  const isDone = loggedInAs !== null && lastSync !== null && status !== 'syncing' && status !== 'expired'
   const wentOn = useRef(false)
   useEffect(() => {
     if (!isDone || wentOn.current) return
@@ -141,8 +141,9 @@ export function LoginPage() {
   })
 
   const skip = async () => {
-    // Otherwise the setup would send them back here.
-    if (loggedInAs !== null && !setupDone) await account.logOut(false)
+    // The setup would send them back here. There is nothing of theirs on this device yet.
+    // Telling the service can take long, so it goes on in the background.
+    if (needsFirstSync && !setupDone) await Promise.race([account.logOut(false), new Promise((r) => setTimeout(r, 500))])
     void navigate(setupDone ? '/' : '/setup')
   }
 

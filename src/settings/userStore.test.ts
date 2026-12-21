@@ -50,6 +50,19 @@ test('moves settings of the previous app version once, without replacing newer o
   expect((await db.records.get(['setting', 'showPositions']))?.updatedAt).toBe(1)
 })
 
+test('keeps a change when the app is closed before it is saved', async () => {
+  const db = database()
+  const store = createUserStore(db)
+  await store.start()
+  const save = vi.spyOn(db, 'save').mockReturnValue(new Promise(() => {}) as never)
+  store.set((s) => ({ ...s, sliceStyle: '2R' }))
+  save.mockRestore()
+  const reopened = createUserStore(db)
+  await reopened.start()
+  expect(reopened.get().sliceStyle).toBe('2R')
+  expect(localStorage.length).toBe(0)
+})
+
 test('still works when the database cannot be used', async () => {
   const db = database()
   db.close()

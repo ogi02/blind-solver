@@ -1,5 +1,5 @@
 // The account and data parts of the settings page.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon.tsx'
 import { LinkRow, primaryButton, secondaryButton, Section } from '../components/controls.tsx'
 import { BackupError, createBackup, parseBackup, restoreBackup, type Backup } from '../data/backup.ts'
 import { db } from '../data/db.ts'
-import { deviceStore } from '../settings/store.ts'
+import { deviceStore, forgetUnsavedSettings } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { SyncIcon } from '../sync/SyncStatus.tsx'
 
@@ -19,6 +19,7 @@ function LogoutDialog({ onClose }: { onClose: () => void }) {
 
   const logOut = async () => {
     if (!keep) deviceStore.set((s) => ({ ...s, setupDone: false }))
+    if (!keep) forgetUnsavedSettings()
     await account.logOut(keep)
     if (keep) onClose()
     else void navigate('/login', { replace: true })
@@ -116,10 +117,20 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?:
   const made = new Date(backup.exportedAt)
   const [isBusy, setBusy] = useState(false)
 
-  const restore = async (): Promise<RestoreResult> => {
+  // Closing the dialog while it waits for the sync has to stop the restore.
+  const isOpen = useRef(true)
+  useEffect(() => {
+    isOpen.current = true
+    return () => {
+      isOpen.current = false
+    }
+  }, [])
+
+  const restore = async (): Promise<RestoreResult | undefined> => {
     // Records that this device has not heard of yet would survive the replacing.
     if (mode === 'replace' && account.get().email !== null) {
       await account.run()
+      if (!isOpen.current) return undefined
       if (account.get().status !== 'synced') return 'needs-sync'
     }
     await restoreBackup(db, backup, mode)
@@ -157,10 +168,13 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?:
           disabled={isBusy}
           onClick={() => {
             setBusy(true)
-            restore().then(onClose, () => onClose('failed'))
+            restore().then(
+              (result) => result && onClose(result),
+              () => onClose('failed'),
+            )
           }}
         >
-          {t(mode === 'replace' ? 'data.doReplace' : 'data.doMerge')}
+          {t(isBusy ? 'login.wait' : mode === 'replace' ? 'data.doReplace' : 'data.doMerge')}
         </button>
       </div>
     </Dialog>
