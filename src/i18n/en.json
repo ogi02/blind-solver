@@ -76,17 +76,34 @@
     "positions": "Show sticker positions",
     "positionsHint": "In the alg trainer, e.g. J (FR)"
   },
-  "schemes": {
-    "speffz": "Speffz (standard)",
-    "zForX": "Speffz, Z instead of X",
-    "custom": "Custom letters"
-  },
   "letters": {
-    "intro": "Pick a scheme, or type your own letters (Latin, A to Z). If another position already has the letter, the two swap.",
-    "presets": "Schemes",
+    "intro": "The app starts with Speffz. Type any letter (Latin, A to Z) to change it. If another position already has the letter, the two swap.",
     "faces": { "U": "Up (U)", "L": "Left (L)", "F": "Front (F)", "R": "Right (R)", "B": "Back (B)", "D": "Down (D)" },
-    "facesHint": "Each face lists its positions clockwise, starting at the top left.",
-    "position": "Letter for Speffz {{letter}}"
+    "facesHint": "Each face lists its positions clockwise, starting at the top left. Changed letters are marked with their Speffz letter.",
+    "position": "Letter for Speffz {{letter}}",
+    "positionChanged": "Letter for Speffz {{letter}}, changed",
+    "speffz": "Speffz",
+    "summary_one": "Speffz, {{count}} letter changed",
+    "summary_other": "Speffz, {{count}} letters changed",
+    "change": "Change letters",
+    "changedTitle_one": "{{count}} letter differs from Speffz",
+    "changedTitle_other": "{{count}} letters differ from Speffz",
+    "changedRow": "{{position}} → {{letter}}",
+    "reset": "Reset",
+    "resetOne": "Reset Speffz {{position}}, now {{letter}}",
+    "resetAll": "Reset all to Speffz",
+    "resetAllTitle": "Reset all letters to Speffz?",
+    "resetAllText_one": "{{count}} filled-in word will be hidden. It is kept, and comes back with its flashcard progress when its letters are used again.",
+    "resetAllText_other": "{{count}} filled-in words will be hidden. They are kept, and come back with their flashcard progress when their letters are used again.",
+    "resetConfirm": "Reset",
+    "resetDone": "All letters are Speffz again.",
+    "also": "Speffz {{position}} changed too, to {{letter}}.",
+    "hidden_one": "{{count}} filled-in word is hidden now. It comes back with its progress when you use its letters again.",
+    "hidden_other": "{{count}} filled-in words are hidden now. They come back with their progress when you use their letters again.",
+    "undo": "Undo",
+    "pad": "Letter pad",
+    "padUsed": "{{letter}}, used by Speffz {{position}}",
+    "padDone": "Done"
   },
   "active": {
     "intro": "The method you solve with, for each piece type."
@@ -113,7 +130,7 @@
   "setup": {
     "step": "Step {{step}} of {{total}}",
     "lettersTitle": "Your letters",
-    "lettersText": "Every sticker gets a letter. Pick the scheme you memo with. You can change single letters later in Settings.",
+    "lettersText": "Every sticker gets a letter. The app starts with Speffz, the standard. If you memo with other letters, change any of them here or later in Settings.",
     "methodsTitle": "What do you solve with?",
     "methodsText": "Choose your active method per piece type. Trainers and tutorials can still show the others.",
     "doneTitle": "All set",

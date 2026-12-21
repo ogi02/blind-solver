@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LinkRow, Row, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
-import { methodName, schemeOf } from '../settings/labels.ts'
+import { methodName } from '../settings/labels.ts'
+import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, THEMES } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -38,7 +39,7 @@ export function SettingsPage() {
       </Section>
 
       <Section title={t('settings.letters')}>
-        <LinkRow to="/settings/letters" label={t('settings.letterScheme')} hint={t(`schemes.${schemeOf(user.letters)}`)} />
+        <LinkRow to="/settings/letters" label={t('settings.letterScheme')} hint={lettersSummary(t, user.letters)} />
       </Section>
 
       <Section title={t('cards.title')}>

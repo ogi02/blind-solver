@@ -86,7 +86,8 @@ test('two devices share settings through an account', async ({ browser, contextO
   await phone.getByLabel(/6-digit code/).fill('123456')
   await phone.getByRole('button', { name: 'Log in' }).click()
   await expect(phone).toHaveURL('/setup')
-  await phone.getByRole('radio', { name: 'Speffz, Z instead of X' }).check()
+  await phone.getByRole('button', { name: 'Change letters' }).click()
+  await phone.getByRole('textbox', { name: 'Letter for Speffz X' }).fill('Z')
   await phone.getByRole('button', { name: 'Continue' }).click()
   await phone.getByRole('button', { name: 'Continue' }).click()
   await phone.getByRole('button', { name: 'Start learning' }).click()
@@ -97,7 +98,7 @@ test('two devices share settings through an account', async ({ browser, contextO
   await logIn(laptop)
   await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
   await laptop.goto('/settings')
-  await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Z instead of X')
+  await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 1 letter changed')
 
   // A change made without a connection arrives later.
   await phone.goto('/settings')
@@ -117,7 +118,8 @@ test('two devices share settings through an account', async ({ browser, contextO
   await dialog.getByRole('button', { name: 'Log out' }).click()
   await expect(laptop).toHaveURL('/login')
   await laptop.goto('/settings')
-  await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz (standard)')
+  await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz')
+  await expect(laptop.getByRole('link', { name: 'Letter scheme' })).not.toContainText('changed')
   expect(service.records.get('setting/letters')).toMatchObject({ deleted: false })
   await phone.context().close()
   await laptop.context().close()

@@ -1,12 +1,13 @@
 // The pages behind the rows in Settings. Changes are saved as they are made.
 import { useTranslation } from 'react-i18next'
-import { FACES, METHODS, SPEFFZ, type PieceType } from '../cube'
+import { METHODS, SPEFFZ, type PieceType } from '../cube'
 import { Chips, MultiChips, Row, Section } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { bufferName, LETTER_PRESETS, methodName, methodOptions, schemeOf } from '../settings/labels.ts'
-import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, setLetter, toggleLearning } from '../settings/schema.ts'
+import { bufferName, methodName, methodOptions } from '../settings/labels.ts'
+import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, toggleLearning } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { LetterGrid } from './LetterGrid.tsx'
 
 const Intro = ({ children }: { children: string }) => <p className="text-muted">{children}</p>
 const Heading = ({ children }: { children: string }) => (
@@ -15,52 +16,10 @@ const Heading = ({ children }: { children: string }) => (
 
 export function LettersPage() {
   const { t } = useTranslation()
-  const [{ letters }, set] = useUserSettings()
-  const change = (next: string) => set((s) => ({ ...s, letters: next }))
   return (
     <Page title={t('settings.letterScheme')} back="/settings">
       <Intro>{t('letters.intro')}</Intro>
-      <Chips
-        label={t('letters.presets')}
-        options={[
-          { value: 'speffz', label: t('schemes.speffz') },
-          { value: 'zForX', label: t('schemes.zForX') },
-        ]}
-        // Nothing is selected while the letters are custom.
-        value={schemeOf(letters) as keyof typeof LETTER_PRESETS}
-        onChange={(preset) => change(LETTER_PRESETS[preset])}
-      />
-      <p className="text-[13px] text-muted">{t('letters.facesHint')}</p>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {FACES.map((face, f) => (
-          <fieldset key={face} className="rounded-card border border-border bg-surface px-3.5 pt-1 pb-3.5">
-            <legend className="px-1 text-[13px] font-semibold text-muted">{t(`letters.faces.${face}`)}</legend>
-            <div className="grid grid-cols-4 gap-2">
-              {[0, 1, 2, 3].map((spot) => {
-                const index = f * 4 + spot
-                return (
-                  <input
-                    key={spot}
-                    aria-label={t('letters.position', { letter: SPEFFZ[index] })}
-                    value={letters[index]}
-                    autoComplete="off"
-                    autoCorrect="off"
-                    autoCapitalize="characters"
-                    spellCheck={false}
-                    onFocus={(event) => event.target.select()}
-                    onChange={(event) => {
-                      // The newest character may come before or after the old one.
-                      const typed = event.target.value.toUpperCase().replace(letters[index], '')
-                      if (/^[A-Z]$/.test(typed)) change(setLetter(letters, index, typed))
-                    }}
-                    className="h-12 min-w-0 rounded-chip border border-border bg-bg text-center font-mono text-lg font-bold"
-                  />
-                )
-              })}
-            </div>
-          </fieldset>
-        ))}
-      </div>
+      <LetterGrid wide aboveNav />
     </Page>
   )
 }
