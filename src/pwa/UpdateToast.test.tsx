@@ -1,34 +1,43 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import type { RegisterSWOptions } from 'vite-plugin-pwa/types'
 import { UpdateToast } from './UpdateToast'
 
-// The reload itself is covered in a real browser by e2e/update.spec.ts.
-const sw = vi.hoisted(() => ({
-  options: {} as RegisterSWOptions,
-  setNeedRefresh: (_value: boolean) => {},
-}))
+// Reloading and multiple tabs are covered in a real browser by e2e/update.spec.ts.
+const update = vi.fn()
+let registration: EventTarget & { installing: unknown; waiting: unknown; active: unknown }
 
-vi.mock('virtual:pwa-register/react', () => ({
-  useRegisterSW: (options: RegisterSWOptions) => {
-    const needRefresh = useState(false)
-    sw.options = options
-    sw.setNeedRefresh = needRefresh[1]
-    return { needRefresh }
-  },
-}))
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubEnv('PROD', true)
+  update.mockReset().mockRejectedValue(new Error('offline'))
+  registration = Object.assign(new EventTarget(), { installing: null, waiting: null, active: null, update })
+  const container = Object.assign(new EventTarget(), { register: vi.fn().mockResolvedValue(registration) })
+  Object.defineProperty(navigator, 'serviceWorker', { value: container, configurable: true })
+})
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+  Reflect.deleteProperty(navigator, 'serviceWorker')
+})
 
-test('announces an update in a status element that already exists', () => {
-  render(<UpdateToast />)
+function install() {
+  const worker = Object.assign(new EventTarget(), { state: 'installing' })
+  registration.installing = worker
+  registration.dispatchEvent(new Event('updatefound'))
+  worker.state = 'installed'
+  act(() => void worker.dispatchEvent(new Event('statechange')))
+}
+
+test('announces updates, but not the first install, in an existing status element', async () => {
+  await act(async () => void render(<UpdateToast />))
   const status = screen.getByRole('status')
+  install()
   expect(status).toBeEmptyDOMElement()
   expect(screen.queryByRole('button')).toBeNull()
 
-  act(() => sw.setNeedRefresh(true))
+  registration.active = {}
+  install()
   expect(status).toBeInTheDocument()
   expect(status).toHaveTextContent('New version available')
 
@@ -36,12 +45,15 @@ test('announces an update in a status element that already exists', () => {
   expect(status).toBeEmptyDOMElement()
 })
 
-test('checks for updates when the app is resumed, at most once an hour', () => {
-  render(<UpdateToast />)
-  const update = vi.fn().mockRejectedValue(new Error('offline'))
-  const resume = () => document.dispatchEvent(new Event('visibilitychange'))
-  sw.options.onRegisteredSW?.('/sw.js', { update } as unknown as ServiceWorkerRegistration)
+test('announces an update that was already waiting', async () => {
+  registration.waiting = {}
+  await act(async () => void render(<UpdateToast />))
+  expect(screen.getByRole('status')).toHaveTextContent('New version available')
+})
 
+test('checks for updates when the app is resumed, at most once an hour', async () => {
+  await act(async () => void render(<UpdateToast />))
+  const resume = () => document.dispatchEvent(new Event('visibilitychange'))
   resume()
   expect(update).not.toHaveBeenCalled()
   vi.advanceTimersByTime(61 * 60 * 1000)

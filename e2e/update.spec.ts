@@ -15,19 +15,19 @@ const TYPES: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 }
 
-/** Serves the build, and after `release()` a second version of it. */
+/** Serves the build as version 1; each `release()` publishes a new version of it. */
 class Site {
-  private released = false
+  private version = 1
   private server: Server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url!, 'http://localhost')
     const name = pathname === '/' ? 'index.html' : pathname.slice(1)
     try {
       let body = await readFile(path.join(DIST, name))
-      if (this.released && name === 'index.html') {
-        body = Buffer.from(body.toString().replace('<html', '<html data-release="2"'))
+      if (this.version > 1 && name === 'index.html') {
+        body = Buffer.from(body.toString().replace('<html', `<html data-release="${this.version}"`))
       }
-      if (this.released && name === 'sw.js') {
-        const next = body.toString().replace(/(url:"index\.html",revision:")\w+/, '$1release2')
+      if (this.version > 1 && name === 'sw.js') {
+        const next = body.toString().replace(/(url:"index\.html",revision:")\w+/, `$1release${this.version}`)
         if (next === body.toString()) throw new Error('index.html is not in the precache list')
         body = Buffer.from(next)
       }
@@ -42,7 +42,7 @@ class Site {
   })
 
   release() {
-    this.released = true
+    this.version++
   }
   async start() {
     await new Promise<void>((resolve) => this.server.listen(0, 'localhost', resolve))
@@ -65,7 +65,7 @@ const test = base.extend<{ site: Site; url: string }>({
 
 const toast = (page: Page) => page.getByText('New version available')
 const reload = (page: Page) => page.getByRole('button', { name: 'Reload' })
-const release = (page: Page) => page.locator('html[data-release="2"]')
+const release = (page: Page, version = 2) => page.locator(`html[data-release="${version}"]`)
 const ready = (page: Page) =>
   page.evaluate(() => navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller))
 const checkForUpdate = (page: Page) =>
@@ -110,4 +110,21 @@ test('Reload works in a first-visit tab that no service worker controls', async 
   await checkForUpdate(page)
   await reload(page).click()
   await expect(release(page)).toBeAttached()
+})
+
+test('announces every update, also after earlier ones were dismissed', async ({ page, site, url }) => {
+  await page.goto(url)
+  await ready(page)
+  await page.reload()
+  for (let update = 1; update <= 3; update++) {
+    site.release()
+    await checkForUpdate(page)
+    await expect(toast(page)).toBeVisible()
+    await page.getByRole('button', { name: 'Dismiss' }).click()
+    await expect(toast(page)).toBeHidden()
+  }
+  site.release()
+  await checkForUpdate(page)
+  await reload(page).click()
+  await expect(release(page, 5)).toBeAttached()
 })
