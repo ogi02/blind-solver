@@ -52,6 +52,38 @@ test('makes scrambles for every event, and remembers the event and its scramble'
   await expect(scramble(page)).toHaveText(second)
 })
 
+test('shows a scramble only once it is saved', async ({ page }) => {
+  await page.goto('/scramble')
+  await expect(page.getByRole('heading', { name: '3BLD · #1' })).toBeVisible({ timeout: 25_000 })
+  // Keeps the database busy, so that saving has to wait.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('blind-learner-scrambles')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const store = open.result.transaction('sets', 'readwrite').objectStore('sets')
+          let isHeld = true
+          addEventListener('release', () => (isHeld = false))
+          const hold = () => {
+            store.count().onsuccess = () => {
+              resolve()
+              if (isHeld) hold()
+            }
+          }
+          hold()
+        }
+      }),
+  )
+  await button(page, 'New scramble').click()
+  await expect(page.getByText('Making a scramble…')).toBeVisible()
+  await page.evaluate(() => dispatchEvent(new Event('release')))
+  await expect(page.getByRole('heading', { name: '3BLD · #2' })).toBeVisible()
+  const second = await scramble(page).innerText()
+  await page.reload()
+  await expect(scramble(page)).toHaveText(second)
+})
+
 test.describe('with the clipboard', () => {
   test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 
