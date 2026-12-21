@@ -109,7 +109,7 @@ describe('store', () => {
   test('keeps values that a newer version stored', () => {
     localStorage.setItem('test', '{"language":"fr","theme":"light","newSetting":"mine"}')
     const store = createLocalStore('test', parseDeviceSettings)
-    expect(store.get()).toEqual({ language: null, theme: 'light', setupDone: false })
+    expect(store.get()).toEqual({ ...DEFAULT_DEVICE_SETTINGS, theme: 'light' })
     store.set((s) => ({ ...s, setupDone: true }))
     expect(JSON.parse(localStorage.getItem('test')!)).toEqual({
       language: 'fr',
@@ -117,6 +117,11 @@ describe('store', () => {
       newSetting: 'mine',
       setupDone: true,
     })
+  })
+
+  test('replaces only the scramble settings that are not valid', () => {
+    const scramble = { event: '7bld', mbld: true, cubes: 101, keepAwake: false }
+    expect(parseDeviceSettings({ scramble }).scramble).toEqual({ event: '3bld', mbld: true, cubes: 8, keepAwake: false })
   })
 
   test('works with broken or blocked storage', () => {

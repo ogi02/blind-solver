@@ -150,6 +150,7 @@ Made without the owner, as agreed above. Listed in the final report.
 | #7 | Clearing a pair and giving it the same word again continues its flashcard | The reviews are still true |
 | #7 | "As you filled them in" goes by when a pair was last saved | Good enough for cards that are not learned yet, and needs nothing extra |
 | #7 | Schedules have no random spread ("fuzz") | Two devices must come to the same dates |
+<<<<<<< HEAD
 | #9 | An own alg for OP can be a setup for the swap alg, or a whole alg. The app finds out which | A J-perm for UF is not a setup, and typing the T-perm into every alg would be tedious |
 | #9 | Own algs are checked again every time they are read, and ones that do not work are ignored | A backup or another version of the app can hold anything |
 | #9 | Tests check every alg in the lessons, and that every worked solve ends with a solved cube | A wrong letter in an example would confuse a beginner most |
@@ -159,3 +160,11 @@ Made without the owner, as agreed above. Listed in the final report.
 | #9 | The Notation page has only 3x3 moves and brackets; big cubes join with their methods | Nothing in the app uses them before that |
 | #9 | The lessons are part of the main app file, not loaded separately | They are small, and a separate file could be missing after an update in another tab |
 | #9 | The parity alg for OP comes between edges and corners, not at the end as the issue says | After an odd number of edges UBR and UFR are swapped, so the corner memo would put them in the wrong places |
+=======
+| #14 | Scrambles are kept in a database of their own on the device, which logging out, syncing and backups do not touch | They are not part of the account, and the existing database needs no new version |
+| #14 | Every event shows its latest scramble again until "New scramble"; the 20 before it are on a page of their own | A phone can close the app in the middle of an attempt |
+| #14 | The next scramble is made ahead, and 4x4 has its own worker | "New scramble" is instant, and nothing waits for the tables of the first 4x4 scramble |
+| #14 | Changing the number of MBLD cubes adds or removes cubes at the end; cancelling goes back to the set before | The cubes that are already scrambled stay right |
+| #14 | 5x5 scrambles are 60 random moves from cubing.js | There is no random-state solver for 5x5, and WCA does the same |
+| #14 | The parts of cubing.js for other puzzles are left out of the offline copy | They would add 400 KB that nobody uses |
+>>>>>>> b8d6e4b (Scrambler: history tests, decisions and finishing touches)

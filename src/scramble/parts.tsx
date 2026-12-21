@@ -14,7 +14,7 @@ export function ScrambleActions({ isShown }: { isShown: boolean }) {
   return (
     <>
       {isAwake && (
-        <span className="flex items-center gap-1.5 text-xs leading-4 text-muted">
+        <span className="ml-2 flex items-center gap-1.5 text-xs leading-4 text-muted">
           <Icon name="screenOn" size={16} />
           {t('scramble.screenOn')}
         </span>

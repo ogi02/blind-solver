@@ -49,12 +49,18 @@ export function MbldPage() {
         {hasFailed && <MakingFailed onRetry={() => changeCount(cubes)} />}
         {progress && progress.total > 1 && (
           <div className="flex items-center gap-3">
-            <progress
-              value={progress.scrambles.length}
-              max={progress.total}
+            <div
+              role="progressbar"
               aria-label={t('scramble.making')}
-              className="h-2 min-w-0 flex-1 accent-accent-strong"
-            />
+              aria-valuenow={progress.scrambles.length}
+              aria-valuemax={progress.total}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"
+            >
+              <div
+                className="h-full bg-accent-strong"
+                style={{ width: `${(100 * progress.scrambles.length) / progress.total}%` }}
+              />
+            </div>
             <span className="font-mono text-sm">
               {progress.scrambles.length}/{progress.total}
             </span>
@@ -66,7 +72,7 @@ export function MbldPage() {
         {scrambles.length > 0 && <ScrambleList ref={list} scrambles={scrambles} />}
         {!scrambles.length && !progress && !hasFailed && <p className="text-muted">{t('scramble.noSet')}</p>}
         <BottomBar>
-          <button type="button" onClick={() => makeNew(count)} className={`${secondaryButton} flex-1`}>
+          <button type="button" onClick={() => makeNew(count)} className={`${secondaryButton} flex-1 px-2!`}>
             {t('scramble.newSet')}
           </button>
           <button
