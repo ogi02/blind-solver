@@ -21,6 +21,8 @@ const ROUTES = [
   '/settings/order',
   '/settings/orientation',
   '/setup',
+  '/setup/methods',
+  '/setup/done',
   '/nothing/here',
 ]
 
@@ -30,6 +32,14 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await page.getByRole('radio', { name: 'Speffz, Z instead of X' }).check()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'What do you solve with?' })).toBeFocused()
+  // The browser's back button goes one step back, and the choice is kept.
+  await page.goBack()
+  await expect(page.getByRole('radio', { name: 'Speffz, Z instead of X' })).toBeChecked()
+  await page.goForward()
+  // Arrow keys pass over M2; only the method chosen in the end counts as being learned.
+  await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'OP' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
   await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'M2' }).check()
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('main')).toContainText('Speffz, Z instead of X')
@@ -39,7 +49,7 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Z instead of X')
   await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('3x3 edges: M2')
-  await expect(page.getByRole('link', { name: 'Learning' })).toContainText('6 methods')
+  await expect(page.getByRole('link', { name: 'Learning' })).toContainText('5 methods')
 })
 
 test('navigation reaches every section, and marks where you are', async ({ page }) => {
@@ -57,6 +67,7 @@ test('navigation reaches every section, and marks where you are', async ({ page 
     await nav.getByRole('link', { name: link }).click()
     await expect(page).toHaveURL(url)
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeFocused()
     await expect(page).toHaveTitle(`${title} · Blind Learner`)
     await expect(nav.getByRole('link', { name: link })).toHaveAttribute('aria-current', 'page')
     await expect(nav.locator('[aria-current=page]')).toHaveCount(1)

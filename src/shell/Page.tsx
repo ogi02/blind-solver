@@ -26,7 +26,10 @@ export function Page({ title, back, actions, children }: PageProps) {
             <Icon name="back" />
           </Link>
         )}
-        <h1 className={`flex min-h-11 flex-1 items-center ${back ? 'text-lg font-semibold' : 'text-2xl font-bold'}`}>
+        <h1
+          tabIndex={-1}
+          className={`outline-none flex min-h-11 flex-1 items-center ${back ? 'text-lg font-semibold' : 'text-2xl font-bold'}`}
+        >
           {title}
         </h1>
         {actions}

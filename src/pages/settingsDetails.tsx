@@ -44,6 +44,7 @@ export function LettersPage() {
                     aria-label={t('letters.position', { letter: SPEFFZ[index] })}
                     value={letters[index]}
                     autoComplete="off"
+                    autoCorrect="off"
                     autoCapitalize="characters"
                     spellCheck={false}
                     onFocus={(event) => event.target.select()}
@@ -64,7 +65,7 @@ export function LettersPage() {
   )
 }
 
-export function ActiveMethodChips() {
+export function ActiveMethodChips({ choose = setActive }: { choose?: typeof setActive }) {
   const { t } = useTranslation()
   const [{ active }, set] = useUserSettings()
   return ALL_PIECE_TYPES.map((type) => (
@@ -74,7 +75,7 @@ export function ActiveMethodChips() {
         label={t(`pieces.${type}`)}
         options={methodOptions(type)}
         value={active[type]}
-        onChange={(id) => set((s) => setActive(s, type, id))}
+        onChange={(id) => set((s) => choose(s, type, id))}
       />
     </div>
   ))
@@ -129,7 +130,7 @@ export function BuffersPage() {
                 const buffer = event.target.value
                 set((s) => ({ ...s, buffers: { ...s.buffers, [type]: buffer } }))
               }}
-              className="h-11 rounded-chip border border-border bg-bg px-2.5 font-mono text-sm font-medium"
+              className="h-11 rounded-chip border border-border bg-bg px-2.5 font-mono text-base font-medium"
             >
               {[...SPEFFZ].map((letter) => (
                 <option key={letter} value={letter}>

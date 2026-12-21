@@ -130,6 +130,11 @@ export function setActive(settings: UserSettings, type: PieceType, id: MethodId)
   return parseUserSettings({ ...settings, active: { ...settings.active, [type]: id } })
 }
 
+/** For the first setup: whatever was tried before settling on this method does not count. */
+export function setOnlyMethod(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+  return setActive({ ...settings, learning: { ...settings.learning, [type]: [] } }, type, id)
+}
+
 export function toggleLearning(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
   const current = settings.learning[type]
   const next = current.includes(id) ? current.filter((other) => other !== id) : [...current, id]

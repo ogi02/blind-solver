@@ -11,6 +11,7 @@ import {
   parseUserSettings,
   setActive,
   setLetter,
+  setOnlyMethod,
   toggleLearning,
 } from './schema'
 import { createLocalStore } from './store'
@@ -70,6 +71,7 @@ test('the active method is always being learned', () => {
   expect(m2.learning.edge).toEqual(['op', 'm2'])
   expect(toggleLearning(m2, 'edge', 'op').learning.edge).toEqual(['m2'])
   expect(toggleLearning(m2, 'edge', 'm2').learning.edge).toEqual(['op', 'm2'])
+  expect(setOnlyMethod(m2, 'edge', '3style').learning.edge).toEqual(['3style'])
 })
 
 test('names commutators for centers', () => {
@@ -102,6 +104,19 @@ describe('store', () => {
     stop()
     store.set((s) => s)
     expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  test('keeps values that a newer version stored', () => {
+    localStorage.setItem('test', '{"language":"fr","theme":"light","newSetting":"mine"}')
+    const store = createLocalStore('test', parseDeviceSettings)
+    expect(store.get()).toEqual({ language: null, theme: 'light', setupDone: false })
+    store.set((s) => ({ ...s, setupDone: true }))
+    expect(JSON.parse(localStorage.getItem('test')!)).toEqual({
+      language: 'fr',
+      theme: 'light',
+      newSetting: 'mine',
+      setupDone: true,
+    })
   })
 
   test('works with broken or blocked storage', () => {

@@ -81,7 +81,7 @@
     "custom": "Custom letters"
   },
   "letters": {
-    "intro": "Pick a scheme, or type your own letters. If another position already has the letter, the two swap.",
+    "intro": "Pick a scheme, or type your own letters (Latin, A to Z). If another position already has the letter, the two swap.",
     "presets": "Schemes",
     "faces": { "U": "Up (U)", "L": "Left (L)", "F": "Front (F)", "R": "Right (R)", "B": "Back (B)", "D": "Down (D)" },
     "facesHint": "Each face lists its positions clockwise, starting at the top left.",

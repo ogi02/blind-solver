@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Navigate, useNavigate, useParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { LETTER_PRESETS, methodName, schemeOf } from '../settings/labels.ts'
-import { ALL_PIECE_TYPES } from '../settings/schema.ts'
+import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { ActiveMethodChips } from './settingsDetails.tsx'
 
 const STEPS = ['letters', 'methods', 'done'] as const
+/** Each step has an address, so the phone's back button goes one step back. */
+const pathOf = (step: number) => (step === 0 ? '/setup' : `/setup/${STEPS[step]}`)
 
 function SchemeChoice() {
   const { t } = useTranslation()
@@ -60,20 +61,14 @@ export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [, setDevice] = useDeviceSettings()
-  const [step, setStep] = useState(0)
-  const heading = useRef<HTMLHeadingElement>(null)
+  const params = useParams()
+  const step = params.step ? STEPS.findIndex((name) => name === params.step) : 0
+  if (step < 0) return <Navigate to="/setup" replace />
   const name = STEPS[step]
   const isLast = step === STEPS.length - 1
 
-  // Each step replaces the content, so say where we are now.
-  const shownStep = useRef(step)
-  useEffect(() => {
-    if (shownStep.current !== step) heading.current?.focus()
-    shownStep.current = step
-  }, [step])
-
   const next = () => {
-    if (!isLast) return setStep(step + 1)
+    if (!isLast) return void navigate(pathOf(step + 1))
     setDevice((s) => ({ ...s, setupDone: true }))
     void navigate('/', { replace: true })
   }
@@ -87,18 +82,18 @@ export function SetupPage() {
         ))}
       </div>
       <p className="mt-4 text-[13px] text-muted">{t('setup.step', { step: step + 1, total: STEPS.length })}</p>
-      <h1 ref={heading} tabIndex={-1} className="mt-1.5 text-[26px] leading-8 font-bold outline-none">
+      <h1 tabIndex={-1} className="mt-1.5 text-[26px] leading-8 font-bold outline-none">
         {t(`setup.${name}Title`)}
       </h1>
       <p className="mt-1.5 mb-5 text-muted">{t(`setup.${name}Text`)}</p>
       <div className="flex flex-1 flex-col gap-3.5 pb-6">
         {name === 'letters' && <SchemeChoice />}
-        {name === 'methods' && <ActiveMethodChips />}
+        {name === 'methods' && <ActiveMethodChips choose={setOnlyMethod} />}
         {name === 'done' && <Summary />}
       </div>
       <div className="flex gap-2.5">
         {step > 0 && (
-          <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setStep(step - 1)}>
+          <button type="button" className={`${secondaryButton} flex-1`} onClick={() => void navigate(pathOf(step - 1))}>
             {t('common.back')}
           </button>
         )}

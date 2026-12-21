@@ -130,3 +130,4 @@ Made without the owner, as agreed above. Listed in the final report.
 | #2 | Setup offers the two ready letter schemes; single letters are changed in Settings | A 24-letter form is too much for a first start |
 | #2 | Typing a letter that is already used swaps the two positions | The scheme stays valid at every moment, so there is no error state |
 | #2 | New users start with standard Speffz and OP; the setup asks right away | OP is where beginners start |
+| #2 | Choosing a method during setup makes it the only one being learned; changing it later in Settings keeps the earlier ones | Trying out options in the setup should not fill the learning list |

@@ -9,15 +9,16 @@ export type Store<T> = {
   subscribe: (listener: () => void) => () => void
 }
 
-export function createLocalStore<T>(key: string, parse: (stored: unknown) => T): Store<T> {
-  const read = () => {
+export function createLocalStore<T extends object>(key: string, parse: (stored: unknown) => T): Store<T> {
+  const readRaw = (): unknown => {
     try {
-      return parse(JSON.parse(localStorage.getItem(key) ?? 'null'))
+      return JSON.parse(localStorage.getItem(key) ?? 'null')
     } catch {
       // Storage blocked, or not JSON.
-      return parse(null)
+      return null
     }
   }
+  const read = () => parse(readRaw())
   let current = read()
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach((listener) => listener())
@@ -32,9 +33,17 @@ export function createLocalStore<T>(key: string, parse: (stored: unknown) => T):
   return {
     get: () => current,
     set(update) {
-      current = update(current)
+      const previous = current
+      current = update(previous)
+      // Writes only what changed: a newer version of the app, open in another tab or rolled back,
+      // may have stored values that this one does not know.
+      const changed = Object.entries(current).filter(
+        ([name, value]) => JSON.stringify(value) !== JSON.stringify(previous[name as keyof T]),
+      )
+      const raw = readRaw()
+      const kept = typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
       try {
-        localStorage.setItem(key, JSON.stringify(current))
+        localStorage.setItem(key, JSON.stringify({ ...kept, ...Object.fromEntries(changed) }))
       } catch {
         // Storage blocked or full: the change still applies until the app closes.
       }

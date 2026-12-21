@@ -10,36 +10,36 @@ import {
 } from './pages/settingsDetails.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { SetupPage } from './pages/SetupPage.tsx'
-import { UpdateToast } from './pwa/UpdateToast.tsx'
+import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
 
 const router = createBrowserRouter([
-  { path: '/setup', element: <SetupPage /> },
   {
-    element: <Shell />,
+    element: <Root />,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: '/learn', element: <SectionPage name="learn" /> },
-      { path: '/pairs', element: <SectionPage name="pairs" /> },
-      { path: '/train', element: <SectionPage name="train" /> },
-      { path: '/scramble', element: <SectionPage name="scramble" /> },
-      { path: '/settings', element: <SettingsPage /> },
-      { path: '/settings/letters', element: <LettersPage /> },
-      { path: '/settings/methods', element: <ActiveMethodsPage /> },
-      { path: '/settings/learning', element: <LearningPage /> },
-      { path: '/settings/buffers', element: <BuffersPage /> },
-      { path: '/settings/order', element: <OrderPage /> },
-      { path: '/settings/orientation', element: <OrientationPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { path: '/setup/:step?', element: <SetupPage /> },
+      {
+        element: <Shell />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/learn', element: <SectionPage name="learn" /> },
+          { path: '/pairs', element: <SectionPage name="pairs" /> },
+          { path: '/train', element: <SectionPage name="train" /> },
+          { path: '/scramble', element: <SectionPage name="scramble" /> },
+          { path: '/settings', element: <SettingsPage /> },
+          { path: '/settings/letters', element: <LettersPage /> },
+          { path: '/settings/methods', element: <ActiveMethodsPage /> },
+          { path: '/settings/learning', element: <LearningPage /> },
+          { path: '/settings/buffers', element: <BuffersPage /> },
+          { path: '/settings/order', element: <OrderPage /> },
+          { path: '/settings/orientation', element: <OrientationPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ])
 
 export default function App() {
-  return (
-    <>
-      <RouterProvider router={router} />
-      <UpdateToast />
-    </>
-  )
+  return <RouterProvider router={router} />
 }

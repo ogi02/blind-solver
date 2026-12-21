@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Toast } from '../components/Toast.tsx'
 import { useAppUpdate } from './useAppUpdate.ts'
 
-export function UpdateToast() {
+export function UpdateToast({ atTop }: { atTop?: boolean }) {
   const { t } = useTranslation()
   const { available, reload, dismiss } = useAppUpdate()
   return (
@@ -12,6 +12,7 @@ export function UpdateToast() {
       onAction={reload}
       dismissLabel={t('update.dismiss')}
       onDismiss={dismiss}
+      atTop={atTop}
     />
   )
 }
