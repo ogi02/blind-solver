@@ -15,6 +15,12 @@ const CREDITS = [
     license: 'CC BY 3.0',
     url: 'https://github.com/orgtre/google-books-ngram-frequency',
   },
+  {
+    name: 'ts-fsrs',
+    use: 'reviews',
+    license: 'MIT',
+    url: 'https://github.com/open-spaced-repetition/ts-fsrs',
+  },
   { name: 'Inter · JetBrains Mono', use: 'fonts', license: 'OFL-1.1', url: 'https://fontsource.org' },
   { name: 'Dexie', use: 'storage', license: 'Apache-2.0', url: 'https://dexie.org' },
   { name: 'Supabase', use: 'sync', license: 'MIT', url: 'https://supabase.com' },

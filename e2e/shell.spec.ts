@@ -20,6 +20,8 @@ const ROUTES = [
   '/settings/methods',
   '/settings/learning',
   '/settings/buffers',
+  '/settings/cards',
+  '/drill',
   '/about',
   '/settings/order',
   '/settings/orientation',
@@ -50,7 +52,7 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('main')).toContainText('Speffz, Z instead of X')
   await page.getByRole('button', { name: 'Start learning' }).click()
-  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
 
   await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Z instead of X')
@@ -68,13 +70,13 @@ test('navigation reaches every section, and marks where you are', async ({ page 
     ['Pairs', 'Letter pairs', '/pairs'],
     ['Train', 'Alg trainer', '/train'],
     ['Scramble', 'Scramble', '/scramble'],
-    ['Home', 'Home', '/'],
+    ['Home', /^Good /, '/'],
   ]) {
     await nav.getByRole('link', { name: link }).click()
     await expect(page).toHaveURL(url)
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeFocused()
-    await expect(page).toHaveTitle(`${title} · Blind Learner`)
+    await expect(page).toHaveTitle(typeof title === 'string' ? `${title} · Blind Learner` : title)
     await expect(nav.getByRole('link', { name: link })).toHaveAttribute('aria-current', 'page')
     await expect(nav.locator('[aria-current=page]')).toHaveCount(1)
   }

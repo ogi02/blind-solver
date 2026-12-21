@@ -6,6 +6,12 @@ import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
 import { db } from '../data/db.ts'
 import { IdeaPicker } from '../ideas/IdeaPicker.tsx'
+import { dayOf } from '../review/days.ts'
+import { formatDays } from '../review/format.ts'
+import { useReviews } from '../review/logs.ts'
+import { pairCardId } from '../review/pairCards.ts'
+import { getProgress } from '../review/schedule.ts'
+import { useNow } from '../review/useNow.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { alsoUsedBy, cleanWord, clearPair, MAX_NOTE, MAX_WORD, savePairs, usePairs } from './pairs.ts'
 
@@ -13,11 +19,13 @@ const field = 'w-full rounded-button border border-border bg-surface px-4'
 
 /** Give it `key={pair}`, so that every pair starts with its own text. */
 export function PairEditor({ pair }: { pair: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const isWide = useIsWide()
-  const [{ letters }] = useUserSettings()
+  const [{ letters, cards: cardSettings }] = useUserSettings()
   const pairs = usePairs()
+  const reviews = useReviews()
+  const now = useNow()
   // Only what was typed here; the rest follows the database, which a sync can change.
   const [draft, setDraft] = useState<{ word?: string; note?: string }>({})
   const [message, setMessage] = useState<'saved' | 'no-word' | 'failed' | null>(null)
@@ -43,6 +51,12 @@ export function PairEditor({ pair }: { pair: string }) {
 
   if (!pairs) return null
   const others = alsoUsedBy(letters, pairs, pair, word)
+  const progressWith = (answer: string) => {
+    const id = pairCardId(pair)
+    return getProgress([{ id, answer }], reviews ?? [], cardSettings.retention).get(id)
+  }
+  const card = stored && progressWith(stored.word)
+  const startsOver = card !== undefined && cleanWord(word) !== '' && !progressWith(word)
 
   const leave = () => {
     mayLeave.current = true
@@ -84,9 +98,19 @@ export function PairEditor({ pair }: { pair: string }) {
 
   return (
     <form onSubmit={(event) => void save(event)} noValidate className="flex flex-col gap-4.5">
-      <h2 data-page-title={isWide || undefined} tabIndex={-1} className="font-mono text-[56px] leading-none font-bold tracking-[8px] outline-none">
-        {pair}
-      </h2>
+      <div className="flex items-center gap-4">
+        <h2 data-page-title={isWide || undefined} tabIndex={-1} className="font-mono text-[56px] leading-none font-bold tracking-[8px] outline-none">
+          {pair}
+        </h2>
+        {card && (
+          <p className="text-[13px] leading-[19px] text-muted">
+            {t('pairs.card', {
+              count: card.outcomes.length,
+              when: formatDays(i18n.language, Math.max(0, dayOf(card.due) - dayOf(now))),
+            })}
+          </p>
+        )}
+      </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="word" className="text-sm font-medium">
           {t('pairs.word')}
@@ -111,6 +135,11 @@ export function PairEditor({ pair }: { pair: string }) {
             others.length > 0 && t('pairs.alsoUsedBy', { pairs: others.join(', ') })
           )}
         </p>
+        {startsOver && (
+          <p role="status" className="text-[13px] leading-[19px] text-muted">
+            {t('pairs.startsOver')}
+          </p>
+        )}
       </div>
       <IdeaPicker pair={pair} word={word} letters={letters} pairs={pairs} onPick={(idea) => edit({ word: idea })} />
       <div className="flex flex-col gap-2">

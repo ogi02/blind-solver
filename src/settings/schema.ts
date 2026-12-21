@@ -30,6 +30,20 @@ export type Orientation = { top: Colour; front: Colour }
 /** The colours that can be in front when `top` is up. */
 export const frontColours = (top: Colour) => COLOURS.filter((c) => c !== top && c !== OPPOSITE[top])
 
+export const NEW_CARD_ORDERS = ['filled', 'alphabetical', 'random'] as const
+export type NewCardOrder = (typeof NEW_CARD_ORDERS)[number]
+export const RETENTIONS = [0.8, 0.85, 0.9, 0.95] as const
+export const MAX_NEW_PER_DAY = 999
+export type CardSettings = {
+  /** For letter pairs, in both directions together. */
+  newPerDay: number
+  newOrder: NewCardOrder
+  /** Also asks for the pair of a word. */
+  wordToPair: boolean
+  /** The share of cards that should be remembered when they come back. */
+  retention: number
+}
+
 /** Follows the user's account once there is one. */
 export type UserSettings = {
   /** Display letter for each Speffz position. */
@@ -45,6 +59,7 @@ export type UserSettings = {
   sliceStyle: SliceStyle
   showAdjustedLetters: boolean
   showPositions: boolean
+  cards: CardSettings
 }
 
 const perPieceType = <T>(value: (type: PieceType) => T) =>
@@ -62,6 +77,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   sliceStyle: 'r',
   showAdjustedLetters: true,
   showPositions: false,
+  cards: { newPerDay: 20, newOrder: 'filled', wordToPair: false, retention: 0.9 },
 }
 
 const asRecord = (value: unknown) =>
@@ -99,6 +115,11 @@ export function parseUserSettings(stored: unknown): UserSettings {
     Array.isArray(order) && order.length === ALL_PIECE_TYPES.length && ALL_PIECE_TYPES.every((t) => order.includes(t))
   const storedOrientation = asRecord(input.orientation)
   const top = oneOf(COLOURS, storedOrientation.top, defaults.orientation.top)
+  const storedCards = asRecord(input.cards)
+  const isNewPerDay =
+    Number.isInteger(storedCards.newPerDay) &&
+    (storedCards.newPerDay as number) >= 0 &&
+    (storedCards.newPerDay as number) <= MAX_NEW_PER_DAY
   const front = oneOf<Colour | null>(frontColours(top), storedOrientation.front, null)
 
   return {
@@ -113,6 +134,12 @@ export function parseUserSettings(stored: unknown): UserSettings {
     sliceStyle: oneOf(['r', '2R'], input.sliceStyle, defaults.sliceStyle),
     showAdjustedLetters: asBoolean(input.showAdjustedLetters, defaults.showAdjustedLetters),
     showPositions: asBoolean(input.showPositions, defaults.showPositions),
+    cards: {
+      newPerDay: isNewPerDay ? (storedCards.newPerDay as number) : defaults.cards.newPerDay,
+      newOrder: oneOf(NEW_CARD_ORDERS, storedCards.newOrder, defaults.cards.newOrder),
+      wordToPair: asBoolean(storedCards.wordToPair, defaults.cards.wordToPair),
+      retention: oneOf<number>(RETENTIONS, storedCards.retention, defaults.cards.retention),
+    },
   }
 }
 

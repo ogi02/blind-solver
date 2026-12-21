@@ -148,3 +148,8 @@ Made without the owner, as agreed above. Listed in the final report.
 | #6 | A word with exactly the two sounds of a pair (bike for BK) ranks higher | It cannot be mistaken for another pair |
 | #6 | Order: words by sound, words by spelling, expressions such as "black widow", made-up phrases, then words with the second letter anywhere | "Hot house" is a better picture for HH than "highway". For X, words such as "exit" and "toolbox" come before made-up phrases |
 | #6 | Pronunciation only runs when the list is made; the app downloads one 90 KB file | Smaller and faster than the 1.5 MB that was planned |
+| #7 | A card is "learned" once it has passed its first steps, and "retention" is the share of learned cards remembered in the last 30 days | Two of the definitions that the critique offered, and the ones Anki users expect |
+| #7 | A new word → pair card waits until the day after its pair → word card | Both on one day would give the answer away |
+| #7 | Clearing a pair and giving it the same word again continues its flashcard | The reviews are still true |
+| #7 | "As you filled them in" goes by when a pair was last saved | Good enough for cards that are not learned yet, and needs nothing extra |
+| #7 | Schedules have no random spread ("fuzz") | Two devices must come to the same dates |

@@ -15,10 +15,20 @@ type PageProps = {
   children: ReactNode
 }
 
+/** Says when the browser blocks the storage, and nothing otherwise. */
+export function StorageNotice() {
+  const { t } = useTranslation()
+  if (!useStorageFailed()) return null
+  return (
+    <p role="alert" className="rounded-card border border-danger px-4 py-3 text-sm">
+      {t('common.storageFailed')}
+    </p>
+  )
+}
+
 /** Header and content of one screen; also sets the document title. */
 export function Page({ title, back, backState, actions, children }: PageProps) {
   const { t } = useTranslation()
-  const hasStorageFailed = useStorageFailed()
   return (
     <>
       <title>{`${title} · Blind Learner`}</title>
@@ -40,11 +50,7 @@ export function Page({ title, back, backState, actions, children }: PageProps) {
         {actions}
       </header>
       <main className="flex flex-col gap-5 px-5 pt-2 pb-8">
-        {hasStorageFailed && (
-          <p role="alert" className="rounded-card border border-danger px-4 py-3 text-sm">
-            {t('common.storageFailed')}
-          </p>
-        )}
+        <StorageNotice />
         {children}
       </main>
     </>

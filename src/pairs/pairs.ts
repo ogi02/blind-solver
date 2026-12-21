@@ -6,23 +6,28 @@ import { createLive } from '../data/live.ts'
 export const MAX_WORD = 60
 export const MAX_NOTE = 500
 
-export type Pair = { word: string; note: string }
+export type Pair = {
+  word: string
+  note: string
+  /** When the pair was last saved. */
+  changedAt: number
+}
 export type Pairs = ReadonlyMap<string, Pair>
 
 /** Trims, and turns line breaks and repeated spaces into one space. */
 export const cleanWord = (word: string) => word.trim().replace(/\s+/g, ' ')
 
-function parsePair(data: unknown): Pair | null {
+function parsePair(data: unknown, changedAt: number): Pair | null {
   if (typeof data !== 'object' || data === null) return null
   const { word, note } = data as Record<string, unknown>
   if (typeof word !== 'string' || !cleanWord(word)) return null
-  return { word: cleanWord(word), note: typeof note === 'string' ? note : '' }
+  return { word: cleanWord(word), note: typeof note === 'string' ? note : '', changedAt }
 }
 
 export async function readPairs(database: Database): Promise<Pairs> {
   const pairs = new Map<string, Pair>()
-  for (const { id, data } of await database.list('pair')) {
-    const pair = parsePair(data)
+  for (const { id, data, updatedAt } of await database.list('pair')) {
+    const pair = parsePair(data, updatedAt)
     if (pair) pairs.set(id, pair)
   }
   return pairs
@@ -31,12 +36,15 @@ export async function readPairs(database: Database): Promise<Pairs> {
 /** `null` until they are loaded. */
 export const usePairs = createLive(() => readPairs(db))
 
-export async function savePairs(database: Database, entries: readonly (Pair & { pair: string })[]): Promise<void> {
+export async function savePairs(
+  database: Database,
+  entries: readonly { pair: string; word: string; note: string }[],
+): Promise<void> {
   await database.save(
     'pair',
     entries.map(({ pair, word, note }) => {
       if (!cleanWord(word)) throw new RangeError(`No word for ${pair}`)
-      return { id: pair, data: { word: cleanWord(word), note: note.trim() } satisfies Pair }
+      return { id: pair, data: { word: cleanWord(word), note: note.trim() } }
     }),
   )
 }
