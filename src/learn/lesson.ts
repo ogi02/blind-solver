@@ -18,7 +18,7 @@ export type Block =
   | { kind: 'text' | 'remark'; spans: Span[] }
   | { kind: 'list'; items: Span[][] }
   | { kind: 'case'; letter: string; setup: string; alg: string }
-  | { kind: 'row'; term: string; spans: Span[] }
+  | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
   | { kind: 'solve'; scramble: string; edges: string; corners: string; parity: string }
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
 export type Chapter = { id: string; title: string; blocks: Block[] }
@@ -60,8 +60,12 @@ export function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
-      else if (name === 'row') blocks.push({ kind: 'row', term: parts[0], spans: readSpans(parts[1], type) })
-      else if (name === 'solve') {
+      else if (name === 'row') {
+        const last = blocks.at(-1)
+        const row = { term: parts[0], spans: readSpans(parts[1], type) }
+        if (last?.kind === 'table') last.rows.push(row)
+        else blocks.push({ kind: 'table', rows: [row] })
+      } else if (name === 'solve') {
         const [scramble, edges, corners, parity = ''] = parts
         blocks.push({ kind: 'solve', scramble, edges, corners, parity })
       } else throw new Error(`Unknown line in a lesson: ${line}`)

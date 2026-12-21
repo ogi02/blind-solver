@@ -62,7 +62,7 @@ export async function readOverrides(database: Database): Promise<Overrides> {
     const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
     const letters = id.slice(cut + 1)
     const text = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).text : null
-    if (!set || !(letters in set.cases) || typeof text !== 'string') continue
+    if (!set || !Object.hasOwn(set.cases, letters) || typeof text !== 'string') continue
     // Checked again: a backup or another version of the app can hold anything.
     const checked = checkAlg(set, letters, text)
     if ('alg' in checked) overrides.set(id, checked.alg)

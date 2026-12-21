@@ -1,0 +1,156 @@
+// How the parts of a lesson look.
+import { Fragment, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { SegmentedControl } from '../components/controls.tsx'
+import { stickerName, toDisplay, type PieceType } from '../cube'
+import { useUserSettings } from '../settings/store.ts'
+import type { Block, Span } from './lesson.ts'
+
+/** Notation can break between moves, but not inside one. */
+export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
+  <span lang="en" translate="no" className={`font-mono [word-spacing:-0.15em] ${className}`}>
+    {children}
+  </span>
+)
+
+function Spans({ spans }: { spans: Span[] }) {
+  const [{ letters }] = useUserSettings()
+  return spans.map((span, index) => {
+    if (span.kind === 'letters') {
+      return (
+        <Alg key={index} className="font-bold text-accent-text">
+          {toDisplay(span.letters, letters)}
+        </Alg>
+      )
+    }
+    if (span.kind === 'bold') return <strong key={index}>{span.text}</strong>
+    if (span.kind === 'alg') return <Alg key={index} className="font-semibold">{span.text}</Alg>
+    return <Fragment key={index}>{span.text}</Fragment>
+  })
+}
+
+/** One target with its alg, also used by the table of all algs. */
+export function CaseText({ type, letter, children }: { type: PieceType; letter: string; children: ReactNode }) {
+  const [{ letters }] = useUserSettings()
+  return (
+    <>
+      <span className="flex w-11 shrink-0 flex-col">
+        <span className="font-mono text-lg leading-6 font-bold text-accent-text">{toDisplay(letter, letters)}</span>
+        <span className="font-mono text-xs text-muted">{stickerName(3, type, letter)}</span>
+      </span>
+      <span className="min-w-0 flex-1 text-[15px]">{children}</span>
+    </>
+  )
+}
+
+const inPairs = (memo: string) => memo.replaceAll(' ', '').match(/..?/g)?.join(' ') ?? ''
+
+function Solve({ block }: { block: Extract<Block, { kind: 'solve' }> }) {
+  const { t } = useTranslation()
+  const [{ letters }] = useUserSettings()
+  const memo = (text: string) => toDisplay(text.replaceAll(' ', ''), letters)
+  const rows = [
+    { name: t('learn.scramble'), value: block.scramble },
+    { name: t('learn.edges'), value: inPairs(memo(block.edges)), isMemo: true },
+    { name: t('learn.corners'), value: inPairs(memo(block.corners)), isMemo: true },
+  ]
+  return (
+    <dl className="flex flex-col gap-2.5 rounded-card border border-border bg-surface px-4 py-3.5">
+      {rows.map(({ name, value, isMemo }, index) => (
+        <Fragment key={name}>
+          <div>
+            <dt className="text-xs text-muted">{name}</dt>
+            <dd className={isMemo ? 'text-lg font-bold text-accent-text' : 'font-semibold'}>
+              <Alg className={isMemo ? '[word-spacing:0]' : ''}>{value}</Alg>
+            </dd>
+          </div>
+          {index === 1 && block.parity && (
+            <div>
+              <dt className="text-sm">{t('learn.parityAlg')}</dt>
+            </div>
+          )}
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+
+function Choice({ block, type }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType }) {
+  const { t } = useTranslation()
+  const [way, setWay] = useState<'basic' | 'advanced'>('basic')
+  return (
+    <>
+      <div className="self-start">
+        <SegmentedControl
+          label={t('learn.ways')}
+          options={[
+            { value: 'basic', label: t('learn.basic') },
+            { value: 'advanced', label: t('learn.advanced') },
+          ]}
+          value={way}
+          onChange={setWay}
+        />
+      </div>
+      <Blocks blocks={block[way]} type={type} />
+    </>
+  )
+}
+
+/** `type` is what the letters without a piece type stand for. */
+export function Blocks({ blocks, type }: { blocks: Block[]; type: PieceType }) {
+  return blocks.map((block, index) => {
+    switch (block.kind) {
+      case 'text': {
+        const isAlgAlone = block.spans.length === 1 && block.spans[0].kind === 'alg'
+        return (
+          <p key={index} className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
+            <Spans spans={block.spans} />
+          </p>
+        )
+      }
+      case 'remark':
+        return (
+          <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px]">
+            <Spans spans={block.spans} />
+          </p>
+        )
+      case 'list':
+        return (
+          <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">
+            {block.items.map((spans, item) => (
+              <li key={item}>
+                <Spans spans={spans} />
+              </li>
+            ))}
+          </ul>
+        )
+      case 'case':
+        return (
+          <div key={index} className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
+            <CaseText type={type} letter={block.letter}>
+              <Alg className="font-semibold">{block.setup ? `[${block.setup}: ${block.alg}]` : block.alg}</Alg>
+            </CaseText>
+          </div>
+        )
+      case 'table':
+        return (
+          <dl key={index} className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+            {block.rows.map(({ term, spans }) => (
+              <div key={term} className="flex gap-3.5 px-3.5 py-3">
+                <dt className="w-26 shrink-0">
+                  <Alg className="font-bold text-accent-text">{term}</Alg>
+                </dt>
+                <dd className="min-w-0 flex-1 text-[15px]">
+                  <Spans spans={spans} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )
+      case 'solve':
+        return <Solve key={index} block={block} />
+      case 'choice':
+        return <Choice key={index} block={block} type={type} />
+    }
+  })
+}

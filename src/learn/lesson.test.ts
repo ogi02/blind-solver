@@ -1,22 +1,23 @@
 // @vitest-environment node
-import { readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { applyMoves, invert, isSolved, letterAt, parseMoves, pieceStatus, solvedCube, stickerName, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
 import { getLesson, type Block, type Chapter, type Span } from './lesson'
 
-const names = [...new Set(readdirSync('src/learn/content').map((file) => file.replace(/\.(en|bg)\.md$/, '')))].map((name) =>
-  name.replace('-', '/'),
-)
+const files = Object.keys(import.meta.glob('./content/*.md'))
+const names = [...new Set(files.map((file) => file.replace(/^.*\/|\.(en|bg)\.md$/g, '').replace('-', '/')))]
 const chaptersOf = (name: string, language: string): Chapter[] => {
   const { chapters, tips } = getLesson(name, language)!
   return [...chapters, ...tips]
 }
 const flatten = (blocks: Block[]): Block[] =>
   blocks.flatMap((block) => (block.kind === 'choice' ? [block, ...flatten(block.basic), ...flatten(block.advanced)] : [block]))
-const spansOf = (block: Block): Span[] =>
-  block.kind === 'list' ? block.items.flat() : 'spans' in block ? block.spans : []
+const spansOf = (block: Block): Span[] => {
+  if (block.kind === 'list') return block.items.flat()
+  if (block.kind === 'table') return block.rows.flatMap(({ spans }) => spans)
+  return 'spans' in block ? block.spans : []
+}
 
 /** Everything that must not depend on the language. */
 const skeleton = (chapters: Chapter[]) =>
@@ -25,6 +26,7 @@ const skeleton = (chapters: Chapter[]) =>
     blocks: flatten(blocks).map((block) => ({
       ...block,
       spans: undefined,
+      rows: block.kind === 'table' ? block.rows.map(({ term }) => term) : undefined,
       items: block.kind === 'list' ? block.items.length : undefined,
       basic: undefined,
       advanced: undefined,

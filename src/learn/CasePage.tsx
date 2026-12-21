@@ -1,0 +1,162 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router'
+import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { AlgError, formatAlg, stickerName, toDisplay } from '../cube'
+import { db } from '../data/db.ts'
+import {
+  checkAlg,
+  defaultAlg,
+  findCaseSet,
+  overrideId,
+  revertOverride,
+  saveOverride,
+  useOverrides,
+  wholeAlg,
+  type CaseAlg,
+  type CaseSet,
+} from '../methods/cases.ts'
+import { NotFoundPage } from '../pages/placeholders.tsx'
+import { longMethodName } from '../settings/labels.ts'
+import { useUserSettings } from '../settings/store.ts'
+import { Page } from '../shell/Page.tsx'
+import { Alg } from './Blocks.tsx'
+
+const MAX_ALG = 300
+const backTo = (letters: string) => ({ opened: letters, keepFocus: true })
+
+/** One target: its alg, and a field for the user's own. */
+export function CasePage() {
+  const { t } = useTranslation()
+  const { type = '', method = '', letters = '' } = useParams()
+  const [{ letters: scheme }] = useUserSettings()
+  const overrides = useOverrides()
+  const set = findCaseSet(type, method)
+  if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
+  const name = toDisplay(letters, scheme)
+  const own = overrides?.get(overrideId(set, letters)) ?? null
+  return (
+    <Page title={t('learn.case', { letters: name })} back={`/learn/${set.id}?view=algs`} backState={backTo(letters)}>
+      <div className="flex items-center gap-4">
+        <span aria-hidden="true" className="font-mono text-[56px] leading-none font-bold">
+          {name}
+        </span>
+        <span className="text-[13px] text-muted">
+          {longMethodName(set.type, set.method)}, {t(`pieces.${set.type}`)}
+          <br />
+          {[...letters].map((letter) => stickerName(set.size, set.type, letter)).join(' → ')}
+        </span>
+      </div>
+      <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
+        <h2 className="text-[13px] text-muted">{t('learn.default')}</h2>
+        <AlgText set={set} alg={defaultAlg(set, letters)} />
+      </section>
+      {/* The field starts with the saved alg, so it waits for it. */}
+      {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} />}
+    </Page>
+  )
+}
+
+/** As it is written, and then every move of it. */
+function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
+  const { t } = useTranslation()
+  const [{ sliceStyle }] = useUserSettings()
+  const moves = formatAlg(wholeAlg(set, alg), set.size, sliceStyle)
+  return (
+    <>
+      <p className="text-lg font-semibold">{alg.text ? <Alg>{alg.text}</Alg> : t('learn.noSetup')}</p>
+      {alg.isSetup && set.swap && <p className="text-[13px] text-muted">{t('learn.setupHint', { name: set.swap.name })}</p>}
+      {moves !== alg.text && (
+        <p className="text-sm text-muted">
+          <Alg>{moves}</Alg>
+        </p>
+      )}
+    </>
+  )
+}
+
+type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg | null }
+
+function OwnAlg({ set, letters, name, own }: OwnAlgProps) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [text, setText] = useState(own?.text ?? '')
+  const [hasFailed, setFailed] = useState(false)
+  const checked = checkAlg(set, letters, text)
+  const isDefault = 'alg' in checked && checked.alg.text === defaultAlg(set, letters).text
+  const canSave = text.trim() !== '' && 'alg' in checked && !isDefault
+
+  const message = () => {
+    if (!text.trim()) return null
+    if ('alg' in checked) {
+      if (isDefault) return t('learn.same')
+      return checked.alg.isSetup
+        ? t('learn.rightSetup', { letters: name, name: set.swap?.name })
+        : t('learn.right', { letters: name })
+    }
+    if (!(checked.error instanceof AlgError)) return t('learn.wrong', { letters: name })
+    // The whole word around the place, so that "Rx2" and not only "x" is shown.
+    const { code, position } = checked.error
+    const typed = text.trim().replace(/\s+/g, ' ')
+    const found = /^[^\s[\](),:;]+/.exec(typed.slice(position))?.[0] ?? typed.charAt(position)
+    return t(`learn.errors.${code}`, { found })
+  }
+  const back = () => navigate(`/learn/${set.id}?view=algs`, { state: backTo(letters) })
+  const change = (work: Promise<unknown>) => void work.then(back, () => setFailed(true))
+
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (canSave) change(saveOverride(db, set, letters, checked.alg))
+      }}
+    >
+      <label htmlFor="alg" className="text-[13px] font-semibold text-muted">
+        {t('learn.yours')}
+      </label>
+      <textarea
+        id="alg"
+        rows={2}
+        maxLength={MAX_ALG}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        lang="en"
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        aria-describedby="alg-hint alg-message"
+        className="rounded-button border-[1.5px] border-border bg-surface px-3.5 py-3 font-mono text-base"
+      />
+      <p id="alg-hint" className="text-xs text-muted">
+        {set.swap ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
+      </p>
+      <p id="alg-message" role="status" className={`min-h-6 text-sm ${'alg' in checked ? 'text-accent-text' : 'text-danger'}`}>
+        {message()}
+      </p>
+      {hasFailed && (
+        <p role="alert" className="text-sm text-danger">
+          {t('pairs.failed')}
+        </p>
+      )}
+      {own && (
+        <button
+          type="button"
+          onClick={() => change(revertOverride(db, set, letters))}
+          className="min-h-11 self-start text-sm font-semibold text-accent-text"
+        >
+          {t('learn.revert')}
+        </button>
+      )}
+      <div className="mt-2 flex gap-2.5 *:flex-1 *:last:flex-2">
+        <Link to={`/learn/${set.id}?view=algs`} state={backTo(letters)} className={secondaryButton}>
+          {t('common.cancel')}
+        </Link>
+        <button type="submit" disabled={!canSave} className={`${primaryButton} disabled:bg-surface-2 disabled:text-muted`}>
+          {t('pairs.save')}
+        </button>
+      </div>
+    </form>
+  )
+}

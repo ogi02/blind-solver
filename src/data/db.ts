@@ -3,7 +3,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 
 /** `setting`: one per key. Others are added by the features that own them. */
-export type RecordKind = 'setting' | 'pair' | 'alg' | 'reviewLog'
+export type RecordKind = 'setting' | 'pair' | 'alg' | 'reviewLog' | 'lesson'
 
 export type StoredRecord = {
   kind: string
