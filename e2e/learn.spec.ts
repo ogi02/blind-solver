@@ -1,0 +1,124 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) {
+      localStorage.setItem('blind-learner:device', '{"language":"en","theme":"dark","setupDone":true}')
+      localStorage.setItem('blind-learner:settings', '{"letters":"ABCDEFGHIJKLMNOPQRSTUVWZ"}')
+    }
+  })
+})
+const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
+const method = (page: Page) => page.getByRole('link', { name: /^Old Pochmann/ }).first()
+const setup = (page: Page, position: string) => page.getByRole('main').getByRole('link', { name: position })
+const field = (page: Page) => page.getByRole('textbox', { name: 'Your alg' })
+const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+test('read a lesson, stop halfway, and finish it', async ({ page }) => {
+  await page.goto('/learn')
+  await expect(page.getByText('M2')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'All methods' }).check()
+  await expect(page.getByText('M2')).toBeVisible()
+  await expect(method(page)).toContainText('Not started')
+  await method(page).click()
+  await expect(page.getByText('Chapter 1 of 7')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Previous' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Letters', level: 2 })).toBeFocused()
+  await page.getByRole('link', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Setup moves', level: 2 })).toBeInViewport()
+
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(method(page)).toContainText('In progress · 29%')
+  await page.reload()
+  await method(page).click()
+  await expect(page.getByText('Chapter 3 of 7')).toBeVisible()
+
+  await page.getByRole('combobox', { name: 'Chapters' }).selectOption({ label: '6. Parity' })
+  await expect(page.getByText('Then the parity alg')).toBeVisible()
+  await page.getByRole('radio', { name: 'Advanced' }).check()
+  await expect(page.getByText('Then the parity alg')).toHaveCount(0)
+  await page.goBack()
+  for (const chapter of [4, 5, 6, 7]) {
+    await page.getByRole('link', { name: 'Next' }).click()
+    await expect(page.getByText(`Chapter ${chapter} of 7`)).toBeVisible()
+  }
+  await page.getByRole('link', { name: 'Finish' }).click()
+  await expect(method(page)).toContainText('Completed')
+})
+
+test('lessons and algs use the letters of the user', async ({ page }) => {
+  await page.goto('/learn/edge/op?chapter=tracing')
+  await expect(page.getByText('DP SH KI LN ZQ')).toBeVisible()
+  await page.goto('/learn/edge/op?view=algs')
+  await expect(setup(page, 'DL')).toHaveText(/^Z/)
+  await setup(page, 'DL').click()
+  await expect(page.getByRole('heading', { name: 'Alg for Z', level: 1 })).toBeFocused()
+})
+
+test('save an own alg, and go back to the one from the app', async ({ page }) => {
+  await page.goto('/learn/edge/op?view=algs')
+  await setup(page, 'UF').click()
+  const save = page.getByRole('button', { name: 'Save' })
+  await expect(save).toBeDisabled()
+  await field(page).fill("L' x9")
+  await expect(page.getByText('The number after a move can only be 2 or 3.')).toBeVisible()
+  await field(page).fill("L'")
+  await expect(page.getByText('This does not solve C, or it moves something else.')).toBeVisible()
+  await expect(save).toBeDisabled()
+  await isAccessible(page)
+  await field(page).fill('Lw2 D L2')
+  await expect(page.getByText('This is the alg from the app.')).toBeVisible()
+  await expect(save).toBeDisabled()
+  await field(page).fill(J_PERM)
+  await expect(page.getByText('Solves C exactly.')).toBeVisible()
+  await save.click()
+  // The list is still at the same place.
+  await expect(setup(page, 'UF')).toBeFocused()
+  await expect(setup(page, 'UF')).toContainText(`${J_PERM}yours`)
+
+  await page.reload()
+  await setup(page, 'UF').click()
+  await expect(field(page)).toHaveValue(J_PERM)
+  await page.getByRole('button', { name: 'Use the alg from the app' }).click()
+  await expect(setup(page, 'UF')).toContainText('Lw2 D L2')
+  await expect(page.getByText('yours', { exact: true })).toHaveCount(0)
+})
+
+test('a setup is enough, and brackets work', async ({ page }) => {
+  await page.goto('/learn/corner/op/P')
+  await expect(page.getByText('No setup')).toBeVisible()
+  await page.goto('/learn/edge/op/L')
+  await field(page).fill("[U2: L']")
+  await expect(page.getByText(/^This does not solve L/)).toBeVisible()
+  await field(page).fill("L D D'")
+  await expect(page.getByText(/^This does not solve L/)).toBeVisible()
+  await field(page).fill("D D' L'")
+  await expect(page.getByText('Solves L exactly, as a setup for the T-perm.')).toBeVisible()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(setup(page, 'FL')).toContainText("D D' L'")
+})
+
+test('works offline after the first visit', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.goto('/learn/notation')
+  await expect(page.getByText('The middle slice between L and R. Turns like L')).toBeVisible()
+  await page.goto('/learn/corner/op')
+  await page.getByRole('link', { name: 'Next' }).click()
+  await expect(page.getByText('Chapter 2 of 6')).toBeVisible()
+  await page.goto('/learn/corner/op/C')
+  await expect(page.getByRole('heading', { name: 'Alg for C' })).toBeVisible()
+})
+
+test('unknown lessons and letters are not found', async ({ page }) => {
+  // B is the buffer, M2 has no lesson yet, and the last ones are names that every object has.
+  for (const address of ['/learn/edge/op/B', '/learn/edge/m2', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
+    await page.goto(address)
+    await expect(page.getByRole('heading', { name: 'Page not found' }), address).toBeVisible()
+  }
+  await page.goto('/learn/edge/op?chapter=nothing&view=nothing')
+  await expect(page.getByText('Chapter 1 of 7')).toBeVisible()
+})

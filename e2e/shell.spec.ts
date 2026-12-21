@@ -10,6 +10,13 @@ const startWith = (page: Page, settings: { language?: string; theme?: string; se
 const ROUTES = [
   '/',
   '/learn',
+  '/learn/notation',
+  '/learn/edge/op',
+  '/learn/edge/op?chapter=tracing',
+  '/learn/corner/op?chapter=parity',
+  '/learn/edge/op?view=algs',
+  '/learn/edge/op?view=tips',
+  '/learn/corner/op/C',
   '/pairs',
   '/pairs/BK',
   '/pairs/import',
@@ -157,6 +164,8 @@ test('the About page has the credits, and links all licenses', async ({ page }) 
 for (const language of ['en', 'bg']) {
   for (const theme of ['dark', 'light']) {
     test(`every page fits and is accessible: ${language}, ${theme}`, async ({ page, isMobile }) => {
+      // Many pages, each with a full check.
+      test.slow()
       await startWith(page, { language, theme })
       if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
       for (const route of ROUTES) {

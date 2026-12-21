@@ -150,3 +150,11 @@ Made without the owner, as agreed above. Listed in the final report.
 | #7 | Clearing a pair and giving it the same word again continues its flashcard | The reviews are still true |
 | #7 | "As you filled them in" goes by when a pair was last saved | Good enough for cards that are not learned yet, and needs nothing extra |
 | #7 | Schedules have no random spread ("fuzz") | Two devices must come to the same dates |
+| #9 | An own alg for OP can be a setup for the swap alg, or a whole alg. The app finds out which | A J-perm for UF is not a setup, and typing the T-perm into every alg would be tedious |
+| #9 | Own algs are checked again every time they are read, and ones that do not work are ignored | A backup or another version of the app can hold anything |
+| #9 | Tests check every alg in the lessons, and that every worked solve ends with a solved cube | A wrong letter in an example would confuse a beginner most |
+| #9 | The setup table rests on the cube model, plus partial matches with community lists | A full comparison was not possible: the forum that has the list blocks automated reading |
+| #9 | A chapter counts as read when the user goes on with "Next", and a lesson opens where they stopped | Jumping around in the list of chapters should not complete a lesson |
+| #9 | The progress in lessons is synced and part of the backup | People read on the computer and on the phone |
+| #9 | The Notation page has only 3x3 moves and brackets; big cubes join with their methods | Nothing in the app uses them before that |
+| #9 | The lessons are part of the main app file, not loaded separately | They are small, and a separate file could be missing after an update in another tab |

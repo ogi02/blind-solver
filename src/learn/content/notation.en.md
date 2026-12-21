@@ -1,6 +1,6 @@
 ## faces: Face turns
 @row R U F L D B | Turn that face 90° clockwise, as if you were looking straight at it
-@row R' | The same face, counterclockwise. Say "R prime"
+@row R' | The same face, counterclockwise. Say “R prime”
 @row R2 | Half a turn. The direction makes no difference
 ## slices: Slices
 @row M | The middle slice between L and R. Turns like L
