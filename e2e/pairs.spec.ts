@@ -95,6 +95,15 @@ test('import with a preview, then export', async ({ page }) => {
   expect(await readFile(await file.path(), 'utf8')).toBe('\uFEFFpair,word,note\r\nAB,abbey,\r\nAC,acid,\r\nAZ,axe,\r\nBK,book,heavy\r\n')
 })
 
+test('says that it saved where it can be seen', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones go back to the list')
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await page.goto('/pairs/BK')
+  await page.getByLabel('Word', { exact: true }).fill('book')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Saved.')).toBeInViewport({ ratio: 1 })
+})
+
 test('keeps unsaved text when the screen gets wider or narrower', async ({ page }) => {
   await page.goto('/pairs/BK')
   const word = page.getByLabel('Word', { exact: true })

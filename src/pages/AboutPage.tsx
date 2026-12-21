@@ -6,15 +6,6 @@ import { Page } from '../shell/Page.tsx'
 const REPOSITORY = 'https://github.com/ogi02/blind-solver'
 
 const CREDITS = [
-  { name: 'CMU Pronouncing Dictionary', use: 'sounds', license: 'BSD-2', url: 'https://github.com/cmusphinx/cmudict' },
-  { name: 'Lancaster Sensorimotor Norms', use: 'imagery', license: 'CC BY 4.0', url: 'https://osf.io/7emr6/' },
-  { name: 'WordNet 3.0', use: 'wordKinds', license: 'WordNet', url: 'https://wordnet.princeton.edu' },
-  {
-    name: 'google-books-ngram-frequency',
-    use: 'frequency',
-    license: 'CC BY 3.0',
-    url: 'https://github.com/orgtre/google-books-ngram-frequency',
-  },
   {
     name: 'ts-fsrs',
     use: 'reviews',
@@ -45,7 +36,7 @@ export function AboutPage() {
       <a href={REPOSITORY} className={`${link} flex min-h-11 items-center self-start`}>
         {t('about.source')}
       </a>
-      <Section title={t('about.credits')} note={t('about.wordsNote')}>
+      <Section title={t('about.credits')}>
         {CREDITS.map(({ name, use, license, url }) => (
           <a key={name} href={url} className="flex min-h-13 items-center gap-3 px-3.5 py-2.5 -outline-offset-2">
             <span className="flex-1">
