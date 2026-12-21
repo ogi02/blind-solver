@@ -88,7 +88,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          # Only runs wrangler, which needs a newer Node than the app does.
+          node-version: 24
       - uses: actions/download-artifact@v4
         with:
           name: dist
