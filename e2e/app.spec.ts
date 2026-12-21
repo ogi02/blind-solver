@@ -52,3 +52,12 @@ test('works offline after the first visit, deep links and fonts included', async
   })
   expect(loaded).toEqual([2, 2])
 })
+
+test('has the right theme before the app script runs', async ({ page }) => {
+  await page.route('**/assets/*.js', (route) => route.abort())
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(14, 17, 22)')
+  await expect(page.locator('#root')).toBeEmpty()
+})
