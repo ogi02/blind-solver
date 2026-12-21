@@ -159,3 +159,9 @@ Made without the owner, as agreed above. Listed in the final report.
 | #9 | The Notation page has only 3x3 moves and brackets; big cubes join with their methods | Nothing in the app uses them before that |
 | #9 | The lessons are part of the main app file, not loaded separately | They are small, and a separate file could be missing after an update in another tab |
 | #9 | The parity alg for OP comes between edges and corners, not at the end as the issue says | After an odd number of edges UBR and UFR are swapped, so the corner memo would put them in the wrong places |
+| #14 | Scrambles are kept in a database of their own on the device, which logging out, syncing and backups do not touch | They are not part of the account, and the existing database needs no new version |
+| #14 | Every event shows its latest scramble again until "New scramble"; the 20 sets before these, of all events together, are on a page of their own | A phone can close the app in the middle of an attempt |
+| #14 | The next scramble is made ahead, and 4x4 has its own worker | "New scramble" is instant, and nothing waits for the tables of the first 4x4 scramble |
+| #14 | Changing the number of MBLD cubes adds or removes cubes at the end; cancelling goes back to the set before | The cubes that are already scrambled stay right |
+| #14 | 5x5 scrambles are 60 random moves that the app picks itself, not with cubing.js | There is no random-state solver for 5x5, and WCA uses random moves too. cubing.js would add 210 KB to the download for it |
+| #14 | The parts of cubing.js that the app does not use are left out of the offline copy | They would add 1 MB. What is left is 46 KB compressed |

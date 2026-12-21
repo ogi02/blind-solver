@@ -1,4 +1,5 @@
 // What can be set, the defaults, and reading stored values safely.
+import { MAX_CUBES, SINGLE_EVENTS, type SingleEvent } from '../scramble/events.ts'
 import { isLetterScheme, METHODS, SPEFFZ, type MethodId, type PieceType, type SliceStyle } from '../cube'
 
 export const ALL_PIECE_TYPES = ['edge', 'corner', 'xcenter', 'tcenter', 'wing'] as const satisfies PieceType[]
@@ -8,12 +9,22 @@ export type Language = (typeof LANGUAGES)[number]
 export const THEMES = ['dark', 'light', 'auto'] as const
 export type ThemeSetting = (typeof THEMES)[number]
 
+export type ScrambleSettings = {
+  /** The one used last, apart from MBLD. */
+  event: SingleEvent
+  /** MBLD was open last. */
+  mbld: boolean
+  cubes: number
+  keepAwake: boolean
+}
+
 /** Stays on this device. */
 export type DeviceSettings = {
   /** `null` until the first start has picked one. */
   language: Language | null
   theme: ThemeSetting
   setupDone: boolean
+  scramble: ScrambleSettings
 }
 
 export const COLOURS = ['white', 'yellow', 'green', 'blue', 'red', 'orange'] as const
@@ -65,7 +76,12 @@ export type UserSettings = {
 const perPieceType = <T>(value: (type: PieceType) => T) =>
   Object.fromEntries(ALL_PIECE_TYPES.map((type) => [type, value(type)])) as Record<PieceType, T>
 
-export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = { language: null, theme: 'auto', setupDone: false }
+export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
+  language: null,
+  theme: 'auto',
+  setupDone: false,
+  scramble: { event: '3bld', mbld: false, cubes: 8, keepAwake: true },
+}
 
 export const DEFAULT_USER_SETTINGS: UserSettings = {
   letters: SPEFFZ,
@@ -85,14 +101,23 @@ const asRecord = (value: unknown) =>
 const oneOf = <T>(options: readonly T[], value: unknown, fallback: T) =>
   options.includes(value as T) ? (value as T) : fallback
 const asBoolean = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
+export const isCubeCount = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_CUBES
 
 export function parseDeviceSettings(stored: unknown): DeviceSettings {
   const input = asRecord(stored)
   const defaults = DEFAULT_DEVICE_SETTINGS
+  const scramble = asRecord(input.scramble)
   return {
     language: oneOf([...LANGUAGES, null], input.language, defaults.language),
     theme: oneOf(THEMES, input.theme, defaults.theme),
     setupDone: asBoolean(input.setupDone, defaults.setupDone),
+    scramble: {
+      event: oneOf(SINGLE_EVENTS, scramble.event, defaults.scramble.event),
+      mbld: asBoolean(scramble.mbld, defaults.scramble.mbld),
+      cubes: isCubeCount(scramble.cubes) ? scramble.cubes : defaults.scramble.cubes,
+      keepAwake: asBoolean(scramble.keepAwake, defaults.scramble.keepAwake),
+    },
   }
 }
 

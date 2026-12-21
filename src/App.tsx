@@ -21,6 +21,9 @@ import { ImportPage } from './pairs/ImportPage.tsx'
 import { PairsPage } from './pairs/PairsPage.tsx'
 import { DrillPage, DrillSessionPage } from './review/DrillPage.tsx'
 import { ReviewPage } from './review/ReviewPage.tsx'
+import { HistoryPage } from './scramble/HistoryPage.tsx'
+import { MbldPage } from './scramble/MbldPage.tsx'
+import { ScramblePage } from './scramble/ScramblePage.tsx'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
 
@@ -45,7 +48,9 @@ const router = createBrowserRouter([
           { path: '/learn/:type/:method', element: <LessonPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <SectionPage name="train" /> },
-          { path: '/scramble', element: <SectionPage name="scramble" /> },
+          { path: '/scramble', element: <ScramblePage /> },
+          { path: '/scramble/mbld', element: <MbldPage /> },
+          { path: '/scramble/history', element: <HistoryPage /> },
           { path: '/settings', element: <SettingsPage /> },
           { path: '/settings/letters', element: <LettersPage /> },
           { path: '/settings/methods', element: <ActiveMethodsPage /> },

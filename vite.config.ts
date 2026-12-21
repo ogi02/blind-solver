@@ -31,13 +31,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses.txt'],
-        globIgnores: ['assets/404.html'],
+        globIgnores: [
+          'assets/404.html',
+          // Parts of cubing.js for other puzzles, 5x5 and drawing, which the scrambler never loads.
+          'assets/{twips,twips_wasm_bg,search-dynamic-sgs,search-dynamic-solve-{fto,kilominx,master_tetraminx},puzzles-dynamic,big-puzzle-orientation,puzzle-geometry}-*.js',
+        ],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/licenses\.txt$/],
         cleanupOutdatedCaches: true,
       },
     }),
   ],
+  // Lets the scramble worker load its parts when it needs them.
+  worker: { format: 'es' },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
