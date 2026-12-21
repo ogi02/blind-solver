@@ -54,6 +54,7 @@ function fakeService() {
 async function logIn(page: Page, email = 'cuber@example.com') {
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Send me an email' }).click()
+  await page.getByRole('button', { name: 'I have a code' }).click()
   await page.getByLabel(/6-digit code/).fill('123 456')
   await page.getByRole('button', { name: 'Log in' }).click()
 }
@@ -73,8 +74,11 @@ test('two devices share settings through an account', async ({ browser, contextO
   // A mistyped code can be corrected; the address survives a reload.
   await phone.getByLabel('Email').fill('cuber@example.com')
   await phone.getByRole('button', { name: 'Send me an email' }).click()
-  await expect(phone.getByLabel(/email to cuber@example.com/)).toBeFocused()
+  await expect(phone.getByRole('heading', { name: 'We sent an email to cuber@example.com' })).toBeFocused()
   await phone.reload()
+  await expect(phone.getByRole('heading', { name: 'We sent an email to cuber@example.com' })).toBeVisible()
+  await phone.getByRole('button', { name: 'I have a code' }).click()
+  await expect(phone.getByLabel(/email to cuber@example.com/)).toBeFocused()
   await phone.getByLabel(/6-digit code/).fill('999999')
   await phone.getByRole('button', { name: 'Log in' }).click()
   await expect(phone.getByRole('alert')).toHaveText('This code is wrong or no longer valid.')
@@ -148,6 +152,7 @@ test('a new device waits for the settings in the account before the setup', asyn
   // Only the data is unavailable; the login itself works.
   let isDataDown = true
   await context.route(/\/rest\/v1\//, (route) => (isDataDown ? route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }) : route.fallback()))
+  await page.getByRole('button', { name: 'I have a code' }).click()
   await page.getByLabel(/6-digit code/).fill('123456')
   await page.getByRole('button', { name: 'Log in' }).click()
   await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
@@ -195,13 +200,62 @@ test('cancelling a restore while it waits for the account changes nothing', asyn
   expect(service.records.get('setting/showPositions')).toMatchObject({ deleted: false })
 })
 
-test('a link opened in another browser offers a code instead', async ({ page, context }) => {
+test('after sending, the page explains the link and asks for a code only on request', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await page.clock.install()
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  const sent = page.getByRole('heading', { name: 'We sent an email to cuber@example.com' })
+  await expect(sent).toBeFocused()
+  await expect(page.getByText('in this same browser')).toBeVisible()
+  await expect(page.getByText('Copy the link and paste it')).toBeVisible()
+  await expect(page.getByLabel(/6-digit code/)).toBeHidden()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+  await page.clock.fastForward(61_000)
+  await page.getByRole('button', { name: 'Send a new email' }).click()
+  await expect(page.getByRole('button', { name: /New email in \d+ s/ })).toBeDisabled()
+  await expect(sent).toBeFocused()
+  expect(service.emails).toEqual(['cuber@example.com', 'cuber@example.com'])
+
+  await page.getByRole('button', { name: 'Change email' }).click()
+  await expect(page.getByLabel('Email')).toBeFocused()
+  await expect(page.getByLabel('Email')).toHaveValue('cuber@example.com')
+
+  // A link that failed keeps the address, so a new email is one tap away.
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(sent).toBeVisible()
+  await page.goto('/login?error=access_denied&error_code=otp_expired')
+  await expect(page.getByRole('alert')).toContainText('already used, or too old')
+  await expect(sent).toBeVisible()
+
+  // The message is about the old link, so it does not come back after a new email.
+  await page.clock.fastForward(61_000)
+  await page.getByRole('button', { name: 'Send a new email' }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(sent).toBeFocused()
+  await page.reload()
+  await expect(sent).toBeVisible()
+  await expect(page.getByRole('alert')).toBeHidden()
+
+  // Asking for the code field does not submit it.
+  await page.evaluate(() => {
+    document.addEventListener('invalid', () => (document.body.dataset.invalid = 'yes'), true)
+  })
+  await page.getByRole('button', { name: 'I have a code' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeFocused()
+  await expect(page.locator('body')).not.toHaveAttribute('data-invalid')
+})
+
+test('a link that did not work says why and offers a new email', async ({ page, context }) => {
   await fakeService().connect(context)
   await page.goto('/login?code=from-another-browser')
-  await expect(page.getByRole('alert')).toContainText('This link did not work here')
+  await expect(page.getByRole('alert')).toContainText('opened in a different browser')
   await page.goto('/login#error=access_denied&error_code=otp_expired')
   await page.reload()
-  await expect(page.getByRole('alert')).toContainText('This link did not work here')
+  await expect(page.getByRole('alert')).toContainText('opened in a different browser')
   await expect(page.getByLabel('Email')).toBeVisible()
 })
 

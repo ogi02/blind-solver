@@ -63,9 +63,12 @@ export function LoginPage() {
   const { setupDone } = deviceStore.get()
   const [pending, setPending] = useState(readPending)
   const [email, setEmail] = useState(pending?.email ?? '')
+  /** Emails have only a link until an own email service is set up, so the code is asked for on request. */
+  const [hasCode, setHasCode] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<AccountErrorCode | 'link' | null>(null)
   const [link] = useState(readLink)
+  const [isCheckingLink, setCheckingLink] = useState(link !== null)
   const [isBusy, setBusy] = useState(link !== null)
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
 
@@ -101,6 +104,8 @@ export function LoginPage() {
       writePending(sent)
       setPending(sent)
       setCode('')
+      // What an earlier link left in the address says nothing about the new email.
+      if (location.search || location.hash) void navigate('/login', { replace: true })
     })
 
   const submit = (event: FormEvent) => {
@@ -128,7 +133,10 @@ export function LoginPage() {
     }
     void finish()
       .catch((failure: unknown) => setError(errorCode(failure)))
-      .finally(() => setBusy(false))
+      .finally(() => {
+        setCheckingLink(false)
+        setBusy(false)
+      })
   })
 
   // Also when the link was opened in another tab. A new device waits here for the account's settings.
@@ -147,12 +155,20 @@ export function LoginPage() {
     void navigate(setupDone ? '/' : '/setup')
   }
 
+  // The button that was pressed is gone or disabled now, so the focus goes to what comes next.
+  const sentHeading = useRef<HTMLHeadingElement>(null)
   const codeInput = useRef<HTMLInputElement>(null)
+  const emailInput = useRef<HTMLInputElement>(null)
+  const wasPending = useRef(pending !== null)
   useEffect(() => {
-    if (pending) codeInput.current?.focus()
-  }, [pending])
+    if (pending) (hasCode ? codeInput : sentHeading).current?.focus()
+    else if (wasPending.current) emailInput.current?.focus()
+    wasPending.current = pending !== null
+  }, [pending, hasCode])
 
   const isWaiting = isBusy || (needsFirstSync && status === 'syncing') || isDone
+  /** Nothing to fill in: the login itself worked, or is being checked. */
+  const isLoggingIn = isCheckingLink || needsFirstSync || isDone
   const message = needsFirstSync ? (isWaiting ? null : 'first-sync') : error
   const errorId = message ? 'login-error' : undefined
   return (
@@ -172,24 +188,33 @@ export function LoginPage() {
       </div>
 
       <form onSubmit={submit} className="mt-10 flex flex-col gap-2.5">
-        {needsFirstSync ? null : pending ? (
+        {isLoggingIn ? null : pending ? (
           <>
-            <label htmlFor="code" className="text-sm font-medium wrap-anywhere">
-              {t('login.codeLabel', { email: pending.email })}
-            </label>
-            <input
-              ref={codeInput}
-              id="code"
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-              aria-invalid={error === 'wrong-code'}
-              aria-describedby={errorId}
-              className={`${input} h-16 border-accent-strong text-center font-mono text-[28px] tracking-[0.4em]`}
-            />
+            <h2 ref={sentHeading} tabIndex={-1} className="text-lg leading-6 font-semibold wrap-anywhere outline-none">
+              {t('login.sent', { email: pending.email })}
+            </h2>
+            <p>{t('login.openLink')}</p>
+            <p className="text-sm text-muted">{t('login.linkElsewhere')}</p>
+            {hasCode && (
+              <>
+                <label htmlFor="code" className="mt-4 text-sm font-medium wrap-anywhere">
+                  {t('login.codeLabel', { email: pending.email })}
+                </label>
+                <input
+                  ref={codeInput}
+                  id="code"
+                  required
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  aria-invalid={error === 'wrong-code'}
+                  aria-describedby={errorId}
+                  className={`${input} h-16 border-accent-strong text-center font-mono text-[28px] tracking-[0.4em]`}
+                />
+              </>
+            )}
           </>
         ) : (
           <>
@@ -197,6 +222,7 @@ export function LoginPage() {
               {t('login.email')}
             </label>
             <input
+              ref={emailInput}
               id="email"
               type="email"
               required
@@ -212,29 +238,41 @@ export function LoginPage() {
         <p role="alert" id="login-error" className="text-sm text-danger empty:hidden">
           {message && t(`login.errors.${message}`)}
         </p>
-        <button type="submit" aria-disabled={isWaiting} className={`${primaryButton} mt-2 aria-disabled:opacity-60`}>
-          {t(isWaiting ? 'login.wait' : needsFirstSync ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
-        </button>
-        {needsFirstSync ? null : pending ? (
-          <>
-            <div className="flex justify-between gap-4">
-              <button
-                type="button"
-                className={textButton}
-                onClick={() => {
-                  writePending(null)
-                  setPending(null)
-                  setError(null)
-                }}
-              >
-                {t('login.changeEmail')}
-              </button>
-              <button type="button" className={textButton} disabled={resendIn > 0} onClick={() => void send()}>
-                {resendIn > 0 ? t('login.resendIn', { seconds: resendIn }) : t('login.resend')}
-              </button>
-            </div>
-            <p className="text-[13px] leading-[19px] text-muted">{t('login.linkHint')}</p>
-          </>
+        {pending && !hasCode && !isLoggingIn ? (
+          // The keys keep React from turning this button into the submit button during its own click.
+          <button key="code" type="button" className={`${secondaryButton} mt-2`} onClick={() => setHasCode(true)}>
+            {t('login.haveCode')}
+          </button>
+        ) : (
+          <button
+            key="submit"
+            type="submit"
+            aria-disabled={isWaiting}
+            className={`${primaryButton} mt-2 aria-disabled:opacity-60`}
+          >
+            {t(isWaiting ? 'login.wait' : needsFirstSync ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
+          </button>
+        )}
+        {isLoggingIn ? null : pending ? (
+          <div className="flex justify-between gap-4">
+            <button
+              type="button"
+              className={textButton}
+              onClick={() => {
+                writePending(null)
+                setPending(null)
+                setHasCode(false)
+                setError(null)
+              }}
+            >
+              {t('login.changeEmail')}
+            </button>
+            <button type="button" className={textButton} disabled={resendIn > 0} onClick={() => void send()}>
+              {resendIn > 0
+                ? t('login.resendIn', { seconds: resendIn })
+                : t(isWaiting && !hasCode ? 'login.wait' : 'login.resend')}
+            </button>
+          </div>
         ) : (
           <p className="text-[13px] leading-[19px] text-muted">{t('login.sendHint')}</p>
         )}
