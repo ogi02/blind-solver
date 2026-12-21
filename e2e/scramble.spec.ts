@@ -137,7 +137,7 @@ test('keeps the last 20 sets before the current one, and clears them', async ({ 
   await button(page, 'Clear history').click()
   expect(await problems(page)).toEqual([])
   await page.getByRole('dialog').getByRole('button', { name: 'Clear history' }).click()
-  await expect(page.getByText('The scrambles before the current one appear here.')).toBeVisible()
+  await expect(page.getByText('The scrambles before the current ones appear here.')).toBeVisible()
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(scramble(page)).toHaveText(current)
 
@@ -194,6 +194,30 @@ test('works offline for every event, without having been opened before', async (
   }
 })
 
+test.describe('in two tabs', () => {
+  // A service worker would answer instead of the route below.
+  test.use({ serviceWorkers: 'block' })
+
+  test('a scramble from the other tab does not stop this one', async ({ page, context }) => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/scramble.worker-*.js', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/scramble')
+    await expect(page.getByText('Making a scramble…')).toBeVisible()
+    const other = await context.newPage()
+    await other.goto('/scramble')
+    await expect(scramble(other)).toHaveText(MOVES, { timeout: 25_000 })
+    // Long enough for the other tab's scramble to arrive here.
+    await page.waitForTimeout(500)
+    release()
+    await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+    await expect(page.getByText('Making a scramble…')).toHaveCount(0)
+  })
+})
+
 for (const language of ['en', 'bg']) {
   for (const theme of ['dark', 'light']) {
     test(`is accessible with scrambles shown: ${language}, ${theme}`, async ({ page }) => {
@@ -204,6 +228,8 @@ for (const language of ['en', 'bg']) {
       await page.goto('/scramble')
       await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
       expect(await problems(page)).toEqual([])
+      await page.getByRole('main').getByRole('button').last().click()
+      await expect(page.getByRole('heading', { name: '3BLD · #2' })).toBeVisible()
       await page.goto('/scramble/mbld')
       await expect(rows(page)).toHaveCount(8, { timeout: 25_000 })
       expect(await problems(page)).toEqual([])

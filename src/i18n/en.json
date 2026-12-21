@@ -251,10 +251,10 @@
     "cubeCount_other": "{{count}} cubes",
     "history": "Previous scrambles",
     "historyNote": "The last 20 are kept, on this device only.",
-    "historyEmpty": "The scrambles before the current one appear here.",
+    "historyEmpty": "The scrambles before the current ones appear here.",
     "clear": "Clear history",
     "clearTitle": "Clear history?",
-    "clearText": "This deletes the previous scrambles. The current one stays.",
+    "clearText": "This deletes the previous scrambles. The current one of each event stays.",
     "settings": "Scrambles",
     "keepAwake": "Keep the screen on",
     "keepAwakeHint": "While a scramble is shown, on this device"

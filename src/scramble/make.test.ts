@@ -14,7 +14,7 @@ import {
 } from '../cube'
 import { pieceStickers } from '../cube/geometry'
 import type { SingleEvent } from './events'
-import { makeScramble, randomPieces } from './make'
+import { makeScramble, random5x5Moves, randomPieces } from './make'
 
 const COUNT = 30
 const scrambles = async (event: SingleEvent, count = COUNT) => {
@@ -80,6 +80,39 @@ test.each([
   // On 3x3, half of all scrambles have parity.
   if (n === 3) expect(new Set(list.map((scramble) => hasParity(after(3, scramble), 'corner'))).size).toBe(2)
 }, 60_000)
+
+describe('5x5 moves', () => {
+  test('never turn the same layers twice before another axis turns', () => {
+    const counts = new Map<string, number>()
+    let longestRun = 0
+    for (let i = 0; i < 500; i++) {
+      const moves = random5x5Moves().split(' ')
+      expect(moves).toHaveLength(60)
+      let axis = ''
+      let turned: string[] = []
+      for (const move of moves) {
+        const [, layers] = /^([UDLRFB]w?)[2']?$/.exec(move)!
+        const moveAxis = ['UD', 'LR', 'FB'].find((faces) => faces.includes(layers[0]))!
+        if (moveAxis !== axis) turned = []
+        axis = moveAxis
+        expect(turned, moves.join(' ')).not.toContain(layers)
+        turned.push(layers)
+        longestRun = Math.max(longestRun, turned.length)
+        counts.set(move, (counts.get(move) ?? 0) + 1)
+      }
+    }
+    // As in `R Rw L Lw`.
+    expect(longestRun).toBe(4)
+    // 12 layers with 3 amounts, about equally often.
+    expect(counts.size).toBe(36)
+    for (const count of counts.values()) expect(Math.abs(count - 30_000 / 36)).toBeLessThan(200)
+  })
+
+  test('go on with another axis when all layers of one have turned', () => {
+    // Always the first that is allowed.
+    expect(random5x5Moves(() => 0).split(' ').slice(0, 6)).toEqual(['U', 'Uw', 'D', 'Dw', 'L', 'U'])
+  })
+})
 
 describe('random pieces', () => {
   test('never the solved state', () => {

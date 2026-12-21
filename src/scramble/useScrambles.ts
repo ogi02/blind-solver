@@ -58,8 +58,9 @@ export function useScrambles(event: ScrambleEvent, count: number) {
   const isMissing = isLoaded && !current
   useEffect(() => {
     if (isMissing) void make(firstCount.current, null)
-    return () => running.current?.abort()
   }, [isMissing, make])
+  // Only on leaving: a set from another tab can arrive while this one still makes its own.
+  useEffect(() => () => running.current?.abort(), [])
 
   // Has the next one ready. Whether that worked matters only once it is needed.
   const isIdle = current !== null && !progress

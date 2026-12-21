@@ -16,6 +16,7 @@ const packages = folders.map((folder) => {
   if (name === 'cubing') texts.push(readFileSync('node_modules/axe-core/LICENSE', 'utf8').trim())
   return [`${name} ${version} (${license})`, homepage ?? repository?.url, ...texts].filter(Boolean).join('\n\n')
 })
+packages.push(readFileSync('scripts/cs0x7f-license.txt', 'utf8').trim())
 const line = `\n\n${'-'.repeat(72)}\n`
 writeFileSync('public/licenses.txt', `\uFEFFBlind Learner uses these works. Thank you!\n\n${[...new Set(packages)].sort().join(line)}\n`)
 console.log(`${packages.length} packages in licenses.txt`)

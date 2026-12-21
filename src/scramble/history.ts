@@ -13,8 +13,12 @@ export type ScrambleSet = {
   scrambles: string[]
 }
 
-/** The current set, and 20 before it. */
-export const KEPT_SETS = 21
+/** Of all events together, besides the current set of each. */
+const KEPT_BEFORE = 20
+
+/** Without the current set of each event. Takes and returns the newest first. */
+export const previousSets = (sets: readonly ScrambleSet[]) =>
+  sets.filter((set, i) => sets.findIndex(({ event }) => event === set.event) < i)
 
 export class ScrambleDatabase extends Dexie {
   sets!: Table<ScrambleSet, number>
@@ -32,7 +36,8 @@ export class ScrambleDatabase extends Dexie {
   save(set: ScrambleSet) {
     return this.transaction('rw', this.sets, async () => {
       await this.sets.put(set)
-      await this.sets.bulkDelete(await this.sets.orderBy('id').reverse().offset(KEPT_SETS).primaryKeys())
+      const old = previousSets(await this.list()).slice(KEPT_BEFORE)
+      await this.sets.bulkDelete(old.map(({ id }) => id))
     })
   }
 }

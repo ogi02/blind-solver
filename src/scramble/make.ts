@@ -14,7 +14,7 @@ setSearchDebug({
 })
 
 /** `444bf` and the like would add rotations at the end. */
-const CUBING_EVENTS = { '3bld': '333', '4bld': '444', '5bld': '555' } as const
+const CUBING_EVENTS = { '3bld': '333', '4bld': '444' } as const
 
 type RandomBelow = (limit: number) => number
 
@@ -49,6 +49,24 @@ export function randomPieces(
   return isSolved ? randomPieces(count, orientations, randomBelow) : { pieces, orientation }
 }
 
+const AXES = ['UD', 'LR', 'FB'].map((faces) => [...faces].flatMap((face) => [face, `${face}w`]))
+const FIVE_BY_FIVE_MOVES = 60
+
+/** Random moves, because nothing can solve a random 5x5 state. Layers do not turn again before another axis does. */
+export function random5x5Moves(randomBelow: RandomBelow = cryptoRandomBelow): string {
+  const moves: string[] = []
+  /** The layers turned since the last move on another axis. */
+  let turned: string[] = []
+  while (moves.length < FIVE_BY_FIVE_MOVES) {
+    const allowed = AXES.flat().filter((layers) => !turned.includes(layers))
+    const layers = allowed[randomBelow(allowed.length)]
+    const isSameAxis = AXES.some((axis) => axis.includes(layers) && axis.includes(turned[0]))
+    turned = isSameAxis ? [...turned, layers] : [layers]
+    moves.push(layers + ['', '2', "'"][randomBelow(3)])
+  }
+  return moves.join(' ')
+}
+
 async function scrambleOnly(type: 'corners' | 'edges') {
   const kpuzzle = await cube3x3x3.kpuzzle()
   const solved = kpuzzle.defaultPattern().patternData
@@ -58,6 +76,7 @@ async function scrambleOnly(type: 'corners' | 'edges') {
 }
 
 export async function makeScramble(event: SingleEvent): Promise<string> {
+  if (event === '5bld') return random5x5Moves()
   const alg =
     event === 'corners' || event === 'edges'
       ? await scrambleOnly(event)

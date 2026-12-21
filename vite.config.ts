@@ -33,8 +33,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'licenses.txt'],
         globIgnores: [
           'assets/404.html',
-          // Parts of cubing.js for other puzzles and for drawing, which the scrambler never loads.
-          'assets/{search-dynamic-sgs,search-dynamic-solve-{fto,kilominx,master},puzzles-dynamic,big-puzzle-orientation,puzzle-geometry}-*.js',
+          // Parts of cubing.js for other puzzles, 5x5 and drawing, which the scrambler never loads.
+          'assets/{twips,twips_wasm_bg,search-dynamic-sgs,search-dynamic-solve-{fto,kilominx,master},puzzles-dynamic,big-puzzle-orientation,puzzle-geometry}-*.js',
         ],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/licenses\.txt$/],

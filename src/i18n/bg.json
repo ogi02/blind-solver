@@ -251,10 +251,10 @@
     "cubeCount_other": "{{count}} куба",
     "history": "Предишни scrambles",
     "historyNote": "Пазят се последните 20, само на това устройство.",
-    "historyEmpty": "Тук се появяват scrambles преди текущия.",
+    "historyEmpty": "Тук се появяват scrambles преди текущите.",
     "clear": "Изчисти историята",
     "clearTitle": "Да изчистя ли историята?",
-    "clearText": "Предишните scrambles се изтриват. Текущият остава.",
+    "clearText": "Предишните scrambles се изтриват. Текущият за всяка дисциплина остава.",
     "settings": "Scrambles",
     "keepAwake": "Дръж екрана включен",
     "keepAwakeHint": "Докато се вижда scramble, на това устройство"

@@ -2,23 +2,19 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
-import { useDeviceSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { asText, scrambleDb, useScrambleSets, type ScrambleSet } from './history.ts'
+import { asText, previousSets, scrambleDb, useScrambleSets, type ScrambleSet } from './history.ts'
 import { ScrambleList } from './ScrambleList.tsx'
 import { useCopy } from './useCopy.tsx'
 import { useEventName } from './useEventName.ts'
 
 export function HistoryPage() {
   const { t } = useTranslation()
-  const [{ scramble }] = useDeviceSettings()
   const sets = useScrambleSets()
   const [isClearing, setIsClearing] = useState(false)
   const { copy, toast } = useCopy()
 
-  const event = scramble.mbld ? 'mbld' : scramble.event
-  const current = sets?.find((set) => set.event === event)
-  const previous = sets?.filter((set) => set !== current) ?? []
+  const previous = previousSets(sets ?? [])
   const clear = () => {
     setIsClearing(false)
     // Blocked storage has its own message on every page.
