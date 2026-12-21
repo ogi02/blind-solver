@@ -1,5 +1,5 @@
 // The 24 letters, one per Speffz position, as in Settings → Letters and in the first setup.
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FACES, SPEFFZ } from '../cube'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
@@ -32,6 +32,19 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
   const [confirmReset, setConfirmReset] = useState(0)
   const changed = changedPositions(letters)
   const headingId = useId()
+  const cells = useRef<(HTMLInputElement | null)[]>([])
+  const resets = useRef<HTMLUListElement>(null)
+  const hint = useRef<HTMLParagraphElement>(null)
+  // Focusing a cell again after Done must not open the pad again.
+  const skipFocus = useRef(false)
+  // A button that was pressed is gone: this row of the list, or the hint above the grid, gets the focus.
+  const focusRow = useRef<number | null>(null)
+  useEffect(() => {
+    if (focusRow.current === null) return
+    const buttons = resets.current?.querySelectorAll('button') ?? []
+    ;(buttons[Math.min(focusRow.current, buttons.length - 1)] ?? hint.current)?.focus()
+    focusRow.current = null
+  }, [letters])
   const hiddenBy = (next: string) => hiddenWords(letters, next, pairs?.keys() ?? [])
 
   const apply = (change: LetterChange, done?: string) => {
@@ -57,6 +70,7 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
   const resetAll = () => {
     setConfirmReset(0)
     apply({ letters: SPEFFZ, also: null }, t('letters.resetDone'))
+    focusRow.current = 0
   }
 
   const cellClass = (index: number) => {
@@ -67,7 +81,9 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
 
   return (
     <>
-      <p className="text-[13px] text-muted">{t('letters.facesHint')}</p>
+      <p ref={hint} tabIndex={-1} className="text-[13px] text-muted outline-none">
+        {t('letters.facesHint')}
+      </p>
       <div className={`grid grid-cols-1 gap-3 ${wide ? 'md:grid-cols-2' : ''}`}>
         {FACES.map((face, f) => (
           <fieldset key={face} className="rounded-card border border-border bg-surface px-3.5 pt-1 pb-3.5">
@@ -80,6 +96,9 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
                   <div key={spot} className="relative flex min-w-0">
                     <input
                       aria-label={t(isChanged ? 'letters.positionChanged' : 'letters.position', { letter: SPEFFZ[index] })}
+                      ref={(element) => {
+                        cells.current[index] = element
+                      }}
                       value={letters[index]}
                       // Phones use the letter pad below instead of their own keyboard.
                       inputMode={touch ? 'none' : undefined}
@@ -89,8 +108,10 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
                       spellCheck={false}
                       onFocus={(event) => {
                         event.target.select()
-                        setSelected(index)
+                        if (skipFocus.current) skipFocus.current = false
+                        else setSelected(index)
                       }}
+                      onClick={() => setSelected(index)}
                       onChange={(event) => {
                         // The newest character may come before or after the old one.
                         const typed = event.target.value.toUpperCase().replace(letters[index], '')
@@ -117,8 +138,8 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
           <h2 id={headingId} className="text-[13px] font-semibold text-muted">
             {t('letters.changedTitle', { count: changed.length })}
           </h2>
-          <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-            {changed.map((index) => (
+          <ul ref={resets} className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+            {changed.map((index, row) => (
               <li key={index} className="flex min-h-13 items-center gap-3 px-4 py-1.5">
                 <span className="flex-1 font-mono">
                   {t('letters.changedRow', { position: SPEFFZ[index], letter: letters[index] })}
@@ -126,7 +147,10 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
                 <button
                   type="button"
                   aria-label={t('letters.resetOne', { position: SPEFFZ[index], letter: letters[index] })}
-                  onClick={() => apply(resetLetter(letters, index))}
+                  onClick={() => {
+                    apply(resetLetter(letters, index))
+                    focusRow.current = row
+                  }}
                   className="min-h-11 rounded-chip px-3 text-sm font-semibold text-accent-text"
                 >
                   {t('letters.reset')}
@@ -156,11 +180,16 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
         >
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-semibold">{t('letters.position', { letter: SPEFFZ[selected] })}</span>
-            <button type="button" className="min-h-11 rounded-chip px-3 font-semibold" onClick={() => setSelected(null)}>
+            <button type="button" className="min-h-11 rounded-chip px-3 font-semibold" onClick={() => {
+                skipFocus.current = true
+                cells.current[selected]?.focus()
+                setSelected(null)
+              }}
+            >
               {t('letters.padDone')}
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-6 gap-1.5">
             {ALPHABET.map((letter) => {
               const usedAt = letters.indexOf(letter)
               const current = usedAt === selected
@@ -168,10 +197,11 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
                 <button
                   key={letter}
                   type="button"
+                  aria-pressed={current}
                   aria-label={usedAt >= 0 ? t('letters.padUsed', { letter, position: SPEFFZ[usedAt] }) : letter}
                   onClick={() => apply(changeLetter(letters, selected, letter))}
                   className={`h-11 rounded-chip font-mono text-base font-bold ${
-                    current ? 'bg-accent text-on-accent' : usedAt >= 0 ? 'bg-surface-2 text-muted' : 'border border-border'
+                    current ? 'bg-accent text-on-accent underline decoration-2 underline-offset-4 ring-2 ring-accent-strong ring-offset-2 ring-offset-bg' : usedAt >= 0 ? 'bg-surface-2 text-muted' : 'border border-border'
                   }`}
                 >
                   {letter}
@@ -202,7 +232,8 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
         onAction={undo}
         dismissLabel={t('update.dismiss')}
         onDismiss={() => setNotice(null)}
-        atTop
+        atTop={!aboveNav}
+        belowHeader={aboveNav}
       />
     </>
   )

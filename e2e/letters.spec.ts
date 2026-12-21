@@ -53,6 +53,9 @@ test('the phone has its own letter pad; a used letter swaps and says so', async 
   } else {
     await expect(cell(page, 'A')).toHaveAttribute('inputmode', 'none')
     await expect(pad.getByRole('button', { name: 'Y', exact: true })).toBeVisible()
+    await expect(pad.getByRole('button', { name: 'A, used by Speffz A' })).toHaveAttribute('aria-pressed', 'true')
+    // Keys are big enough to tap.
+    expect((await pad.getByRole('button', { name: 'Y', exact: true }).boundingBox())!.width).toBeGreaterThanOrEqual(44)
     await pad.getByRole('button', { name: 'C, used by Speffz C' }).click()
   }
   await expect(cell(page, 'A')).toHaveValue('C')
@@ -67,16 +70,25 @@ test('the phone has its own letter pad; a used letter swaps and says so', async 
   await expect(page.getByText('Speffz A changed too, to A.')).toBeVisible()
   await expect(cell(page, 'A')).toHaveValue('A')
   await expect(page.getByRole('heading', { name: /differ from Speffz/ })).toBeHidden()
+  // The button is gone, so the focus goes to the text above the grid.
+  await expect(page.getByText(/^Each face lists its positions/)).toBeFocused()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(cell(page, 'A')).toHaveValue('C')
   if (isMobile) {
+    await cell(page, 'A').click()
     await pad.getByRole('button', { name: 'Done' }).click()
     await expect(pad).toBeHidden()
+    await expect(cell(page, 'A')).toBeFocused()
   }
 
   // Nothing would be hidden, so one tap is enough.
   await page.getByRole('button', { name: 'Reset all to Speffz' }).click()
   await expect(page.getByText('All letters are Speffz again.')).toBeVisible()
+  await expect(page.getByText(/^Each face lists its positions/)).toBeFocused()
+  // The message leaves the back button free.
+  const message = (await page.getByText('All letters are Speffz again.').boundingBox())!
+  const back = (await page.getByRole('link', { name: 'Back' }).boundingBox())!
+  expect(message.y).toBeGreaterThanOrEqual(back.y + back.height)
   await expect(cell(page, 'A')).toHaveValue('A')
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(cell(page, 'C')).toHaveValue('A')
