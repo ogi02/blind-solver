@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { SPEFFZ } from '../cube'
-import { bufferName, LETTER_PRESETS, methodName, schemeOf } from './labels'
+import { bufferName, methodName } from './labels'
 import {
   ALL_PIECE_TYPES,
   COLOURS,
@@ -16,6 +16,8 @@ import {
 } from './schema'
 import { createLocalStore } from './store'
 
+const Z_FOR_X = SPEFFZ.replace('X', 'Z')
+
 describe('reading stored settings', () => {
   test.each([[null], ['text'], [[]], [{ active: 'x', learning: 3, buffers: null, orientation: [] }]])(
     'falls back to the defaults for %j',
@@ -27,7 +29,7 @@ describe('reading stored settings', () => {
 
   test('keeps valid values next to invalid ones', () => {
     const parsed = parseUserSettings({
-      letters: LETTER_PRESETS.zForX,
+      letters: Z_FOR_X,
       active: { edge: 'm2', corner: 'm2' },
       learning: { edge: ['3style', 'nonsense'] },
       buffers: { edge: 'U', corner: 'Z', wing: 'B' },
@@ -38,7 +40,7 @@ describe('reading stored settings', () => {
     })
     expect(parsed).toEqual({
       ...DEFAULT_USER_SETTINGS,
-      letters: LETTER_PRESETS.zForX,
+      letters: Z_FOR_X,
       active: { ...DEFAULT_USER_SETTINGS.active, edge: 'm2' },
       learning: { ...DEFAULT_USER_SETTINGS.learning, edge: ['m2', '3style'] },
       // r2 has a fixed buffer, so the stored wing buffer is ignored.
@@ -61,9 +63,8 @@ test('default buffers are those in docs/decisions.md', () => {
 test('letters stay unique: a taken letter swaps, a free one replaces', () => {
   const swapped = setLetter(SPEFFZ, 0, 'C')
   expect(swapped.slice(0, 4)).toBe('CBAD')
-  expect(setLetter(SPEFFZ, 23, 'Z')).toBe(LETTER_PRESETS.zForX)
+  expect(setLetter(SPEFFZ, 23, 'Z')).toBe(Z_FOR_X)
   expect(setLetter(SPEFFZ, 4, 'E')).toBe(SPEFFZ)
-  expect([SPEFFZ, LETTER_PRESETS.zForX, swapped].map(schemeOf)).toEqual(['speffz', 'zForX', 'custom'])
 })
 
 test('the active method is always being learned', () => {

@@ -1,40 +1,47 @@
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import { SPEFFZ } from '../cube'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import { LETTER_PRESETS, methodName, schemeOf } from '../settings/labels.ts'
+import { methodName } from '../settings/labels.ts'
+import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { useAccount } from '../sync/account.ts'
+import { LetterGrid } from './LetterGrid.tsx'
 import { ActiveMethodChips } from './settingsDetails.tsx'
 
 const STEPS = ['letters', 'methods', 'done'] as const
 /** Each step has an address, so the phone's back button goes one step back. */
 const pathOf = (step: number) => (step === 0 ? '/setup' : `/setup/${STEPS[step]}`)
 
-function SchemeChoice() {
+function LettersStep() {
   const { t } = useTranslation()
-  const [{ letters }, set] = useUserSettings()
+  const [{ letters }] = useUserSettings()
+  // Open from the start if the letters were already changed, such as after going back a step.
+  const [open, setOpen] = useState(letters !== SPEFFZ)
+  const gridId = useId()
   return (
-    <div role="radiogroup" aria-label={t('settings.letterScheme')} className="flex flex-col gap-2.5">
-      {(['speffz', 'zForX'] as const).map((preset) => (
-        <label
-          key={preset}
-          className="relative flex cursor-pointer flex-col gap-1.5 rounded-card border-[1.5px] border-border bg-surface px-4 py-3.5 has-checked:border-accent-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-strong"
-        >
-          <input
-            type="radio"
-            name="scheme"
-            checked={schemeOf(letters) === preset}
-            onChange={() => set((s) => ({ ...s, letters: LETTER_PRESETS[preset] }))}
-            className="absolute inset-0 cursor-pointer appearance-none opacity-0"
-          />
-          <span className="font-semibold">{t(`schemes.${preset}`)}</span>
-          <span aria-hidden="true" className="font-mono text-[13px] tracking-wider text-muted">
-            {`A B C D … V W ${LETTER_PRESETS[preset].at(-1)}`}
-          </span>
-        </label>
-      ))}
-    </div>
+    <>
+      <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface px-4 py-3.5">
+        <span className="font-semibold">{lettersSummary(t, letters)}</span>
+        <span aria-hidden="true" className="font-mono text-[13px] tracking-wider text-muted">
+          {`${[...letters.slice(0, 4)].join(' ')} … ${[...letters.slice(-3)].join(' ')}`}
+        </span>
+      </div>
+      <button
+        type="button"
+        className={secondaryButton}
+        aria-expanded={open}
+        aria-controls={gridId}
+        onClick={() => setOpen(!open)}
+      >
+        {t('letters.change')}
+      </button>
+      <div id={gridId} hidden={!open} className="flex flex-col gap-3.5">
+        {open && <LetterGrid />}
+      </div>
+    </>
   )
 }
 
@@ -42,7 +49,7 @@ function Summary() {
   const { t } = useTranslation()
   const [{ letters, active }] = useUserSettings()
   const rows = [
-    [t('settings.letters'), t(`schemes.${schemeOf(letters)}`)],
+    [t('settings.letters'), lettersSummary(t, letters)],
     ...ALL_PIECE_TYPES.map((type) => [t(`pieces.${type}`), methodName(type, active[type])]),
   ]
   return (
@@ -93,7 +100,7 @@ export function SetupPage() {
       </h1>
       <p className="mt-1.5 mb-5 text-muted">{t(`setup.${name}Text`)}</p>
       <div className="flex flex-1 flex-col gap-3.5 pb-6">
-        {name === 'letters' && <SchemeChoice />}
+        {name === 'letters' && <LettersStep />}
         {name === 'methods' && <ActiveMethodChips choose={setOnlyMethod} />}
         {name === 'done' && <Summary />}
       </div>
