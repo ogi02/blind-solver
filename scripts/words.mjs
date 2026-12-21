@@ -28,7 +28,9 @@ const BLOCKED = new Set(
   vomit vulva wank wanker whore wop bra bimbo boner breastfeed cleavage climax concubine erotic escort hump kinky lingerie
   nigger nude panties pimp screw sexy strip striptease thong topless prick knob cock cocky ass asshole retard retarded cripple
   midget savage squaw eskimo oriental coon chink dyke queer homo lesbo transvestite tramp bastardly horny moron idiot imbecile
-  redneck hillbilly goddamn bullshit dumbass jackass hooters weed marijuana hashish opium meth crack crackhead junkie`.split(/\s+/),
+  redneck hillbilly goddamn bullshit dumbass jackass hooters weed marijuana hashish opium meth crack crackhead junkie
+  john hoe sissy popsicle jeep sharpie plexiglass xerox frisbee kleenex velcro tupperware jacuzzi rollerblade thermos
+  dead death die dying died hearse coffin casket cripple gallows guillotine bleed bleeding gore gory`.split(/\s+/),
 )
 for (const line of read('bad.txt')) if (line) BLOCKED.add(line.trim().toLowerCase())
 
@@ -56,13 +58,19 @@ const ADJECTIVES = `angry ancient armored awake asleep
   ugly upside-down unlucky undead underwater
   violet violent velvet vintage vain
   white wet wild wooden wise warm winged wrinkled
-  x-ray xeroxed
+  x-ray
   yellow young yawning yummy
   zany zigzag zippy zombie zebra-striped`.split(/\s+/)
 
+/** People, apes and body parts. WordNet lists most people as such, but not all. */
+const NOT_IN_PHRASES = new Set(
+  `male female youth kin kid girl boy mom mommy mum mummy dad daddy son nun baby child infant toddler family people person
+  crowd human ape monkey gorilla chimp baboon primate buns bottom butt rear behind groin hip hips thigh crotch lap lip lips
+  tongue orangutan womb cervix pelvis nude skin flesh body torso chest belly rump organ kidney bladder bowels gut guts scalp race tribe gang`.split(/\s+/),
+)
 /** Also every word that contains one of these. */
 const BLOCKED_PART =
-  /porn|eroti|lesbian|^gay|slave|tortur|vomit|^puke|genital|breasted|buttock|^groin|^privates$|suicid|genocid|bloodshed|murder|racis|racial|sexual|^sex|cybersex|^raping|intercours|menstru|prostitut|incest|castrat|masturb|orgasm|nazi|holocaust|^womani[sz]er|lynch|abortion|miscarr|molest|fuck|shit|bitch|whore|nigg|^damn|^crap|^piss|cocki|^titill|aphrodis|arousal|^arouse|chlamyd|foreplay|fondl|flasher|^lewd|obscen|pedophil|pervert|perversion|promisc|raunch|sleaz|vagina|^urin|urethra|prostate|methadone|morphine|cannabis|narcotic|^stoned|^junky|laxative|bedpan|call girl|flaccid|frigid|seduc|virginal|sadis|voluptuous|^fanny|^puss$|^stool$|^rut$|^dope$|terroris|massacre|^strangl/
+  /porn|eroti|lesbian|^gay|slave|tortur|vomit|^puke|genital|breasted|buttock|^groin|^privates$|suicid|genocid|bloodshed|murder|racis|racial|sexual|^sex|cybersex|^raping|intercours|menstru|prostitut|incest|castrat|masturb|orgasm|nazi|holocaust|^womani[sz]er|lynch|abortion|miscarr|molest|fuck|shit|bitch|whore|nigg|^damn|^crap|^piss|cocki|^titill|aphrodis|arousal|^arouse|chlamyd|foreplay|fondl|flasher|^lewd|obscen|pedophil|pervert|perversion|promisc|raunch|sleaz|vagina|^urin|urethra|prostate|methadone|morphine|cannabis|narcotic|^stoned|^junky|laxative|bedpan|call girl|flaccid|frigid|seduc|virginal|sadis|voluptuous|^fanny|^puss$|^stool$|^rut$|^dope$|terroris|massacre|^strangl|quadripleg|parapleg|amput|anorexi|bulimi|mutilat|death|crematori|^cremat|stillborn|supremacis|skinhead|decapit|behead|mastectom|cannibal|electrocut|assassin|stabbing|drug deal|overdos|crippl|^spank|carcass|^corps|leper|hangman|enslav|deform|disfigur|retard|tumor|^cancer|execution|bloodsh|bloodstain|hostage|kidnap|abduct|terroris|genocid|^behead/
 
 // --- WordNet: what kind of word it is, and which ones are names or insults
 /** Things that can be seen or touched: animal, artifact, body, food, object, person, plant, substance. */
@@ -99,7 +107,7 @@ function describe(word) {
       tagged: entry.tagged,
       isName: spelled.every((w) => /[A-Z]/.test(w)) || (type === 'noun' && /[A-Z]/.test(spelled[0])),
       isConcrete: type === 'noun' && CONCRETE.has(senses[0].category),
-      isPerson: type === 'noun' && senses[0].category === '18',
+      isPerson: type === 'noun' && senses.slice(0, 3).some((s) => s.category === '18'),
       isOffensive: senses.some((s) => s.isOffensive),
     }
   }
@@ -196,7 +204,9 @@ for (const row of norms) {
   const letters = lettersOf(word)
   if (!letters) continue
   const isNoun = Boolean(kind.noun?.isConcrete && isMainlyNoun)
-  words.push({ word, score: score - (letters.isSilent ? 0.8 : 0) + (letters.isExact ? 1.2 : 0), letters, isNoun: isNoun && word.length <= 8 })
+  // "Yellow" and "ugly" are fine for a hat, but not for a person or an ape.
+  const canEndPhrase = isNoun && !Object.values(kind).some((k) => k.isPerson) && !NOT_IN_PHRASES.has(word)
+  words.push({ word, score: score - (letters.isSilent ? 0.8 : 0) + (letters.isExact ? 1.2 : 0), letters, isNoun: canEndPhrase && word.length <= 9 })
 }
 words.sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1))
 const kept = words.slice(0, SIZE)

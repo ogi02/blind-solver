@@ -238,7 +238,7 @@
     "title": "About",
     "row": "Version, credits and licenses",
     "version": "Version {{version}} · works offline",
-    "text": "Learn blindfolded solving: methods, letter pairs and algs, with spaced repetition. Free and open source.",
+    "text": "Learn blindfolded solving: methods, letter pairs and algs, with spaced repetition. Free, and the source code is on GitHub.",
     "source": "Source code on GitHub",
     "credits": "Credits and licenses",
     "wordsNote": "The word list for the ideas is a selection from the first four, filtered and ranked for this app.",

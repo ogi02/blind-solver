@@ -131,25 +131,27 @@ export function PairEditor({ pair }: { pair: string }) {
           {t('pairs.clear')}
         </button>
       )}
-      <p role="status" className={`text-sm empty:hidden ${message === 'failed' ? 'text-danger' : 'text-accent-text'}`}>
-        {(message === 'saved' || message === 'failed') && t(`pairs.${message}`)}
-      </p>
       {/* Above the navigation on phones, where the thumb is. */}
-      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 flex gap-2.5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0 lg:mx-0 lg:border-0 lg:px-0">
-        <button
-          type="button"
-          className={`${secondaryButton} flex-1`}
-          onClick={() => {
-            setDraft({})
-            setMessage(null)
-            if (!isWide) leave()
-          }}
-        >
-          {t('common.cancel')}
-        </button>
-        <button type="submit" className={`${primaryButton} flex-2`}>
-          {t('pairs.save')}
-        </button>
+      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0 lg:mx-0 lg:border-0 lg:px-0">
+        <p role="status" className={`text-sm empty:hidden mb-2 ${message === 'failed' ? 'text-danger' : 'text-accent-text'}`}>
+          {(message === 'saved' || message === 'failed') && t(`pairs.${message}`)}
+        </p>
+        <div className="flex gap-2.5">
+          <button
+            type="button"
+            className={`${secondaryButton} flex-1`}
+            onClick={() => {
+              setDraft({})
+              setMessage(null)
+              if (!isWide) leave()
+            }}
+          >
+            {t('common.cancel')}
+          </button>
+          <button type="submit" className={`${primaryButton} flex-2`}>
+            {t('pairs.save')}
+          </button>
+        </div>
       </div>
 
       {isClearing && (

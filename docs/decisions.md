@@ -146,5 +146,5 @@ Made without the owner, as agreed above. Listed in the final report.
 | #5 | Files that are not UTF-8 are read as Windows-1251, or Windows-1252 when that gives mixed words | That is what Excel saves on Bulgarian and Western Windows |
 | #6 | The words come from the Lancaster Sensorimotor Norms, WordNet, CMUdict and a Google Books frequency list; `scripts/words.mjs` makes the list | All four may be used with credit. Lists with better ratings do not allow it |
 | #6 | A word with exactly the two sounds of a pair (bike for BK) ranks higher | It cannot be mistaken for another pair |
-| #6 | Order: words by sound, words by spelling, expressions such as "black widow", made-up phrases, then words with the second letter anywhere | "Hot house" is a better picture for HH than "highway". For X, words with "ex" such as "exit" come before made-up phrases |
+| #6 | Order: words by sound, words by spelling, expressions such as "black widow", made-up phrases, then words with the second letter anywhere | "Hot house" is a better picture for HH than "highway". For X, words such as "exit" and "toolbox" come before made-up phrases |
 | #6 | Pronunciation only runs when the list is made; the app downloads one 90 KB file | Smaller and faster than the 1.5 MB that was planned |

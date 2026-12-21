@@ -1,13 +1,9 @@
-angry ancient armored awake asleep black blue burning broken brown bald big bright cold crazy cute curly clean cracked chubby crying dirty dead dancing drunk dark dusty deep dizzy elegant electric enormous empty evil eastern elderly flying frozen fat fast fluffy furry fancy flat green golden giant glowing greasy gray gentle hot hairy happy huge heavy hungry holy hidden icy invisible itchy inflated iron injured jumping juicy jolly jealous jagged kind kingly kicking knitted knotted little loud lazy long lonely leaking laughing magic muddy massive mad metal melting messy nervous noisy new nasty narrow neon orange old open oily oval outdoor pink purple poisonous pretty plastic proud quiet quick quaking quilted red rusty rotten round rich royal rainy running silver small sleepy smelly sticky sharp strong sad tiny tall tired toxic thick thin tasty torn ugly upside-down unlucky undead underwater violet violent velvet vintage vain white wet wild wooden wise warm winged wrinkled x-ray xeroxed yellow young yawning yummy zany zigzag zippy zombie zebra-striped
+angry ancient armored awake asleep black blue burning broken brown bald big bright cold crazy cute curly clean cracked chubby crying dirty dead dancing drunk dark dusty deep dizzy elegant electric enormous empty evil eastern elderly flying frozen fat fast fluffy furry fancy flat green golden giant glowing greasy gray gentle hot hairy happy huge heavy hungry holy hidden icy invisible itchy inflated iron injured jumping juicy jolly jealous jagged kind kingly kicking knitted knotted little loud lazy long lonely leaking laughing magic muddy massive mad metal melting messy nervous noisy new nasty narrow neon orange old open oily oval outdoor pink purple poisonous pretty plastic proud quiet quick quaking quilted red rusty rotten round rich royal rainy running silver small sleepy smelly sticky sharp strong sad tiny tall tired toxic thick thin tasty torn ugly upside-down unlucky undead underwater violet violent velvet vintage vain white wet wild wooden wise warm winged wrinkled x-ray yellow young yawning yummy zany zigzag zippy zombie zebra-striped
 face,CA,,n
 house,SO,,n
 door,RO,,n
-sun,NU,,n
 shirt,TI,H,n
-cat,TA,,n
 head,DE,,n
-dog,GO,,n
-male,LA,,n
 wall,LO,A,n
 rose,SO,,n
 cup,PU,,n
@@ -15,36 +11,34 @@ lake,KA,,n
 car,RA,,n
 hair,RE,A,n
 fat,TA,,n
-fish,SI,,n
 bag,GA,,n
 gate,TA,,n
-chair,RE,H,n
 sheet,TE,H,n
-hill,LI,,n
 bowl,LO,W,n
 beach,CE,,n
 bed,DE,,n
 hat,TA,,n
-gun,NU,,n
 leaf,FE,,n
+sun,NU,
 road,DO,,n
-wood,DU,O,n
 tube,BU,,n
-mom,MO,,n
+mom,MO,
 meal,LE,,n
 watch,CA,T
 nose,SO,,n
+cat,TA,
 pool,LU,O,n
 foot,TU,O,n
 bus,SU,,n
 web,BE,,n
 teeth,TE,H,n
-rock,KCO,,n
-girl,LI,R,n
+dog,GO,
+girl,LI,R
 purse,SU,R,n
 room,MU,O,n
 tail,LA,,n
-bird,DI,R,n
+male,LA,
+fish,SI,
 iron,NO,R,n
 pen,NE,,n
 coal,LO,,n
@@ -58,19 +52,18 @@ roof,FU,O,n
 mat,TA,,n
 beef,FE,,n
 wire,I,R,n
+chair,RE,H
 wing,NI,,n
 bush,SU,,n
 deer,RI,E,n
 cake,KA,,n
 meat,TE,,n
+hill,LI,
 cap,PA,,n
 bath,TA,,n
-sheep,PE,H,n
 juice,CU,,n
-lamb,MA,,n
-son,NO,,n
-pole,LO,,n
-mouse,SO,,n
+son,NO,
+gun,NU,
 hall,LO,A,n
 ball,LO,A,n
 hole,LO,,n
@@ -80,11 +73,12 @@ shop,PO,H,n
 coat,TO,,n
 rope,PO,,n
 cheek,KE,H,n
+wood,DU,O
 gown,NO,W,n
 leg,GE,,n
 root,TU,O,n
 shell,LE,H,n
-man,NA,,n
+man,NA,
 layer,A,Y,n
 piece,CE,I,n
 beer,RI,E,n
@@ -92,17 +86,12 @@ map,PA,
 net,TE,,n
 wine,NI,,n
 pot,TO,,n
-rice,CI,,n
 soup,PU,O,n
 cave,VA,,n
-goat,TO,,n
 mud,DU,,n
 desk,SE,,n
-bear,RE,
-rat,TA,,n
-tree,RE,,n
+rock,KCO,
 dish,SI,,n
-cage,GA,,n
 boat,TO,,n
 deck,KCE,,n
 base,SA,,n
@@ -115,20 +104,17 @@ bone,NO,,n
 wheat,TE,H,n
 limb,MI,,n
 sky,KI,,n
-female,ME,,n
 sauce,CO,A,n
 photo,TO,H,n
 lane,NA,,n
-fan,NA,,n
-hawk,KO,AW,n
 screen,CE,,n
-young,NO,
 eye,,Y,n
-hood,DU,O,n
+hood,DU,O
+bird,DI,R
 dock,KCO,,n
 arms,R,,n
 rail,LA,,n
-dad,DA,,n
+dad,DA,
 river,VI,,n
 dam,MA,,n
 pub,BU,,n
@@ -137,47 +123,46 @@ robe,BO,,n
 gear,RI,E,n
 window,NI,,n
 lock,KCO,
-chick,KCI,H,n
 horse,RO,,n
 cab,BA,,n
-seed,DE,,n
-youth,TU,O,n
+youth,TU,O
 cape,PA,,n
 dice,CI,,n
-mate,TA,,n
+mate,TA,
 colors,LO,,n
 sight,TI,G
 bat,TA,,n
 chess,SE,H,n
 mirror,RI,,n
-doll,LO,,n
 hen,NE,,n
 shook,KU,H,n
 pale,LA,
 van,NA,
+sheep,PE,H
 bay,A,Y,n
 sword,RO,W,n
 veil,LA,E,n
-pet,TE,,n
-chief,FE,H,n
+chief,FE,H
 hut,TU,,n
 dive,VI,,n
+lamb,MA,
 gym,MI,Y,n
 vine,NI,,n
+pole,LO,
+mouse,SO,
 jet,TE,,n
 wool,LU,O,n
 vein,NA,E,n
 night,TI,G
-king,NI,,n
-nurse,SU,R,n
+king,NI,
+nurse,SU,R
 mall,LO,A,n
 mine,NI,,n
-creek,RE,,n
-boss,SO,,n
+boss,SO,
 tent,NE,,n
-body,DO,,n
+body,DO,
 shower,O,H,n
-whale,LA,H,n
+whale,LA,H
 reef,FE,,n
 load,DO,,n
 foam,MO,,n
@@ -187,69 +172,63 @@ box,XO,,n
 shoot,TU,H
 picture,CI,,n
 soap,PO,,n
-skin,KI,,n
+skin,KI,
 quick,KCI,U
 pier,RI,,n
 metal,TE,,n
 pug,GU,,n
 paper,PA,R,n
-jade,DA,,n
-pig,GI,,n
 fruit,RU,,n
-ham,MA,,n
 key,E,Y,n
-jeep,PE,,n
 mutt,TU,,n
-hand,NA,,n
-lion,NI,,n
-star,TA,,n
 men,NE,
 lime,MI,,n
 log,GO,
 plate,LA,,n
 world,LO,R,n
 castle,SA,,n
-tongue,NO,,n
+tongue,NO,
 cheese,SE,H,n
-computer,MO,,n
 cattle,TA,,n
 ridge,GI,D,n
-woman,MU,O,n
-maid,DA,,n
+rice,CI,
+woman,MU,O
+maid,DA,
 product,RO,,n
-pope,PO,,n
+pope,PO,
 bell,LE,,n
 water,TO,A,n
 nail,LA,
 shape,PA,H
+goat,TO,
 light,TI,G
 rug,GU,,n
 can,NA,
 rooms,MU,O,n
-wife,FI,,n
+wife,FI,
 cone,NO,,n
 jar,RA,
 hide,DI,,n
 fudge,GU,D,n
 hoop,PU,O,n
 shack,KCA,H,n
-peer,RI,E,n
+bear,RE,
+peer,RI,E
 clothes,LO,,n
+rat,TA,
+tree,RE,
 ice,C,,n
+cage,GA,
 moth,TO,,n
 floor,LO,,n
 lamp,MA,,n
-blood,LO,,n
-grass,RA,,n
 seam,ME,,n
 thumb,MU,H,n
-red,DE,
 glass,LA,,n
 milk,LI,,n
 bug,GU,,n
 dose,SO,,n
 news,SU,EW
-pan,NA,
 duck,KCU,
 building,LI,U,n
 fire,I,R
@@ -266,22 +245,24 @@ tub,BU,,n
 booze,ZU,O,n
 kitchen,CI,T,n
 read,DE,
+female,ME,
 cloth,LO,,n
 mountain,NO,,n
 chalk,KA,H,n
+fan,NA,
+hawk,KO,AW
 ground,RO,,n
 word,DO,R
-dove,VO,,n
+young,NO,
 foyer,O,Y,n
 lunch,NU,,n
 ocean,SE,C,n
-hip,PI,,n
-mayor,A,Y,n
+hip,PI,
+mayor,A,Y
 turf,FU,R,n
 airport,RO,I,n
 line,NI,
 fern,NE,R,n
-goose,SU,O,n
 toad,DO,,n
 silver,LI,,n
 leather,TE,,n
@@ -291,9 +272,11 @@ device,VI,E,n
 bedroom,DE,,n
 office,FI,,n
 maze,ZA,,n
+chick,KCI,H
 cook,KU,O
 tall,LO,A
 pipe,PI,,n
+seed,DE,
 palm,MA,L,n
 plastic,LA,,n
 stone,TO,,n
@@ -310,26 +293,23 @@ coffee,FO,,n
 card,RA,,n
 chip,PI,H,n
 bathroom,TA,,n
-fence,NE,,n
 pillow,LI,,n
 gel,LE,,n
 lab,BA,,n
 trail,RA,,n
 shed,DE,H
-nun,NU,,n
-chest,SE,H,n
+nun,NU,
+chest,SE,H
 street,TE,,n
+doll,LO,
 sea,E,,n
 clock,LO,,n
-peach,CE,,n
 yam,MA,,n
 pin,NI,
 cuff,FU,,n
 matte,TA,,n
 pit,TI,,n
-machine,SA,C,n
 hedge,GE,D,n
-copper,PO,,n
 cane,NA,,n
 glasses,LA,,n
 scene,NE,C
@@ -339,11 +319,11 @@ bud,DU,,n
 basket,SA,,n
 internet,NE,,n
 loop,PU,O
+pet,TE,
 food,DU,O
 wave,VA,
 theater,TE,H,n
-giant,NI,,n
-cub,BU,,n
+cub,BU,
 ledge,GE,D,n
 sail,LA,
 shelf,LE,H,n
@@ -362,13 +342,12 @@ porch,RO,,n
 rum,MU,,n
 oven,VE,,n
 site,TI,
-hull,LU,,n
 corn,RO,,n
 lap,PA,
 aircraft,RA,I,n
 look,KU,O
 bomb,MO,,n
-worm,MO,R,n
+creek,RE,
 bread,RE,,n
 bog,GO,,n
 plane,LA,,n
@@ -381,76 +360,72 @@ town,NO,W
 tush,SU,,n
 tooth,TU,OH,n
 store,TO,,n
-leech,CE,,n
 fit,TI,
 arm,R,,n
 sign,NI,G
 bubble,BU,L,n
-sewer,U,EW,n
-down,NO,W
-baby,BA,Y,n
+baby,BA,Y
 sole,LO,,n
 ways,SA,Y,n
 farm,RA,,n
 size,ZI,
 hotel,TO,,n
-snake,NA,,n
 coast,SO,,n
+jade,DA,
 cabin,BA,,n
+pig,GI,
 bottle,TO,,n
 flower,LO,,n
 real,LE,
 dust,SU,,n
-structure,TU,
+structure,TU,,n
 bean,NE,,n
 marble,RA,,n
+ham,MA,
 tissue,SI,,n
-cop,PO,,n
+cop,PO,
 jug,GU,,n
+hand,NA,
 kit,TI,,n
 rack,KCA,
 candle,NA,,n
+lion,NI,
+star,TA,
 hose,SO,,n
 statue,TA,,n
 pocket,KCO,,n
-flesh,LE,,n
+flesh,LE,
 valley,LA,,n
 sock,KCO,,n
 lily,LI,Y,n
 stream,TE,,n
-gem,ME,,n
 fluid,LU,,n
+computer,MO,
 dawn,NO,AW
 five,VI,
 pond,NO,,n
-wolf,LU,O,n
 housing,SO,,n
 flag,LA,,n
-actor,CO,,n
-vet,TE,,n
+actor,CO,
+vet,TE,
 coil,LO,,n
 cliff,LI,,n
 architecture,RI,
 powder,DO,W,n
 bead,DE,,n
-fuzz,ZU,,n
-guy,I,UY,n
+guy,I,UY
 church,CU,H
 library,BI,,n
 fall,LO,A
 mail,LA,
-page,GA,
 canal,NA,,n
 mower,O,W,n
 top,PO,
-child,LI,H,n
-nut,TU,,n
+child,LI,H
 ceiling,LE,,n
 joint,NO,,n
 hook,KU,O
-beard,RI,E,n
 tire,I,R
-insect,NE,,n
 station,TA,,n
 toe,O,,n
 coach,CO,H
@@ -473,24 +448,25 @@ secretary,CE,
 moss,SO,,n
 laser,SA,,n
 sack,KCA,,n
+blood,LO,
 mane,NA,,n
 sash,SA,H,n
+grass,RA,
 shine,NI,H
 soil,LO,
 ear,R,A,n
+red,DE,
 shoe,U,H,n
 pizza,TE,IZ,n
 steel,TE,,n
-belly,LE,,n
-pup,PU,,n
+belly,LE,
 fell,LE,
-guide,DI,U,n
+pan,NA,
+guide,DI,U
 temple,ME,,n
 anime,NI,,n
 solid,LO,
-turkey,KU,R,n
 bee,E,,n
-butter,TU,,n
 team,ME,
 home,MO,
 cod,DO,,n
@@ -499,11 +475,8 @@ file,LI,
 potato,TO,,n
 side,DI,
 hospital,SO,,n
-fox,XO,,n
-honey,NO,,n
 jacket,KCA,,n
 portal,RO,,n
-fake,KA,,n
 belt,LE,,n
 curve,VU,R
 fort,RO,,n
@@ -523,39 +496,35 @@ salt,LO,A,n
 toilet,LO,,n
 jean,NE,,n
 pouch,CO,,n
+dove,VO,
 factory,CA,,n
 train,RA,
 fizz,ZI,,n
-hack,KCA,,n
-dean,NE,,n
+hack,KCA,
+dean,NE,
 material,TA,,n
 tank,NA,,n
 ring,NI,
 spoon,PU,,n
 mask,SA,,n
 mess,SE,
-lady,DA,,n
+goose,SU,O
+lady,DA,
 fist,SI,,n
-brick,RI,,n
 skirt,KI,,n
 rag,GA,,n
-agent,GE,,n
-mother,TO,,n
+mother,TO,
 hub,BU,,n
 tan,NA,
-heel,LE,,n
 optic,PI,,n
-cash,SA,
-sister,SI,T,n
+sister,SI,T
 rainbow,NA,,n
 doorway,RO,,n
-plant,LA,
 shelter,LE,H,n
-bacon,CA,,n
 lemon,ME,,n
 quarters,RO,U,n
 round,NO,,n
-apartment,PA,
+apartment,PA,,n
 chain,NA,H
 entrance,NA,,n
 dress,RE,
@@ -563,36 +532,37 @@ onion,NI,,n
 altar,LA,,n
 turn,NU,R
 big,GI,
+fence,NE,
 seat,TE,
 motor,TO,,n
-catch,CA,T
 tin,NI,,n
 pants,NA,,n
 rain,NA,
 cement,ME,,n
 engine,NI,,n
-john,NO,H,n
 taxi,XA,,n
 learn,NE,R
 weapon,PE,,n
 surface,FU,R,n
+peach,CE,
 long,NO,
 opening,PE,,n
 silk,LI,,n
 button,TU,,n
-lad,DA,,n
+lad,DA,
 cot,TO,,n
 tea,E,,n
-uncle,NE,,n
+uncle,NE,
+machine,SA,C
 system,SI,Y,n
 lace,CA,
-sand,NA,,n
 rifle,FI,,n
 see,E,
 coin,NO,
+copper,PO,
 garbage,RA,,n
 mayo,A,Y,n
-niece,CE,I,n
+niece,CE,I
 eagle,GA,,n
 neon,NE,,n
 bench,NE,,n
@@ -606,47 +576,46 @@ jam,MA,
 platform,LA,,n
 liquor,QI,,n
 pathway,TA,,n
-behind,HI,E,n
+behind,HI,E
 mush,SU,,n
 feed,DE,
-chicken,KCI,H,n
 ranch,NA,,n
 path,TA,
 facility,CA,,n
 bronze,RO,,n
 knife,NI,,n
 cord,RO,,n
-instrument,NU,
 tide,DI,
-blade,LA,,n
 goop,PU,O,n
 fork,RO,,n
 bill,LI,
 owl,L,W,n
+giant,NI,
 painting,NA,,n
 seek,KE,
-mime,MI,,n
+mime,MI,
 clothing,LO,,n
 egg,G,,n
 umbrella,ME,,n
 fill,LI,
 ankle,NE,,n
-artist,RI,,n
+artist,RI,
 cabinet,BA,,n
-thief,FE,H,n
+thief,FE,H
 chapel,PA,H,n
 orange,RA,,n
 hammer,MA,,n
 tear,RE,
 shorts,RO,H,n
-breakfast,RE,
-driver,RI,,n
+breakfast,RE,,n
+driver,RI,
+hull,LU,
 panel,NA,,n
 lash,SA,
 latch,CA,T
 pearl,LE,R
 rouge,JU,OG,n
-container,NO,
+container,NO,,n
 camp,MA,,n
 soot,TU,O,n
 rocket,KCO,,n
@@ -658,10 +627,9 @@ cart,RA,,n
 garlic,RA,,n
 closet,LO,,n
 herb,BE,R,n
-mill,LI,
+worm,MO,R
 curb,BU,R
 stylus,TI,,n
-date,TA,
 wash,SA,
 race,CA,
 route,TU,O
@@ -672,31 +640,31 @@ block,LO,,n
 burrow,U,R,n
 war,RO,A
 beak,KE,,n
-witch,CI,T,n
+leech,CE,
+witch,CI,T
 crop,RO,,n
 robin,BO,,n
 back,KCA,
-fool,LU,O,n
+fool,LU,O
 alcohol,LO,,n
+sewer,U,EW
+down,NO,W
 gravel,RA,,n
 mural,YU,R,n
 monument,NO,,n
 decor,CI,E,n
-planet,LA,,n
-puppy,PU,Y,n
-cow,O,W,n
+snake,NA,
 grain,RA,,n
 toolbox,LU,O,n
 note,TO,
-coffin,FO,,n
-geek,KE,,n
+geek,KE,
 pistol,SI,,n
-kin,NI,,n
+kin,NI,
 deep,PE,
 slope,LO,,n
 image,MA,
 buffalo,FU,,n
-doctor,CO,,n
+doctor,CO,
 piano,NE,I,n
 helicopter,LE,
 fountain,NO,,n
@@ -705,17 +673,17 @@ chips,PI,H,n
 grill,RI,,n
 paint,NA,
 brass,RA,,n
-ruler,LU,,n
-thigh,I,H,n
+ruler,LU,
+thigh,I,H
 elbow,LO,,n
 shade,DA,H
 peak,KE,
 works,KO,R,n
 syrup,PU,Y,n
-telephone,LE,
+telephone,LE,,n
 lube,BU,,n
 sheath,TE,H,n
-dame,MA,,n
+dame,MA,
 spider,PI,,n
 driveway,RI,,n
 wide,DI,
@@ -726,22 +694,24 @@ towboat,BO,W,n
 color,LO,
 kid,DI,
 leek,KE,,n
-machinery,SA,C
+machinery,SA,C,n
 hardware,RA,,n
 stand,TA,
 comb,MO,
+gem,ME,
 petal,TE,,n
 plaid,LA,,n
 paste,SA,,n
 game,MA,
-blonde,LO,,n
+blonde,LO,
 makeup,KA,,n
 sidewalk,DI,,n
 hairdo,RE,A,n
+wolf,LU,O
 gateway,TA,,n
 empty,ME,
-father,TA,,n
-staircase,TE,
+father,TA,
+staircase,TE,,n
 pair,RE,A
 diagram,GI,,n
 wagon,GA,,n
@@ -749,11 +719,11 @@ salmon,MA,L,n
 emblem,ME,,n
 stuff,TU,,n
 ditch,CI,T,n
+fuzz,ZU,
 pave,VA,,n
-teacher,CE,,n
+teacher,CE,
 corridor,RO,,n
 thick,KCI,H
-crab,RA,,n
 pixel,XI,,n
 coliseum,LO,,n
 studio,TU,,n
@@ -762,37 +732,39 @@ ink,N,,n
 filter,LI,,n
 igloo,GU,,n
 suds,DU,,n
+page,GA,
 railroad,LA,,n
 bakery,KA,,n
 pigeon,GI,,n
 retina,TE,,n
-draw,RO,
 thing,NI,H
-loon,NU,O,n
+loon,NU,O
 pasta,SA,,n
 inn,N,,n
 keyboard,BE,Y,n
 fur,U,R,n
 indigo,NI,,n
+nut,TU,
 pretty,RI,
 oak,K,A,n
 soda,DO,,n
+beard,RI,E
 trunk,RU,,n
 drink,RI,
 work,KO,R
 waste,SA,,n
 seeing,NE,
+insect,NE,
 rib,BI,,n
 shrub,RU,H,n
 cotton,TO,,n
 arcade,RA,,n
-lover,VO,,n
+lover,VO,
 daisy,SA,,n
 safe,FA,
 cache,SA,H,n
 kiss,SI,
-furniture,NU,R
-death,TE,
+furniture,NU,R,n
 judge,GU,D
 attire,TI,,n
 give,VI,
@@ -812,7 +784,7 @@ sale,LA,
 table,BA,
 marina,NA,R,n
 compass,MO,,n
-officer,FI,,n
+officer,FI,
 hubcap,BU,,n
 meteor,TE,,n
 firewood,WI,R,n
@@ -829,6 +801,7 @@ roll,LO,
 supper,PU,,n
 max,XA,,n
 beet,TE,,n
+pup,PU,
 costume,SO,,n
 flat,LA,
 near,RI,E
@@ -837,59 +810,59 @@ tablet,BA,,n
 flour,LO,,n
 hang,NA,
 balloon,LA,,n
+turkey,KU,R
 olive,LI,
+butter,TU,
 buffet,FU,,n
 lantern,NA,,n
 ladle,DA,,n
 torch,RO,,n
-workplace,KCO,R
+workplace,KCO,R,n
 basement,SA,,n
+fox,XO,
 elephant,LE,,n
-buck,KCU,
 nerve,VE,R,n
 pendant,NE,,n
 taxicab,XA,,n
 exit,XI,,n
 cargo,RA,,n
-jewel,LU,EW,n
-pill,LI,,n
 bib,BI,,n
 curd,DU,R,n
 fowl,LO,W,n
 gig,GI,,n
 throne,RO,H,n
+honey,NO,
 party,RA,
+fake,KA,
 knee,NE,,n
-lizard,ZI,,n
 fun,NU,
 otter,TE,,n
 debris,BE,,n
 teddy,DE,,n
 throat,RO,H,n
 armor,RO,,n
-cigarette,GI,
+cigarette,GI,,n
 tied,DI,
 thin,NI,H
 mitt,TI,,n
-friend,RE,,n
+friend,RE,
 barrel,RA,,n
-bride,RI,,n
+bride,RI,
 wrist,RI,,n
 anaconda,NA,,n
-sunflower,NU,
+sunflower,NU,,n
 jewelry,LU,EW,n
-priest,RE,,n
+priest,RE,
 canyon,NA,,n
 late,TA,
 backyard,KCA,,n
-cathedral,TA,
+cathedral,TA,,n
 eyeball,BO,Y,n
 bagel,GA,,n
-tar,RA,,n
 spray,PA,,n
-alligator,LI,
+alligator,LI,,n
 fog,GO,
-infant,NA,,n
+infant,NA,
 falcon,LA,,n
 thread,RE,H
 clip,LI,,n
@@ -901,18 +874,16 @@ antler,NE,,n
 beagle,GE,,n
 pose,SO,
 leaflet,FE,,n
-clay,LA,,n
 barn,RA,,n
-classroom,LA,
+classroom,LA,,n
 dark,RA,
 seaside,SE,D,n
 cell,LE,,n
-brother,RO,,n
+brother,RO,
 cobra,BO,,n
 tux,XU,,n
 hay,A,Y,n
 cove,VO,,n
-sod,DO,,n
 sweat,WE,,n
 oil,L,I,n
 smile,MI,
@@ -921,19 +892,20 @@ cloud,LO,
 assembly,SE,,n
 residue,SE,,n
 tobacco,BO,,n
-buyer,I,UY,n
+buyer,I,UY
 beetle,TE,,n
 rhino,NI,H,n
 tidy,DI,,n
 valve,LA,,n
+brick,RI,
 shut,TU,H
-client,LI,,n
+client,LI,
 crypt,RI,,n
 denim,NE,,n
 uniform,NI,
 rodent,DO,,n
 saloon,LA,,n
-minister,NI,,n
+minister,NI,
 weave,VE,
 narrow,RE,A
 helmet,LE,,n
@@ -945,9 +917,11 @@ neat,TE,
 lard,RA,,n
 mast,SA,,n
 trash,RA,,n
+agent,GE,
 dot,TO,
 bucket,KCU,,n
-pupil,YU,L,n
+pupil,YU,L
+heel,LE,
 level,VE,
 touch,CO,
 pile,LI,
@@ -956,25 +930,28 @@ grocery,RO,,n
 rich,CI,
 salve,VA,L,n
 make,KA,
+cash,SA,
 shake,KA,H
 weeds,DE,,n
 fraction,RA,,n
 burn,NU,R
 sunglass,NU,,n
-jock,KCO,,n
+jock,KCO,
 perch,CE,R,n
 export,XO,,n
 collie,LO,,n
-courtyard,RO,
+courtyard,RO,,n
 ant,N,,n
 caddy,DA,,n
 slug,LU,,n
+plant,LA,
 seashore,SE,H,n
 kilt,LI,,n
 boar,RO,,n
 pavement,VA,,n
 finger,NI,
 dye,I,Y
+bacon,CA,
 alley,LE,,n
 mailbox,LA,,n
 membrane,ME,B,n
@@ -986,7 +963,7 @@ nickel,KCI,,n
 straight,TA,
 tuba,BU,,n
 wet,TE,
-parent,RE,A,n
+parent,RE,A
 nine,NI,
 waterway,TO,A,n
 lilac,LI,C,n
@@ -997,70 +974,65 @@ laid,DA,
 video,DI,
 string,TI,,n
 facing,CA,,n
-sheriff,RE,H,n
-beauty,YU,ET
+sheriff,RE,H
 fear,RI,E
 eyelid,LI,Y,n
 lasagna,SA,,n
 silicon,LI,,n
 gang,NA,
 stairway,TE,,n
-radical,DA,,n
 sandwich,NA,,n
 life,FI,
 landing,NA,,n
 mango,NA,,n
-livestock,VI,
+livestock,VI,,n
 playpen,LA,,n
 dough,O,G,n
-daddy,DA,Y,n
+daddy,DA,Y
 filth,LI,,n
 panda,NA,,n
 thyme,MI,H,n
 patch,CA,T
-wallpaper,LO,A
+wallpaper,LO,A,n
 birth,TI,R
 sticker,TI,,n
+catch,CA,T
 cactus,CA,T,n
 faucet,CO,A,n
 goatee,TO,,n
 mullet,LU,,n
 tights,TI,G,n
 colored,LO,
-ambulance,MU,
+ambulance,MU,,n
 sundial,NU,,n
-love,VO,
 mustache,SCU,,n
-payer,A,Y,n
+payer,A,Y
 pass,SA,
-chocolate,CO,H
+chocolate,CO,H,n
 mean,NE,
 passenger,SA,
 garage,JA,R,n
-ape,P,,n
 canoe,NA,,n
 tiara,RE,I,n
 graphic,RA,
 lawn,NO,AW
-here,RE,
 pea,E,,n
 armchair,RE,,n
 backdrop,KCA,,n
 flamingo,LA,,n
 zucchini,CU,,n
 cannon,NA,,n
-pink,NI,
-neighbor,BA,EG,n
-lawyer,YO,AW,n
+neighbor,BA,EG
+lawyer,YO,AW
 shield,LE,H,n
 pebble,BE,,n
 stripe,TI,,n
 aquatic,QCU,,n
 sink,NI,
 balcony,LA,,n
-mama,MA,,n
+mama,MA,
 cubicle,YU,B,n
-gorilla,LO,R,n
+gorilla,LO,R
 penguin,NE,,n
 clean,LE,
 half,FA,L
@@ -1080,24 +1052,25 @@ ivy,VE,,n
 patio,TA,,n
 tusk,SU,,n
 twig,WI,,n
-thug,GU,H,n
-captain,PA,,n
+thug,GU,H
+captain,PA,
 cashew,SA,,n
 redwood,DE,,n
-vegetable,GE,
+vegetable,GE,,n
 bow,O,W,n
 firebomb,BI,R,n
+sand,NA,
 city,TI,
 chrome,RO,H,n
 runway,NU,,n
 addition,DI,,n
-partner,RA,,n
-speaker,PE,,n
+partner,RA,
+speaker,PE,
 rake,KA,
 crowd,RO,
-portfolio,RO,
+portfolio,RO,,n
 mop,PO,
-visitor,SI,,n
+visitor,SI,
 check,KCE,H
 share,RE,H
 skyscraper,KCI,
@@ -1106,7 +1079,6 @@ waist,SA,,n
 bonsai,NO,,n
 bumper,MU,,n
 mustang,SU,,n
-rosebud,SO,,n
 serpent,PE,R,n
 vision,JI,S
 bookmark,KU,O,n
@@ -1117,12 +1089,13 @@ caterpillar,TA,
 pastry,SA,,n
 blanket,LA,,n
 broom,RU,,n
-buff,FU,,n
-browser,RO,,n
+buff,FU,
+browser,RO,
 cookware,QKU,O,n
 carriage,RA,,n
 laugh,FA,G
-tourist,RU,O,n
+tourist,RU,O
+chicken,KCI,H
 cloak,LO,,n
 drum,RU,,n
 donut,NO,,n
@@ -1132,27 +1105,28 @@ nylon,LI,Y,n
 turtle,TU,R,n
 dairy,RE,A,n
 visible,SI,
-toast,SO,
-husband,SU,,n
+husband,SU,
 steep,TE,
 marker,RA,,n
 sleeve,LE,,n
 mass,SA,
 carpet,RA,,n
+instrument,NU,
 gum,MU,,n
 shoulder,LO,H
 corvette,RO,,n
 aisle,L,IS,n
 dim,MI,
-barricade,RA,
+barricade,RA,,n
 bedding,DE,,n
+blade,LA,
 ammo,MO,,n
 scenery,NE,C,n
 toenail,NO,,n
 cut,TU,
 visual,JI,S
 spear,PI,,n
-host,SO,,n
+host,SO,
 disc,SCI,,n
 biceps,SCI,,n
 kitten,TI,,n
@@ -1168,7 +1142,7 @@ royal,LO,Y
 walnut,LO,A,n
 freckle,RE,,n
 spinach,PI,,n
-soldier,LO,,n
+soldier,LO,
 total,TO,L,n
 ribbon,BI,,n
 naked,KA,
@@ -1180,8 +1154,8 @@ cameo,MA,,n
 almond,MO,L,n
 land,NA,
 greenhouse,RE,
-nerd,DE,R,n
-cockroach,KCO,
+nerd,DE,R
+cockroach,KCO,,n
 cherry,RE,H,n
 eyebrow,BO,Y,n
 rabbit,BA,,n
@@ -1195,42 +1169,40 @@ sang,NA,,n
 biscuit,SCI,,n
 grandmother,RA,
 dimmer,MI,,n
-adult,DU,,n
+adult,DU,
 doghouse,GO,,n
 beam,ME,
 ravine,VA,,n
 laundry,NO,A,n
 merchandise,CE,R
-elder,LE,,n
+elder,LE,
 steeple,TE,,n
-witness,TI,,n
+witness,TI,
 melon,LE,,n
-fireplace,PI,R
+fireplace,PI,R,n
 bifocals,FI,,n
 plumbing,LU,,n
 dessert,SI,E,n
 deal,LE,
 shear,RI,H
-billboard,LI,
+billboard,LI,,n
 harvest,RA,,n
 curtain,TU,R,n
 hash,SA,,n
 flask,LA,,n
 grub,RU,,n
-monkey,NO,,n
 coconut,CO,N,n
 necktie,KCE,,n
-designer,SI,E,n
-type,PI,Y
-bunny,NU,,n
+designer,SI,E
+bunny,NU,
 ooze,Z,O,n
 squid,QI,,n
-tarantula,RA,
+tarantula,RA,,n
+mill,LI,
 mankind,NA,,n
 pepper,PE,R
 text,XE,
 doggy,GO,,n
-active,CI,
 nacho,CA,,n
 harp,RA,,n
 forearm,RO,,n
@@ -1238,29 +1210,28 @@ handbag,NA,,n
 pumpkin,MU,,n
 rowboat,BO,W,n
 mattress,TA,,n
-green,RE,
 felt,LE,,n
-baboon,BA,N,n
+baboon,BA,N
 eraser,RA,,n
 goalpost,LO,,n
-painter,NA,,n
-muscle,SCU,,n
+date,TA,
+painter,NA,
 cursor,SU,R,n
 stocks,TO,,n
 suitcase,TU,,n
 eyeglasses,GA,Y
 scoreboard,CO,
 yard,RA,
-postman,SO,,n
+postman,SO,
 guitar,TI,U,n
 pencil,NE,,n
-butterfly,TU,
-underwear,NE,
+butterfly,TU,,n
+underwear,NE,,n
 bright,RI,
-server,VE,R,n
-sculpture,CU,
-liar,I,R,n
-stranger,TA,,n
+server,VE,R
+sculpture,CU,,n
+liar,I,R
+stranger,TA,
 coloring,LO,,n
 tricycle,RI,,n
 gray,RA,
@@ -1268,31 +1239,28 @@ railcar,LA,,n
 sparrow,PE,,n
 walkway,QKO,AL,n
 frost,RO,,n
-kiwi,WE,I,n
 airplane,RA,I,n
-berry,RE,,n
 wedge,GE,D
 name,MA,
 pour,RO,
 sick,KCI,
 bobcat,BO,C,n
-twin,WI,,n
+twin,WI,
 anvil,NI,,n
 stall,TO,,n
-customer,SU,,n
-dancer,NA,,n
-longer,NO,,n
-transport,RA,
+customer,SU,
+dancer,NA,
+longer,NO,
+transport,RA,,n
 alleyway,LE,,n
 washroom,SA,,n
-daughter,TO,AG,n
+daughter,TO,AG
 pretzel,RE,,n
 lobe,BO,,n
 blue,LU,
 veggie,GE,,n
 chime,MI,H,n
 dryer,RI,,n
-hound,NO,,n
 plank,LA,,n
 strap,TA,,n
 siding,DI,,n
@@ -1302,7 +1270,6 @@ saw,O,AW
 chimney,MI,H,n
 goggles,GO,L,n
 rooster,SU,O,n
-shooter,TU,H,n
 list,SI,
 apron,PO,,n
 kiln,LI,,n
@@ -1312,27 +1279,27 @@ wand,NA,,n
 collar,LO,,n
 snowball,NO,,n
 put,TU,
-beaver,VE,,n
+planet,LA,
 ivory,VO,,n
 less,SE,
 axe,X,,n
 meme,ME,
+puppy,PU,Y
 slab,LA,,n
-mum,MU,
+cow,O,W
 elk,L,,n
 mammal,MA,L,n
 poodle,DU,O,n
 puddle,DU,,n
-umpire,MI,,n
+umpire,MI,
 bullet,LU,,n
-sprinkler,PI,
+sprinkler,PI,,n
 masterpiece,SCA,
 circuit,CI,R,n
 dressing,RE,,n
-monster,NO,,n
+monster,NO,
 pack,KCA,
-waistline,SA,
-nature,CA,T
+waistline,SA,,n
 overcoat,VE,,n
 souvenir,VU,O,n
 wardrobe,RO,A,n
@@ -1346,34 +1313,31 @@ produce,RO,
 entree,NA,,n
 locket,KCO,,n
 seesaw,SE,W,n
-hiker,KI,,n
+hiker,KI,
 reel,LE,
 hillside,LI,,n
 feather,TE,,n
-employee,MO,,n
+employee,MO,
 terrier,RE,,n
-butler,TU,,n
-poke,KO,
-seller,LE,,n
+butler,TU,
+seller,LE,
 menu,NE,
-fixture,XI,,n
 washtub,SA,,n
 cellar,LE,,n
 vote,TO,
-hero,RI,E,n
-gut,TU,,n
-reflector,FI,E
-drawer,RO,,n
+hero,RI,E
+gut,TU,
+reflector,FI,E,n
 sundae,NU,,n
-saint,NA,,n
-goon,NU,O,n
+saint,NA,
+goon,NU,O
 neckwear,QKCE,,n
-singer,NI,,n
+singer,NI,
 cross,RO,
 cobweb,BO,,n
-equipment,QI,
+equipment,QI,,n
 crystal,RI,,n
-bum,MU,,n
+bum,MU,
 film,LI,
 skull,KU,,n
 omelet,ME,,n
@@ -1382,13 +1346,11 @@ critter,RI,,n
 warplane,RO,A,n
 mineral,NI,,n
 move,VU,O
-mercury,CE,R,n
 banana,NA,,n
 person,SE,R
 icicle,CI,,n
 iguana,GU,,n
 jaguar,GA,,n
-anchor,NO,,n
 bulb,LU,,n
 bunk,NU,,n
 derby,BE,R,n
@@ -1399,11 +1361,10 @@ lint,NI,,n
 motel,TO,,n
 scrap,CA,,n
 skateboard,KA,
-timer,MI,,n
-torso,RO,,n
+torso,RO,
 tulip,LU,,n
 zebra,BE,,n
-clerk,LE,,n
+clerk,LE,
 blinks,LI,,n
 bungee,NU,,n
 jigsaw,GI,,n
@@ -1417,14 +1378,13 @@ grizzly,RI,,n
 roadway,DO,,n
 win,NI,
 president,RE,
-kamikaze,MA,,n
 leap,PE,
-batman,TA,,n
+batman,TA,
 bootie,TU,O,n
 winery,NI,,n
 flashlight,LA,
-birdhouse,DI,R
-turquoise,QU,R
+birdhouse,DI,R,n
+turquoise,QU,R,n
 animal,NI,
 papaya,PA,Y,n
 money,NO,
@@ -1438,7 +1398,7 @@ spoke,PO,,n
 ginger,NI,,n
 crouton,RU,,n
 squirrel,QU,,n
-leader,DE,,n
+leader,DE,
 airship,RI,,n
 giraffe,FI,R,n
 leotard,TE,,n
@@ -1448,33 +1408,32 @@ mitten,TI,,n
 steam,TE,
 nuke,KU,,n
 chuck,KCU,H,n
-brown,RO,
 cereal,RI,E,n
+crab,RA,
 tortilla,RO,,n
 confetti,NO,,n
 graffiti,RA,,n
 rosebush,SO,,n
 fuel,YU,L,n
-grandma,RA,,n
+grandma,RA,
 iceberg,CE,,n
 relic,LE,,n
 minivan,NI,,n
 poultry,LO,,n
 bamboo,MA,,n
+draw,RO,
 theme,ME,H
 piglet,GI,,n
 spine,PI,,n
-speedboat,PE,
+speedboat,PE,,n
 price,RI,
 setup,TE,,n
-farmer,RA,,n
+farmer,RA,
 termite,ME,R,n
 tractor,RA,,n
-basil,SA,,n
 lava,VA,,n
 output,TU,,n
-videotape,DI,
-satellite,TA,
+videotape,DI,,n
 footpath,TU,O,n
 hologram,LO,,n
 pavilion,VA,,n
@@ -1482,39 +1441,36 @@ decoration,CE,
 forklift,RO,,n
 braid,RA,,n
 sit,TI,
-organ,RA,,n
+organ,RA,
 much,CU,
 ski,KE,,n
 wildflower,LI,
 peek,KE,
 dance,NA,
 granola,RA,,n
-redhead,DE,,n
+redhead,DE,
 claw,LO,,n
 pinky,NI,,n
 poker,KO,,n
 dig,GI,
 gift,FI,
-sap,PA,
 crate,RA,,n
-shark,RA,H,n
 vinyl,NI,,n
 yellow,LE,
 kick,KCI,
-casket,SA,,n
 cocoa,CO,,n
-projector,RO,
-shipwreck,PI,H
+projector,RO,,n
+shipwreck,PI,H,n
 drawing,RO,
 cardigan,RA,,n
 greenery,RE,,n
 landmass,NA,,n
 lipstick,PI,,n
 fungus,NU,,n
-pelvis,LE,,n
+pelvis,LE,
 rubble,BU,,n
 garment,RA,,n
-decoy,CE,,n
+decoy,CE,
 spatula,PA,,n
 muffin,FU,,n
 skylight,KI,,n
@@ -1522,11 +1478,11 @@ acorn,CO,,n
 navel,VA,,n
 cornea,RO,,n
 crayon,RA,,n
-viewer,YU,IW,n
-glassware,LA,
-sage,GA,,n
+viewer,YU,IW
+glassware,LA,,n
+sage,GA,
 eyes,S,Y
-pepperoni,PE,R
+pepperoni,PE,R,n
 cutout,TU,,n
 boulder,LO,,n
 charger,RA,H,n
@@ -1538,11 +1494,10 @@ flagpole,LA,,n
 tour,RU,O
 shadow,DA,H
 cafe,FA,,n
-dashboard,SA,
+dashboard,SA,,n
 mule,YU,L,n
-riverbank,VI,
+riverbank,VI,,n
 carving,RA,,n
-dresser,RE,,n
 keyhole,HE,Y,n
 parkway,RA,,n
 cornhusk,RO,,n
@@ -1561,11 +1516,11 @@ foil,LO,
 cuticle,YU,T,n
 utensil,TE,,n
 market,RA,
-cellphone,LE,
-farmhouse,RA,
-pinstripe,NI,
-thumbnail,MU,H
-fossil,SO,,n
+cellphone,LE,,n
+farmhouse,RA,,n
+pinstripe,NI,,n
+thumbnail,MU,H,n
+fossil,SO,
 velvet,LE,,n
 pump,MU,
 steak,TA,,n
@@ -1573,7 +1528,7 @@ sled,LE,,n
 farmyard,RA,,n
 gargoyle,RA,,n
 raccoon,CA,,n
-wag,GA,,n
+wag,GA,
 attic,TI,,n
 deli,LE,,n
 turtleneck,TU,R
@@ -1582,7 +1537,7 @@ board,RO,
 tequila,QE,,n
 day,A,Y
 take,KA,
-angelfish,NE,
+angelfish,NE,,n
 flute,LU,,n
 swine,WI,,n
 drapery,RA,,n
@@ -1593,30 +1548,27 @@ push,SU,
 baton,TA,,n
 hog,GO,
 larva,RA,,n
-hairstyle,RE,A
-raspberry,SA,
+hairstyle,RE,A,n
+raspberry,SA,,n
 broken,RO,
 pad,DA,,n
 good,DU,O
-employer,MO,,n
+employer,MO,
 closeup,LO,,n
 hatchet,CA,T,n
 montage,NO,,n
 facial,SA,C,n
-bookshelf,KU,O
-surgeon,GU,R,n
+bookshelf,KU,O,n
+surgeon,GU,R
 circle,CI,R
 police,LO,
 dew,U,EW,n
 tarp,RA,,n
 pickle,KCI,,n
 blouse,LO,,n
-cookie,KU,O,n
-coyote,TI,OY,n
 cutlet,TU,,n
 ferret,RE,,n
 filler,LI,,n
-gutter,TU,,n
 hornet,RO,,n
 keypad,PE,Y,n
 pliers,LI,,n
@@ -1632,7 +1584,6 @@ meet,TE,
 hurt,TU,R
 android,NO,,n
 raceway,CA,,n
-sneaker,NE,,n
 mustard,SU,,n
 barnacle,RA,,n
 mahogany,HA,,n
@@ -1642,35 +1593,37 @@ freeway,RE,,n
 rhinestone,NI,H
 pop,PO,
 lung,NU,,n
-bedspread,DE,
-tombstone,MU,O
-creature,RE,
+bedspread,DE,,n
+tombstone,MU,O,n
+buck,KCU,
 replica,PE,,n
-toaster,SO,,n
+toaster,SO,
 firm,MI,R
 launch,NO,A
 stove,TO,,n
-eyeshadow,SA,Y
+eyeshadow,SA,Y,n
 professor,RO,
+jewel,LU,EW
+pill,LI,
 bake,KA,
 fly,LI,
 darkness,RA,
 sapling,PA,,n
 looking,KU,O
-chase,SA,H
 tough,FO,G
-prince,RI,,n
+prince,RI,
 ballpark,LO,A,n
 raisin,SA,,n
 counter,NO,,n
 celery,LE,,n
+lizard,ZI,
 lounge,NO,
 banjo,NA,,n
 shin,NI,H,n
 acid,CI,,n
 vast,SA,
-scrapbook,KCA,
-petroleum,TE,
+scrapbook,KCA,,n
+petroleum,TE,,n
 reindeer,NA,E,n
 woodwork,DU,O,n
 universe,NI,,n
@@ -1686,24 +1639,23 @@ talk,KO,AL
 spill,PI,
 delta,LE,,n
 yogurt,GO,,n
-hamburger,MA,
-stopwatch,TO,
+hamburger,MA,,n
+stopwatch,TO,,n
 racquetball,CQA,
 carrot,RA,,n
 comet,MO,,n
 isle,L,S,n
 kayak,KI,AY,n
-carpeting,RA,
+tar,RA,
+carpeting,RA,,n
 snack,NA,,n
 watermelon,TO,A
 rung,NU,,n
-sham,MA,H,n
 chipmunk,PI,H,n
 jumpsuit,MU,,n
 locker,KCO,,n
 slacks,LA,,n
 daiquiri,QA,,n
-crow,RO,
 stepladder,TE,
 outside,TI,U
 gazebo,ZA,,n
@@ -1714,22 +1666,21 @@ bobsled,BO,S,n
 huge,YU,G
 abacus,BA,,n
 greens,RE,,n
-scalp,CA,,n
-cowgirl,GO,W,n
+scalp,CA,
+cowgirl,GO,W
 badge,GA,D
-salamander,LA,
 mob,BO,
-amphibian,MI,
+clay,LA,
+amphibian,MI,,n
 flap,LA,
 case,SA,
 candidate,NA,
-whip,PI,H
-sectional,CE,
+sectional,CE,,n
 barbell,RA,,n
 firearm,RI,,n
 seagull,GE,,n
 thinner,NI,H,n
-attorney,TO,,n
+attorney,TO,
 broccoli,RO,,n
 lumber,MU,,n
 lining,NI,,n
@@ -1740,22 +1691,23 @@ birdseed,DI,R,n
 gunpoint,NU,,n
 yes,SE,
 headquarters,DE,
-hobo,BO,,n
+hobo,BO,
 lick,KCI,
 incline,NI,,n
 monocle,NO,,n
 orchard,RA,,n
 trinket,RI,,n
 fade,DA,
-knight,NI,,n
-horseshoe,RO,
+knight,NI,
+horseshoe,RO,,n
 bayonet,NA,Y,n
 stapler,TA,,n
 treetop,RE,,n
 mound,NO,,n
+sod,DO,
 apricot,PI,,n
 catwalk,TA,,n
-lineman,NI,,n
+lineman,NI,
 roofing,FU,O,n
 audiovisual,DE,U
 flame,LA,
@@ -1763,12 +1715,12 @@ binary,NI,,n
 pawnshop,NO,AW,n
 roadside,DO,,n
 snowplow,NO,,n
-dandelion,NA,
+dandelion,NA,,n
 trench,RE,,n
-chum,MU,H,n
-dude,DU,,n
+chum,MU,H
+dude,DU,
 jaw,O,AW
-fellow,LE,,n
+fellow,LE,
 cost,SO,
 hummingbird,MU,
 dwelling,WE,,n
@@ -1778,16 +1730,16 @@ furry,U,R
 latex,TA,,n
 tofu,FO,,n
 website,BE,
-trailer,RA,,n
+trailer,RA,
 windmill,NI,,n
-bullfight,LU,
-flashbulb,LA,
-racetrack,CA,
-author,TU,,n
+bullfight,LU,,n
+flashbulb,LA,,n
+racetrack,CA,,n
+author,TU,
 teen,NE,
 abdomen,BO,,n
 rig,GI,
-continent,NO,
+continent,NO,,n
 avocado,VO,,n
 bent,NE,
 family,MA,
@@ -1804,34 +1756,28 @@ walrus,LO,A,n
 explore,XO,
 rub,BU,
 sheer,RI,H
-parrot,RE,A,n
-puppet,PU,T,n
 songbird,NO,,n
-pineapple,NI,
-princess,RI,,n
-sport,PO,
+pineapple,NI,,n
+princess,RI,
 math,TA,
-magnifier,GA,
+magnifier,GA,,n
 vial,LI,,n
-generator,NE,
 wedding,DE,
 spacecraft,PA,
 mosque,SO,,n
-peanut,NE,,n
-deputy,PE,,n
+deputy,PE,
 calender,LA,,n
 pectoral,CE,,n
 sing,NI,
-dead,DE,
 poor,RU,O
-anklebone,NE,
-crossroad,RO,
-meteorite,TE,
+anklebone,NE,,n
+crossroad,RO,,n
+meteorite,TE,,n
 dagger,GA,,n
 grease,RE,,n
 hovercraft,VO,
 dome,MO,
-spouse,PO,,n
+spouse,PO,
 glove,LO,,n
 upper,PE,
 pain,NA,
@@ -1844,7 +1790,7 @@ floss,LO,,n
 hyena,NI,Y,n
 loft,FO,,n
 bicycle,CI,,n
-reporter,PI,E,n
+reporter,PI,E
 gadget,GA,D,n
 garnet,RA,,n
 kettle,TE,,n
@@ -1859,7 +1805,7 @@ blowgun,LO,,n
 capsule,PA,,n
 gazelle,ZA,,n
 glacier,LA,,n
-hostess,SO,,n
+hostess,SO,
 pigskin,GI,,n
 reptile,PE,,n
 sandbar,NA,,n
@@ -1875,11 +1821,11 @@ pegboard,GE,,n
 shamrock,MA,H,n
 serving,VE,R,n
 leading,DE,
-blowtorch,LO,
+blowtorch,LO,,n
 copier,PO,,n
-pastor,SA,,n
-hag,GA,,n
-blueberry,LU,
+pastor,SA,
+hag,GA,
+blueberry,LU,,n
 scallion,CA,,n
 deadbolt,DE,B,n
 parakeet,RE,A,n
@@ -1891,6 +1837,7 @@ lean,NE,
 have,VA,
 tavern,VA,,n
 gasoline,SA,,n
+beauty,YU,ET
 vinegar,NI,,n
 carousel,RE,A,n
 landfill,NA,,n
@@ -1900,8 +1847,8 @@ platinum,LA,,n
 beg,GE,
 smoke,MO,
 miss,SI,
-lightbulb,TI,G
-vampire,MA,,n
+lightbulb,TI,G,n
+vampire,MA,
 core,RO,
 cuisine,WI,US,n
 lamppost,MA,,n
@@ -1909,22 +1856,23 @@ sinkhole,NI,,n
 swimsuit,WI,,n
 vineyard,NI,,n
 signal,GI,
-pro,RO,,n
-sweater,WE,,n
+radical,DA,
+pro,RO,
 gold,LO,
 rink,NI,,n
 people,PE,L
 marked,RA,
-momma,MO,,n
+momma,MO,
 closed,LO,
 band,NA,
 courthouse,RO,
 sketchbook,KCE,
 horn,RO,,n
 antelope,NE,,n
-boulevard,LU,O
-centipede,NE,
-asparagus,SE,
+boulevard,LU,O,n
+centipede,NE,,n
+asparagus,SE,,n
+love,VO,
 purple,PU,R
 sorbet,RO,,n
 sin,NI,
@@ -1935,22 +1883,24 @@ handle,NA,
 cupcake,PU,,n
 popcorn,PO,C,n
 latte,TA,,n
+ape,P,
 depot,PE,,n
-hoe,O,,n
-valet,LA,,n
+valet,LA,
 detour,TI,E,n
 goblet,BO,,n
+here,RE,
 right,TI,G
 soy,O,Y,n
-manager,NA,,n
-cardboard,RA,
-slingshot,LI,
+manager,NA,
+cardboard,RA,,n
+slingshot,LI,,n
 license,SCI,
 bark,RA,,n
 palace,LA,,n
 trump,RU,,n
 rise,SI,
 compartment,MO,
+pink,NI,
 flamboyant,LA,
 scone,CO,,n
 windowpane,NI,
@@ -1962,9 +1912,8 @@ muzzle,ZU,,n
 tripod,RI,,n
 saucepan,CO,A,n
 buttonhole,TU,
-hunter,NU,,n
-popsicle,PO,S,n
-photocopy,TO,H
+hunter,NU,
+photocopy,TO,H,n
 tadpole,DA,,n
 tweezer,WE,,n
 sediment,DE,,n
@@ -1978,57 +1927,54 @@ cork,RO,,n
 llama,MA,L,n
 girth,TI,R
 whirl,LI,H
-hotdog,TO,,n
+hotdog,TO,
 bazooka,ZA,,n
 cookout,KU,O,n
 rawhide,HO,AW,n
-stern,TE,
 burner,NU,R,n
 doodle,DU,OL,n
 kimono,MI,,n
 puffin,FU,,n
 tangle,NA,,n
-member,ME,B,n
+member,ME,B
 showroom,RO,H,n
-letter,TE,
-briefcase,RE,
+briefcase,RE,,n
 airline,RI,,n
 pelican,LE,,n
 boil,LO,
 hate,TA,
 rear,RI,E
-monastery,NO,
+monastery,NO,,n
 futon,TU,,n
 oat,T,A,n
 power line
 urn,N,R,n
 wheelchair,LE,H
-rower,O,W,n
+rower,O,W
 bypass,PI,Y,n
 serve,VE,R
 calamari,LA,,n
 restroom,SE,,n
 mad,DA,
-cousin,SO,,n
+cousin,SO,
 longbow,NO,,n
 shingle,NI,H,n
 trolley,RO,,n
-accessory,CE,
-droppings,RO,
+droppings,RO,,n
 crossbow,RO,,n
 recliner,CI,E,n
-salesman,LA,,n
+salesman,LA,
 lighthouse,TI,G
 plywood,LI,,n
 joystick,SCO,Y,n
 monorail,NO,,n
 splicing,PI,,n
 duplex,PU,,n
-skater,KA,,n
+skater,KA,
 cover,VO,
-crosswalk,RO,
+crosswalk,RO,,n
 beverage,VE,,n
-mope,PO,,n
+mope,PO,
 lighter,TI,G,n
 display,SI,
 way,A,Y
@@ -2037,45 +1983,44 @@ eyepiece,PE,Y,n
 crepe,RA,,n
 scuba,CU,,n
 heap,PE,
-boardroom,RO,
-firehouse,HI,R
-greyhound,RA,
+boardroom,RO,,n
+firehouse,HI,R,n
+greyhound,RA,,n
 jumbo jet
 hotcake,TO,,n
-monk,NO,,n
+monk,NO,
 gravy,RA,,n
 modern,DO,
 notice,TO,
 watching,CA,T
 fashion,SA,
 park,RA,
-idol,DO,,n
 drive,RI,
 beautiful,YU,ET
 forest,RO,
-motorboat,TO,
+motorboat,TO,,n
 weight,TA,EG
-tanker,NA,,n
-refugee,FE,,n
+refugee,FE,
 magic,GA,
-bulldozer,LU,
+bulldozer,LU,,n
 stalk,TO,
 emerald,ME,,n
-printer,RI,,n
+printer,RI,
 crime,RI,
 viola,LI,,n
-xylophone,LI,Y
+xylophone,LI,Y,n
 portrait,RO,
 offspring,FI,
 mesh,SE,
+rosebud,SO,
 comic,MO,
 embassy,MA,,n
-adornment,DO,
+adornment,DO,,n
 astronaut,SO,
 gelatin,LE,,n
 gift shop
-moustache,SCO,
-spaceship,PA,
+moustache,SCO,,n
+spaceship,PA,,n
 clover,LO,,n
 sliver,LI,,n
 turban,BU,R,n
@@ -2098,18 +2043,17 @@ glance,LA,
 fawn,NO,AW
 surf,FU,R
 taut,TO,A
-aunt,N,U,n
+aunt,N,U
 ferry,RE,
-mole,LO,
-mummy,MU,Y,n
+mummy,MU,Y
 beaker,KE,,n
 quartz,RO,U,n
 trunks,RU,,n
 kangaroo,NA,,n
 broad,RO,
 driving,RI,
-sort,RO,
 tongs,NO,,n
+toast,SO,
 salami,LA,,n
 workstation,KO,R
 beehive,HE,,n
@@ -2117,7 +2061,7 @@ footage,TU,O,n
 snowman,NO,,n
 abuse,BU,
 flash,LA,
-cheekbone,KE,H
+cheekbone,KE,H,n
 mocha,CO,,n
 baseball,SA,
 pine tree
@@ -2125,19 +2069,19 @@ full,LU,
 barbershop,RA,
 lobster,BO,,n
 luggage,GU,,n
-ostrich,SCI,,n
+ostrich,SCI,
 payload,LA,Y,n
 redbird,DE,,n
-workman,KO,R,n
+workman,KO,R
 stethoscope,TE,
 label,BA,
 crib,RI,,n
 gator,TA,,n
 scarf,CA,,n
 newswoman,SU,EW
-parachute,RE,A
-snowboard,NO,
-payee,A,Y,n
+parachute,RE,A,n
+snowboard,NO,,n
+payee,A,Y
 gender,NE,
 mood,DU,O
 wear,RE,
@@ -2145,7 +2089,7 @@ arsenal,RE,,n
 bullpen,LU,,n
 mascara,SCA,,n
 creamer,RE,,n
-sandpaper,NA,
+sandpaper,NA,,n
 lighting,TI,G
 clarinet,LE,,n
 anteater,NE,,n
@@ -2169,19 +2113,19 @@ shipyard,PI,H,n
 spreader,PE,,n
 zone,NO,
 skittle,KI,,n
-honeycomb,NO,
-porcupine,RO,
-storeroom,TO,
+honeycomb,NO,,n
+porcupine,RO,,n
+storeroom,TO,,n
 pothole,TO,,n
 lumberyard,MU,
-interface,NE,
-bishop,SI,,n
+interface,NE,,n
+bishop,SI,
 caribou,RE,A,n
 cockpit,KCO,,n
 eyelash,LA,Y,n
 design,SI,E
 bile,LI,,n
-citizen,TI,,n
+citizen,TI,
 violin,LI,,n
 massive,SA,
 barf,RA,,n
@@ -2189,21 +2133,20 @@ koala,LO,,n
 sedan,DE,,n
 bicyclist,SCI,
 innkeeper,NE,
-marsupial,RA,
+marsupial,RA,,n
 fiddle,DI,,n
-goalie,LO,,n
-jogger,GO,,n
+goalie,LO,
+jogger,GO,
 plaque,LA,,n
 medication,DE,
 new,U,EW
 cinema,NI,
-sharpie,RA,H,n
-swimmer,WI,,n
+swimmer,WI,
 blond,LO,
-appendage,PE,
-casserole,SA,
-humankind,YU,M
-propeller,RO,
+appendage,PE,,n
+casserole,SA,,n
+humankind,YU,M,n
+propeller,RO,,n
 mulch,LU,,n
 pita,TE,I,n
 razor,ZA,,n
@@ -2214,28 +2157,27 @@ style,TI,
 jukebox,KU,,n
 typewriter,PI,Y
 putty,TU,,n
-headboard,DE,
+headboard,DE,,n
 email,MA,
 chat,TA,H
-worker,KO,R,n
+worker,KO,R
 days,SA,Y
 cougar,GU,O,n
 figure,GI,
 stage,TA,
-granny,RA,,n
-mascot,SCA,,n
-scorer,CO,,n
-mistletoe,SI,
+granny,RA,
+mascot,SCA,
+scorer,CO,
+mistletoe,SI,,n
 hummus,MU,,n
 mantel,NA,,n
 screwdriver,CU,
-juggler,GU,,n
+juggler,GU,
 nursery,SU,R,n
 tablecloth,BA,
 coating,TO,,n
-liver,VI,,n
 tech,CE,
-rider,DI,,n
+rider,DI,
 married,RE,A
 change,NA,H
 fig leaf
@@ -2243,20 +2185,22 @@ holster,LO,,n
 ravioli,VA,,n
 sunroof,NU,,n
 spot,PO,
-governor,VO,,n
+governor,VO,
 court,RO,
-civilian,VI,,n
+civilian,VI,
 rim,MI,
 twist,WI,
+monkey,NO,
 care,RE,A
 staple,TA,,n
 sawmill,MO,AW,n
 seaweed,WE,,n
+type,PI,Y
 silo,LI,,n
 haze,ZA,
 rot,TO,
 sewn,NO,EW
-baker,KA,,n
+baker,KA,
 golf,LO,
 elastic,LA,
 loose,SU,O
@@ -2269,13 +2213,14 @@ clip art
 portion,RO,
 brain,RA,,n
 planetarium,LA,
-freak,RE,,n
+freak,RE,
+active,CI,
 feel,LE,
 granite,RA,,n
 lagging,GA,,n
 trapeze,RA,,n
-wildcat,LI,,n
 kitchenware,CI,T
+green,RE,
 strudel,TU,,n
 sum,MU,
 airstrip,RI,,n
@@ -2296,7 +2241,8 @@ launcher,NO,A,n
 swimwear,WI,,n
 graph,RA,
 fiber,BI,,n
-armadillo,RA,
+armadillo,RA,,n
+muscle,SCU,
 cavern,VA,,n
 kibble,BI,,n
 tinsel,NI,,n
@@ -2304,14 +2250,14 @@ lifeboat,FI,,n
 tortoise,RO,,n
 weaponry,PE,,n
 motel room
-guest,SE,U,n
+guest,SE,U
 storm,TO,
 drawers,RO,,n
-headlight,DE,
-limousine,MI,
-turntable,NU,R
+headlight,DE,,n
+limousine,MI,,n
+turntable,NU,R,n
 fax,XA,,n
-telegraph,LE,
+telegraph,LE,,n
 asteroid,SE,,n
 blacktop,LA,,n
 breadbox,RE,,n
@@ -2321,39 +2267,38 @@ wheelbarrow,LE,H
 ketchup,CE,T,n
 gecko,KCE,,n
 suede,WA,UD,n
-holly,LO,,n
 plum,LU,,n
 airliner,RI,,n
 arachnid,RA,,n
 necklace,KCE,,n
 sportswear,PO,
-bookstore,KU,O
+bookstore,KU,O,n
+kiwi,WE,I
 eyed,D,Y
-ordinary,RI,,n
+ordinary,RI,
+berry,RE,
 crabmeat,RA,,n
 struggle,TU,
 range,NA,
 toffee,FO,,n
-reptilian,PE,
+reptilian,PE,,n
 hot tub
 piccolo,CI,,n
 frame,RA,
-looker,KU,O,n
+looker,KU,O
 diameter,MI,
-treadmill,RE,
+treadmill,RE,,n
 serum,RI,E,n
 large,RA,
 curry,RU,,n
-afghan,FA,,n
-packer,KCA,,n
-cornbread,RO,
+packer,KCA,
+cornbread,RO,,n
 stagecoach,TA,
 sweatpants,WE,
 sad,DA,
 crawfish,RO,,n
 saddle,DA,
 speed,PE,
-drone,RO,,n
 manor,NA,,n
 trend,RE,
 journal,NO,R
@@ -2361,38 +2306,40 @@ local,CO,
 stable,TA,
 ashtray,SA,,n
 asphalt,SO,,n
-cracker,RA,,n
 cutlery,TU,,n
 hydrant,DI,Y,n
 trident,RI,,n
+hound,NO,
 gentleman,NE,
 projectile,RO,
 noodle,DU,O,n
-spaghetti,PA,
-whiz,ZI,H,n
-beggar,GE,,n
+spaghetti,PA,,n
+whiz,ZI,H
+beggar,GE,
 barge,RA,,n
 eel,L,E,n
 slit,LI,,n
-sailor,LA,,n
+sailor,LA,
 cauliflower,LA,
-roofer,FU,O,n
+shooter,TU,H
+roofer,FU,O
 working,KO,R
-nobody,BO,,n
-croissant,WO,R
-woodchuck,DU,O
-clown,LO,,n
+nobody,BO,
+croissant,WO,R,n
+beaver,VE,
+woodchuck,DU,O,n
+clown,LO,
 swamp,WA,
 some,MO,
 hamster,MA,,n
+mum,MU,
 caramel,RE,A,n
 innovation,NO,
-barracuda,RE,A
+barracuda,RE,A,n
 choke,KO,H
 further,TU,R
-gal,LA,
 beach ball
-skunk,KU,,n
+skunk,KU,
 doodad,DU,O,n
 spruce,PU,,n
 casting,SA,,n
@@ -2403,19 +2350,18 @@ happy,PA,
 lotion,SO,T,n
 playing card
 jet plane
-snow,NO,
-apparatus,PA,
-foodstuff,DU,O
-double,BO,
-rival,VI,,n
+apparatus,PA,,n
+foodstuff,DU,O,n
+rival,VI,
+nature,CA,T
 matchbox,CA,T,n
 liqueur,QI,,n
 oregano,RE,,n
 width,DI,
-bellhop,LE,,n
+bellhop,LE,
 burrito,TU,R,n
-cowboy,BO,W,n
-madam,DA,,n
+cowboy,BO,W
+madam,DA,
 bigger,GI,
 bracelet,RA,,n
 platypus,LA,,n
@@ -2423,15 +2369,14 @@ riverbed,VI,,n
 gooey,U,OY
 sag,GA,
 zoo,U,O,n
-thermos,ME,H,n
 detective,TI,E
 water lily
 won,NO,
 length,NE,
 hug,GU,
-poet,TO,,n
+poet,TO,
 refill,FE,
-chimp,MI,H,n
+chimp,MI,H
 raft,FA,,n
 charcoal,RA,H,n
 headgear,DE,,n
@@ -2445,6 +2390,7 @@ cosmos,SO,,n
 gusher,SU,,n
 splint,PI,,n
 strawberry,TO,
+poke,KO,
 pony,NO,,n
 compact,MO,,n
 bite,TI,
@@ -2454,6 +2400,7 @@ lowland,LO,W,n
 machete,SA,C,n
 trouser,RO,,n
 television,LE,
+fixture,XI,
 flying,LI,
 footwear,TU,O,n
 headband,DE,,n
@@ -2462,26 +2409,27 @@ pottery,TO,,n
 sales,LA,
 hold,LO,
 hop,PO,
-bumblebee,MU,
-cornstalk,RO,
-courtroom,RO,
+bumblebee,MU,,n
+cornstalk,RO,,n
+courtroom,RO,,n
 face mask
-handiwork,NA,
-horsetail,RO,
-lunchroom,NU,
-matchbook,CA,T
-outerwear,TU,
-penthouse,NE,
+handiwork,NA,,n
+horsetail,RO,,n
+lunchroom,NU,,n
+matchbook,CA,T,n
+outerwear,TU,,n
+penthouse,NE,,n
 performer,FE,R
-periscope,RE,
-shellfish,LE,H
-showpiece,PO,H
-stairwell,TE,
-sweatshop,WE,
+periscope,RE,,n
+shellfish,LE,H,n
+showpiece,PO,H,n
+stairwell,TE,,n
+sweatshop,WE,,n
 water jug
-waterfall,TO,A
+waterfall,TO,A,n
 applicant,PI,
 rare,RE,A
+drawer,RO,
 rate,TA,
 whiskey,SI,H,n
 dirty,TI,R
@@ -2490,34 +2438,36 @@ football,TU,O
 cockatoo,KCO,,n
 landfall,NA,,n
 purifier,YU,R,n
-colonial,LO,,n
+colonial,LO,
 towel rack
 underpants,NE,
 rust,SU,
 point,NO,
-dragon,RA,,n
+dragon,RA,
 platter,LA,,n
-polyester,LO,
+polyester,LO,,n
 shotgun,TO,H,n
-slipper,LI,,n
 camisole,MA,,n
 coleslaw,LO,,n
+mercury,CE,R
 cheesecake,SE,H
 stare,TE,
 chowder,DO,H,n
 silly,LI,
 eatery,TA,,n
-runner,NU,,n
-weasel,SE,,n
+runner,NU,
+weasel,SE,
 telescope,LE,
 attendant,TE,
 bunting,NU,,n
 perpetrator,PE,R
+anchor,NO,
 brisket,RI,,n
 lush,SU,
-diner,NI,,n
-diver,VI,,n
+diner,NI,
+diver,VI,
 limo,MI,,n
+timer,MI,
 bit,TI,
 darkroom,RA,,n
 goldfish,LO,,n
@@ -2528,11 +2478,12 @@ shock,KCO,H
 space,PA,
 cleaver,LE,,n
 forgery,RO,,n
+kamikaze,MA,
 milk can
-showgirl,GO,H,n
+showgirl,GO,H
 binder,NI,,n
-grocer,RO,,n
-urchin,CI,R,n
+grocer,RO,
+urchin,CI,R
 school bus
 cry,RI,
 workshop,KO,R,n
@@ -2540,16 +2491,15 @@ log cabin
 stargazer,TA,
 grasshopper,RA,
 clog,LO,
-chaos,SA,H
 sodium,DO,,n
 eats,T,A,n
 lakeside,KA,,n
-mistress,SI,,n
+mistress,SI,
 pancake,NA,,n
 kill,LI,
-accordion,CO,
+accordion,CO,,n
 pat,TA,
-referee,FE,,n
+referee,FE,
 dressed,RE,
 ale,L,,n
 policeman,LO,
@@ -2562,13 +2512,13 @@ cheeseburger,SE,H
 blinder,LI,,n
 firefly,FI,R,n
 hammock,MA,,n
-hangman,NA,,n
 bluebird,LU,,n
 chessboard,SE,H
 lapdog,PA,,n
 wallet,LO,A,n
-babe,BA,,n
+babe,BA,
 sunset,NU,
+brown,RO,
 arrest,SE,R
 motion,SO,T
 bathe,TA,
@@ -2579,51 +2529,51 @@ feline,LE,
 flea,LE,,n
 shank,NA,H,n
 duct,CU,,n
-warehouse,RE,A
+warehouse,RE,A,n
 outhouse,TO,U,n
 raincoat,NA,,n
 upright,PI,
-baseboard,SA,
-player,LA,,n
+baseboard,SA,,n
+player,LA,
 links,NI,,n
 front yard
 skate,KA,,n
-moderator,DO,
-underpass,NE,
+underpass,NE,,n
 pilot,LI,
 age,G,
-avatar,VA,,n
-engraving,NA,
+avatar,VA,
+engraving,NA,,n
 upstairs,PE,
 cedar,DE,,n
 radish,DA,,n
 broth,RO,,n
-partition,RA,
+partition,RA,,n
 will,LI,
 flatbed,LA,,n
 filling,LI,,n
 ray,A,Y
 body part
-newsprint,SU,EW
-timepiece,MI,
+newsprint,SU,EW,n
+timepiece,MI,,n
 banister,NA,,n
 boutique,TU,O,n
 scrabble,CA,,n
 dustbin,SU,,n
-romantic,MO,,n
-scholar,CO,,n
+romantic,MO,
+scholar,CO,
 cargo area
 pina colada
-appliance,PI,
-riverside,VI,
+appliance,PI,,n
+riverside,VI,,n
 cassette,SA,,n
 ton,NO,
 hot,TO,
-carrier,RA,,n
+carrier,RA,
 bulldog,LU,,n
 convent,NO,,n
 mountainside,NO,
 tin can
+basil,SA,
 print,RI,
 armpit,RI,,n
 boiler,LO,,n
@@ -2631,13 +2581,14 @@ crutch,RU,,n
 dugout,GU,,n
 backstairs,KCA,
 toothbrush,TU,OH
-student,TU,,n
-chipboard,PI,H
-shortcake,RO,H
+student,TU,
+chipboard,PI,H,n
+shortcake,RO,H,n
 main,NA,
+satellite,TA,
 cloverleaf,LO,
 smaller,MO,
-enchilada,NI,
+enchilada,NI,,n
 vapor,PA,,n
 alloy,LO,,n
 two,U,W
@@ -2648,63 +2599,63 @@ depth,PE,
 incense,NE,,n
 natural,CA,T
 reverse,VI,E
-owner,NE,W,n
+owner,NE,W
 payment,MA,Y
-admiral,DI,,n
+admiral,DI,
 antenna,NE,,n
 plain,LA,
 calendar,LA,
 coffee cup
 taffy,FA,,n
-xerox,RI,E,n
 hive,VI,
-tackle,KCA,,n
+tackle,KCA,
 handcuff,NA,,n
 amount,MO,
 burlap,LU,R,n
 celebrity,LE,
 formal,RO,
 adaptor,DA,,n
-laborer,BA,,n
+laborer,BA,
 veiling,LA,E,n
 remote,MI,E
 leave,VE,
 winter,NI,
-waiter,TA,,n
+waiter,TA,
 crater,RA,,n
+sap,PA,
+shark,RA,H
 steed,TE,,n
 vest,SE,,n
 variety,TA,R
 detail,TI,E
 protein,RO,,n
 hope,PO,
-brat,RA,,n
+brat,RA,
 switch,WI,
 landscaper,NA,
 slow,LO,
 radiator,DA,,n
 message,SE,
-jockey,KCO,,n
-master,SA,,n
+jockey,KCO,
+master,SA,
 vanilla,NA,,n
 thermometer,ME,H
 wipe,PI,
 light source
-cadet,DA,,n
+cadet,DA,
 dry,RI,
 coat rack
-matador,TA,,n
+matador,TA,
 sunny,NU,
-bowler,LO,W,n
+bowler,LO,W
 eggnog,GO,,n
-bassist,SA,,n
+bassist,SA,
 voice,CO,
-dead end
 salsa,LO,A,n
 gash,SA,
 pout,TO,
-slicer,LI,,n
-welder,LE,,n
+slicer,LI,
+welder,LE,
 jerk,KE,R
 golf cart
 public,BU,
@@ -2715,11 +2666,11 @@ cupboard,BU,P,n
 revolver,VI,E,n
 wearable,RE,,n
 crying,RI,
-modernism,DO,
+modernism,DO,,n
 molasses,LO,,n
 shot,TO,H
 street lamp
-acrobat,CO,,n
+acrobat,CO,
 flannel,LA,,n
 harpoon,RA,,n
 jawbone,BO,AW,n
@@ -2734,18 +2685,19 @@ water faucet
 carp,RA,,n
 snout,NO,,n
 paper bag
-workhorse,KO,R
-reverend,VE,,n
+workhorse,KO,R,n
+reverend,VE,
 society,CO,
 bow tie
-cyclist,CI,Y,n
+cyclist,CI,Y
+dresser,RE,
 crucifix,RU,,n
 shipment,PI,H,n
 turbojet,BU,R,n
 workroom,KO,R,n
-commodity,MO,
+commodity,MO,,n
 syringe,NI,Y,n
-houseboat,SO,
+houseboat,SO,,n
 transit,RA,,n
 sip,PI,
 rob,BO,
@@ -2756,19 +2708,19 @@ scientist,NI,C
 viper,PI,,n
 wafer,FA,,n
 khaki,KA,H
-teenager,NE,,n
-emperor,ME,,n
+teenager,NE,
+emperor,ME,
 string cheese
-lookout,KU,O,n
+lookout,KU,O
 mailbag,LA,,n
 mayonnaise,NA,Y
-smoker,MO,,n
-backstage,KCA,
-dartboard,RA,
+smoker,MO,
+backstage,KCA,,n
+dartboard,RA,,n
 glass eye
-sandstone,NA,
-submarine,BU,
-swordfish,RO,W
+sandstone,NA,,n
+submarine,BU,,n
+swordfish,RO,W,n
 panther,NA,,n
 exterior,XI,
 cannery,NA,,n
@@ -2779,22 +2731,21 @@ spring,PI,
 couple,PO,
 weak,KE,
 businessman,SI,U
-prisoner,RI,,n
+prisoner,RI,
 planking,LA,,n
 refinery,FI,E,n
 unicycle,NI,,n
-polluter,LO,,n
-artisan,RI,,n
+polluter,LO,
+artisan,RI,
 stinger,TI,,n
 frosting,RO,,n
-carnivore,RA,
-guardrail,RU,
+carnivore,RA,,n
+guardrail,RU,,n
 fortress,RO,,n
 clear,LI,
 beachfront,CE,
 bedchamber,DE,
-dishwasher,SI,
-mommy,MO,Y,n
+mommy,MO,Y
 ornamental,RA,
 patrol car
 rain gauge
@@ -2805,7 +2756,7 @@ lever,VE,,n
 confection,NO,
 showing,NO,H
 battle,TA,
-relative,LE,,n
+relative,LE,
 pudding,DU,,n
 supermarket,PU,
 covered,VO,
@@ -2813,10 +2764,9 @@ gadgetry,GA,D,n
 accident,CI,
 corner,RO,
 cabbage,BA,,n
-boardwalk,RO,
+boardwalk,RO,,n
 mix,XI,
-slob,LO,,n
-sponge,PO,,n
+slob,LO,
 play,LA,
 rough,FO,G
 doorbell,RO,,n
@@ -2826,57 +2776,57 @@ condominium,NO,
 raise,SA,
 playroom,LA,,n
 dorm,RO,,n
-leper,PE,,n
 tambourine,MA,
 dirt bike
 fast food
 batch,CA,T
 fluff,LU,,n
 deed,DE,
-horseback,RO,
+horseback,RO,,n
 arrive,VI,R
 sensor,NE,,n
 rattlesnake,TA,
 earmuff,RA,,n
 limited,MI,
 carpenter,RA,
-diva,VE,I,n
+diva,VE,I
 coffee table
-camper,MA,,n
+camper,MA,
 casing,SA,,n
-goblin,BO,,n
-hanger,NA,,n
+cookie,KU,O
+coyote,TI,OY
+goblin,BO,
+gutter,TU,
+hanger,NA,
 mussel,SU,,n
-python,TI,Y,n
 rosary,SO,,n
-shrimp,RI,H,n
+shrimp,RI,H
 stopping,TO,,n
-holder,LO,,n
 online,NI,
 throw,RO,H
-recording,CE,
+recording,CE,,n
 tick,KCI,
-sweatsuit,WE,
+sneaker,NE,
+sweatsuit,WE,,n
 form,RO,
 overhang,VE,,n
-advisor,DI,,n
+advisor,DI,
 satin,TA,,n
 fighting,TI,G
 tool kit
 elm,L,,n
 opal,PA,,n
-yeti,TE,,n
+yeti,TE,
 aim,M,I
-import,MO,,n
 disk drive
 pool table
 sports car
-model,DO,
 mail slot
+creature,RE,
 cranium,RA,,n
 shoebox,BO,H,n
 faith,TA,
-dealer,LE,,n
+dealer,LE,
 frown,RO,
 package,KCA,
 legume,GE,,n
@@ -2892,23 +2842,23 @@ skewer,KU,,n
 seatbelt,TE,,n
 perform,FE,R
 ground floor
-victim,CI,,n
+victim,CI,
 vodka,DO,,n
+chase,SA,H
 central,NE,
 handkerchief,NA,
 filet,LI,,n
 proof,RU,
-brunette,RU,,n
+brunette,RU,
 ski lift
-macadamia,CA,
+macadamia,CA,,n
 observe,BE,
-fingertip,NI,
+fingertip,NI,,n
 trumpet,RU,,n
 hacksaw,KCA,,n
 mosquito net
 netting,TE,,n
 snorkel,NO,,n
-lather,TA,,n
 big toe
 tea bag
 database,TA,
@@ -2916,21 +2866,21 @@ get,TE,
 plateau,LA,,n
 labor,BA,
 phase,SA,H
-rowdy,DO,W,n
+rowdy,DO,W
 gone,NO,
-observer,BE,,n
+observer,BE,
 cooker,KU,O,n
 recipient,CE,
 hot rod
-feminist,ME,,n
+feminist,ME,
 entryway,NE,,n
 ponytail,NO,,n
 glider,LI,,n
 culture,LU,
-corkscrew,RO,
+corkscrew,RO,,n
 hound dog
 presenter,RE,
-rainwater,NA,
+rainwater,NA,,n
 pick,KCI,
 beat,TE,
 snip,NI,,n
@@ -2960,7 +2910,7 @@ shoehorn,HU,,n
 sonogram,NO,,n
 woodshed,DU,O,n
 cough,FO,G
-veteran,TE,,n
+veteran,TE,
 bus driver
 cornflower,RO,
 tiny,NI,
@@ -2979,7 +2929,7 @@ grinder,RI,,n
 cosmetic,SO,,n
 espresso,SE,,n
 tea tray
-adviser,DI,,n
+adviser,DI,
 flycatcher,LI,
 flytrap,LI,,n
 photocopier,TO,H
@@ -2990,10 +2940,9 @@ grandfather,RA,
 gush,SU,
 cause,SA,
 bottom,TO,
-user,SE,,n
+user,SE,
 messenger,SE,
 speedometer,PE,
-angle,NE,
 porridge,RO,,n
 bellflower,LE,
 condo,NO,,n
@@ -3001,14 +2950,15 @@ magma,GA,,n
 onyx,NI,,n
 tap,PA,
 atom bomb
-groundhog,RO,
-shoreline,RO,H
+groundhog,RO,,n
+shoreline,RO,H,n
 tailgate,LA,,n
 noise,SO,
+sham,MA,H
 flipper,LI,,n
-leftovers,FE,
+leftovers,FE,,n
 clock tower
-peeler,LE,,n
+peeler,LE,
 scaffolding,CA,
 shiny,NI,H
 pager,GA,,n
@@ -3017,6 +2967,7 @@ symmetry,MI,Y
 adhesive,DE,,n
 handrail,NA,,n
 glow,LO,
+crow,RO,
 pause,SO,A
 roam,MO,
 living,VI,
@@ -3026,10 +2977,10 @@ pajama,JA,,n
 drumhead,RU,,n
 henhouse,NE,,n
 ointment,NI,,n
-private,RI,,n
-bully,LU,,n
+private,RI,
+bully,LU,
 capitol,PA,,n
-cashier,SA,,n
+cashier,SA,
 handsaw,NA,,n
 latrine,TA,,n
 pruning,RU,,n
@@ -3037,30 +2988,32 @@ warhead,RO,A,n
 webbing,BE,,n
 traffic,RA,
 apart,PA,
-fiance,NE,I,n
+fiance,NE,I
 mark,RA,
-bellman,LE,,n
+salamander,LA,
+bellman,LE,
 rule,LU,
-handlebar,NA,
+handlebar,NA,,n
 mothball,TO,,n
 handsome,NA,
 audience,DE,U
-bellboy,LE,,n
-showman,MO,H,n
+whip,PI,H
+bellboy,LE,
+showman,MO,H
 reveal,VI,E
 spandex,PA,,n
 truffle,RU,,n
 golden,LO,
 linear,NI,
-lackey,KCA,,n
+lackey,KCA,
 mallet,LA,,n
 worry,O,R
 daylight,LA,Y
 car door
 dog food
-hooligan,LU,O,n
-coaster,SO,,n
-jeweler,LU,EW,n
+hooligan,LU,O
+coaster,SO,
+jeweler,LU,EW
 legging,GE,,n
 ratchet,CA,T,n
 turnip,NU,R,n
@@ -3068,31 +3021,31 @@ artery,RE,,n
 dime,MI,
 chameleon,MA,H
 bovine,VO,
-canary,NA,,n
+canary,NA,
 glowing,LO,
 object,BE,
-fielder,LE,I,n
+fielder,LE,I
 vault,LO,A,n
 visor,SI,,n
 abdominal,BO,
 dog collar
 stomach,TO,,n
-surfboard,FU,R
+surfboard,FU,R,n
 violence,LI,
 burning,NU,R
 meeting,TE,
 catfish,TA,,n
-pantyhose,NA,
-paperback,PA,R
-tollbooth,LO,
+pantyhose,NA,,n
+paperback,PA,R,n
+tollbooth,LO,,n
 hand mirror
-chopstick,PO,H
+chopstick,PO,H,n
 many,NE,A
-paperboy,PA,R,n
+paperboy,PA,R
 emporium,MO,,n
 seacoast,CE,,n
 snapshot,NA,,n
-consumer,NO,,n
+consumer,NO,
 chop,PO,H
 quill pen
 flower garden
@@ -3104,13 +3057,13 @@ crystal ball
 article,RI,
 meat loaf
 brunch,RU,,n
-preacher,RE,,n
+preacher,RE,
 danger,NA,
 canine,NA,,n
 possum,SO,,n
 grade,RA,
-hater,TA,,n
-roomy,MU,O,n
+hater,TA,
+roomy,MU,O
 shoe store
 potpie,TO,,n
 class,LA,
@@ -3120,12 +3073,12 @@ follow,LO,
 folk,KO,L
 quote,TO,U
 black tie
-blackbird,LA,
+blackbird,LA,,n
 jump rope
-microfilm,CI,
-whitefish,TI,H
+microfilm,CI,,n
+whitefish,TI,H,n
 spare,PE,
-senator,NE,,n
+senator,NE,
 post,SO,
 painted,NA,
 urban,BA,R
@@ -3135,19 +3088,18 @@ jerky,KE,R,n
 pew,YU,EW,n
 address,DE,
 barrack,RA,,n
-vulture,LU,,n
 brandy,RA,,n
 anklet,NI,,n
 folder,LO,
 craftsman,RA,
-artillery,RI,
+artillery,RI,,n
 fresh,RE,
 bullfrog,LU,,n
 car bomb
 ski mask
-condiment,NO,
+condiment,NO,,n
 technical,CE,
-dwarf,WO,,n
+dwarf,WO,
 nostril,SO,,n
 quality,LU,
 magazine,GA,
@@ -3159,8 +3111,7 @@ town house
 windshield,NI,
 tip,PI,
 document,CO,
-tangerine,NA,
-curl,LU,R
+tangerine,NA,,n
 halve,VA,L
 smoking,MO,
 cleanser,LE,,n
@@ -3170,10 +3121,10 @@ tag,GA,
 skillet,KI,,n
 community,MO,
 politician,LO,
-zombie,MO,,n
-pistachio,SCI,
-detergent,TI,E
-roadhouse,DO,
+zombie,MO,
+pistachio,SCI,,n
+detergent,TI,E,n
+roadhouse,DO,,n
 dozen,ZO,
 bandage,NA,,n
 main road
@@ -3181,9 +3132,9 @@ spectator,PE,
 highland,LI,G,n
 profile,RO,
 warfare,RO,A
-drugstore,RU,
-heir,RE,,n
-broker,RO,,n
+drugstore,RU,,n
+heir,RE,
+broker,RO,
 area,RE,
 virtual,CI,R
 distant,SI,
@@ -3192,17 +3143,22 @@ coat hanger
 cobblestone,BO,
 cradle,RA,,n
 file folder
-hippie,PI,,n
+hippie,PI,
 living room
 locust,CO,,n
 parcel,RA,,n
+parrot,RE,A
+puppet,PU,T
 pyrotechnic,RI,Y
 submersible,BU,
 toilet bowl
 precision,RE,
+sport,PO,
 dolly,LO,,n
 ox,X,,n
 cantaloupe,NA,
+generator,NE,
+peanut,NE,
 muffler,FU,,n
 parking,RA,
 wrapping,RA,,n
@@ -3214,18 +3170,18 @@ filament,LI,,n
 mushroom,SU,,n
 dinner plate
 capacity,PA,
-clipboard,LI,
+clipboard,LI,,n
 paramedic,RE,A
 side door
-washcloth,SA,
+washcloth,SA,,n
 supervisor,PU,
 hostel,SO,,n
 maggot,GA,,n
 sizing,ZI,,n
-accused,CU,,n
+accused,CU,
 lawn mower
 sport coat
-director,CI,R,n
+director,CI,R
 pay,A,Y
 brim,RI,,n
 prune,RU,,n
@@ -3236,49 +3192,46 @@ destruction,SCI,E
 poppy,PO,Y,n
 toothpaste,TU,OH
 dining,NI,
-wetter,TE,,n
 dill,LI,,n
-rogue,GO,,n
+rogue,GO,
 casino,SA,,n
-hitman,TI,,n
-jumper,MU,,n
-typist,PI,Y,n
+hitman,TI,
+jumper,MU,
+typist,PI,Y
 measuring cup
 middle finger
 grown,RO,
-enemy,NE,
 cooking,KU,O
 corset,RO,,n
 enter,NE,
 damages,MA,
-amputee,MU,,n
 broiler,RO,,n
 canteen,NA,,n
-copycat,PO,,n
-crawler,RO,,n
-curator,YU,R,n
+copycat,PO,
+crawler,RO,
+curator,YU,R
 padlock,DA,,n
-plumber,LU,,n
-primate,RI,,n
-slugger,LU,,n
-spotter,PO,,n
-toddler,DO,,n
+plumber,LU,
+primate,RI,
+slugger,LU,
+spotter,PO,
+toddler,DO,
 dash,SA,
 wax,XA,
 grounds,RO,
 grocery bag
-pussycat,SCU,,n
-guard,RU,,n
+pussycat,SCU,
+guard,RU,
 made,DA,
 upholstery,PO,
 drop,RO,
-clamshell,LA,
-synagogue,NI,Y
+clamshell,LA,,n
+synagogue,NI,Y,n
 troops,RU,
 debt,TE,B
-ghoul,LU,H,n
+ghoul,LU,H
 patrolman,TA,
-golfer,LO,,n
+golfer,LO,
 lieutenant,TU,I
 someone,MO,
 hurry,U,R
@@ -3290,7 +3243,7 @@ fiberglass,BI,
 trampoline,RA,
 digs,GI,,n
 flail,LA,,n
-snot,NO,,n
+snot,NO,
 gasket,SA,,n
 cutting,TU,
 sour,O,R
@@ -3307,44 +3260,43 @@ marrow,RE,A,n
 dial,LI,,n
 daredevil,RE,A
 organizer,RA,
-steamship,TE,
+steamship,TE,,n
 oceanfront,SE,C
 sweatshirt,WE,
-mutation,YU,T,n
+mutation,YU,T
 walking,KO,AL
 position,SO,
 cocktail,KCO,,n
-commuter,MO,,n
-motorist,TO,,n
+motorist,TO,
 discovery,SCI,
 doubt,TO,B
 toll,LO,
+sweater,WE,
 start,TA,
 place,LA,
 found,NO,
-classic,LA,,n
-baron,RA,,n
+baron,RA,
 blackberry,LA,
 jump,MU,
 chariot,RE,H,n
-cranberry,RA,
+cranberry,RA,,n
 steady,TE,
 tight,TI,G
 written,RI,
-flowerpot,LO,
-streetcar,TE,
+flowerpot,LO,,n
+streetcar,TE,,n
 flow,LO,
 colleague,LO,
 cartoonist,RA,
 clementine,LE,
 collarbone,LO,
 double bed
-hulk,LU,,n
+hulk,LU,
 jackhammer,KCA,
 glimpse,LI,
 horizon,ZO,R
 reflection,FI,E
-offender,FE,,n
+offender,FE,
 storage,TO,
 buttermilk,TU,
 parlor,RA,,n
@@ -3356,7 +3308,7 @@ risotto,SE,I,n
 speedway,PE,,n
 graduate,RA,
 knickers,NI,,n
-closer,LO,,n
+closer,LO,
 brake,RA,,n
 figurine,GI,,n
 flapjack,LA,,n
@@ -3364,31 +3316,29 @@ paneling,NA,,n
 thrasher,RA,H,n
 toss,SO,
 carbon,RA,,n
-chewer,U,H,n
+chewer,U,H
 minicomputer,NI,
 turbine,BU,R,n
-pal,LA,,n
-clubhouse,LU,
-gunpowder,NU,
-nameplate,MA,
+pal,LA,
+clubhouse,LU,,n
+gunpowder,NU,,n
+nameplate,MA,,n
 lentil,NE,,n
 oyster,SE,Y,n
 convertible,NO,
 water glass
 terminal,ME,R,n
-comedian,MO,,n
+comedian,MO,
 baby carriage
 nightstick,TI,G
 armrest,RE,,n
-miner,NI,,n
-nanny,NA,Y,n
-surfer,FU,R,n
+miner,NI,
+nanny,NA,Y
+surfer,FU,R
 heckle,KCE,,n
-reader,DE,,n
+reader,DE,
 accuracy,CU,
-recorder,CI,E,n
 billfold,LI,,n
-vagabond,GA,,n
 hard,RA,
 cluster,LU,
 paperweight,PA,R
@@ -3400,16 +3350,16 @@ churchgoer,CU,H
 file cabinet
 alone,LO,
 heal,LE,
-champion,MA,H,n
+champion,MA,H
 growth,RO,
 bisque,SI,,n
-bandit,NA,,n
+bandit,NA,
 bedbug,DE,,n
 condor,NO,,n
 switchblade,WI,
 item,TE,
-pianist,NE,I,n
-rabbi,BA,,n
+pianist,NE,I
+rabbi,BA,
 coffee mug
 grindstone,RI,
 distinct,SCI,
@@ -3420,7 +3370,7 @@ behavior,HI,E
 bending,NE,
 joke,KO,
 seeking,KE,
-actress,CE,,n
+actress,CE,
 denture,NE,,n
 jugular,GU,,n
 useful,SE,
@@ -3428,29 +3378,31 @@ older,LE,
 army base
 custodian,SU,
 root beer
-catcher,CA,T,n
+catcher,CA,T
 weather,TE,
 ukulele,KU,,n
 review,VE,
 thorough,O,H
-boxer,XO,,n
-macho,CA,,n
+boxer,XO,
+macho,CA,
 concert,NO,
 ripe,PI,
 bloody,LO,
 garnish,RA,,n
-scammer,CA,,n
+scammer,CA,
 veranda,NE,R,n
 crowded,RO,
 link,NI,
-drumstick,RU,
+drumstick,RU,,n
 virus,RI,,n
-banker,NA,,n
+stern,TE,
+banker,NA,
 verse,SE,R
 term,ME,R
 magnolia,GA,,n
+letter,TE,
 reaction,CE,
-fanatic,NA,,n
+fanatic,NA,
 triceps,RI,,n
 dining room
 fancy dress
@@ -3463,15 +3415,14 @@ mozzarella,TO,Z
 fail,LA,
 diet,TI,,n
 campus,MA,
-tier,RE,I
 plating,LA,,n
 ragweed,GA,,n
-sampler,MA,,n
 odd,D,
 funny,NU,
+accessory,CE,
 boyfriend,FO,Y
-bleacher,LE,,n
-dictator,CI,,n
+bleacher,LE,
+dictator,CI,
 dinosaur,NI,,n
 stallion,TA,,n
 talisman,LA,,n
@@ -3487,11 +3438,11 @@ terrain,NE,R
 number,MU,
 fur coat
 ice cube
-magician,GA,,n
-stroller,TO,,n
+magician,GA,
+stroller,TO,
 tin foil
-airman,RI,,n
-gopher,FO,P,n
+airman,RI,
+gopher,FO,P
 mortar,RO,,n
 firefighter,RI,
 release,LE,
@@ -3506,18 +3457,18 @@ wristwatch,RI,
 dodge,GO,
 gesture,SE,
 adobe,DO,,n
-mover,VU,O,n
-sissy,SI,Y,n
+mover,VU,O
 headrest,DE,,n
 rigid,GI,
 bystander,SI,Y
-earthworm,TA,R
-enclosure,NO,
-ferryboat,RE,
-tableware,BA,
+earthworm,TA,R,n
+enclosure,NO,,n
+ferryboat,RE,,n
+tableware,BA,,n
 part,RA,
 reception room
-crier,RI,,n
+crier,RI,
+idol,DO,
 fire hydrant
 newspaper,SU,EW
 slime,LI,
@@ -3526,10 +3477,11 @@ ruby,BU,
 handbook,NA,
 solution,LO,,n
 collectible,LO,
+tanker,NA,
 pore,RO,
-editor,DI,,n
+editor,DI,
 duo,U,
-athlete,TE,,n
+athlete,TE,
 beekeeper,KE,
 cabdriver,BA,
 cheap,PE,H
@@ -3541,14 +3493,13 @@ aloe,LO,,n
 hinge,NI,,n
 piggy,GI,,n
 staff,TA,
-beefsteak,FE,
-milkshake,LI,
+beefsteak,FE,,n
+milkshake,LI,,n
 still,TI,
 pollen,LO,,n
 army,RE,
 padding,DA,,n
 attack,TA,
-baggage,GA,,n
 scraper,CA,,n
 fat cat
 aluminum foil
@@ -3559,17 +3510,17 @@ glad,LA,
 coming,MO,
 iris,RI,,n
 honeysuckle,NO,
-tomboy,MO,,n
+tomboy,MO,
 blowhole,LO,,n
 company,MO,
-marcher,RA,,n
-macaroni,CA,,n
+marcher,RA,
+macaroni,CA,
 fluorescent,LU,
-carrousel,RE,A
-cartridge,RA,
-dollhouse,LO,
-gyroscope,RI,Y
-pitchfork,CI,T
+carrousel,RE,A,n
+cartridge,RA,,n
+dollhouse,LO,,n
+gyroscope,RI,Y,n
+pitchfork,CI,T,n
 icebreaker,CA,
 foxhound,XO,,n
 headshot,DE,,n
@@ -3579,10 +3530,10 @@ armed,R,
 bulletin,LU,
 coral reef
 workaholic,KCO,R
-cuss,SU,,n
+cuss,SU,
 ethanol,TA,,n
 business,SI,U
-cardinal,RA,,n
+cardinal,RA,
 husky,SU,
 belt buckle
 plasterboard,LA,
@@ -3590,15 +3541,17 @@ sandbox,NA,,n
 smoke screen
 tugboat,GU,,n
 wedding gown
+mole,LO,
 exchange,XA,
 treat,RE,
 collection,LO,
-engineer,NI,,n
+engineer,NI,
 giblet,BI,,n
 plaintiff,LA,
-warrior,RO,A,n
+warrior,RO,A
 hunting,NU,
-lakefront,KA,
+lakefront,KA,,n
+sort,RO,
 cope,PO,
 arena,NE,R
 catnip,TA,,n
@@ -3606,7 +3559,7 @@ cream,RE,
 showy,O,H
 cruise ship
 senior,NE,
-provider,RO,,n
+provider,RO,
 slip,LI,
 shallow,LA,H
 yawn,NO,AW
@@ -3614,9 +3567,9 @@ flight,LI,
 buzz saw
 spin,PI,
 triangle,RI,
-beachball,CE,
-jellyfish,LE,
-parchment,RA,
+beachball,CE,,n
+jellyfish,LE,,n
+parchment,RA,,n
 split,PI,
 flood,LO,
 few,YU,EW
@@ -3626,36 +3579,34 @@ dairy farm
 fingernail,NI,
 rice paper
 tree house
-troll,RO,,n
+troll,RO,
 fine,NI,
 observing,BE,
 anthill,NI,,n
 crowbar,RO,,n
-mailman,LA,,n
-spinner,PI,,n
-vagrant,GA,,n
+mailman,LA,
+spinner,PI,
+vagrant,GA,
 volcano,LO,,n
-warlord,RO,A,n
+warlord,RO,A
 movement,VU,O
 lose,SU,O
 glare,LE,
 dollar,LO,
 peace,CE,
-carcass,RA,,n
-cheat,TE,H
-juror,RU,,n
+juror,RU,
 malt,LO,A,n
 goal,LO,
 trombone,RO,,n
-breakable,RA,
-dormitory,RO,
-miniskirt,NI,
+breakable,RA,,n
+dormitory,RO,,n
+miniskirt,NI,,n
 pursuit,SU,R
 out,T,U
 tale,LA,
 stuck,TU,
 dish towel
-saxophone,XA,
+saxophone,XA,,n
 clamp,LA,
 calculus,LA,,n
 catacomb,TA,,n
@@ -3663,7 +3614,7 @@ earphone,RO,A,n
 pendulum,NE,,n
 skullcap,KCU,,n
 grab,RA,
-rapper,PA,,n
+rapper,PA,
 ceramic,ME,R
 concierge,NO,
 operating,PE,
@@ -3673,7 +3624,7 @@ steakhouse,TA,
 seize,ZE,
 shining,NI,H
 square,QE,
-prey,RA,,n
+prey,RA,
 bookkeeper,KU,O
 thrown,RO,H
 soapbox,PO,,n
@@ -3684,19 +3635,19 @@ bathing suit
 nutcracker,TU,
 ocean liner
 roast beef
-hunk,NU,,n
+hunk,NU,
 red cabbage
-cafeteria,FA,
-mousetrap,SO,
+cafeteria,FA,,n
+mousetrap,SO,,n
 mount,NO,
 pocket knife
 serving dish
 boxcar,XO,,n
-damsel,MA,,n
+damsel,MA,
 enamel,NA,,n
-intern,NE,,n
+intern,NE,
 nugget,GU,,n
-pirate,RI,,n
+pirate,RI,
 sesame,SE,M,n
 douse,SO,
 kale,LA,
@@ -3704,7 +3655,7 @@ sandbag,NA,,n
 ballpoint pen
 analysis,NA,
 baseball cap
-hurdler,DU,R,n
+hurdler,DU,R
 notch,CO,T
 exhibit,XI,
 girlfriend,LI,R
@@ -3716,16 +3667,15 @@ mucus,YU,C,n
 data,TA,
 hire,I,R
 mechanism,CE,
-wise,SI,
 scale,CA,
 particle,RA,,n
 stiff,TI,
-quack,KCA,U,n
+quack,KCA,U
 computer system
 patchwork quilt
 rearview mirror
 find,NI,
-deceased,SCI,E,n
+deceased,SCI,E
 ballot box
 bank vault
 crocheting,RO,
@@ -3733,13 +3683,11 @@ dance hall
 midsection,DI,
 roadrunner,DO,
 squirt gun
-flyer,LI,
-supplier,PU,,n
+supplier,PU,
 generic,NE,,n
 discovered,SCI,
-target,RA,
 portable,RO,
-musician,YU,S,n
+musician,YU,S
 lumberman,MU,
 paper cup
 raid,DA,
@@ -3748,10 +3696,10 @@ rush,SU,
 lift,FI,
 unit,NI,
 dear,RI,E
-albino,LI,,n
+albino,LI,
 silicone,LI,,n
 slush,LU,,n
-womb,MU,O,n
+womb,MU,O
 awning,NI,W,n
 diaper,PI,,n
 paving,VA,,n
@@ -3759,7 +3707,7 @@ newborn,BU,EW
 gooseberry,SU,O
 toner,NO,,n
 exact,XA,
-captive,PA,,n
+captive,PA,
 built,LI,U
 species,PE,
 shrapnel,RA,H,n
@@ -3778,8 +3726,9 @@ fame,MA,
 loan,NO,
 mammoth,MA,T
 mist,SI,
+liver,VI,
 axle,XE,,n
-skier,KI,,n
+skier,KI,
 stilt,TI,,n
 coal mine
 blowfish,LO,,n
@@ -3789,17 +3738,17 @@ gun barrel
 running,NU,
 language,NA,
 canola,NA,,n
-pitcher,CI,T,n
+pitcher,CI,T
 dart,RA,
 herd,DE,R
 exercise,XE,
 research,SCE,
 side dish
-colonel,NO,L,n
-appetizer,PE,
-mincemeat,NI,
+colonel,NO,L
+appetizer,PE,,n
+mincemeat,NI,,n
 daytime,TA,Y
-yuppie,PU,,n
+yuppie,PU,
 crankshaft,RA,
 jackrabbit,KCA,
 rainy,NA,
@@ -3809,63 +3758,64 @@ reach,CE,
 fixed,XI,
 controller,NO,
 observatory,BE,
-blackjack,LA,
+blackjack,LA,,n
 pastrami,SA,,n
 decay,CI,E
 parade,DA,R
 amphitheater,MI,
 activity,CI,
-electrode,LE,
-opponent,PO,,n
+electrode,LE,,n
+opponent,PO,
 ingredient,NE,
 race horse
 spice rack
 subcompact,BU,
 buoy,U,Y
 lurk,KU,R
-newsstand,SU,EW
+newsstand,SU,EW,n
 harm,RA,
 lounge chair
 eight,T,IG
 dictionary,CI,
 trench coat
-mimic,MI,C,n
+mimic,MI,C
 floorboard,LO,
 dancing,NA,
 illustration,LU,
 rattler,TA,,n
 acrylic,CI,,n
 fly rod
-newsman,SU,EW,n
-oddball,DO,,n
+newsman,SU,EW
+oddball,DO,
 slobber,LO,,n
 topsoil,PO,,n
+wildcat,LI,
 wine bottle
-orderly,RE,,n
+orderly,RE,
 environment,NI,
-bandstand,NA,
+bandstand,NA,,n
 totem pole
 wooden,DU,O
 enlarger,NA,,n
 lodgings,GO,D,n
-watchdog,CA,T,n
+watchdog,CA,T
 amber,ME,
 pry,RI,
 pulp,LU,,n
 essay,SA,
-guacamole,WU,C
-flier,LI,,n
-wiper,PI,,n
+guacamole,WU,C,n
+flier,LI,
+wiper,PI,
 beautician,YU,ET
 white flag
-imposter,MO,,n
+imposter,MO,
 pet food
-predator,RE,,n
+predator,RE,
 combine,MO,
 foreign,RO,
 football field
 cigar box
-gunman,NU,,n
+gunman,NU,
 icon,CO,
 wrapper,RA,,n
 buckle,KCU,
@@ -3880,13 +3830,13 @@ dinnerware,NI,
 brine,RI,,n
 dusk,SU,
 adjacent,JA,D
-mobster,BO,,n
+mobster,BO,
 repair,PI,E
-soul,LO,,n
+soul,LO,
 imagery,MA,
 buy,I,UY
 ski pole
-traveler,RA,,n
+traveler,RA,
 air mattress
 fountain pen
 landscape,NA,
@@ -3901,42 +3851,43 @@ willow tree
 smoother,MU,,n
 frontal,RO,
 gain,NA,
-kidney,DI,,n
+kidney,DI,
 gas,SA,
+holly,LO,
 build,LI,U
 teaspoon,SE,
 causeway,SA,,n
 stays,TA,,n
 egg roll
 handset,NA,,n
-botanical,TO,
+botanical,TO,,n
 cut glass
-hardcover,RA,
-limestone,MI,
-tightrope,TI,G
+hardcover,RA,,n
+limestone,MI,,n
+tightrope,TI,G,n
 organized,RA,
 gorgeous,RO,
 inspector,NE,
 plaza,LA,
 infielder,NE,
-stylist,TI,,n
+stylist,TI,
 ride,DI,
 evening gown
 rising,SI,
 diverse,VI,
 washing,SA,
-seasoning,SE,N
+seasoning,SE,N,n
 solicitor,LO,
 education,JU,D
 counselor,NO,
-gymnast,MI,Y,n
+gymnast,MI,Y
 blowpipe,LO,,n
-epidermis,PI,
+epidermis,PI,,n
 conductor,NO,
+afghan,FA,
 breech,RE,,n
 pickup,KCI,,n
-seaman,ME,,n
-die,I,
+seaman,ME,
 home appliance
 bell tower
 police car
@@ -3945,7 +3896,6 @@ furnishing,NU,R
 schoolroom,CU,
 smokestack,MO,
 stud,TU,
-wallflower,LO,A
 wastewater,SA,
 tarot,RA,,n
 diversity,VI,
@@ -3954,7 +3904,8 @@ fatty,TA,
 metallic,TE,
 erect,RE,
 pace,CA,
-nephew,FE,P,n
+nephew,FE,P
+drone,RO,
 cashmere,JA,S,n
 loud,DO,
 drape,RA,
@@ -3964,12 +3915,13 @@ flatworm,LA,,n
 bet,TE,
 yield,LE,I
 drunk,RU,
-blaster,LA,,n
+blaster,LA,
 cartoon,RA,
+cracker,RA,
 gearbox,RI,E,n
 picket fence
 top hat
-trooper,RU,,n
+trooper,RU,
 three,RE,H
 ancient,NI,
 apple tree
@@ -3979,7 +3931,6 @@ baking tray
 bucket seat
 shirtsleeve,TI,H
 cheer,RI,H
-dying,NI,Y
 six pack
 icebox,CE,,n
 blog,LO,
@@ -3988,7 +3939,7 @@ opera,PE,
 grit,RI,,n
 muskrat,SU,,n
 varnish,RA,,n
-buttercup,TU,
+buttercup,TU,,n
 wearing,RE,
 rift,FI,,n
 school,CU,
@@ -3998,19 +3949,20 @@ character,RE,H
 folks,KO,L
 visibility,SI,
 saleswoman,LA,
-scout,CO,,n
+scout,CO,
 sling,LI,
-cloakroom,LO,
+cloakroom,LO,,n
 stiletto,TI,,n
 jasmine,SA,,n
 making,KA,
 slim,LI,
+gal,LA,
 adolescent,DO,
 bloodhound,LO,
 surplus,PU,R
 companion,MO,
-headstone,DE,
-margarine,RA,
+headstone,DE,,n
+margarine,RA,,n
 book bag
 manure,NA,,n
 sitcom,TI,
@@ -4018,14 +3970,16 @@ group,RU,
 salesperson,LA,
 lumberjack,MU,
 water tank
-crewman,RU,,n
+crewman,RU,
 sunlight,NU,
 twilight,WI,
 might,TI,G
 multiple,LU,
 alike,LI,
 sunshine,NU,
+snow,NO,
 visit,SI,
+double,BO,
 receptor,CE,,n
 sphere,FI,P
 advertising,DE,
@@ -4037,10 +3991,9 @@ scraping,CA,,n
 spirits,PI,,n
 ballplayer,LO,A
 talking,KO,AL
-cleaner,LE,,n
-dentist,NE,,n
+dentist,NE,
 seizing,ZE,,n
-slacker,LA,,n
+slacker,LA,
 weep,PE,
 whole milk
 drag,RA,
@@ -4049,30 +4002,29 @@ antiaircraft,NE,
 shopping bag
 webpage,BE,
 lavender,VA,
-playmate,LA,,n
+playmate,LA,
 exist,XI,
 problem,RO,
 racing car
-servant,VE,R,n
+servant,VE,R
 array,A,R
 reality,LE,
 locomotive,CO,
 old,L,
-simple,MI,
 floor plan
 dance floor
 frumpy,RU,
-kicker,KCI,,n
+kicker,KCI,
 schoolhouse,CU,
 tubing,BU,,n
 effects,FE,
 elderly,LE,
-prophet,RO,,n
+prophet,RO,
 jungle,NU,
 aerial,RE,
-grandson,RA,,n
-hijacker,JI,,n
-impostor,MO,,n
+grandson,RA,
+hijacker,JI,
+impostor,MO,
 shinbone,NI,H,n
 nursing home
 weightlifter,TA,EG
@@ -4080,23 +4032,23 @@ heat,TE,
 aged,G,
 pattern,TA,
 cable,BA,
-captor,PA,,n
+captor,PA,
 time,MI,
 brand,RA,
 rerun,RE,N
 throughway,RU,H
 totem,TO,M
 equation,QA,
-villain,LI,,n
+villain,LI,
 fair,RE,A
 threat,RE,H
 seedpod,DE,,n
 cushion,SU,,n
 expand,XA,
 symmetric,ME,Y
-costumer,SO,,n
-farmhand,RA,,n
-occupant,CU,,n
+costumer,SO,
+farmhand,RA,
+occupant,CU,
 wreath,RE,,n
 marinade,RA,,n
 scissors,SI,C,n
@@ -4105,8 +4057,8 @@ citrus fruit
 classmate,LA,
 gift wrap
 mannequin,NA,
-playhouse,LA,
-porcelain,RO,
+playhouse,LA,,n
+porcelain,RO,,n
 puppeteer,PU,T
 sushi bar
 tee shirt
@@ -4120,7 +4072,6 @@ kneecap,NE,,n
 schoolgirl,CU,
 bullet hole
 reply,PI,E
-bomber,MO,,n
 dynamite,NI,Y,n
 sofa bed
 vaulting,LO,A,n
@@ -4133,23 +4084,22 @@ digital,GI,
 advance,DA,
 grizzly bear
 tape measure
-mug,GU,
 puff,FU,
-slouch,LO,,n
+slouch,LO,
 overlapping,VE,
 hand towel
 oval,VA,
 serviceman,VE,R
 port,RO,
-builder,LI,U,n
-plunger,LU,,n
+plunger,LU,
+slipper,LI,
 stubble,TU,,n
 upstage,PA,,n
 sell,LE,
 mile,LI,
-harmonica,RA,
+harmonica,RA,,n
 feast,SE,
-critic,RI,,n
+critic,RI,
 aesthetic,SCE,
 sulfur,LU,,n
 cash register
@@ -4159,24 +4109,23 @@ holding,LO,
 copy,PO,
 mineworker,NI,
 water pump
-hauler,LO,A,n
-hummer,MU,,n
+hauler,LO,A
+hummer,MU,
 saxophonist,XA,
 committee,MO,
-mentor,NE,,n
+mentor,NE,
 pearly,LE,R
 ethnic,TI,
 ill,L,
 crusher,RU,,n
 plastic bag
-bleeding,LE,
 candy bar
 violinist,LI,
 wages,GA,
 occupy,CU,
 snowmobile,NO,
 bash,SA,
-amigo,ME,,n
+amigo,ME,
 finch,NI,,n
 ice tea
 maple,PA,,n
@@ -4197,10 +4146,10 @@ shrine,RI,H,n
 cute,YU,T
 smooth,MU,
 race car
-werewolf,RE,,n
-shopper,PO,H,n
+werewolf,RE,
+shopper,PO,H
 boiling,LO,
-stainless,TA,
+stainless,TA,,n
 sapphire,FA,P
 bristle,RI,,n
 venison,NE,,n
@@ -4209,10 +4158,10 @@ coping,PO,,n
 nickelodeon,KCI,
 last,SA,
 curved,VU,R
-ballpoint,LO,A
+ballpoint,LO,A,n
 standing,TA,
 stack,TA,
-papa,PA,,n
+papa,PA,
 librarian,BI,
 lemonade,ME,,n
 bullhorn,LU,,n
@@ -4223,43 +4172,42 @@ arts,R,
 laundry basket
 manila,NA,,n
 aging,GI,
-dispenser,SI,
 black widow
 electrician,LE,
 quarterback,RO,U
+chaos,SA,H
 faculty,CA,
 melting,LE,
 car seat
 optical,PI,
 morning,RO,
 sear,RI,E
-chairman,RE,H,n
+chairman,RE,H
 seated,TE,
 logo,GO,
 outpouring,TO,U
 tribesman,RI,
 molar,LO,,n
 teriyaki,RE,,n
-wrestler,RE,,n
+wrestler,RE,
 population,PO,L
 bloom,LU,
 wastebasket,SA,
 wildlife,LI,
-bass,SA,
 roast pork
 glaring,LE,
 arched,R,
 reflected,FI,E
-drummer,RU,,n
+drummer,RU,
 foxhole,XO,,n
-hotshot,SO,T,n
+hotshot,SO,T
 bath mat
-conveyer,NO,,n
-educator,JU,D,n
+conveyer,NO,
+educator,JU,D
 dispensary,SI,
 fix,XI,
 progress,RO,
-widow,DI,,n
+widow,DI,
 contraption,NO,
 family room
 paper plate
@@ -4273,7 +4221,6 @@ ventilator,NE,
 literary,TI,
 nucleus,CU,,n
 sweetening,WE,
-receiver,CE,,n
 clothing store
 elevated,LE,
 rainfall,NA,
@@ -4285,12 +4232,12 @@ dried,RI,
 ugly,GE,
 sherbet,BE,H,n
 bore,RO,
-climber,LI,,n
 takeout,KA,,n
-sergeant,RE,,n
-fastening,SA,
+sergeant,RE,
+fastening,SA,,n
 fruit fly
-vendor,NE,,n
+moderator,DO,
+vendor,NE,
 salad bar
 hospital room
 outdoors,TO,U
@@ -4302,22 +4249,21 @@ entry,NE,
 stay,TA,
 glue,LU,
 lesson,SE,
-florist,LO,,n
-grownup,RO,,n
+florist,LO,
+grownup,RO,
 sun hat
 turning,NU,R
 dungeon,NU,,n
 used,S,
-loincloth,NO,
+loincloth,NO,,n
 soup bowl
-stoneware,TO,
+stoneware,TO,,n
 horror,RO,
 rear end
-scrubber,CU,,n
+scrubber,CU,
 program,RO,
 photography,TO,H
 hockey stick
-arrival,VI,R
 boom,MU,O
 body armor
 rusty,SU,
@@ -4333,24 +4279,23 @@ emergency,ME,
 outlet,TE,U,n
 shifting,FI,H
 original,GI,R
-wearer,RE,,n
+wearer,RE,
 boiled egg
 eyewitness,WI,Y
 fire truck
 twisted,WI,
 easterner,SA,
-metalwork,TE,
+metalwork,TE,,n
 rye bread
 trash bin
 water bed
 boomerang,MU,O
-dumbbell,MU,,n
 trapping,RA,,n
 councilman,NO,
 nightshirt,CI,G
 wooden leg
 milk shake
-voter,TO,,n
+voter,TO,
 recognize,CE,
 medicine,DE,
 shove,VO,H
@@ -4361,7 +4306,7 @@ cemetery,ME,
 broke,RO,
 bottle opener
 goulash,LU,O,n
-wizard,ZI,,n
+wizard,ZI,
 nook,KU,O
 parsley,RA,,n
 sense,NE,
@@ -4379,15 +4324,14 @@ headset,DE,,n
 exposed,XO,
 grand,RA,
 all,L,
-granddad,RA,,n
-medic,DE,,n
+granddad,RA,
 cleaning,LE,
-redcoat,DE,,n
-voucher,CO,,n
+redcoat,DE,
+voucher,CO,
 token,KO,
-sugarcane,GU,
-peninsula,NE,
-mugger,GU,,n
+sugarcane,GU,,n
+peninsula,NE,,n
+mugger,GU,
 piping,PI,N,n
 shuttle,TU,H
 ice cream
@@ -4395,13 +4339,13 @@ piano stool
 bury,RE,U
 defendant,FI,E
 stump,TU,,n
-crocodile,RO,
-hatchback,CA,T
-mainframe,NA,
-stockroom,TO,
-deodorant,DE,R
+crocodile,RO,,n
+hatchback,CA,T,n
+mainframe,NA,,n
+stockroom,TO,,n
+deodorant,DE,R,n
 grinning,RI,
-jokester,KO,,n
+jokester,KO,
 downhill,NO,W
 mole rat
 interior,NI,
@@ -4420,7 +4364,7 @@ breadcrumb,RE,
 minor,NI,
 abundance,BU,
 earwax,RA,,n
-sphinx,FI,P,n
+sphinx,FI,P
 maple syrup
 romance,MO,
 personal computer
@@ -4432,8 +4376,8 @@ choice,CO,H
 evening,VI,
 purebred,YU,R,n
 foul,LO,
-miniature,NI,
-solitaire,LO,
+miniature,NI,,n
+solitaire,LO,,n
 slack,LA,
 fallen,LA,
 illness,LE,
@@ -4441,15 +4385,15 @@ bandleader,NA,
 bus station
 repair shop
 shipbuilder,PI,H
-examiner,XA,,n
-onlooker,NU,,n
+examiner,XA,
+onlooker,NU,
 twin bed
 floodplain,LO,
 obese,BE,
 smirk,MI,
 commercial,MO,
 motor scooter
-racer,CA,,n
+racer,CA,
 duplication,YU,P
 life support
 air bag
@@ -4460,11 +4404,11 @@ information,NO,
 industry,NU,
 battleship,TA,
 cyan,NI,Y
-boathouse,TO,
+boathouse,TO,,n
 blow,LO,
 teaching,CE,
-pacifier,CA,,n
-incubator,NU,
+pacifier,CA,
+incubator,NU,,n
 maintain,NA,
 downtown,NO,W
 shopping center
@@ -4485,7 +4429,7 @@ pointed,NO,
 service,VE,R
 ticker,KCI,,n
 egg white
-headphone,DE,
+headphone,DE,,n
 water fountain
 wrapping paper
 stationary,TA,
@@ -4493,13 +4437,13 @@ single,NI,
 stripped,TI,
 video recording
 struck,TU,
-messiah,SE,,n
+messiah,SE,
 lab coat
-panelist,NA,,n
+panelist,NA,
 unusual,NU,
 brave,RA,
 cylinder,LI,Y
-madame,DA,,n
+madame,DA,
 detect,TI,E
 bait,TA,
 tad,DA,
@@ -4509,7 +4453,7 @@ bed linen
 chain saw
 fisherman,SI,
 approaching,PO,
-patron,TA,,n
+patron,TA,
 pollution,LO,
 existence,XI,
 social,SO,C
@@ -4517,41 +4461,40 @@ expression,XE,
 air base
 vogue,GO,
 seltzer,LE,,n
-sibling,BI,,n
-traitor,RA,,n
-hubby,BU,,n
+sibling,BI,
+traitor,RA,
+hubby,BU,
 taken,KA,
-counsel,NO,,n
+counsel,NO,
 councilwoman,NO,
 custard,SU,,n
 fire station
-groupie,RU,,n
+groupie,RU,
 watering can
 surprise,PU,R
-self,LE,
-rocker,KCO,,n
-sniper,NI,,n
+rocker,KCO,
+sniper,NI,
 radio,DA,
-arrowhead,RO,
+arrowhead,RO,,n
 foreigner,RO,
-retriever,TE,
-spacesuit,PA,
+retriever,TE,,n
+spacesuit,PA,,n
 segregation,GE,
 drawing board
 creme caramel
 flashing,LA,
-artichoke,RI,
+artichoke,RI,,n
 featherbed,TE,
 similar,MI,
-coroner,RO,,n
-fancier,NA,,n
+coroner,RO,
+fancier,NA,
 alive,LI,
 script,CI,
 column,LO,
 false teeth
 safety belt
 packet,KCA,
-gatherer,TA,,n
+gatherer,TA,
 ice pick
 whitener,TI,H,n
 bartender,RA,
@@ -4564,6 +4507,7 @@ vent,NE,,n
 woodpecker,DU,O
 hazel,ZA,
 campaigner,MA,
+dishwasher,SI,
 frying pan
 goalkeeper,LO,
 grandchild,RA,
@@ -4577,27 +4521,28 @@ stewardess,TU,
 supermodel,PU,
 computer screen
 publication,BU,
-sleepwear,LE,
+sleepwear,LE,,n
 town hall
 bend,NE,
 above,BO,
-lecturer,CE,,n
+lecturer,CE,
 autumn,TU,
 martini,RA,,n
 stylish,TI,
-mouthwash,TO,
-twirler,WI,,n
+mouthwash,TO,,n
+twirler,WI,
 drawn,RO,
 dry cleaners
 picture book
 stick figure
-absorbent,BO,
-camcorder,MA,
+absorbent,BO,,n
+camcorder,MA,,n
+sponge,PO,
 space bar
-fighter,TI,G,n
+fighter,TI,G
 college,LO,
-gambler,MA,,n
-tracker,RA,,n
+gambler,MA,
+tracker,RA,
 blurry,LU,
 entertainer,NE,
 frayed,RA,
@@ -4607,9 +4552,8 @@ sure,RU,
 tennis,NE,
 crayfish,RA,,n
 tomahawk,MO,,n
-giver,VI,,n
-destroyer,SI,E
-lakeshore,KA,
+giver,VI,
+lakeshore,KA,,n
 glaze,LA,
 complete,MO,
 connected,NO,
@@ -4622,14 +4566,14 @@ smelt,ME,,n
 rolled,LO,
 starship,TA,,n
 gladiator,LA,
-presence,RE,
 blank,LA,
 burnt,NU,R
-auntie,NE,U,n
+auntie,NE,U
 bonnet,NO,,n
 fibula,BI,,n
 heater,TE,,n
 knife blade
+python,TI,Y
 ring finger
 shoddy,DO,H,n
 sinker,NI,,n
@@ -4638,16 +4582,17 @@ stew,TU,
 tundra,NU,,n
 water meter
 chopped,PO,H
+holder,LO,
 computer mouse
 first,SI,R
 framework,RA,
 mock,KCO,
 mechanics,CE,
-angel,NE,,n
+angel,NE,
 sealant,LE,,n
 formation,RO,
 shaving cream
-countess,NO,,n
+countess,NO,
 posterior,SO,
 bulge,LU,
 impurity,MU,,n
@@ -4655,22 +4600,24 @@ femur,ME,,n
 goody,DU,O,n
 shaped,PA,H
 seem,ME,
+import,MO,
 taxis,XA,
+model,DO,
 cake mix
-shipmate,PI,H,n
+shipmate,PI,H
 homepage,MO,
-handcraft,NA,
+handcraft,NA,,n
 swagger,WA,
 french fries
 trim,RI,
 rosemary,SO,,n
-burglar,GU,R,n
-convict,NO,,n
+burglar,GU,R
+convict,NO,
 flying fish
 orbit,RI,
 curvy,VU,R
 water tap
-detonator,TE,
+detonator,TE,,n
 fleece,LE,,n
 wound,NO,
 clock radio
@@ -4678,7 +4625,7 @@ sour cream
 teeny,NE,
 supply ship
 trick,RI,
-champagne,SA,H
+champagne,SA,H,n
 caboose,BA,,n
 warship,RO,A,n
 decorated,CE,
@@ -4698,6 +4645,7 @@ season,SE,N
 superhighway,PU,
 wooden spoon
 grenade,RE,,n
+lather,TA,
 nectar,CE,,n
 melted,LE,
 nutshell,TU,,n
@@ -4707,22 +4655,22 @@ chocolate cake
 save,VA,
 computer store
 reception desk
-putter,TU,,n
+putter,TU,
 heroic,RI,E
 chemical,ME,H
 reward,WI,E
 muscular,SCU,
 sold,LO,
 control,NO,
-grouch,RO,,n
-stoner,TO,,n
-techie,CE,,n
+grouch,RO,
+stoner,TO,
+techie,CE,
 act,C,
 custom,SU,
 big wheel
 jump suit
 schoolboy,CU,
-genie,NE,,n
+genie,NE,
 stretch pants
 chair lift
 entering,NE,
@@ -4740,8 +4688,8 @@ receipts,SCI,E
 discount store
 result,SI,E
 kerchief,CE,R,n
-hustler,SU,,n
-peddler,DE,,n
+hustler,SU,
+peddler,DE,
 trial,RI,
 artwork,RO,
 advertiser,DE,
@@ -4749,13 +4697,13 @@ duffel bag
 sushi,SU,H,n
 gather,TA,
 gas tank
-streaker,TE,,n
+streaker,TE,
 accountant,CO,
 bulky,LU,
 embankment,MA,
 paperboard,PA,R
 storehouse,TO,
-washboard,SA,
+washboard,SA,,n
 extract,XA,
 division,VI,
 beeper,PE,,n
@@ -4778,7 +4726,7 @@ bus lane
 quilting,LI,U,n
 shortcut,RO,H,n
 spyglass,PI,,n
-nightclub,TI,G
+nightclub,TI,G,n
 telecast,LE,
 wild,LI,
 dusty,SU,
@@ -4793,7 +4741,7 @@ exhaust pipe
 kitchen sink
 keen,NE,
 rock star
-cheater,TE,H,n
+cheater,TE,H
 awake,WA,
 excited,XI,
 resource,SCE,
@@ -4807,6 +4755,7 @@ summer camp
 calcium,LA,,n
 luck,KCU,
 novel,VO,
+angle,NE,
 expansion,XA,
 farming,RA,
 cinnamon,NI,,n
@@ -4814,13 +4763,13 @@ rocking chair
 actual,CU,
 persecutor,SCE,R
 whey,A,H,n
-harasser,SA,R,n
+harasser,SA,R
 double door
 oxygen mask
 paper towel
 policewoman,LO,
 theatergoer,TE,H
-carnation,RA,
+carnation,RA,,n
 medical,DE,
 solar,LO,
 comfort food
@@ -4829,7 +4778,6 @@ grave,RA,
 boxing ring
 interviewer,NE,
 test,SE,
-help,LE,
 kindness,NI,
 antifreeze,NE,
 ringmaster,NI,
@@ -4837,29 +4785,28 @@ washed,SA,
 ended,NE,
 hookup,KU,O,n
 subway,BU,,n
-kisser,SI,,n
+kisser,SI,
 line drawing
 liquor store
 motorcyclist,TO,
 checkerboard,KCE,H
 slashed,LA,
-tenant,NE,,n
-hourglass,GO,R
+tenant,NE,
+hourglass,GO,R,n
 blurred,LU,
-crybaby,RI,,n
+crybaby,RI,
 climb,LI,
-batter,TA,,n
-dip,PI,
-retailer,TE,,n
+batter,TA,
+retailer,TE,
 sun deck
 buggy,GU,,n
 contents,NO,
-buffoon,FU,,n
-foreman,RO,,n
-jazzman,ZA,,n
+buffoon,FU,
+foreman,RO,
+jazzman,ZA,
 participant,RA,
 suspension,SU,P
-sanctuary,NA,
+sanctuary,NA,,n
 network,TE,
 drinking glass
 emergency exit
@@ -4879,8 +4826,8 @@ ordered,RE,
 gristle,RI,,n
 melt,LE,
 resident,SE,
-stretcher,TE,
-workbench,KCO,R
+stretcher,TE,,n
+workbench,KCO,R,n
 sailing,LA,
 noun,NO,
 transparent,RA,
@@ -4891,9 +4838,9 @@ researcher,SCE,
 bonfire,NO,
 chili pepper
 funeral home
-quitter,TI,U,n
+quitter,TI,U
 sparkly,PA,
-stalker,TO,,n
+stalker,TO,
 physicist,SI,H
 drench,RE,
 tattoo,TA,
@@ -4908,8 +4855,8 @@ encounter,NO,
 battering ram
 analyzer,NA,,n
 ear lobe
-ferryman,RE,,n
-marksman,RA,,n
+ferryman,RE,
+marksman,RA,
 blower,LO,,n
 basketball court
 hairless,RE,A
@@ -4921,11 +4868,11 @@ construction,NO,
 spit,PI,
 desert,SE,
 bugle,YU,G,n
-crook,RU,,n
+crook,RU,
 oasis,SA,
 skim,KI,
 swimming trunks
-homeless,MO,,n
+homeless,MO,
 kitty,TI,
 obesity,BE,
 each,C,A
@@ -4949,30 +4896,31 @@ gravel pit
 home plate
 phone cord
 window box
-mamma,MA,,n
+mamma,MA,
 pork roast
 dotted,TO,
-sweeper,WE,,n
+sweeper,WE,
+vulture,LU,
 dream,RE,
 train set
-saltwater,LO,A
-con,NO,
+saltwater,LO,A,n
 evidence,VI,
-inmate,NA,,n
-madman,DA,,n
+inmate,NA,
+madman,DA,
 reddish,DE,
 carport,RA,,n
 travel,RA,
 shave,VA,H
 murky,KU,R
 print shop
-eater,TA,,n
-landlady,NA,,n
+curl,LU,R
+eater,TA,
+landlady,NA,
 lip balm
-slowpoke,LO,,n
-sunscreen,NU,
+slowpoke,LO,
+sunscreen,NU,,n
 wax paper
-trainer,RA,,n
+trainer,RA,
 stir,TI,
 behave,HI,E
 air,R,I,n
@@ -4982,14 +4930,14 @@ shoemaker,MU,H
 sportsman,PO,
 native,TA,
 learning,NE,R
-trainee,RA,,n
+trainee,RA,
 laughing,FA,G
-freshener,RE,
+freshener,RE,,n
 dumb,MU,
 paper clip
 grinding,RI,,n
 knitwear,NI,,n
-monarch,NO,,n
+monarch,NO,
 injury,NU,
 bunker,NU,,n
 carbon copy
@@ -5002,13 +4950,13 @@ kitchenette,CI,T
 machine gun
 pencil case
 phone booth
-router,TU,O,n
+router,TU,O
 touring car
 zigzag,GI,
 security,CI,E
 coastal,SO,
 fiction,CI,
-taker,KA,,n
+taker,KA,
 rubber stamp
 wind turbine
 sea bass
@@ -5025,47 +4973,48 @@ reclining chair
 variation,RE,A
 telephone wire
 hormone,RO,,n
-gardener,RA,,n
+gardener,RA,
 fishing pole
 black box
-bootstrap,TU,O
-driftwood,RI,
+bootstrap,TU,O,n
+driftwood,RI,,n
 contractor,NO,
-tycoon,CI,Y,n
-drinkable,RI,
+tycoon,CI,Y
+drinkable,RI,,n
 typo,PI,Y
 main course
 leaning,NE,
 doorkeeper,RO,
 foot pedal
 overlay,VE,
-engraver,NA,,n
-handyman,NA,,n
-marketer,RA,,n
+engraver,NA,
+handyman,NA,
+marketer,RA,
 sulphate,LU,,n
-fiend,NE,I,n
+fiend,NE,I
 commissioner,MO,
 combined,MO,
 keep,PE,
 blow dryer
-talent,LA,
+wetter,TE,
 layout,TA,Y
 tonsil,NO,,n
 fancy,NA,
 swinging door
 daybreak,BA,Y
+enemy,NE,
 ambassador,MA,
 most,SO,
-bouncer,NO,,n
+bouncer,NO,
 brewery,RU,,n
-caveman,VA,,n
+caveman,VA,
 cutaway,TU,,n
 infield,NE,,n
 lodging,GO,D,n
 poem,MO,
 tiptoe,PI,
 paying,NA,Y
-lame,MA,,n
+lame,MA,
 direction,CI,R
 soar,RO,
 workings,KO,R,n
@@ -5073,18 +5022,18 @@ project,RO,
 stock,TO,
 assault,SO,
 eye opener
-trustee,RU,,n
+trustee,RU,
 indoor,NO,
 suite,WE,UT
 blend,LE,
 curled,LU,R
 financial,NI,
 error,RO,
-canoeist,NA,,n
-imitator,MI,,n
-mechanic,CE,,n
-swindler,WI,,n
-demon,ME,,n
+canoeist,NA,
+imitator,MI,
+mechanic,CE,
+swindler,WI,
+demon,ME,
 veterinarian,TE,
 creation,RE,
 glassy,LA,
@@ -5092,7 +5041,7 @@ coffee filter
 mansion,NA,
 candy cane
 destination,SE,
-weirdo,RI,E,n
+weirdo,RI,E
 inferno,NE,
 literacy,TI,
 climate,LI,
@@ -5107,40 +5056,38 @@ paradise,RE,A
 graphical,RA,
 successful,CU,
 elixir,LI,,n
-motorbike,TO,
+motorbike,TO,,n
 babysitter,BA,Y
 pharmacist,RA,H
 spider web
 font,NO,
 presentation,RE,
-tumor,MU,
-pillar,LI,
 enlarged,NA,
 propaganda,RO,
 vertical,TE,R
 circular,CI,R
 animation,NI,
 noted,TO,
+commuter,MO,
 license plate
 tennis racket
 toilet tissue
 backroom,KCA,,n
-parasite,RE,A,n
 combination,MO,
+classic,LA,
 grid,RI,
 sensory,NE,
 academy,CA,
 shame,MA,H
-adapter,DA,,n
-constituent,NO,
-nomad,MO,,n
+adapter,DA,
+nomad,MO,
 aid,D,I
 backrest,KCA,,n
 fishing rod
 temptress,ME,
 handhold,NA,,n
 baptism,PA,
-teammate,ME,,n
+teammate,ME,
 flintstone,LI,
 guinea pig
 propellant,RO,
@@ -5154,32 +5101,31 @@ hardware store
 sentence,NE,
 refuse,FE,
 passing,SA,
-copilot,PO,,n
+copilot,PO,
 altar boy
 bistro,SI,,n
 socket,KCO,,n
-maniac,NA,,n
+maniac,NA,
 stamp,TA,
 gizzard,ZI,,n
 avenue,VE,
 saving,VA,
-reviewer,VE,,n
+reviewer,VE,
 war room
 faded,DA,
 projection screen
-watcher,CA,T,n
+watcher,CA,T
 roof rack
 spray can
 professional,RO,
-pawn,NO,AW
 examine,XA,
 first floor
 grandparent,RA,
 racing,CA,
 following,LO,
 kelp,LE,,n
-snob,NO,,n
-yahoo,HA,,n
+snob,NO,
+yahoo,HA,
 pushing,SU,
 rocky,KCO,
 documentary,CO,
@@ -5189,16 +5135,18 @@ power plant
 conduct,NO,
 spectrum,PE,
 plug,LU,
-soloist,LO,,n
+soloist,LO,
 traveller,RA,
 development,VI,E
 story,TO,
 locate,CO,
 famous,MA,
-animator,NI,,n
-castaway,SA,,n
+recorder,CI,E
+animator,NI,
+castaway,SA,
 oil well
-woodsman,DU,O,n
+vagabond,GA,
+woodsman,DU,O
 quantity,NU,
 example,XA,
 reflect,FI,E
@@ -5210,7 +5158,6 @@ scoutmaster,CO,
 sesame seed
 grief,RE,
 concoction,NO,
-plexiglass,LE,
 caption,PA,
 dark glasses
 middleweight,DI,
@@ -5223,7 +5170,7 @@ forum,RO,
 description,SCI,E
 pyramid,RI,Y
 gerbil,BE,R,n
-hitter,TI,,n
+hitter,TI,
 toilet paper
 medal,DE,
 steamer,TE,,n
@@ -5231,10 +5178,10 @@ table salt
 filing,LI,
 nick,KCI,
 hear,RE,
-accuser,CU,,n
+accuser,CU,
 luggage rack
 impact,MA,
-sheepskin,PE,H
+sheepskin,PE,H,n
 setting,TE,
 lightning,TI,G
 week,KE,
@@ -5244,9 +5191,9 @@ rescue,SCE,
 protest,RO,
 trouble,RO,
 cast,SA,
-deflector,FI,E
+deflector,FI,E,n
 guardsman,RU,
-scheduler,CE,
+scheduler,CE,,n
 haul,LO,A
 angry,NE,
 coffee bean
@@ -5254,7 +5201,7 @@ bodyguard,DO,
 quiz,ZI,U
 imaging,MI,
 coupled,PO,
-taxpayer,XA,,n
+taxpayer,XA,
 mending,NE,,n
 guide dog
 prankster,RA,
@@ -5271,29 +5218,30 @@ untidy,NI,
 buzzer,ZU,,n
 cosmic,SO,
 shoestring,SU,H
-wacko,KCA,,n
+wacko,KCA,
 hike,KI,
 reap,PE,
 tuck,KCU,
 roast,SO,
 gallery,LA,
-authority,TO,U
 region,GE,
-shepherd,PE,H,n
+tier,RE,I
+shepherd,PE,H
 kingdom,NI,
 outboard motor
-shaver,VA,H,n
+shaver,VA,H
+sampler,MA,
 scarce,CE,
 navy,VA,
 arc,R,
 alignment,LI,
-fieldwork,LE,I
+fieldwork,LE,I,n
 one,N,
-busboy,SU,,n
-robber,BO,,n
+busboy,SU,
+robber,BO,
 council,NO,
-waitress,TA,,n
-vocalist,CO,,n
+waitress,TA,
+vocalist,CO,
 invasion,NA,
 rating,TA,
 several,VE,
@@ -5303,23 +5251,23 @@ prosthesis,RO,
 woven,VO,
 vaccine,CA,,n
 index,NE,
-addict,DI,,n
+addict,DI,
 smokescreen,MO,
 pimple,MI,
 fruit juice
 scar,CA,
-maker,KA,,n
+maker,KA,
 hitchhiker,CI,T
 sketch pad
 teddy bear
 blast,LA,
-aviator,VE,,n
+aviator,VE,
 birthday cake
 turned,NU,R
 toiletry,LO,,n
-cabby,BA,,n
-ninja,NI,J,n
-lubricant,BU,
+cabby,BA,
+ninja,NI,J
+lubricant,BU,,n
 archive,RI,,n
 rooftop,FU,O
 simulation,MI,
@@ -5337,28 +5285,26 @@ eyesight,SI,Y
 cracked,RA,
 funeral,YU,N
 entire,NI,
-merchant,CE,R,n
+merchant,CE,R
 coloration,LO,
 multicolor,LU,
 apparent,PE,
-ward,RO,A,n
+ward,RO,A
 difference,FI,
-lump,MU,
 beaded,DE,
 cocoon,CO,N,n
 nutmeg,TU,,n
 strength,TE,
 sore,RO,
 successor,CU,
-jailhouse,LA,
-powerboat,BO,W
-mouthpiece,TO,
+jailhouse,LA,,n
+powerboat,BO,W,n
 polar bear
 still life
 grotesque,RO,
-fixer,XI,,n
-klutz,LU,,n
-poser,SO,,n
+fixer,XI,
+klutz,LU,
+poser,SO,
 artistic,RI,
 architect,RI,
 knuckle,NU,,n
@@ -5366,35 +5312,36 @@ harbor,RA,
 summit,MU,
 steering wheel
 assistant,SI,
-peasant,SE,,n
-arsonist,RO,,n
+peasant,SE,
+arsonist,RO,
 festival,SE,
 buttery,TU,,n
 thought,TO,H
 ceremony,RE,
-decoder,CI,E,n
+baggage,GA,
+decoder,CI,E
 politics,LO,
 survey,VU,R
 capture,PA,
 horseradish,RO,
-downstage,NO,W
-infirmary,NI,
+downstage,NO,W,n
+infirmary,NI,,n
 junk food
 vacuum cleaner
-spirit,PI,,n
+spirit,PI,
 swelling,WE,
-detainee,TE,,n
-gangster,NA,,n
-sculptor,CU,,n
+detainee,TE,
+gangster,NA,
+sculptor,CU,
 contaminant,NO,
 mirage,JI,R
 witness box
 cosmonaut,SO,
 olive oil
-clone,LO,,n
-nobleman,BO,,n
+clone,LO,
+nobleman,BO,
 depart,PI,E
-iceman,CA,,n
+iceman,CA,
 center,NE,
 sideline,DI,
 peace pipe
@@ -5403,12 +5350,11 @@ spokesman,PO,
 respirator,SE,
 frizz,RI,
 expensive,XE,
-simulator,MI,
+simulator,MI,,n
 lag,GA,
 niche,CI,
 notebook,TO,
 trivia,RI,,n
-mantle,NA,
 peeled,LE,
 animate,NI,
 blemish,LE,
@@ -5416,12 +5362,12 @@ cuckoo clock
 electronic device
 fishing boat
 fishing line
-grabber,RA,,n
+grabber,RA,
 mobile phone
 orthodontist,RO,
 penitentiary,NE,
-roaster,SO,,n
-speeder,PE,,n
+roaster,SO,
+speeder,PE,
 subway train
 undergarment,NE,
 waste basket
@@ -5432,13 +5378,13 @@ tack,KCA,
 painful,NA,
 cocker spaniel
 ginger ale
-stooge,TU,,n
+stooge,TU,
 mince pie
 lovely,VO,
-jambalaya,MA,
+jambalaya,MA,,n
 pogo stick
 detailed,TI,E
-analyst,NA,,n
+analyst,NA,
 merge,GE,R
 poise,SO,
 master bedroom
@@ -5448,7 +5394,7 @@ homebuilder,MO,
 rusted,SU,
 moonlight,NU,O
 bootleg,TU,O,n
-suspender,SU,P
+suspender,SU,P,n
 armored vehicle
 burst,SU,R
 combat,MO,
@@ -5463,29 +5409,29 @@ glitz,LI,
 grime,RI,
 lacy,CA,
 memo,ME,
-paraplegic,RE,A
 plume,LU,
 shopkeeper,PO,H
 sugar bowl
-producer,RO,,n
+producer,RO,
 manual,NA,
 energy,NE,
 snippet,NI,,n
 instruction,NU,
-activist,CI,,n
+activist,CI,
 insulin,NU,,n
 praying mantis
 hockey,KCO,
 brethren,RE,
 creativity,RE,
 intense,NE,
+cheat,TE,H
 gag,GA,
-tyrant,RI,Y,n
+tyrant,RI,Y
 matter,TA,
 garbage truck
 soda fountain
 cable car
-cartwheel,RA,
+cartwheel,RA,,n
 city hall
 housewife,SO,
 clutter,LU,
@@ -5494,8 +5440,8 @@ applesauce,PE,
 voting,TO,
 upset,PE,
 yarn,RA,
-grower,RO,,n
-maiden,DA,,n
+grower,RO,
+maiden,DA,
 splinter,PI,
 comedy,MO,
 surveillance,VU,R
@@ -5506,18 +5452,18 @@ outfit,TI,U
 shout,TO,H
 porous,RO,
 white sauce
-huntress,NU,,n
+huntress,NU,
 longshot,NO,,n
-novelist,VO,,n
+novelist,VO,
 readable,DE,
-smuggler,MU,,n
+smuggler,MU,
 softwood,FO,,n
 obstacle,BA,
 overall,VE,
 taking,KA,
 jury,RU,
 estate,SA,
-amplifier,MI,
+amplifier,MI,,n
 inside,NI,
 emergence,ME,
 mishap,SI,
@@ -5525,7 +5471,7 @@ destroy,SI,E
 uncut,NU,
 picture frame
 perimeter,ME,R
-avenger,VE,,n
+avenger,VE,
 rigging,GI,,n
 icy,CE,
 even,VI,
@@ -5540,7 +5486,7 @@ whisk,SI,H
 glossy,LO,
 different,FI,
 saved,VA,
-milkman,LI,,n
+milkman,LI,
 grove,RO,
 buccaneer,CU,
 dorm room
@@ -5557,23 +5503,26 @@ blooming,LU,
 assets,SE,
 blocked,LO,
 festive,SE,
-killer,LI,,n
+killer,LI,
 starlight,TA,
 picnic,CI,
-expert,XE,,n
+expert,XE,
 highlight,LI,G
 water pistol
 mashed potato
+wise,SI,
 listed,SI,
 bagpipe,GA,,n
 wail,LA,
 drawbridge,RO,
 sea urchin
+flyer,LI,
 snowboarder,NO,
 tennis ball
 sought,TO,G
 electronics,LE,
 supply,PU,
+target,RA,
 bid,DI,
 neighborhood,BA,EG
 iceberg lettuce
@@ -5581,13 +5530,13 @@ sewing machine
 visionary,JI,S
 deposit box
 stunt man
-toothpick,TU,OH
+toothpick,TU,OH,n
 disk,SI,
 episode,PI,
 journalist,NO,R
 cooking oil
-dummy,MU,,n
-tumbler,MU,,n
+dummy,MU,
+tumbler,MU,
 iodine,DO,,n
 content,NO,
 brussels sprouts
@@ -5599,13 +5548,13 @@ butterscotch,TU,
 being,NE,
 spend,PE,
 shopping,PO,H
-abuser,BU,,n
+abuser,BU,
 bass guitar
 rotten,TO,
 sunlit,NU,
 coding,DO,
-boatman,TO,,n
-drinker,RI,,n
+boatman,TO,
+drinker,RI,
 polished,LO,
 force,RO,
 worn,RO,
@@ -5614,12 +5563,12 @@ award,WO,
 soccer,CO,
 necessary,SCE,
 traveling,RA,
-foe,O,,n
+foe,O,
 formulation,RO,
-activator,CI,
+activator,CI,,n
 ticket,KCI,
 chocolate bar
-follower,LO,,n
+follower,LO,
 needlework,DE,
 wonderland,NO,
 hives,VI,
@@ -5631,23 +5580,22 @@ slot machine
 magnify,GA,
 sparkle,PA,
 tsunami,SU,
-rancher,NA,,n
+rancher,NA,
 hygienist,GI,Y
 land mine
 lifeguard,FI,
 grow,RO,
 remote control
-gourmet,RU,O,n
+gourmet,RU,O
 baseline,SA,
 digging,GI,
 agency,GE,
 cookie jar
 weatherman,TE,
 touched,CO,
-crank,RA,,n
+crank,RA,
 handed,NA,
 cash machine
-fireman,RI,
 skyline,KI,
 sleeping bag
 swivel chair
@@ -5658,8 +5606,8 @@ flooded,LO,
 revised,VI,E
 fishing net
 income,NO,
-marmalade,RA,
-digger,GI,,n
+marmalade,RA,,n
+digger,GI,
 piling,LI,,n
 chicken wire
 fishing gear
@@ -5698,13 +5646,12 @@ thunderbird,NU,H
 period,RI,E
 emotion,MO,
 enjoy,NO,
-poster,SO,
 coffeehouse,FO,
-whiner,NI,H,n
-misfit,SI,,n
+whiner,NI,H
+misfit,SI,
 candid camera
 ice pack
-inventor,NE,,n
+inventor,NE,
 shopping mall
 ticket office
 wet suit
@@ -5717,23 +5664,23 @@ testing,SE,
 butcher knife
 cottonwood,TO,
 isolated,SO,
-objector,BE,,n
+objector,BE,
 vice,CI,
-hailstone,LA,
+hailstone,LA,,n
 spy,PI,
 argue,RU,
 follicle,LO,,n
 hypnotic,PI,Y,n
 titanium,TI,N,n
-watchman,CA,T,n
+watchman,CA,T
 microwave,CI,
 surprised,PU,R
 fallout,LO,A,n
 legible,GE,
 anchorman,NO,
-capacitor,PA,
+capacitor,PA,,n
 fire door
-headdress,DE,
+headdress,DE,,n
 recruiter,CI,E
 tap water
 risk,SI,
@@ -5756,15 +5703,14 @@ grape juice
 heavyweight,VE,
 steamroller,TE,
 lavish,VA,
-hugger,GU,,n
+hugger,GU,
 anger,NE,
-mammogram,MA,G
-thickener,KCI,H
+mammogram,MA,G,n
+thickener,KCI,H,n
 field hospital
-weld,LE,
 plush,LU,
 watercress,TO,A
-casualty,JA,S,n
+casualty,JA,S
 bye,I,Y
 pregnant,RE,
 harsh,RA,
@@ -5772,22 +5718,21 @@ swing,WI,
 adventurer,DE,
 first lady
 role model
-maestro,SI,A,n
-worth,TO,R
+maestro,SI,A
 earthling,TI,AR
-microchip,CI,
+microchip,CI,,n
 roughneck,FO,G
 measure,JE,S
 harness,RA,,n
 teacup,CE,
 state,TA,
 heavy,VE,
-chamomile,MA,H
+chamomile,MA,H,n
 asset,SE,
 cayenne,NI,AY,n
-flapper,LA,,n
-janitor,NA,,n
-locator,CO,,n
+flapper,LA,
+janitor,NA,
+locator,CO,
 multivitamin,LU,
 crevice,RE,
 pinball,NI,
@@ -5805,7 +5750,7 @@ coral snake
 ammonium,MO,,n
 windshield wiper
 air pump
-talker,KO,AL,n
+talker,KO,AL
 metric,TE,
 faced,CA,
 feminine,ME,
@@ -5814,6 +5759,7 @@ minnow,NI,,n
 sachet,SA,C,n
 aesthetics,SCE,
 headmaster,DE,
+wallflower,LO,A
 fifteen,FI,T
 scope,CO,
 hazardous,ZSA,
@@ -5823,10 +5769,10 @@ flock,LO,
 grouped,RU,
 greater,RA,
 leaving,VE,
-filer,LI,,n
+filer,LI,
 campaign,MA,
 incinerator,NI,
-evildoer,VI,,n
+evildoer,VI,
 aircraft carrier
 forward,RO,
 marking,RA,
@@ -5835,7 +5781,7 @@ seating,TE,,n
 tennis court
 trombonist,RO,
 breaking,RA,
-elf,L,,n
+elf,L,
 aviation,VE,
 sideways,DI,
 bond,NO,
@@ -5844,18 +5790,18 @@ familiar,MA,
 garbage man
 rope ladder
 train station
-tracer,RA,,n
+tracer,RA,
 agreement,GE,
 polite,LO,
 balance beam
 receptionist,SCI,E
 sailing ship
-striker,TI,,n
+striker,TI,
 columnist,LO,
 discount,SCI,
 bullfighter,LU,
 skimpy,KI,
-attacker,TA,,n
+attacker,TA,
 excavator,XA,
 humor,YU,M
 relief,LI,E
@@ -5865,7 +5811,6 @@ foamy,MO,
 toxin,XO,,n
 healthy,LE,
 spell,PE,
-starter,TA,,n
 filmmaker,LI,
 sun porch
 banquet,NA,
@@ -5874,7 +5819,6 @@ contact lens
 delivery boy
 fissure,SI,
 hand grenade
-quadriplegic,DU,
 pleased,LE,
 healing,LE,
 tune,NU,
@@ -5884,12 +5828,12 @@ peep,PE,
 flexible,LE,
 classy,LA,
 curler,LU,R,n
-mutant,YU,T,n
-trader,RA,,n
+mutant,YU,T
+trader,RA,
 wiring,RI,,n
 socialite,SO,C
 press,RE,
-stepson,TE,,n
+stepson,TE,
 desire,SI,E
 hitch,CI,T
 yak,KA,
@@ -5919,20 +5863,21 @@ withered,TI,
 soft,FO,
 magical,GA,
 fuzzy,ZU,
-trucker,RU,,n
+cleaner,LE,
+trucker,RU,
 collapse,LO,
 thyroid,RI,H,n
 argument,RU,
 writing,RI,
 redness,DE,
 convenience store
-soprano,PO,,n
-heckler,KCE,,n
+soprano,PO,
+heckler,KCE,
 decline,CI,E
 cloudiness,LO,
 moldy,LO,
 lack,KCA,
-buddy,DU,,n
+buddy,DU,
 creative,RE,
 air filter
 brittle,RI,
@@ -5944,6 +5889,7 @@ stealth bomber
 disaster,SI,
 blossom,LO,
 liability,BI,
+simple,MI,
 musical,YU,S
 hang glider
 smiley,MI,
@@ -5956,16 +5902,16 @@ cusp,SU,,n
 stupid,TU,
 pressure,RE,
 bring,RI,
-conveyor,NO,,n
-enrollee,NO,,n
-maverick,VA,,n
+conveyor,NO,
+enrollee,NO,
+maverick,VA,
 balloonist,LA,
 entanglement,NA,
 rotated,TO,
 brush,RU,
 yoga,GO,
 banana split
-chef,SE,H,n
+chef,SE,H
 venue,NE,
 rhyme,MI,H
 stopped,TO,
@@ -5979,10 +5925,9 @@ panhandler,NA,
 piggy bank
 skin graft
 bombard,MO,,n
-planter,LA,,n
-skimmer,KI,,n
+planter,LA,
+skimmer,KI,
 sportscaster,PO,
-gram,RA,
 pleasant,LE,
 chess piece
 six,XI,
@@ -5995,15 +5940,15 @@ broadcaster,RO,
 atom,TO,,n
 suffer,FU,
 geologist,LE,
-ibuprofen,BU,
+ibuprofen,BU,,n
 railroad track
-separator,PE,
+separator,PE,,n
 snack bar
 schnapps,NA,C,n
 investigate,NE,
 bowler hat
 pickpocket,KCI,
-truelove,RU,,n
+truelove,RU,
 planting,LA,
 privacy,RI,
 evil,VI,
@@ -6018,17 +5963,16 @@ garbage can
 water vapor
 purchase,CU,R
 farm worker
-aurora,RO,U
 circus,CI,R
 crouch,RO,
 horned,RO,
 skiing,KE,
 twisty,WI,
+bomber,MO,
 beer can
-terror,RE,
 contain,NO,
 source,RO,
-amateur,MA,,n
+amateur,MA,
 sightsee,TI,G
 syllabus,LI,Y
 explosion,XO,
@@ -6036,6 +5980,7 @@ outdoorsman,TO,U
 handwritten,NA,
 magnifying glass
 catalog,TA,
+mug,GU,
 fortune,RO,
 deliver,LI,E
 bang,NA,
@@ -6047,20 +5992,19 @@ contact,NO,
 baby buggy
 noblewoman,BO,
 foggy,GO,
-gory,RO,
 order,RE,
 backdoor,KCA,
 cockeyed,KCO,
 operating table
 evangelist,VA,
 complexity,MO,
-doormat,RO,,n
-slicker,LI,,n
+builder,LI,U
+doormat,RO,
 sweet potato
-woodman,DU,O,n
+woodman,DU,O
 fish oil
 mistake,SI,
-megaphone,GE,
+megaphone,GE,,n
 wounded,NU,O
 synthetic,NI,Y
 sweet pepper
@@ -6074,7 +6018,7 @@ silhouette,LI,
 exhibition hall
 publishing,BU,
 global,LO,
-genius,NE,,n
+genius,NE,
 left,FE,
 aspirin,SI,,n
 shrink,RI,H
@@ -6083,19 +6027,18 @@ apply,PI,
 floating,LO,
 freight car
 prison cell
-tartar,RA,,n
 browse,RO,
 dimmed,MI,
 beauty salon
 speak,PE,
 football player
 shortening,RO,H
-brute,RU,,n
+brute,RU,
 bushy,SU,
 clap,LA,
 clot,LO,,n
-dweeb,WE,,n
-felon,LE,,n
+dweeb,WE,
+felon,LE,
 metro,TE,,n
 smear,MI,
 tally,LA,
@@ -6103,17 +6046,16 @@ organic,RA,
 hardened,RA,
 astronomy,SO,
 crossword,RO,
-admirer,DI,,n
+admirer,DI,
 cotton candy
 must,SU,,n
 exposure,XO,
-principal,RI,
 posture,SO,
 teens,NE,
 kissing,SI,
 album,LU,
 structural,TU,
-doorman,RO,,n
+doorman,RO,
 cracking,RA,
 jog,GO,
 lively,VI,
@@ -6123,11 +6065,12 @@ capsize,PA,
 copious,PO,
 shapely,PA,H
 sunrise,NU,
-creditor,RE,,n
+creditor,RE,
 department store
 lecture,CE,
 dried fruit
-logger,GO,,n
+logger,GO,
+dispenser,SI,
 wood pulp
 stubby,TU,
 spinning,PI,
@@ -6142,7 +6085,7 @@ inhabitant,NA,
 linebacker,NI,
 sparkling water
 movie theater
-rescuer,SCE,,n
+rescuer,SCE,
 clearing,LI,
 ice water
 unable,NA,
@@ -6150,8 +6093,9 @@ explosive,XO,
 radiologist,DA,
 fruit salad
 modified,DO,
+bass,SA,
 unique,NE,
-seafarer,FE,,n
+seafarer,FE,
 baldness,LO,A
 campsite,MA,
 robotics,BO,
@@ -6160,7 +6104,7 @@ divide,VI,
 hurl,LU,R
 zip,PI,
 pumpernickel,MU,
-warlock,RO,A,n
+warlock,RO,A
 identity,DE,
 organization,RA,
 tang,NA,
@@ -6169,7 +6113,7 @@ zebra crossing
 rupture,PU,
 goat cheese
 hairdresser,RE,A
-lawman,MO,AW,n
+lawman,MO,AW
 snug,NU,
 tanned,NA,
 mixed,XI,
@@ -6182,7 +6126,8 @@ intercom,NE,,n
 space shuttle
 window screen
 reference,FE,
-gossiper,SO,,n
+receiver,CE,
+gossiper,SO,
 inspection,NE,
 engagement ring
 stature,TA,
@@ -6191,10 +6136,10 @@ pitch,CI,T
 baguette,GA,,n
 surrender,NU,R
 recipe,CE,
-parolee,LA,R,n
+parolee,LA,R
 gasoline station
-wanderer,NA,,n
-chosen,SO,H,n
+wanderer,NA,
+chosen,SO,H
 gas pedal
 absence,BE,
 earplug,RA,,n
@@ -6202,11 +6147,11 @@ staring,TE,
 dockworker,QKCO,
 pedestrian,DE,
 conflict,NO,
-hipster,PI,,n
-midwife,DI,,n
-debater,BE,,n
+climber,LI,
+hipster,PI,
+midwife,DI,
+debater,BE,
 nighttime,TI,G
-scavenger,CA,
 numerous,MU,
 repeat,PI,E
 apple juice
@@ -6218,8 +6163,8 @@ precious stone
 fire engine
 interviewee,NE,
 strong,TO,
-paintball,NA,
-racehorse,SCA,
+paintball,NA,,n
+racehorse,SCA,,n
 handful,NA,
 dunk,NU,
 archives,RI,
@@ -6229,27 +6174,28 @@ textbook,XE,
 designed,SI,E
 decorator,CE,
 homemaker,MO,
-pollutant,LO,
+pollutant,LO,,n
 zoom lens
 garden hose
 household,SO,
 baking,KA,
 punch bowl
 flathead,LA,,n
+arrival,VI,R
 astrologer,SO,
 handicraft,NA,
 nonhuman,NO,H
 gross,RO,
 cigarette lighter
-hoodlum,DU,O,n
+hoodlum,DU,O
 meow,E,W
-planner,LA,,n
-sharper,RA,H,n
+planner,LA,
+sharper,RA,H
 water supply
 ironing board
 lunatic,NU,
 repaint,PE,
-bragger,RA,,n
+bragger,RA,
 spokesperson,PO,
 wait,TA,
 random,NA,
@@ -6268,15 +6214,16 @@ snazzy,NA,
 official,FI,
 marriage,RE,A
 dosage,SO,
+dumbbell,MU,
 chimpanzee,MI,H
 peacemaker,CE,
 editing,DI,
 sandy,NA,
 orange juice
 moonlit,NU,O
-butterfat,TU,
-attendee,TE,,n
-stowaway,TO,,n
+butterfat,TU,,n
+attendee,TE,
+stowaway,TO,
 surroundings,NU,R
 none,NO,
 glittery,LI,
@@ -6284,21 +6231,20 @@ ugliness,GE,
 historian,SI,
 doughnut,NO,G
 tense,NE,
-patient,SA,T,n
+patient,SA,T
 astronomer,SO,
 bootlegger,TU,O
 freeloader,RE,
 gatekeeper,TA,
 pork belly
 stepmother,TE,
-fraud,RO,
 cruelty,RU,
 garter snake
 choreography,RO,H
 provision,RO,
 wealth,LE,
 lettuce,TE,
-thrower,RO,H,n
+thrower,RO,H
 soft drink
 beaten,TE,
 constructor,NO,
@@ -6306,11 +6252,11 @@ foam rubber
 ground plan
 write,RI,
 grassland,RA,
-opposite,PO,
 input,NU,
 senate,NE,
-margarita,RA,
+margarita,RA,,n
 maroon,NA,R
+medic,DE,
 difficult,FI,
 countryside,NO,
 combination lock
@@ -6318,20 +6264,20 @@ wrap,RA,
 basketball hoop
 corned beef
 smoke alarm
-bearer,RE,,n
-washer,SA,,n
+bearer,RE,
+washer,SA,
 hot sauce
 tropical,RO,
 consultant,NO,
-faker,KA,,n
-vegan,GE,,n
+faker,KA,
+vegan,GE,
 biologist,LI,
 love seat
 nonsmoker,NO,S
 impression,ME,
 skilled,KI,
 flounder,LO,
-villager,LI,,n
+villager,LI,
 passion fruit
 dragging,RA,
 sorted,RO,
@@ -6345,19 +6291,19 @@ euro,RO,U
 historical,SCI,
 become,CI,E
 booty,TU,O
-censor,NE,,n
-cyborg,BI,Y,n
+censor,NE,
+cyborg,BI,Y
 bunch,NU,
 bristle brush
 folding chair
 sliding,LI,
-superman,PU,,n
+superman,PU,
 shopping basket
 peck,KCE,
 twenty,WE,
 wet nurse
-learner,NE,R,n
-hacker,KCA,,n
+learner,NE,R
+hacker,KCA,
 complex,MO,
 resemblance,SI,E
 strongman,TO,
@@ -6367,7 +6313,7 @@ jazz,ZA,
 realm,LE,
 metalworker,TE,
 rustic,SCU,
-snitch,NI,,n
+snitch,NI,
 replace,PE,
 measurement,JE,S
 undertaker,NE,
@@ -6377,12 +6323,12 @@ hospital ward
 insignia,NI,
 trimming,RI,
 external,XE,
-rascal,SCA,,n
+rascal,SCA,
 league,GE,
 car battery
 algebra,LE,
-scalper,CA,,n
-scrooge,CU,,n
+scalper,CA,
+scrooge,CU,
 slicing,LI,
 comparison,MO,
 section,CE,
@@ -6415,8 +6361,8 @@ cruise missile
 police station
 blocking,LO,
 competition,MO,
-mermaid,ME,R,n
-mourner,RO,,n
+mermaid,ME,R
+mourner,RO,
 knitting needle
 methanol,TE,,n
 reject,JI,E
@@ -6442,7 +6388,6 @@ slice,LI,
 singular,NI,
 surrounding,NU,R
 philosopher,LI,H
-anomaly,NO,
 blooper,LU,
 demonstrator,ME,
 desk officer
@@ -6450,12 +6395,12 @@ faraway,RA,
 molding,LO,
 radiant,DA,
 semifinalist,ME,
-wingman,NI,,n
+wingman,NI,
 foundation,NO,
+self,LE,
 air shaft
 lone wolf
 bankbook,NA,
-deformed,FI,E
 discolor,SCI,
 farthest,RA,
 newscast,SU,EW
@@ -6471,13 +6416,12 @@ peroxide,XE,R,n
 neatness,TE,
 fruit punch
 physical,SI,H
-supernova,PU,
+supernova,PU,,n
 airport terminal
 dainty,NA,
 football stadium
 pencil sharpener
 landed,NA,
-count,NO,
 opinion,PI,
 participate,RA,
 hollow,LO,
@@ -6506,8 +6450,8 @@ vertebrate,TE,R
 wonder,NO,
 debate,BE,
 imperialist,MI,
-informer,NO,,n
-guardian,RU,,n
+informer,NO,
+guardian,RU,
 dental floss
 scare,CE,
 channel,NA,H
@@ -6518,7 +6462,7 @@ outline,TI,U
 unkempt,NE,
 shareholder,RE,H
 certificate,TE,R
-guru,RU,,n
+guru,RU,
 popular,PO,L
 performance,FE,R
 fishing,SI,
@@ -6544,17 +6488,18 @@ curvature,VU,R
 rectangle,CE,
 tamper,MA,
 stained glass
-conjuror,NO,,n
-horseman,RO,,n
+conjuror,NO,
+horseman,RO,
 manicure,NA,
 pictured,CI,
-roommate,MU,O,n
+roommate,MU,O
 protection,RO,
 experiment,XE,
 chug,GU,H
 squeeze,QE,
 moisture,SO,
 thank,NA,H
+destroyer,SI,E
 funds,NU,
 theft,FE,H
 soundtrack,NO,
@@ -6562,7 +6507,7 @@ rolling,LO,
 spreading,PE,
 broadcast,RO,
 zinc,NI,,n
-nominee,MO,,n
+nominee,MO,
 plan,LA,
 helpful,LE,
 disability,SI,
@@ -6579,20 +6524,21 @@ glisten,LI,
 octagon,CA,
 twinkly,WI,
 skill,KI,
-migrant,GI,,n
+migrant,GI,
 absent,BE,
+presence,RE,
 nationalist,SA,T
 stretch,TE,
 flush,LU,
 whisk broom
 cigarette holder
-boozer,ZU,O,n
-cutter,TU,,n
+boozer,ZU,O
+cutter,TU,
 madder,DA,,n
-phoney,NO,H,n
+phoney,NO,H
 safari,FA,
-sinner,NI,,n
-tester,SE,,n
+sinner,NI,
+tester,SE,
 icing,CI,
 lengthwise,NE,
 selected,LE,
@@ -6602,8 +6548,8 @@ eleven,LE,
 enhanced,NA,
 plum pudding
 drain,RA,
-inductee,NU,,n
-lobbyist,BO,,n
+inductee,NU,
+lobbyist,BO,
 clergyman,LE,
 steam bath
 bricklayer,RI,
@@ -6621,10 +6567,10 @@ election,LE,
 institution,NI,
 hipbone,PI,,n
 forge,RO,
-departed,PI,E,n
-invader,NA,,n
-patriot,TA,,n
-starlet,TA,,n
+departed,PI,E
+invader,NA,
+patriot,TA,
+starlet,TA,
 stocker,TO,,n
 drinking,RI,
 glassmaker,LA,
@@ -6650,8 +6596,8 @@ shoulder bag
 separation,PE,
 tendon,NE,,n
 aggression,GE,
-grandpa,RA,,n
-sleeper,LE,,n
+grandpa,RA,
+sleeper,LE,
 thickness,KCI,H
 asymmetry,SI,
 touchdown,CO,
@@ -6661,14 +6607,13 @@ dressing room
 field glasses
 walking stick
 accurate,CU,
-justice,SCU,
 designing,SI,E
 nudge,GU,D
 automotive,TU,
 scuff,CU,
 sculptural,CU,
-renegade,NE,,n
-stockman,TO,,n
+renegade,NE,
+stockman,TO,
 applied,PI,
 tactics,CA,
 million,LI,
@@ -6676,7 +6621,7 @@ belly dancer
 pediatrician,DE,
 water cooler
 grilled,RI,
-pilgrim,LI,,n
+pilgrim,LI,
 reenact,NE,
 punishment,NU,
 candy store
@@ -6701,9 +6646,9 @@ detox,TE,,n
 sound system
 operate,PE,
 potion,SO,T,n
-blindfold,LI,
+blindfold,LI,,n
 copartner,PO,
-insulator,NU,
+insulator,NU,,n
 stepchild,TE,
 tormentor,RO,
 digital watch
@@ -6716,11 +6661,11 @@ meaning,NE,
 squash,QU,
 comfort,MO,
 centered,NE,
-outcast,TA,U,n
+outcast,TA,U
 proprietor,RO,
 hairy,RE,A
 meek,KE,
-punk,NU,,n
+punk,NU,
 chew,U,H
 geometry,ME,
 depression,PI,E
@@ -6733,7 +6678,7 @@ office furniture
 geometric,ME,
 undercut,NE,,n
 antidote,NI,,n
-junior,NU,,n
+junior,NU,
 spending,PE,
 blaze,LA,
 sleek,LE,
@@ -6759,13 +6704,13 @@ halo,LA,
 inky,NE,
 sew,O,EW
 unveiling,NA,
-goddess,DO,,n
+goddess,DO,
 buried,RE,U
 precise,RI,
 risen,SI,
-explorer,XO,,n
+explorer,XO,
 pamphlet,MA,
-investor,NE,,n
+investor,NE,
 stain,TA,
 casual,JA,S
 humanity,YU,M
@@ -6773,7 +6718,7 @@ constrictor,NO,
 replay,PE,
 traffic cop
 wooded,DU,O
-babbler,BA,L,n
+babbler,BA,L
 explain,XA,
 football helmet
 orchestra,RE,
@@ -6803,7 +6748,6 @@ anatomy,NA,
 correlation,RO,
 break,RA,
 graphics,RA,
-lie,I,
 alert,LE,
 finish,NI,
 introduction,NO,
@@ -6824,6 +6768,7 @@ scrap metal
 arsenic,RE,,n
 chaotic,TA,H
 magnetic,GA,
+help,LE,
 vegetable oil
 evacuation,VA,
 boundary,NO,
@@ -6832,7 +6777,7 @@ cardholder,RA,
 chapter,PA,H
 saucer,CO,A
 uncovered,NO,
-coauthor,TO,,n
+coauthor,TO,
 rosewood,SO,,n
 body lotion
 dishwashing,SI,
@@ -6848,13 +6793,14 @@ roundabout,NO,
 disinfectant,SCI,
 tradition,RA,
 spongy,PO,
-novice,VO,,n
-outlaw,TO,U,n
+novice,VO,
+outlaw,TO,U
+dip,PI,
 capped,PA,
 offer,FE,
 screening,CE,
-preteen,RE,,n
-protege,RO,,n
+preteen,RE,
+protege,RO,
 involved,NO,
 receipt,CI,E
 confined,NO,
@@ -6862,12 +6808,12 @@ polish,LO,
 discuss,SCI,
 wilderness,LI,
 fried,RI,
-renter,NE,,n
+renter,NE,
 houseguest,SO,
 respect,SCI,E
 proceedings,RO,
 location,CO,
-plutonium,LU,
+plutonium,LU,,n
 stoplight,TO,
 thesaurus,SE,H
 urologist,LO,R
@@ -6875,7 +6821,7 @@ fish meal
 food processor
 occur,CU,
 telephone line
-pesticide,SCE,
+pesticide,SCE,,n
 texture,XE,
 celebrated,LE,
 cleanup,LE,
@@ -6886,21 +6832,21 @@ injection,NE,
 rip,PI,
 pouring,RO,
 coverage,VO,
-finisher,NI,,n
-overseer,VE,,n
-townsman,NO,W,n
+finisher,NI,
+overseer,VE,
+townsman,NO,W
 lied,DI,
-checker,KCE,H,n
-smasher,MA,,n
+checker,KCE,H
+smasher,MA,
 hydrate,DI,Y,n
 viewpoint,YU,IW
 navigation,VA,
-orphan,RA,,n
+orphan,RA,
 sprout,PO,
 extend,XE,
-blocker,LO,,n
-gallant,LA,,n
-retiree,TE,,n
+blocker,LO,
+gallant,LA,
+retiree,TE,
 curse,SU,R
 finding,NI,
 tailor,LA,
@@ -6920,16 +6866,15 @@ wonderful,NO,
 poverty,VO,
 dishwashing liquid
 baby oil
-sweep,WE,
 mature,CA,T
 clinic,LI,
 informant,NO,
 winning,NI,
-donor,NO,,n
+donor,NO,
 oxygen,XE,,n
 waiting room
-newcomer,CU,EW,n
-partisan,RA,,n
+newcomer,CU,EW
+partisan,RA,
 battle flag
 gold mine
 charming,RA,H
@@ -6962,16 +6907,16 @@ battery charger
 packaging,KCA,
 sake,KA,
 backward,QKCA,
-clockwork,LO,
+clockwork,LO,,n
 extremist,XE,
-saddlebag,DA,
+saddlebag,DA,,n
 fuel cell
 imitation,MI,
 refreshment,FE,
 bitter,TI,
 punctured,NU,
 workspace,KCO,R
-composer,MO,,n
+composer,MO,
 soupy,PU,O
 phrase,RA,H
 anti,NE,
@@ -6980,6 +6925,7 @@ striking,TI,
 hospice,SCO,,n
 strand,TA,
 steal,TE,
+con,NO,
 realism,LE,
 spiral,PI,
 cardiologist,RA,
@@ -6987,7 +6933,7 @@ verb,BE,R
 shaved,VA,H
 unconcealed,NO,
 breed,RE,
-deserter,SE,,n
+deserter,SE,
 fernlike,NE,R
 idleness,DE,
 redesign,DE,
@@ -7001,12 +6947,12 @@ leaky,KE,
 clockwise,LO,
 observant,BE,
 hammering,MA,
-gnome,NO,,n
+gnome,NO,
 cooler,LU,O,n
 mining,NI,
 supernatural,PU,
 reception,CI,E
-landlord,NA,,n
+landlord,NA,
 inkblot,NO,
 yell,LE,
 television channel
@@ -7016,7 +6962,7 @@ homeowner,MO,
 inpatient,NA,
 rest stop
 grazing,RA,
-writer,RI,,n
+writer,RI,
 jab,BA,
 applicator,PI,
 wastepaper basket
@@ -7030,7 +6976,6 @@ bouncy,NO,
 chunky,NU,H
 creepy,RE,
 curtsy,TU,R
-deform,FE,
 finale,NI,
 fire escape
 frosty,RO,
@@ -7049,16 +6994,15 @@ untied,NI,
 limber,MI,,n
 guess,SE,U
 transaction,RA,
-fiddler,DI,,n
+fiddler,DI,
 waterproof,TO,A
 happen,PA,
-saver,VA,,n
-tamer,MA,,n
+saver,VA,
+tamer,MA,
 diss,SI,
 bigness,GI,
 skydive,KI,
 selection,LE,
-mandarin,NA,,n
 musical instrument
 widespread,DI,
 horizontal,RO,
@@ -7069,11 +7013,11 @@ unshaven,NA,
 bundle,NU,
 singing,NI,
 toned,NO,
-sender,NE,,n
+sender,NE,
 formula,RO,
 speech,PE,
 developer,VI,E
-screamer,CE,,n
+screamer,CE,
 percentage,CE,R
 disguised,SI,
 toothless,TU,OH
@@ -7085,7 +7029,6 @@ cordial,RO,
 army officer
 blacken,LA,
 flicker,LI,
-floater,LO,
 signage,NI,G
 module,JO,D
 grind,RI,
@@ -7096,11 +7039,10 @@ forecast,RO,
 rest,SE,
 aggressor,GE,
 dietitian,TI,
-hamstring,MA,
+hamstring,MA,,n
 twinkling,WI,
-feeder,DE,,n
-lender,NE,,n
-pusher,SU,,n
+lender,NE,
+pusher,SU,
 ringleader,NI,
 cling,LI,
 proven,RU,
@@ -7115,15 +7057,14 @@ fructose,RU,,n
 efficient,FI,
 javelin,VA,
 soaring,RO,
-acquaintance,QCA,
 other,TE,
 sleep,LE,
 swim,WI,
 creep,RE,
-death camp
 projection,RO,
 journalism,NO,R
-sorter,RO,,n
+talent,LA,
+sorter,RO,
 crumpled,RU,
 glossary,LO,
 scraggly,CA,
@@ -7133,15 +7074,15 @@ knuckles,NU,,n
 opposing,PO,
 exceed,XE,
 comedienne,MO,
-culprit,LU,,n
-egghead,GE,,n
-heroine,RE,,n
+culprit,LU,
+egghead,GE,
+heroine,RE,
 ice cap
-poacher,CO,,n
+poacher,CO,
 robotic,BO,
-sweetie,WE,,n
-unicorn,NI,,n
-fastener,SA,,n
+sweetie,WE,
+unicorn,NI,
+fastener,SA,
 bowls,LO,W
 retro,TE,
 crisis,RI,
@@ -7157,15 +7098,14 @@ escalator,SCA,
 miniscule,NI,
 feedback,DE,
 innovative,NO,
-achiever,CE,,n
-divorcee,VI,,n
-finalist,NI,,n
-fugitive,YU,G,n
+achiever,CE,
+divorcee,VI,
+finalist,NI,
+fugitive,YU,G
 landline,NA,,n
 best man
 basketball,SA,
 banknote,NA,
-fireball,BI,R
 landmark,NA,
 handling,NA,
 thorn,RO,H
@@ -7188,6 +7128,7 @@ complainer,MO,
 wind farm
 soak,KO,
 cyberspace,BI,Y
+pillar,LI,
 hygiene,GI,Y
 dense,NE,
 proportion,RO,
@@ -7196,11 +7137,12 @@ consent,NO,
 approach,PO,
 state trooper
 majestic,JA,
+parasite,RE,A
 spotless,PO,
 wingspan,NI,
 lair,RE,A
 wiggly,GI,
-massager,SA,,n
+massager,SA,
 avoid,VO,
 praise,RA,
 delivery,LI,E
@@ -7213,10 +7155,11 @@ rocket launcher
 control panel
 upgrade,PA,
 achievement,CE,
+constituent,NO,
 whiteness,TI,H
 prepared,RE,
 squirt,QU,
-clothier,LO,,n
+clothier,LO,
 sea gull
 cruise,RU,
 end,N,
@@ -7239,7 +7182,7 @@ supporter,PU,
 subtitle,BU,
 downward,NO,W
 chewing gum
-brewer,RU,,n
+brewer,RU,
 mayhem,HA,Y
 proud,RO,
 bouillon cube
@@ -7257,8 +7200,9 @@ multicolored,LU,
 unpaved,PA,N
 hurricane,CU,R
 common,MO,
-bladder,LA,,n
+bladder,LA,
 protecting,RO,
+pawn,NO,AW
 imperial,MI,
 customs,SU,
 blotch,LO,
@@ -7280,7 +7224,7 @@ desktop,SE,
 severe,VE,
 fuss,SU,
 utility,TI,
-bluegrass,LU,
+bluegrass,LU,,n
 curling iron
 messaging,SE,
 rainstorm,NA,
@@ -7295,7 +7239,7 @@ shadowy,DA,H
 twister,WI,
 chemistry,ME,H
 flaw,LO,
-lyricist,RI,Y,n
+lyricist,RI,Y
 fitting,TI,
 procedure,RO,
 bloodsucker,LO,
@@ -7322,7 +7266,7 @@ patrol,TA,
 dewy,U,EW
 flair,LE,
 fused,YU,S
-gremlin,RE,,n
+gremlin,RE,
 campground,MA,
 glistening,LI,
 newsletter,SU,EW
@@ -7331,13 +7275,13 @@ peeve,VE,
 quake,KA,U
 hot chocolate
 dimensional,MI,
-sprayer,PA,,n
+sprayer,PA,
 crackers,RA,
 gentlewoman,NE,
 undress,NE,
 attach,TA,
-blogger,LO,,n
-trapper,RA,,n
+blogger,LO,
+trapper,RA,
 census,NE,
 downpour,NO,W
 showcase,CO,H
@@ -7346,16 +7290,15 @@ situation,CI,T
 misspelling,SI,
 sightseeing,TI,G
 modification,DO,
-wimp,MI,,n
+wimp,MI,
 diagonal,GI,
-precursor,RE,
 lone,NO,
 narrative,RA,
-spoiler,PO,,n
-reaper,PE,,n
+spoiler,PO,
+reaper,PE,
 voyage,GO,Y
 drift,RI,
-berserk,SE,R,n
+berserk,SE,R
 nursing,SU,R
 restore,SI,E
 agricultural,GI,
@@ -7365,9 +7308,9 @@ peppermint,PE,R
 rinse,NI,
 yellowish,LE,
 slum,LU,
+authority,TO,U
 grasp,RA,
-abductor,BU,,n
-overlord,VE,,n
+overlord,VE,
 bruising,RU,
 inscribe,NI,
 unmarked,NA,
@@ -7380,11 +7323,11 @@ enhance,NA,
 lost,SO,
 machinist,SA,C
 combining,MO,
-believer,LE,,n
+believer,LE,
 executed,XE,
 wedding cake
 insane,NA,
-defender,FI,E,n
+defender,FI,E
 songwriter,NO,
 skeletal,KE,
 continuous,NO,
@@ -7393,7 +7336,7 @@ side order
 discoverer,SCI,
 forecaster,RO,
 charm,RA,H
-torpedo,RO,,n
+torpedo,RO,
 nicotine,CI,,n
 impaired,ME,
 boiled,LO,
@@ -7402,9 +7345,8 @@ raindrop,NA,
 maternity ward
 carry,RA,
 quarter,RO,U
-ghost,SO,H
 brighten,RI,
-sorcerer,RO,,n
+sorcerer,RO,
 bumpy,MU,
 letter opener
 spring roll
@@ -7423,7 +7365,7 @@ response,SI,E
 numerical,MU,
 clergy,LE,
 caregiver,RE,A
-converter,NO,
+converter,NO,,n
 lifesaver,FI,
 modernist,DO,
 undergrad,NE,
@@ -7442,19 +7384,19 @@ engineering,NI,
 cubic,YU,B
 dominated,MO,
 disco,SCI,
+lump,MU,
 rebellion,BI,E
 flip,LI,
 detector,TI,E,n
 beer bottle
 bookkeeping,KU,O
 fashionable,SA,
-rookie,KU,O,n
+rookie,KU,O
 transporter,RA,
 wine cellar
 flight simulator
-tutor,TU,R,n
+tutor,TU,R
 margin,RA,
-beast,SE,
 hybrid,BI,Y
 proportional,RO,
 hurried,DU,R
@@ -7463,6 +7405,7 @@ socialist,SO,C
 tin opener
 trump card
 granddaddy,RA,
+mouthpiece,TO,
 burly,LU,R
 glued,LU,
 jumbo,MU,
@@ -7481,7 +7424,7 @@ fidget,GI,D
 pocket calculator
 summary,MU,
 artistry,RI,
-flavoring,LA,
+flavoring,LA,,n
 smart,MA,
 corrosive,SO,R
 nonlinear,NO,L
@@ -7494,13 +7437,13 @@ splatter,PA,
 compliance,MO,
 hair spray
 overgrown,VE,
-polygraph,LO,
+polygraph,LO,,n
 resurface,SCE,
 unstained,NA,
-exorcist,XO,,n
+exorcist,XO,
 squeaker,QKE,,n
 treatment,RE,
-keeper,PE,,n
+keeper,PE,
 text editor
 frenzy,RE,
 waddle,DA,
@@ -7524,7 +7467,7 @@ chairwoman,RE,H
 option,PI,
 bubble gum
 bran,RA,,n
-tuner,NU,,n
+tuner,NU,
 hotel clerk
 crease,RE,
 jagged,GA,
@@ -7532,9 +7475,10 @@ runoff,NU,
 suntan,NU,
 unmask,NA,
 corporation,RO,
+mantle,NA,
 rubbery,BU,
 blister,LI,
-harpist,RA,,n
+harpist,RA,
 tantrum,NA,
 caffeine,FA,,n
 abscess,BE,
@@ -7565,8 +7509,8 @@ wipeout,PI,
 music,YU,S
 inland,NA,
 curious,YU,R
-framer,RA,,n
-warden,RO,A,n
+framer,RA,
+warden,RO,A
 lemon juice
 alphabet,LA,
 colorize,LO,
@@ -7584,7 +7528,7 @@ optometrist,PO,
 smudge,MU,
 squirm,QU,
 zoning,NO,
-oracle,RA,,n
+oracle,RA,
 extraction,XA,
 false,LO,A
 bombshell,MO,
@@ -7602,13 +7546,12 @@ unveil,NA,
 trade,RA,
 uncluttered,NU,
 zero,RI,E
-crumb,RU,
 ski jacket
 bureaucrat,YU,R
 dressmaker,RE,
 lease,SE,
 propane,RO,,n
-breeder,RE,,n
+breeder,RE,
 steroid,TE,,n
 mode,DO,
 collision,LO,
@@ -7617,7 +7560,6 @@ altercation,LE,
 coupon,PU,O
 flurry,LU,
 stocky,TO,
-low,O,W
 overnight bag
 essential,SE,
 vague,GA,
@@ -7637,27 +7579,27 @@ narcissist,RA,
 gizmo,ZI,,n
 appraisal,PA,
 sensed,NE,
-charmer,RA,H,n
-trimmer,RI,,n
+charmer,RA,H
+trimmer,RI,
 largeness,RA,
 request,QI,E
-healer,LE,,n
+healer,LE,
 hint,NI,
-plaything,LA,
+plaything,LA,,n
 hover,VO,
 density,NE,
 rooted,TU,O
-taster,SA,,n
+taster,SA,
 control tower
 old fashioned
-bidder,DI,,n
-bookworm,QKU,O,n
-newlywed,LU,EW,n
-outsider,TI,U,n
+bidder,DI,
+bookworm,QKU,O
+newlywed,LU,EW
+outsider,TI,U
 passport,SA,
 pullback,LU,,n
-rifleman,FI,,n
-sidekick,DI,,n
+rifleman,FI,
+sidekick,DI,
 hair dye
 outer,TU,
 reservoir,SE,
@@ -7675,7 +7617,7 @@ hum,MU,
 bounded,NO,
 dietary,TI,
 traditional,RA,
-guesser,SE,U,n
+guesser,SE,U
 positive,SO,
 injured,NU,
 repel,PI,E
@@ -7704,7 +7646,6 @@ flawed,LO,
 swivel,WI,
 trophy,RO,
 barbed wire
-executioner,XE,
 goodbye,DU,O
 matching,CA,T
 chandelier,SA,H
@@ -7720,7 +7661,6 @@ adversary,DE,
 headliner,DE,
 sociopath,CO,
 illustrative,LU,
-personality,SE,R
 median,DE,
 cylindrical,LI,Y
 school principal
@@ -7730,7 +7670,7 @@ treaty,RE,
 authentic,TE,U
 proposal,RO,
 scientific,NI,C
-snorter,NO,,n
+snorter,NO,
 condition,NO,
 bookbinder,KU,O
 geographer,GE,R
@@ -7745,7 +7685,7 @@ tweet,WE,
 bargain,RA,
 thickening,KCI,H
 early,LE,AR
-herbivore,BE,R
+herbivore,BE,R,n
 motorcade,TO,
 refueling,FE,
 whoosh,SU,H
@@ -7766,7 +7706,7 @@ political,LO,
 warp,RO,A
 biology,LI,
 strain,TA,
-narrator,RE,A,n
+narrator,RE,A
 brawny,RO,
 chubby,BU,H
 eczema,CE,
@@ -7774,7 +7714,7 @@ fumble,MU,
 mingle,NI,
 trashy,RA,
 escape,SCA,
-weakling,KE,,n
+weakling,KE,
 extendable,XE,
 modest,DO,
 over,VE,
@@ -7782,13 +7722,12 @@ reversible,VI,E
 migration,GI,
 analyze,NA,
 automatic,TU,
-joker,KO,,n
+joker,KO,
 fever,VE,
-airhead,RE,I,n
+airhead,RE,I
 welding,LE,
 shy,I,H
 informal,NO,
-regulator,GE,
 dimension,MI,
 trademark,RA,
 redheaded,DE,
@@ -7800,13 +7739,13 @@ assistance,SCI,
 madness,DA,
 knot,NO,
 baggy,GA,
-flop,LO,
 grimy,RI,
 tipsy,PI,
 anxious,NI,
 fatigue,TA,
 giving,VI,
 cleanly,LE,
+fireman,RI,
 grimace,RI,
 heroics,RI,E
 matinee,TA,
@@ -7831,8 +7770,8 @@ cutting board
 flying carpet
 decrease,CI,E
 warmer,RO,A,n
-skeptic,KCE,,n
-steward,TU,,n
+skeptic,KCE,
+steward,TU,
 cyclone,CI,Y
 implode,MO,
 magenta,GA,
@@ -7843,7 +7782,7 @@ valid,LA,
 invention,NE,
 boarding house
 blacksmith,LA,
-champ,MA,H,n
+champ,MA,H
 quart,RO,U
 tame,MA,
 interesting,NE,
@@ -7874,7 +7813,6 @@ ask,S,
 call center
 audition,DI,U
 scribble,CI,
-stabbing,TA,
 entity,NI,
 camouflage,MA,
 telescopic,LE,
@@ -7884,20 +7822,21 @@ prickly,RI,
 rehearse,HE,
 bad guy
 parody,RE,A
-recluse,CI,E,n
-widower,DI,,n
+recluse,CI,E
+widower,DI,
 airspace,RA,I
 seafront,FE,
 spoonful,PU,
 clan,LA,
 emerge,ME,
-hobbyist,BO,,n
+hobbyist,BO,
 strike,TI,
 handwriting,NA,
+poster,SO,
 brushing,RU,
 nourishment,SO,R
 able,BE,
-medalist,DE,,n
+medalist,DE,
 chicken leg
 oil lamp
 balancing,LA,
@@ -7911,12 +7850,12 @@ roadblock,DO,
 visualize,ZI,S
 condensation,NO,
 pigmentation,GI,
-notary,TO,,n
+notary,TO,
 verify,RE,
 curling,LU,R
 commotion,MO,
-balancer,LA,,n
-deportee,PE,,n
+balancer,LA,
+deportee,PE,
 big shot
 majority,JA,
 gambling,MA,
@@ -7925,12 +7864,11 @@ sterilizer,TE,
 bust,SU,
 cube,YU,B
 heaps,PE,
-adopter,DO,,n
+adopter,DO,
 absorb,BO,
 profiteer,RO,
 glory,LO,
-intruder,NU,,n
-skinhead,KI,,n
+intruder,NU,
 lie detector
 noncombatant,NO,C
 evaluation,VA,
@@ -7947,9 +7885,10 @@ ending,NI,
 webmaster,BE,
 unfolding,NO,
 railway station
+weld,LE,
 lightening,TI,G
 dubbing,BU,,n
-drunkard,RU,,n
+drunkard,RU,
 intimate,NI,
 dramatist,RA,
 antagonist,NA,
@@ -7958,6 +7897,7 @@ powerhouse,HO,W
 immense,ME,
 chill,LI,H
 cooperation,PO,
+worth,TO,R
 trickster,RI,
 pursue,SU,R
 appeal,PE,
@@ -7973,13 +7913,13 @@ ecologist,CO,
 regime,JE,G
 homework,MO,
 editorial,DI,
-bachelor,CA,,n
+bachelor,CA,
 pictorial,CI,
 okay,KA,
 waking,KA,
 discourse,SCI,
 daze,ZA,
-teaser,SE,,n
+teaser,SE,
 scorch,CO,
 available,VA,
 cleanliness,LE,
@@ -7992,7 +7932,7 @@ glob,LO,
 smash,MA,
 troop,RU,
 visa,SE,I
-asker,SE,,n
+asker,SE,
 civil,VI,
 rainbow trout
 statistician,TA,
@@ -8002,7 +7942,7 @@ scary,CE,
 nitrogen,TI,,n
 defective,FI,E
 sized,ZI,
-helper,LE,,n
+helper,LE,
 artificial,RI,
 distribution,SI,
 undersized,NE,
@@ -8011,9 +7951,9 @@ prime,RI,
 dynamic,NI,Y
 account,CO,
 pride,RI,
-audiotape,DE,U
+audiotape,DE,U,n
 gushing,SU,
-schmuck,MU,C,n
+schmuck,MU,C
 gunfight,NU,
 psychologist,SCI,
 percent,CE,R
@@ -8030,7 +7970,7 @@ relationship,LE,
 develop,VI,E
 hair gel
 vanity,NA,
-biter,TI,,n
+biter,TI,
 lumpy,MU,
 responsive,SI,E
 chocolate milk
@@ -8045,14 +7985,14 @@ ether,TE,,n
 rugby,GU,
 perception,CE,R
 outcome,TU,
-goner,NO,,n
+goner,NO,
 peanuts,NE,
 zap,PA,
 naturalist,CA,T
-pest,SE,
 scam,CA,
 cocktail shaker
-elitist,LE,,n
+elitist,LE,
+starter,TA,
 encyclopedia,NI,
 truth,RU,
 perspiration,SE,R
@@ -8063,10 +8003,9 @@ illuminating,LU,
 imprint,MI,
 major,JA,
 wanting,NA,
-bleed,LE,
 film maker
 attendance,TE,
-hermit,ME,R,n
+hermit,ME,R
 crest,RE,
 ignore,GO,
 affection,FE,
@@ -8106,7 +8045,7 @@ spotting,PO,
 thinness,NI,H
 volcanic,LO,
 baking powder
-snorer,NO,,n
+snorer,NO,
 important,MO,
 presidential,RE,
 interested,NE,
@@ -8146,14 +8085,13 @@ shimmy,MI,H
 subdue,BU,
 thrash,RA,H
 engage,NA,
-operator,PE,
 scum,CU,
 physiologist,SI,H
 sweeping,WE,
 scroll,CO,
 obscure,BU,
-archer,RE,,n
-caller,LO,A,n
+archer,RE,
+caller,LO,A
 despair,SI,E
 golfing,LO,
 luminescence,MU,
@@ -8162,13 +8100,14 @@ steepness,TE,
 submerged,BU,
 notification,TO,
 general,NE,
-settler,TE,,n
-stealer,TE,,n
+settler,TE,
+stealer,TE,
 subsidiary,BU,
 church bell
 excessive,XE,
 causal,SO,A
 hatred,TA,
+gram,RA,
 wine bar
 flirt,LI,
 measuring stick
@@ -8203,11 +8142,13 @@ compensation,MO,
 overlap,VE,
 correct,CO,R
 protagonist,RO,
+aurora,RO,U
 football coach
 coastline,SO,
 crawl,RO,
 weakness,KE,
 whipped cream
+terror,RE,
 pure,YU,R
 depict,PI,E
 earthy,TE,AR
@@ -8215,12 +8156,11 @@ scattering,CA,
 habitat,BA,
 hugging,GU,
 dismissal,SI,
-potassium,TO,
+potassium,TO,,n
 begging,GE,
 stake,TA,
-jack,KCA,
-jailer,LA,,n
-shaker,KA,H,n
+jailer,LA,
+shaker,KA,H
 shift,FI,H
 clearance,LI,
 erode,RO,
@@ -8229,12 +8169,11 @@ passion,SA,
 demolition,ME,
 disease,SI,
 anarchy,NA,
-bloodstained,LO,
 combust,MO,
 wetting,TE,
-devotee,VE,,n
-hostage,SO,,n
-scanner,CA,,n
+devotee,VE,
+scanner,CA,
+slicker,LI,
 span,PA,
 root vegetable
 charity,RE,H
@@ -8247,7 +8186,7 @@ feeding,DE,
 stance,TA,
 shorthand,RO,H
 rank,NA,
-deadbeat,DE,B,n
+deadbeat,DE,B
 outburst,TU,
 shaking,KA,H
 winding,NI,
@@ -8257,9 +8196,9 @@ paired,RE,A
 sent,NE,
 attend,TE,
 grandmaster,RA,
+tartar,RA,
 fiesta,SE,I
 grungy,RU,
-kidnap,DI,
 yonder,NO,
 buffer,FU,,n
 bank manager
@@ -8273,9 +8212,9 @@ riot,TI,
 tint,NI,
 playground,LA,
 strep,TE,,n
-loner,NO,,n
+loner,NO,
 humanitarian,YU,M
-winner,NI,,n
+winner,NI,
 revival,VI,E
 rejected,JI,E
 laminate,MA,
@@ -8283,12 +8222,13 @@ question,SE,U
 distorted,SI,
 exquisite,XU,
 vacant,CA,
-breaker,RA,,n
+breaker,RA,
 meter,TE,
 automate,TU,
 limbless,MI,
+principal,RI,
 biopsy,PI,
-extremity,XE,
+extremity,XE,,n
 abroad,BO,
 geometrical,ME,
 injector,NE,,n
@@ -8298,7 +8238,7 @@ feisty,SI,E
 enough,NO,
 fantasy,NA,
 axis,XI,
-divider,VI,,n
+divider,VI,
 boating,TO,
 chopper,PO,H
 sagging,GA,
@@ -8313,7 +8253,7 @@ dispute,SI,
 acceleration,CE,
 streaming,TE,
 solve,LO,
-midstream,DI,
+midstream,DI,,n
 luminous,MU,
 choir,WI,H
 dual,LU,
@@ -8363,9 +8303,9 @@ sparse,PA,
 cinematic,NI,
 docudrama,CO,
 guidebook,DI,U
-kingpin,NI,,n
+kingpin,NI,
 placement,LA,
-occupier,CU,,n
+occupier,CU,
 career,RA,
 spacious,PA,
 alphanumeric,LA,
@@ -8373,7 +8313,7 @@ distinguish,SI,
 workforce,KCO,R
 paperwork,PA,R
 abomination,BO,
-backer,KCA,,n
+backer,KCA,
 ledger,GE,D
 townspeople,NO,W
 wham,MA,H
@@ -8383,11 +8323,10 @@ vegetation,GE,
 dominant,MO,
 monstrous,NO,
 overcrowd,VE,
-clapper,LA,,n
+clapper,LA,
 eruptive,RU,
 hideaway,DI,
 stuffed,TU,
-bloodstain,LO,
 childbirth,LI,H
 shattering,TA,H
 expressed,XE,
@@ -8401,14 +8340,14 @@ stun,TU,
 clue,LU,
 disturbance,SCI,
 spaghetti sauce
-lawmaker,MO,AW,n
+lawmaker,MO,AW
 spitting,PI,
-underdog,NE,,n
+underdog,NE,
 glamorous,LA,
 manhandle,NA,
 nutritionist,TU,
 outrage,TA,U
-rambler,MA,,n
+rambler,MA,
 unbound,NO,
 whisperer,SI,H
 landowner,NA,
@@ -8423,6 +8362,7 @@ emphasis,MA,
 interpreter,NE,
 urge,G,R
 depositor,PE,
+scavenger,CA,
 heat pump
 footprint,TU,O
 unexpired,NI,
@@ -8446,7 +8386,7 @@ torn,RO,
 gradual,RA,
 monetary,NO,
 complexion,MO,
-agitator,GI,,n
+agitator,GI,
 significant,GI,
 exploded,XO,
 deviant,VE,
@@ -8459,11 +8399,11 @@ unpack,NA,
 unused,NU,
 now,O,W
 erupt,RU,
-commando,MO,,n
-enforcer,NO,,n
-passerby,SA,,n
+commando,MO,
+enforcer,NO,
+passerby,SA,
 autism,TI,U
-listener,SI,,n
+listener,SI,
 superior,PU,
 fourth,RO,
 dialogue,LI,
@@ -8491,9 +8431,8 @@ curry powder
 globetrotter,LO,
 product line
 hand pump
-crackling,RA,
+crackling,RA,,n
 surrogate,GU,R
-nation,SA,T
 ding,NI,
 vile,LI,
 whack,KCA,H
@@ -8501,10 +8440,11 @@ nap,PA,
 curly,LU,R
 precious,RE,
 millionaire,LI,
-hysteric,SCI,Y,n
+hysteric,SCI,Y
 wetness,TE,
 dripping,RI,
 careful,RE,A
+fraud,RO,
 caravan,RA,
 shrivel,RI,H
 operating room
@@ -8525,13 +8465,13 @@ succeed,CU,
 stepping stone
 cover girl
 trio,RE,
-voyager,GO,Y,n
+opposite,PO,
+voyager,GO,Y
 least,SE,
 subordinate,BU,
 operative,PE,
 enable,NA,
 overweight,VE,
-triplet,RI,
 auctioneer,CU,
 trembling,RE,
 slimy,LI,
@@ -8547,10 +8487,9 @@ swampy,WA,
 coppery,PO,
 scuffle,CU,
 baffle,FA,
-standby,TA,,n
 wind tunnel
-pioneer,NI,,n
-booker,KU,O,n
+pioneer,NI,
+booker,KU,O
 impressive,ME,
 blockade,LO,
 feathery,TE,
@@ -8582,7 +8521,7 @@ chlorine,LO,H,n
 demented,MI,E
 plethora,LE,
 photographic,TO,H
-naysayer,SA,Y,n
+naysayer,SA,Y
 voodoo,DU,O,n
 strings,TI,
 juggle,GU,
@@ -8595,7 +8534,6 @@ cuddly,DU,
 meander,NE,
 specialized,PE,
 flex,LE,
-trot,RO,
 blushing,LU,
 quiet,TI,U
 crossbones,RO,
@@ -8623,13 +8561,11 @@ brewing,RU,
 scatter,CA,
 vacation,CA,
 outward,TU,
-abduction,BU,
 avalanche,VA,
 blackness,LA,
 blueprint,LU,
 clearness,LI,
 entangled,NA,
-kidnapper,DI,
 luxurious,GU,X
 octagonal,CA,
 snowstorm,NO,
@@ -8639,13 +8575,12 @@ yardstick,RA,
 ear canal
 soldering iron
 bargainer,RA,
-deformation,FE,
 programming,RO,
 ranking,NA,
 lay,A,Y
 contribute,NO,
 unblemished,NE,
-disciple,SCI,,n
+disciple,SCI,
 farsighted,RA,
 watertight,TO,A
 skeleton key
@@ -8668,7 +8603,7 @@ special,PE,
 saying,NA,Y
 drought,RO,
 lengthy,NE,
-ringer,NI,,n
+ringer,NI,
 department,PI,E
 herbal,BE,R,n
 best friend
@@ -8684,26 +8619,26 @@ topography,PO,
 free,RE,
 greet,RE,
 requester,QI,E
+anomaly,NO,
 blasted,LA,
 crimson,RI,
 delay,LI,E
 financier,NI,
 rejoicing,JGI,E
 establish,SA,
-possible,SO,
 include,NU,
 chauffeur,SO,H
-handler,NA,,n
+handler,NA,
 ecosystem,CO,
 squiggle,QI,
 reactionary,CE,
-seeker,KE,,n
+seeker,KE,
 mint,NI,
 burp,PU,R
 dermatitis,ME,R
 seared,RI,E
 counting,NO,
-bogeyman,GO,,n
+bogeyman,GO,
 majesty,JA,
 blood vessel
 paralegal,RE,A
@@ -8712,6 +8647,7 @@ centerpiece,NE,
 clutch,LU,
 picturesque,CQI,
 tearing,RE,
+count,NO,
 application,PI,
 swollen,WO,
 deny,NI,E
@@ -8728,16 +8664,14 @@ negotiator,GE,
 truck stop
 instigator,NI,
 overhead,VE,
-invitee,NI,,n
+invitee,NI,
 courage,GO,R
 struggling,TU,
 awful,FU,W
 cookie sheet
 suckling pig
-amputate,MU,
 estate agent
 blazing,LA,
-cremate,RE,
 eyedrop,DE,Y
 clever,LE,
 probe,RO,
@@ -8770,9 +8704,9 @@ garlic butter
 shearing,RI,H
 speeding,PE,
 splat,PA,
-beholder,HE,,n
-freshman,RE,,n
-licenser,SCI,,n
+beholder,HE,
+freshman,RE,
+licenser,SCI,
 laser printer
 knit,NI,
 spinning wheel
@@ -8807,14 +8741,14 @@ dilation,LI,
 obstruct,BU,
 stampede,TA,
 flee,LE,
-honoree,NO,,n
+honoree,NO,
 taste,SA,
 existing,XI,
 watery,TO,A
 arming,RI,
 pistol grip
 bloat,LO,
-grader,RA,,n
+grader,RA,
 penetration,NE,
 mounted,NO,
 plowing,LO,
@@ -8845,9 +8779,8 @@ stroke,TO,
 headed,DE,
 fading,DA,
 favor,VA,
-processor,RO,
 discomfort,SCI,
-banshee,NA,,n
+banshee,NA,
 proceeds,RO,
 hickory,KCI,,n
 oiled,L,I
@@ -8862,7 +8795,7 @@ mustached,SCU,
 nosebleed,SO,
 shoeshine,SU,H
 venom,NE,,n
-knockout,NO,,n
+knockout,NO,
 translation,RA,
 leaner,NE,
 wobble,BO,
@@ -8888,13 +8821,11 @@ roominess,MU,O
 vice president
 flirting,LI,
 gigantic,GI,N
-fate,TA,
+justice,SCU,
 jive,VI,
 letterhead,TE,
-assassin,SA,,n
-compiler,MO,,n
+compiler,MO,
 tear gas
-nestling,SE,,n
 latecomer,TA,
 vigilante,GI,
 onslaught,NO,
@@ -8904,12 +8835,11 @@ reasonable,SE,
 courtesy,TO,R
 jellied,LE,
 sobbing,BO,
-dreamer,RE,,n
+dreamer,RE,
 incite,NI,
 inning,NI,
 unbend,NE,
 sector,CE,
-decapitate,CE,
 incinerate,NI,
 sticking,TI,
 law,O,AW
@@ -8921,7 +8851,7 @@ brass knuckles
 mother hen
 yawning,NO,AW
 glorious,LO,
-sweetener,WE,
+sweetener,WE,,n
 access,CE,
 raging,GA,
 nonsense,NO,S
@@ -8936,7 +8866,7 @@ haggle,GA,
 mainstream,NA,
 relevant,LE,
 appraiser,PA,
-germicide,ME,R
+germicide,ME,R,n
 converging,NO,
 disordered,SI,
 femininity,ME,
@@ -8961,7 +8891,6 @@ overlook,VE,
 shilling,LI,H
 conscious,NO,
 suspect,SCU,P
-better,TE,
 mineralogist,NI,
 monsoon,NO,
 orderliness,RE,
@@ -8993,9 +8922,7 @@ invite,NI,
 idea,DE,
 squadron,QU,
 snuff,NU,,n
-best,SE,
 amused,MU,
-wit,TI,
 gleeful,LE,
 atrocity,TO,
 bubbling,BU,L
@@ -9011,7 +8938,6 @@ collect,LO,
 protector,RO,
 automated,TU,
 flamboyance,LA,
-relation,LE,
 panicky,NA,
 prom,RO,
 holy water
@@ -9025,6 +8951,7 @@ droopy,RU,
 pasted,SA,
 spoken,PO,
 trigger,RI,
+lie,I,
 bind,NI,
 estimator,SI,
 convert,NO,
@@ -9032,7 +8959,6 @@ context,NO,
 cooperative,PO,
 seventh,VE,
 devastating,VE,
-drug dealer
 dry cleaner
 hearing aid
 musk,SU,,n
@@ -9053,7 +8979,7 @@ seaport,PE,
 sidearm,DI,
 straightaway,TA,
 whisker,SI,H
-gallstone,LO,A
+gallstone,LO,A,n
 prototype,RO,
 churning,NU,H
 evolution,VO,
@@ -9090,21 +9016,20 @@ demo,ME,
 oral,RA,
 savory,VA,
 productive,RO,
-chemist,ME,H,n
-killjoy,LI,,n
+chemist,ME,H
+killjoy,LI,
 eclectic,CE,
 homemade,MO,
 fortune teller
 carpentry,RA,
 glamorize,LA,
 propose,RO,
-linguist,NI,,n
-cervix,VE,R,n
+linguist,NI,
+cervix,VE,R
 unbolt,NO,
 concerned,NO,
 concern,NO,
 twosome,SU,W
-flake,LA,
 rodeo,DO,
 spa,PA,
 teary,RI,E
@@ -9124,16 +9049,16 @@ horrific,RO,
 rocketry,KCO,
 minus,NI,
 school teacher
-hunchback,NU,
 snakelike,NA,
 spotlight,PO,
 uppermost,PE,
 inverse,NE,
 electron,LE,,n
+sweep,WE,
 asleep,SE,
 devoted,VI,E
 agree,GE,
-worrier,O,R,n
+worrier,O,R
 theory,RI,H
 bowling,LO,W
 memento,MI,EN
@@ -9143,9 +9068,8 @@ menthol,NE,,n
 mission,SI,
 absurd,BU,
 frightened,RI,
-survivor,VU,R,n
+survivor,VU,R
 applause,PO,
-individual,NI,
 billed,LI,
 bridal,RI,
 touching,CO,
@@ -9171,12 +9095,11 @@ northeast,RO,
 fruit cocktail
 quirk,KU,R
 surly,LU,R
-amputation,MU,
 centimeter,NE,
 disastrous,SI,
 disgusting,SI,
 excavation,XA,
-loony,NU,O,n
+loony,NU,O
 narrowness,RE,A
 photogenic,TO,H
 sloppiness,LO,
@@ -9186,7 +9109,7 @@ wintertime,NI,
 logic,GO,
 combustion,MO,
 wormhole,MO,R,n
-cartilage,RA,
+cartilage,RA,,n
 copyright,PO,
 bereavement,VE,R
 powwow,WO,
@@ -9206,8 +9129,8 @@ malformed,LA,
 black hole
 unarm,NA,
 express,XE,
-changer,NA,H,n
-comrade,MO,,n
+changer,NA,H
+comrade,MO,
 reduced,DE,
 counseling,NO,
 illumination,LU,
@@ -9239,10 +9162,10 @@ scour,CO,
 stoop,TU,
 prove,RU,
 timing,MI,
-exporter,XO,,n
+exporter,XO,
 publicist,BU,
 resume,SI,E
-booster,SU,O,n
+booster,SU,O
 remaining,MI,E
 fracture,RA,
 guidance,DI,U
@@ -9263,7 +9186,7 @@ fixing,XI,
 beating,TE,
 pinch,NI,
 trait,RA,
-recessive,SCE,
+recessive,SCE,,n
 windstorm,NI,
 select,LE,
 definite,FE,
@@ -9292,6 +9215,7 @@ traveled,RA,
 engrave,NA,
 advice,DI,
 sleeping pill
+mandarin,NA,
 disrepair,SI,
 boneless,NO,
 burnable,NU,R
@@ -9315,7 +9239,7 @@ wealthy,LE,
 suspended,SU,P
 healthcare,LE,
 ministry,NI,
-acquirer,QCI,,n
+acquirer,QCI,
 judgment,GU,D
 explanation,XA,
 agreed,GE,
@@ -9326,6 +9250,7 @@ gliding,LI,
 hurling,LU,R
 logging,GO,
 takeoff,KA,
+floater,LO,
 haste,SA,
 abnormal,BO,
 routine,TU,O
@@ -9335,7 +9260,8 @@ insurgent,NU,
 disarray,SI,
 symphony,MI,Y
 troubled,RO,
-oilman,LA,I,n
+feeder,DE,
+oilman,LA,I
 bleak,LE,
 fives,VI,
 meaty,TE,
@@ -9350,7 +9276,8 @@ thinking,NI,H
 wrinkled,RI,
 national,SA,T
 scriptwriter,CI,
-huntsman,NU,,n
+acquaintance,QCA,
+huntsman,NU,
 soul mate
 geological,LE,
 advised,DI,
@@ -9382,9 +9309,9 @@ groping,RO,
 nitrate,TI,,n
 prairie,RE,
 walkout,KO,AL
-dropout,RO,,n
+dropout,RO,
 pen pal
-refiner,FI,E,n
+refiner,FI,E
 quivering,VI,U
 specimen,PE,
 threatening,RE,H
@@ -9418,6 +9345,7 @@ deploy,PI,E
 lunacy,NU,
 recede,CI,E
 uncoil,NO,
+fireball,BI,R
 breakdown,RA,
 belongings,LI,E
 delinquent,LI,E
@@ -9460,10 +9388,9 @@ recover,CI,E
 just,SU,
 backseat,KCA,
 destruct,SCI,E
-humpback,MU,
 intermix,NE,
 shedding,DE,H
-sufferer,FU,,n
+sufferer,FU,
 telegram,LE,
 immediate,ME,
 batting,TA,
@@ -9477,14 +9404,14 @@ indicate,NI,
 petty,TE,
 cruise control
 materialize,TA,
-temp,ME,,n
+temp,ME,
 twisting,WI,
 hello,LE,
 admission,DI,
 kindle,NI,
 obtuse,BU,
 technique,CQE,
-prodigy,RO,,n
+prodigy,RO,
 identify,DE,
 debut,BA,E
 fabricator,BA,
@@ -9500,7 +9427,7 @@ shielding,LE,H
 supervise,PU,
 vandalize,NA,
 solo,LO,
-theorist,SE,H,n
+theorist,SE,H
 economy,CO,
 audit,DI,U
 seasonal,SE,N
@@ -9546,7 +9473,6 @@ wasteful,SA,
 hype,PI,Y
 hazard,ZA,
 flight attendant
-death row
 leakage,KE,
 plucked,LU,
 sneeze,NE,
@@ -9570,7 +9496,6 @@ legacy,GE,
 specific,PE,
 time machine
 residential,SE,
-sensation,NE,
 journeyman,NO,R
 latest,TA,
 decadent,CE,
@@ -9581,14 +9506,14 @@ enclose,NO,
 pullout,LU,
 retract,TE,
 slaying,LA,
-atheist,TE,,n
+atheist,TE,
 rancid,NA,
 completion,MO,
 instant,NA,
 then,NE,H
 structured,TU,
 scoring,CO,
-coward,DO,W,n
+coward,DO,W
 blowing,LO,
 stepdaughter,TE,
 antic,NI,
@@ -9603,7 +9528,6 @@ alliance,LI,
 boast,SO,
 steering,TI,
 instruct,NU,
-decapitation,CI,E
 bicker,KCI,
 helium,LE,,n
 lighthouse keeper
@@ -9612,7 +9536,6 @@ tanning,NA,
 calling,LO,A
 health spa
 state attorney
-disfigure,SI,
 hyperlink,PI,Y
 hyphenate,FI,Y
 mannerism,NA,
@@ -9622,7 +9545,7 @@ shadowing,DA,H
 unsightly,NI,
 unwrapped,NA,
 belong,LI,E
-pitchman,CI,T,n
+pitchman,CI,T
 refined,FE,
 nodding,DO,
 alteration,LE,
@@ -9642,6 +9565,7 @@ assignment,SI,
 preface,RE,
 windy,NI,
 smuggling,MU,
+precursor,RE,
 decision,SCI,E
 alarm,LA,
 easy,SE,A
@@ -9662,7 +9586,7 @@ strict,TI,
 thanks,NA,H
 miserable,SI,
 steelmaker,TE,
-violator,LI,,n
+violator,LI,
 durability,BU,R
 flickering,LI,
 sane,NA,
@@ -9675,7 +9599,7 @@ desirable,SI,E
 luminance,MU,
 stillness,TI,
 watermark,TO,A
-phantom,NA,H,n
+phantom,NA,H
 greeting,RE,
 infancy,NA,
 birthday,TI,R
@@ -9691,9 +9615,9 @@ famed,MA,
 snag,NA,
 wavy,VA,
 sealing,LE,
-enquirer,NI,,n
+enquirer,NI,
 scorecard,CO,
-dodger,GO,,n
+dodger,GO,
 tendency,NE,
 rebate,BE,
 shabby,BA,H
@@ -9702,9 +9626,9 @@ suburb,BU,
 creamy,RE,
 inequality,NI,
 bacteria,CA,,n
+ghost,SO,H
 catering,TA,
 cultured,LU,
-spank,PA,
 vibrancy,BI,
 aimless,MI,
 somersault,MO,
@@ -9720,7 +9644,7 @@ ample,ME,
 initiator,NI,
 qualifier,LU,
 broadcasting,RO,
-darling,RA,,n
+darling,RA,
 doglike,GO,
 durable,RU,
 portray,RO,
@@ -9748,14 +9672,14 @@ observable,BE,
 powdery,DO,W
 compete,MO,
 stripping,TI,
-premier,RE,,n
+premier,RE,
 slaughter,LO,
 transmission,RA,
 corded,RO,
 crookedness,RU,
 devastation,VE,
 hyperactive,PI,Y
-intestine,NE,
+intestine,NE,,n
 meatpacking,TE,
 memorabilia,ME,R
 outrun,TU,
@@ -9769,6 +9693,7 @@ worsen,SO,R
 shiver,VI,H
 capitalist,PA,
 wind,NI,
+beast,SE,
 pessimist,SE,
 assessment,SE,
 longish,NO,
@@ -9793,12 +9718,11 @@ hungry,NU,
 wasting,SA,
 verification,RE,
 plague,LA,
-inquirer,NI,,n
-blabber,LA,,n
+inquirer,NI,
+blabber,LA,
 faceless,SCA,
 roasting,SO,
 toil,LO,
-tender,NE,
 assent,SE,
 lifestyle,FI,
 leisure,JE,S
@@ -9821,13 +9745,13 @@ potted,TO,
 pricey,RI,
 roster,SO,
 sprawl,PO,
-bravo,RA,,n
+bravo,RA,
 blamed,LA,
 monarchy,NO,
 intervene,NE,
 debit,BE,
 frisk,RI,
-pushover,SU,,n
+pushover,SU,
 dependent,PI,E
 babyhood,BA,Y
 blastoff,LA,
@@ -9870,9 +9794,9 @@ comfortable,MO,
 shaken,KA,H
 scrape,CA,
 defense,FI,E
-aide,D,I,n
-bigwig,GI,,n
-slayer,LA,,n
+aide,D,I
+bigwig,GI,
+slayer,LA,
 loosen,SU,O
 evident,VI,
 blanketed,LA,
@@ -9880,7 +9804,7 @@ checklist,KCE,H
 portrayal,RO,
 automatic pistol
 loyal,LO,Y
-humorist,YU,M,n
+humorist,YU,M
 powdered milk
 caring,RE,A
 repeated,PI,E
@@ -9904,6 +9828,7 @@ rotary,TO,
 literate,TI,
 metrics,TE,
 ashy,SE,
+crumb,RU,
 erase,RA,
 marathon runner
 recap,CE,
@@ -9921,15 +9846,16 @@ coax,XO,
 eager,GA,
 liking,KI,
 guzzle,ZU,
+low,O,W
 smoked,MO,
-repeater,PI,E,n
+repeater,PI,E
 limping,MI,
 baloney,LA,
 amazement,MA,
 throwback,RO,H
 permanent,ME,R
 basis,SA,
-newbie,BU,EW,n
+newbie,BU,EW
 collective,LO,
 blind date
 sharpen,RA,H
@@ -9948,11 +9874,10 @@ erecting,RE,
 gridlock,RI,
 piloting,LI,
 sneering,NI,
-affluent,FU,,n
+affluent,FU,
 leathery,TE,
 squat,QU,
 idiotic,DE,
-hamlet,MA,
 physiology,SI,H
 cushy,SU,
 norm,RO,
@@ -9964,7 +9889,7 @@ jumpy,MU,
 peril,RE,
 buzz,ZU,
 rap,PA,
-griever,RE,,n
+griever,RE,
 eyebrow pencil
 workout,KO,R
 baseball player
@@ -9974,7 +9899,6 @@ prowl,RO,
 stray,TA,
 gymnastics,MI,Y
 candid,NA,
-crematorium,RE,
 dazzle,ZA,
 interceptor,NE,
 realty,LE,
@@ -9994,7 +9918,6 @@ opportunist,PO,
 uncivilized,NI,
 allied,LI,
 wander,NA,
-crippled,RI,
 sledding,LE,
 snowfall,NO,
 sprinkle,PI,
@@ -10014,6 +9937,7 @@ simmering,MI,
 soldering,DO,L
 legitimate,GE,
 definition,FE,
+personality,SE,R
 transform,RA,
 directional,CI,R
 importance,MO,
@@ -10044,16 +9968,16 @@ unbroken,NO,
 whipping,PI,H
 incineration,NI,
 unattractive,NA,
-knitter,NI,,n
-ducky,KCU,,n
+knitter,NI,
+ducky,KCU,
 ninth,NI,T
 contorted,NO,
 extensive,XE,
-organist,RA,,n
+organist,RA,
 battalion,TA,
 speculator,PE,
 woodcarver,DU,O
-loyalist,LO,Y,n
+loyalist,LO,Y
 subdivision,BU,
 deluxe,LE,
 upkeep,PE,
@@ -10065,7 +9989,7 @@ lyric,RI,Y
 suburban,BU,
 whiff,FI,H
 crackerjack,RA,
-executor,XE,,n
+executor,XE,
 shrug,RU,H
 street fighter
 wisdom,SI,
@@ -10080,6 +10004,7 @@ nonfiction,NO,F
 protocol,RO,
 stupidity,TU,
 permission,ME,R
+regulator,GE,
 intermediate,NE,
 halfway,FA,L
 prevalence,RE,
@@ -10091,6 +10016,7 @@ rudeness,DU,
 affair,FE,
 preventive,RI,
 cheesy,SE,H
+flop,LO,
 understudy,NE,
 limit,MI,
 sizzling,ZI,
@@ -10107,7 +10033,7 @@ incompetent,NO,
 inner,NE,
 passive,SA,
 regulatory,GE,
-thinker,NI,H,n
+thinker,NI,H
 miscount,SCI,
 overflow,VE,
 paycheck,CA,Y
@@ -10144,7 +10070,6 @@ occurrence,CU,
 handwoven,NA,
 failure,LA,
 wrong,RO,
-canon,NA,
 ranked,NA,
 ability,BI,
 inform,NO,
@@ -10157,7 +10082,6 @@ pipe fitter
 sprinkler system
 prestige,RE,
 recycling,CE,
-solitary,LO,
 partial,RA,
 dissolve,SI,
 sneaking,NE,
@@ -10174,11 +10098,10 @@ violation,LI,
 oily,LE,I
 amino acid
 talented,LA,
-manufacturer,NA,
-equalizer,QU,
+equalizer,QU,,n
 shortness,RO,H
 function,NU,
-pleaser,LE,,n
+pleaser,LE,
 passionate,SA,
 scotch,CO,
 unexpected,NI,
@@ -10203,7 +10126,6 @@ invitation,NI,
 conservator,NO,
 tailed,LA,
 insect repellent
-retardant,TE,
 prominent,RO,
 fairness,RE,A
 stockpile,TO,
@@ -10218,7 +10140,7 @@ diplomatic,PI,
 admit,DI,
 assist,SI,
 polka,LO,
-sandman,NA,,n
+sandman,NA,
 pepper spray
 govern,VO,
 stab,TA,
@@ -10231,7 +10153,7 @@ internal,NE,
 spoilage,PO,
 involve,NO,
 hidden,DI,
-diehard,HI,,n
+diehard,HI,
 fistful,SI,
 diverge,VI,
 peeling,LE,
@@ -10270,10 +10192,9 @@ imprison,MI,
 marinate,RE,A
 secluded,CI,E
 sizeable,ZI,
-realist,LE,,n
+realist,LE,
 detach,TI,E
 assortment,SO,
-mediocrity,DE,
 pivot,VI,
 unscripted,NI,
 testimony,SE,
@@ -10299,7 +10220,7 @@ bullfighting,LU,
 emulate,MU,
 faction,CA,
 imperfection,ME,
-invalid,NA,,n
+invalid,NA,
 running mate
 scrawny,CO,
 unarmed,NA,
@@ -10314,7 +10235,6 @@ beneficiary,NE,
 slain,LA,
 slick,LI,
 peacekeeper,CE,
-behead,HI,E
 cheery,RI,H
 choppy,PO,H
 huddle,DU,
@@ -10333,9 +10253,7 @@ weekender,KE,
 weary,RI,E
 patience,SA,T
 inflation,NA,
-anorexic,NO,,n
-cannibal,NA,,n
-diplomat,PI,,n
+diplomat,PI,
 overprice,VE,
 shuffling,FU,H
 surveying,VU,R
@@ -10345,6 +10263,7 @@ systematic,SCI,Y
 boarding,RO,
 amass,MA,
 crossroads,RO,
+pest,SE,
 underbelly,NE,
 unsanitary,NA,
 profitable,RO,
@@ -10358,7 +10277,7 @@ stowing,TO,
 warping,RO,A
 chuckle,KCU,H
 recall,CE,
-loser,SU,O,n
+loser,SU,O
 mystery,SI,Y
 terrible,RE,
 initiation,NI,
@@ -10381,7 +10300,7 @@ rotate,TO,
 salute,LA,
 sequel,QE,
 toothy,TU,OH
-immune,MU,,n
+immune,MU,
 swell,WE,
 extreme,XE,
 disciplinary,SCI,
@@ -10392,7 +10311,6 @@ cellular,LE,
 naughty,TO,AG
 mercy,CE,R
 buttoned,TU,
-deathbed,TE,
 endanger,NA,
 hatching,CA,T
 ladylike,DA,
@@ -10406,13 +10324,12 @@ travesty,RA,
 vaporize,PA,
 wondrous,NO,
 film director
-reformer,FI,E,n
+reformer,FI,E
 familiarity,MA,
 wicked,KCI,
 preaching,RE,
 snobby,NO,
-mutilation,YU,T
-diabetic,BI,,n
+diabetic,BI,
 problematic,RO,
 disturbing,SI,
 threaten,RE,H
@@ -10450,7 +10367,8 @@ celebrate,LE,
 dazed,ZA,
 declared,CI,E
 appreciate,PE,
-futurist,YU,T,n
+futurist,YU,T
+operator,PE,
 boycott,CO,Y
 provoke,RO,
 shorten,RO,H
@@ -10467,9 +10385,8 @@ etch,C,T
 tango,NA,
 gratitude,RA,
 gearing,RI,E,n
-remover,MI,E,n
 wobbling,BO,
-tsar,SA,,n
+tsar,SA,
 presidency,RE,
 impassable,MA,
 obliterate,BI,
@@ -10489,7 +10406,7 @@ flammable,LA,
 perfected,FE,R
 rearrange,NE,
 penicillin,NE,
-repellent,PI,E
+repellent,PI,E,n
 noticeable,TO,
 origin,RI,
 pedicure,DE,
@@ -10504,7 +10421,7 @@ expenditure,XE,
 dignity,GI,
 penetrator,NE,
 unpatriotic,NA,
-searcher,CE,R,n
+searcher,CE,R
 affected,FE,
 enactment,NA,
 caution,SA,T
@@ -10518,7 +10435,8 @@ novelty,VO,
 payroll,RA,Y
 tremble,RE,
 duty,TU,
-grump,RU,,n
+grump,RU,
+jack,KCA,
 paper mill
 spat,PA,
 altitude,LI,
@@ -10555,7 +10473,7 @@ politeness,LO,
 underscore,NE,
 antifungal,NI,
 karat,RE,A
-layman,MA,Y,n
+layman,MA,Y
 regular,GE,
 grim,RI,
 oceanography,SE,C
@@ -10610,7 +10528,7 @@ spiritualist,PI,
 stalked,TO,
 occupation,CU,
 liberation,BI,
-crusader,RU,,n
+crusader,RU,
 forecasting,RO,
 resistance,SI,E
 hostile,SO,
@@ -10619,7 +10537,7 @@ obsessive,BE,
 bionic,NI,
 geared,RI,E
 fastness,SA,
-promoter,RO,,n
+promoter,RO,
 stalking,TO,
 willing,LI,
 foreclosure,RO,
@@ -10631,8 +10549,7 @@ fable,BA,
 bail,LA,
 parental,NA,R
 resist,SI,E
-supremacist,PU,
-prude,RU,,n
+prude,RU,
 apprentice,PE,
 inquisitor,NI,
 nuclear,CU,
@@ -10714,7 +10631,6 @@ sunken,NU,
 former,RO,
 splashed,PA,
 apprehend,PI,
-mutilated,YU,T
 whitewash,TI,H
 ruling,LU,
 settled,TE,
@@ -10744,7 +10660,6 @@ viral,RI,
 instrument panel
 lust,SU,
 remold,ME,
-transfer,RA,
 provide,RO,
 shutout,TU,H
 subject,BU,
@@ -10802,10 +10717,11 @@ recycle,CE,
 supportive,PU,
 accumulation,CU,
 bingo,NI,
-endorphin,NO,
+endorphin,NO,,n
 humanness,YU,M
 segmented,GE,
 smell,ME,
+nation,SA,T
 arson,RO,
 blitz,LI,
 panicked,NA,
@@ -10840,7 +10756,6 @@ homemaking,MO,
 galore,LA,
 reboot,BE,
 sprint,PI,
-tanner,NA,
 unplug,NU,
 waxing,XA,
 cultivate,LU,
@@ -10860,6 +10775,7 @@ countable,NO,
 bulletproof vest
 sympathy,MI,Y
 bibliography,BI,L
+triplet,RI,
 alleged,LE,
 corrupted,PO,R
 inbound,NO,
@@ -10892,7 +10808,8 @@ maternal,TA,
 consensus,NO,
 lightweight,TI,G
 satisfied,TA,
-fiancee,NE,I,n
+fiancee,NE,I
+standby,TA,
 dissolving,SI,
 doubled,BO,
 association,SCO,
@@ -10937,6 +10854,7 @@ onshore,NO,
 trample,RA,
 ignorance,GO,
 dominate,MO,
+trot,RO,
 collected,LO,
 clumsiness,LU,
 lotto,TO,
@@ -10979,7 +10897,6 @@ solidity,LO,
 atomic,TO,
 accompany,CO,
 salvation,LA,
-assassinate,SA,
 extravagant,XA,
 showmanship,MO,H
 aside,SI,
@@ -10989,7 +10906,7 @@ civilize,VI,
 kilogram,LI,
 postdate,SO,
 takeover,KA,
-sidetrack,DI,
+sidetrack,DI,,n
 legged,GE,
 memory,ME,R
 realize,LE,
@@ -11016,6 +10933,7 @@ conqueror,NO,
 earthly,TE,AR
 confidence,NO,
 scorched,CO,
+possible,SO,
 installation,NA,
 detectable,TI,E
 heartthrob,RE,
@@ -11024,12 +10942,12 @@ divorce,VI,
 infiltrator,NI,
 vacate,CA,
 penetrate,NE,
-wrecker,RE,,n
+wrecker,RE,
 cushioned,SU,
 insufficient,NU,
 fatality,TA,
 certified,TE,R
-assessor,SE,,n
+assessor,SE,
 lucky,KCU,
 conspicuous,NO,
 chorus,RO,H
@@ -11041,7 +10959,6 @@ scandal,CA,
 horrifying,RO,
 finer,NI,
 foxy,XO,
-grad,RA,
 hoax,XO,
 rabid,BA,
 smug,MU,
@@ -11082,7 +10999,6 @@ tighten,TI,G
 antibiotic,NE,
 psychopath,SCI,
 experienced,XI,
-deformity,FI,E
 firsthand,SI,R
 peasantry,SE,
 submersed,BU,
@@ -11131,13 +11047,12 @@ objection,BE,
 interior designer
 subtle,TU,B
 funniness,NU,
-titan,TI,N,n
+titan,TI,N
 decongestant,CI,E
-shocker,KCO,H,n
+shocker,KCO,H
 water heater
 joining,NO,
 unhappy,NA,
-favorite,VA,
 attribute,TI,
 grandnephew,RA,
 malice,LA,
@@ -11157,7 +11072,7 @@ malfunction,LA,
 hailstorm,LA,
 sprain,PA,
 housework,SO,
-esophagus,SO,
+esophagus,SO,,n
 decimal,CE,
 annoyed,NO,
 transplant,RA,
@@ -11168,6 +11083,7 @@ marooned,NA,R
 trucking,RU,
 enraged,NA,
 sudden,DU,
+processor,RO,
 forensic,NO,R
 unload,NO,
 crumble,RU,
@@ -11196,14 +11112,15 @@ giddy,DI,
 sassy,SA,Y
 generate,NE,
 clustered,LU,
-crossover,RO,
 preschool,RE,
 stonewall,TO,
 underline,NE,
 wasteland,SA,
 collapsible,LO,
+fate,TA,
 genetic,NE,
 dealership,LE,
+nestling,SE,
 impersonate,ME,
 mystical,SCI,Y
 reputation,PE,
@@ -11234,7 +11151,7 @@ shaky,KA,H
 slurp,LU,
 arrogance,RO,
 dedication,DE,C
-heiress,RE,,n
+heiress,RE,
 cooperate,PO,
 airtight,RI,
 carmaker,RA,
@@ -11257,6 +11174,7 @@ pension,NE,
 sputter,PU,
 commentary,MO,
 stated,TA,
+better,TE,
 carjack,RA,
 intermediary,NE,
 nurture,CU,R
@@ -11272,7 +11190,6 @@ restructure,SCE,
 coerce,CO,R
 composite,MO,
 permit,ME,R
-spanking,PA,
 wireless,RI,
 gritty,RI,
 guts,TU,
@@ -11288,6 +11205,7 @@ activate,CI,
 libertarian,BI,
 linger,NI,
 teensy,NE,
+best,SE,
 corrective,CO,R
 cyst,SI,Y
 untie,NI,
@@ -11298,8 +11216,9 @@ brushwork,RU,
 occupancy,CU,
 overreach,VE,
 ambient,ME,
+wit,TI,
 dividend,VI,
-absentee,BE,,n
+absentee,BE,
 recite,CE,
 meanness,NE,
 belief,LI,E
@@ -11313,6 +11232,7 @@ clinch,LI,
 inject,NE,
 jealous,LE,
 sticky,TI,
+relation,LE,
 marksmanship,RA,
 overexposure,VE,
 sugared,GU,
@@ -11338,7 +11258,6 @@ bunt,NU,
 atypical,TI,
 devilish,VE,
 lifeless,FI,
-mutilate,YU,T
 overkill,VE,
 timeline,MI,
 wildness,LI,
@@ -11368,7 +11287,7 @@ catastrophe,TA,
 poking,KO,
 splash,PA,
 teasing,SE,
-idealist,DE,,n
+idealist,DE,
 temptation,ME,
 competent,MO,
 sleeveless,LE,
@@ -11393,7 +11312,7 @@ temperature,ME,
 established,SA,
 industrial,NU,
 analytic,NA,
-finder,NI,,n
+finder,NI,
 blended,LE,
 vitality,TI,
 uniqueness,NE,
@@ -11402,7 +11321,6 @@ humanities,YU,M
 friction,RI,
 thankful,NA,H
 triple,RI,
-reminder,ME,
 estimate,SI,
 dashed,SA,
 standard,TA,
@@ -11417,7 +11335,7 @@ ceramics,ME,R
 crushing,RU,
 excavate,XA,
 playback,LA,
-alarmist,LA,,n
+alarmist,LA,
 dark horse
 religion,LI,E
 offset,FE,
@@ -11431,6 +11349,7 @@ detonation,TE,
 dynamics,NI,Y
 ashamed,SA,
 alarmed,LA,
+flake,LA,
 presentable,RE,
 rewrite,RE,W
 intake,NA,
@@ -11449,17 +11368,19 @@ admired,DI,
 kinship,NI,
 hibernate,BI,
 squirting,QU,
+hunchback,NU,
 immigration,MI,
 chronicle,RO,H
-pacifist,SCA,,n
+pacifist,SCA,
 granular,RA,
 wellness,LE,
 calmness,MA,L
+individual,NI,
 commute,MO,
 philosophy,LI,H
 promotional,RO,
 sleepy,LE,
-melatonin,LE,
+melatonin,LE,,n
 conspirator,NO,
 complicated,MO,
 enforcement,NO,
@@ -11519,14 +11440,14 @@ nominated,MO,
 unhurt,NU,
 consumption,NO,
 inscription,NI,
-ancestor,NE,,n
+ancestor,NE,
 outlying,TI,U
 roulette,LU,O
 unsigned,NI,
 social worker
 exclude,XU,
 probability,RO,
-lefty,FE,,n
+lefty,FE,
 glee,LE,
 slay,LA,
 spree,PE,
@@ -11558,7 +11479,6 @@ ovation,VA,
 survive,VU,R
 personal,SE,R
 questioner,SE,U
-gossip,SO,
 enduring,NU,
 attain,TA,
 vaccination,CA,
@@ -11576,7 +11496,6 @@ weigh,A,EG
 offense,FE,
 snobbish,NO,
 unbolted,NO,
-publisher,BU,
 finicky,NI,
 foaming,MO,
 frantic,RA,
@@ -11660,9 +11579,9 @@ opposition,PO,
 entertaining,NE,
 universal,NI,
 misread,SI,
-plotter,LO,,n
+plotter,LO,
 remorse,MI,E
-jinx,NI,,n
+jinx,NI,
 suspicious,SCU,P
 openness,PE,
 alphabetize,LA,
@@ -11681,7 +11600,6 @@ twelfth,WE,
 stability,TA,
 imposing,MO,
 irate,RA,
-washout,SA,
 deployment,PI,E
 weatherproof,TE,
 goodwill,DU,O
@@ -11691,7 +11609,6 @@ glorified,LO,
 horseplay,RO,
 randomize,NA,
 rationing,SA,T
-stillborn,TI,
 terrorize,RE,
 unguarded,NU,
 depressive,PI,E
@@ -11699,8 +11616,8 @@ whispered,SI,H
 reliance,LI,E
 belittle,LI,E
 garnishment,RA,
-humanist,YU,M,n
-screener,CE,,n
+humanist,YU,M
+screener,CE,
 disgrace,SCI,
 dislodge,SI,
 improper,MO,
@@ -11746,10 +11663,10 @@ investment,NE,
 sober,BO,
 archangel,RA,
 yummy,MU,
-backup,KCA,
 respective,SCI,E
 casework,SA,
 exorcism,XO,
+humpback,MU,
 impolite,MO,
 untangle,NA,
 pancreas,NA,,n
@@ -11848,6 +11765,7 @@ dissect,SCI,
 foster child
 keyless,LE,Y
 preventative,RE,
+sensation,NE,
 spiritual,PI,
 potent,TO,
 fasten,SA,
@@ -11934,8 +11852,7 @@ childish,LI,H
 dismayed,SI,
 whereabouts,RE,H
 saturation,CA,T
-insider,NI,,n
-reserve,SI,E
+insider,NI,
 democracy,MI,E
 wrinkle,RI,
 adaptive,DA,
@@ -11944,7 +11861,6 @@ sleepiness,LE,
 coy,O,Y
 amuse,MU,
 achieve,CE,
-founder,NO,
 outraged,TA,U
 firewall,RI,
 inhumane,NU,
@@ -11967,7 +11883,6 @@ disposed,SI,
 sociology,CO,
 pounding,NO,
 foolish,LU,O
-ideal,DE,
 snoring,NO,
 suppression,PU,
 sufficient,FU,
@@ -12024,7 +11939,6 @@ lingering,NI,
 activation,CI,
 malnourished,LA,
 deficiency,FI,E
-prospect,RO,
 enforced,NO,
 twentieth,WE,
 inedible,NE,
@@ -12035,7 +11949,6 @@ hieroglyph,RI,
 interwoven,NE,
 smoothness,MU,
 unconfined,NO,
-abduct,BU,
 evolve,VO,
 poetic,TO,
 seventy,VE,
@@ -12043,6 +11956,7 @@ notable,TO,
 lousy,SO,
 nonstarter,NO,S
 excellence,XE,
+tender,NE,
 homelessness,MO,
 shyness,NI,H
 reflective,FI,E
@@ -12086,7 +12000,6 @@ unseemly,NE,
 bureaucracy,YU,R
 chance,NA,H
 ethics,TI,
-opener,PE,
 sneaky,NE,
 tricky,RI,
 joyous,SO,Y
@@ -12128,7 +12041,6 @@ paternal,TA,
 workflow,KO,R
 displease,SI,
 utilize,TI,
-unknown,NO,
 fascinating,SCA,
 overproduce,VE,
 cringing,RI,
@@ -12194,16 +12106,15 @@ kilometer,LI,
 milestone,LI,
 officiate,FI,
 rustproof,SU,
-grunt,RU,
 honor,NO,
 welfare,LE,
 foulness,LO,
-borrower,RO,,n
-commoner,MO,,n
+borrower,RO,
+commoner,MO,
 encircle,NI,
 handshaking,NA,
 misspell,SI,
-optimist,PI,,n
+optimist,PI,
 sulk,LU,
 thieving,VE,H
 wounding,NU,O
@@ -12214,6 +12125,7 @@ any,NE,
 warmth,RO,A
 obey,BA,
 sarcasm,RA,
+hamlet,MA,
 feasible,SE,
 estimation,SI,
 barred,RA,
@@ -12411,8 +12323,8 @@ germ,ME,R
 maturity,CA,T
 lucid,CU,
 negligence,GE,
+canon,NA,
 dissimilar,SI,
-fatherhood,TA,
 lifesaving,FI,
 roundtable,NO,
 topical,PO,
@@ -12427,6 +12339,7 @@ tuning,NU,
 chiropractor,RI,H
 equilibrium,QU,
 bandwagon,NA,
+solitary,LO,
 prospective,RO,
 acknowledged,KCO,
 motherly,TO,
@@ -12445,6 +12358,7 @@ discretion,SCI,
 afoot,FU,
 morph,RO,
 unconscious,NO,
+manufacturer,NA,
 crispness,RI,
 firepower,RI,
 quicksand,KCI,U
@@ -12526,6 +12440,7 @@ promising,RO,
 bankrupt,NA,
 ranting,NA,
 whatnot,TA,H,n
+mediocrity,DE,
 hemorrhage,ME,
 imminent,MI,
 carjacking,RA,
@@ -12544,7 +12459,7 @@ astonishment,SO,
 overeat,VE,
 redistribute,DE,
 reissue,SE,
-sniffer,NI,,n
+sniffer,NI,
 fascinated,SCA,
 slight,LI,
 thrill,RI,H
@@ -12595,7 +12510,6 @@ inhuman,NU,
 party pooper
 refocus,FE,
 satisfying,TA,
-electrocute,LE,
 repetitious,PE,
 adversity,DE,
 hopeless,PO,
@@ -12698,6 +12612,7 @@ shakedown,KA,H
 apology,PO,
 hasty,SA,
 vigil,GI,
+remover,MI,E
 tenderness,NE,
 ninety,NI,T
 worrying,NO,R
@@ -12746,7 +12661,7 @@ garlicky,RA,
 crucial,RU,
 suave,WU,V
 zest,SE,
-mediator,DE,,n
+mediator,DE,
 bestseller,SE,
 butchering,CU,T
 resiliency,SI,E
@@ -12780,7 +12695,6 @@ demonic,MI,E
 footing,TU,O
 larceny,RA,
 realign,LE,
-echo,CO,
 afford,FO,
 ironic,RO,
 resolve,SE,
@@ -12852,7 +12766,6 @@ hatchet man
 quirky,KU,R
 apathy,PA,
 pester,SE,
-anorexia,NO,
 barbaric,RA,
 converge,NO,
 euphoric,FO,UP
@@ -12864,7 +12777,6 @@ sellout,LE,
 stiffen,TI,
 registration,GE,
 debunk,BI,E
-hangover,NA,
 worldly,LO,R
 affluence,FU,
 balloting,LA,
@@ -12914,7 +12826,6 @@ fingered,NI,
 big deal
 fumbling,MU,
 solvable,LO,
-intellect,NE,
 trusting,RU,
 maternity,TA,
 flavor,LA,
@@ -12944,11 +12855,12 @@ economic,CO,
 offend,FE,
 paranoid,RE,A
 adore,DO,
+transfer,RA,
 closure,LO,
 solidarity,LO,
 combed,MO,
 conform,NO,
-beginner,GI,E,n
+beginner,GI,E
 uptake,PA,
 nonmember,NO,M
 predictable,RI,
@@ -12985,13 +12897,12 @@ insight,NI,
 imagination,MA,
 metaphor,TE,
 expense,XE,
-amnesiac,ME,,n
+amnesiac,ME,
 avert,VE,
 filtration,LI,
 gurgle,GU,R
 policy maker
 pompous,MO,
-runaway,NU,
 signify,GI,
 warpath,RO,A
 stimulate,TI,
@@ -13006,10 +12917,10 @@ seasick,SCE,
 charade,SA,H
 overburden,VE,
 remark,MI,E
-replacement,PI,E
 unsaturated,NA,
 demise,MI,E
 devoid,VI,E
+tanner,NA,
 decipher,CI,E
 heirloom,RE,
 suppose,PU,
@@ -13023,7 +12934,6 @@ marginalize,RA,
 unorganized,NO,
 unwell,NE,
 inoperable,NO,
-pledge,LE,
 assumed,SU,
 comfy,MO,
 blunt,LU,
@@ -13151,7 +13061,6 @@ enlargement,NA,
 unprintable,NI,
 suffocating,FU,
 involvement,NO,
-retainer,TI,E
 sidestep,DI,
 integration,NE,
 masochist,SCA,
@@ -13166,7 +13075,6 @@ fourteen,RO,
 dangle,NA,
 prefix,RE,
 resale,SE,
-soaker,KO,
 waning,NA,
 federation,DE,
 inward,NA,
@@ -13181,7 +13089,7 @@ strenuous,TE,
 rightness,TI,G
 weekly,KE,
 breakup,RA,
-holdout,LO,,n
+holdout,LO,
 mutual,YU,T
 grammatical,RA,
 airforce,RO,I
@@ -13212,6 +13120,7 @@ brood,RU,
 corny,RO,
 courageous,GO,R
 crave,RA,
+grad,RA,
 ploy,LO,
 projecting,RO,
 taint,NA,
@@ -13224,7 +13133,7 @@ sideshow,DI,
 nightly,TI,G
 uncivil,NI,
 innocence,NO,
-psycho,SCI,,n
+psycho,SCI,
 knowledge,NO,
 reasoning,SE,
 circulation,CI,R
@@ -13243,7 +13152,6 @@ exterminate,XE,
 hospitalize,SO,
 unsharpened,NA,
 legislative,GE,
-nuisance,SCU,
 scalable,CA,
 sociable,SO,C
 rabies,BA,
@@ -13274,6 +13182,7 @@ polygamy,LO,
 teamwork,ME,
 unproven,NU,
 multitude,LU,
+favorite,VA,
 month,NO,
 tranquility,RA,
 orchestrate,RI,
@@ -13334,6 +13243,7 @@ blooded,LO,
 commune,MO,
 prudish,RU,
 turnoff,NU,R
+crossover,RO,
 frugality,RU,
 liquidate,QI,
 teachable,CE,
@@ -13367,7 +13277,7 @@ homecoming,MO,
 speciality,PE,
 asthma,SA,
 healthiness,LE,
-reliever,LE,,n
+reliever,LE,
 midwinter,DI,
 patronage,TA,
 repossess,PE,
@@ -13411,7 +13321,7 @@ unlucky,NU,
 undiplomatic,NI,
 concluding,NO,
 breezy,RE,
-heathen,TE,,n
+heathen,TE,
 expiration,XI,
 amnesty,ME,
 hotspot,TO,
@@ -13510,6 +13420,7 @@ cheapness,PE,H
 dexterity,XE,
 paraphrase,RE,A
 reinstall,NE,
+reminder,ME,
 outstanding,TA,U
 cowardly,DO,W
 enshrine,NI,
@@ -13530,14 +13441,14 @@ unhelpful,NE,
 coherence,HO,
 astounded,SO,
 infuriate,NU,
-antiviral,NE,
+antiviral,NE,,n
 lightness,TI,G
 trivial,RI,
 ramble,MA,
 detest,TI,E
 possibility,SO,
 compromise,MO,
-psychic,SCI,,n
+psychic,SCI,
 mounting,NO,
 downfall,NO,W
 converse,NO,
@@ -13679,6 +13590,7 @@ grasping,RA,
 mismanage,SI,
 knitted,NI,
 resignation,SE,
+gossip,SO,
 morals,RO,
 affirmation,FI,
 native speaker
@@ -13694,6 +13606,7 @@ sacked,KCA,
 unsold,NO,
 playoff,LA,
 stimulant,TI,
+publisher,BU,
 finishing,NI,
 defection,FI,E
 ghoulish,LU,H
@@ -13760,6 +13673,7 @@ persistence,SCE,R
 resign,SI,E
 physical therapist
 loathing,TO,
+washout,SA,
 habitual,BA,
 invade,NA,
 spiked,PI,
@@ -13780,7 +13694,6 @@ wrestling,RE,
 disobedient,SI,
 elope,LO,
 pacifism,SCA,
-overdose,VE,
 synergy,NI,Y
 lordly,RO,
 borderline,RO,
@@ -13825,6 +13738,7 @@ ultra,LA,
 twitch,WI,
 unimpressed,NI,
 dishonest,SI,
+backup,KCA,
 maltreatment,LA,
 sacrilegious,CA,
 assimilate,SI,
@@ -13917,7 +13831,7 @@ spurn,PU,
 utter,TE,
 astonished,SO,
 nagging,GA,
-referral,FI,E,n
+referral,FI,E
 dreamlike,RE,
 fireproof,PI,R
 indulgent,NU,
@@ -13977,6 +13891,7 @@ degrade,GI,E
 chlorophyll,LO,H
 transcribe,RA,
 underworld,NE,
+reserve,SI,E
 awaken,WA,
 fullness,LU,
 roaring,RO,N
@@ -13986,9 +13901,9 @@ glitch,LI,
 negate,GI,E
 multilevel,LU,
 unfaithful,NA,
-substitute,BU,
 limitation,MI,
 inhibit,NI,
+founder,NO,
 venomous,NE,
 intrusion,NU,
 loathsome,TO,
@@ -14025,6 +13940,7 @@ accuse,CU,
 anthem,NE,
 inroad,NO,
 unpaid,NA,
+ideal,DE,
 victimize,CI,
 recruitment,CE,
 dependency,PI,E
@@ -14063,7 +13979,6 @@ daft,FA,
 checkup,KCE,H
 earn,N,AR
 commandeer,MO,
-kidnapping,DI,
 marketable,RA,
 plundering,LU,
 feverish,VE,
@@ -14071,7 +13986,6 @@ undertaking,NE,
 optional,PI,
 prosecution,RO,
 abandonment,BA,
-cannibalism,NA,
 categorical,TA,
 clairvoyant,LE,
 credentials,RE,
@@ -14086,6 +14000,7 @@ streamlined,TE,
 unloved,NO,
 vigilantism,GI,
 advantage,DA,
+prospect,RO,
 boned,NO,
 lapse,PA,
 debriefing,BI,E
@@ -14128,6 +14043,7 @@ kilowatt,LI,
 generalist,NE,
 collateral,LO,
 chattering,TA,H
+opener,PE,
 smacking,MA,
 briefing,RE,
 inhibition,NI,
@@ -14152,6 +14068,7 @@ civilized,VI,
 makeshift,KA,
 milligram,LI,
 oblivious,BI,
+unknown,NO,
 nervousness,VE,R
 witty,TI,
 nuance,NU,C
@@ -14204,6 +14121,7 @@ favoritism,VA,
 indistinct,NI,
 reportable,PI,E
 heating,TE,
+grunt,RU,
 autistic,TI,U
 defiance,FI,E
 diligent,LI,
@@ -14282,7 +14200,6 @@ unscramble,NA,
 gratifying,RA,
 refine,FE,
 computerize,MO,
-conditioner,NO,
 cornerstone,RO,
 misidentify,SI,
 childbearing,LI,H
@@ -14386,6 +14303,7 @@ salaried,LA,
 liberalism,BI,
 symphonic,MI,Y
 dictation,CI,
+fatherhood,TA,
 respiratory,SE,
 removable,MI,E
 infrared,NA,
@@ -14606,7 +14524,6 @@ eternal,TE,
 chilling,LI,H
 forceful,RO,
 embarrassing,ME,
-retardation,TE,
 concur,NO,
 griping,RI,
 governmental,VO,
@@ -14666,7 +14583,6 @@ legendary,GE,
 prophecy,RO,
 accredit,CE,
 comeback,MO,
-modifier,DO,
 unwanted,NO,
 dubious,BU,
 sorcery,RO,
@@ -14678,7 +14594,6 @@ childless,LI,H
 dislocate,SCI,
 tardiness,RA,
 tribalism,RI,
-annoyance,NO,
 legislature,GE,
 harmonics,RA,
 endangerment,NA,
@@ -14704,6 +14619,7 @@ brazen,RA,
 midway,DI,
 reverse gear
 paleontology,LA,
+echo,CO,
 squeak,QKE,
 internship,NE,
 unsinkable,NI,
@@ -14765,8 +14681,8 @@ accelerate,CE,
 backhanded,KCA,
 geothermal,TE,
 judgmental,GU,D
-mastectomy,SCA,
 capability,PA,
+hangover,NA,
 ageless,GE,
 frostbite,RO,
 prosecute,RO,
@@ -14803,6 +14719,7 @@ epidermal,PI,
 revitalize,VE,
 heartbreak,RE,
 articulated,RI,
+intellect,NE,
 rejuvenate,JI,E
 costing,SO,
 ellipse,LI,
@@ -14886,6 +14803,7 @@ homesick,MO,
 abbreviate,BE,
 bummer,MU,
 wrongdoing,RO,
+runaway,NU,
 eagerness,GA,
 heartless,RE,
 impartial,MA,
@@ -14903,6 +14821,7 @@ unshakable,NA,
 bewildered,WI,E
 impregnate,ME,
 ode,D,
+replacement,PI,E
 uplift,PI,
 taxable,XA,
 annulment,NU,
@@ -14911,13 +14830,13 @@ foreclose,RO,
 illogical,LO,
 intruding,NU,
 withdrawal,TI,
-cannibalize,NA,
 railroading,LA,
 selectivity,LI,E
 despairing,SI,E
 pungent,NU,
 modernize,DO,
 owe,,W
+pledge,LE,
 exchangeable,XA,
 intermission,NE,
 offbeat,FE,
@@ -14953,7 +14872,6 @@ saga,GA,
 stench,TE,
 nonresident,NO,R
 earnest,NI,AR
-destiny,SE,
 overheated,VE,
 punishable,NU,
 upstanding,PA,
@@ -14999,3 +14917,85 @@ shrill,RI,H
 superiority,PU,
 blood sugar
 unsatisfied,NA,
+absorbing,BO,
+otherness,TE,
+paranoia,RE,A
+unethical,NE,
+hesitate,SE,
+creaky,RE,
+spontaneity,PO,
+encyclopedic,NI,
+renown,NI,E
+exclamation,XA,
+contaminate,NO,
+personalize,SE,R
+depraved,PE,
+chivalry,SI,H
+bone marrow
+scented,NE,C
+thirteen,TI,H
+mediocre,DE,
+retainer,TI,E
+inclusion,NU,
+favorable,VA,
+suffocation,FU,
+irritating,RI,
+misinterpret,SI,
+preventable,RI,
+supercharge,PU,
+monthly,NO,
+accusation,CU,
+diabetes,BI,
+soaker,KO,
+deserved,SI,E
+heartache,RE,
+intimidating,NI,
+stunted,TU,
+convey,NO,
+backlash,KCA,
+distaste,SI,
+whopping,PO,H
+spineless,PI,
+meditate,DE,
+hiccup,CI,
+ultimate,LI,
+linguistics,NI,
+equate,QA,
+stingy,TI,
+sustained,SU,T
+blackmail,LA,
+originate,GI,R
+aggravation,GA,
+suppressant,PU,
+impeachment,ME,
+reestablish,SE,
+libido,BI,
+wedlock,DE,
+drowsiness,RO,
+stereotype,TE,
+immunize,MU,
+craze,RA,
+encryption,NI,
+expel,XE,
+tread,RE,
+mystify,SI,Y
+known,NO,
+dwell,WE,
+laughable,FA,G
+reload,LE,
+mind reader
+forties,RO,
+summarize,MU,
+overstuff,VE,
+secrecy,CE,
+aromatic,RO,
+baffling,FA,
+clanking,LA,
+caliber,LA,
+heinous,NA,E
+misrepresent,SI,
+reckoning,KCE,
+relevancy,LE,
+valueless,LA,
+edginess,GE,D
+tradeoff,RA,

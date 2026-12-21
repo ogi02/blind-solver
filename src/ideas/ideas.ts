@@ -62,7 +62,8 @@ export function findIdeas(list: WordList, pair: string): string[] {
     else if (seen.includes(pair[1])) written.push(word)
     else if (word.includes(second, 1)) contained.push(word)
   }
-  // For X, real words such as "exit" are better than "x-ray tent".
+  // Few words start with X, and only the xylophone can end a phrase with it.
+  const isRare = first === 'x' || second === 'x'
   const made = phrases(list, first, second)
-  return [...new Set([...heard, ...written, ...expressions, ...(first === 'x' ? [...contained, ...made] : [...made, ...contained])])]
+  return [...new Set([...heard, ...written, ...expressions, ...(isRare ? [...contained, ...made] : [...made, ...contained])])]
 }
