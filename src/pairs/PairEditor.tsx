@@ -5,7 +5,6 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
 import { db } from '../data/db.ts'
-import { IdeaPicker } from '../ideas/IdeaPicker.tsx'
 import { dayOf } from '../review/days.ts'
 import { formatDays } from '../review/format.ts'
 import { useReviews } from '../review/logs.ts'
@@ -141,7 +140,6 @@ export function PairEditor({ pair }: { pair: string }) {
           </p>
         )}
       </div>
-      <IdeaPicker pair={pair} word={word} letters={letters} pairs={pairs} onPick={(idea) => edit({ word: idea })} />
       <div className="flex flex-col gap-2">
         <label htmlFor="note" className="text-sm font-medium">
           {t('pairs.note')} <span className="font-normal text-muted">{t('pairs.optional')}</span>

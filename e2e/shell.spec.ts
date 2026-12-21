@@ -145,6 +145,15 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).locator(':checked')).toHaveText('DF (U)')
 })
 
+test('the About page has the credits, and links all licenses', async ({ page }) => {
+  await startWith(page, {})
+  await page.goto('/settings')
+  await page.getByRole('link', { name: 'Version, credits and licenses' }).click()
+  await expect(page.getByRole('link', { name: /ts-fsrs.*MIT/ })).toBeVisible()
+  await page.getByRole('link', { name: 'All license texts' }).click()
+  await expect(page.locator('body')).toContainText('react-router')
+})
+
 for (const language of ['en', 'bg']) {
   for (const theme of ['dark', 'light']) {
     test(`every page fits and is accessible: ${language}, ${theme}`, async ({ page, isMobile }) => {

@@ -66,7 +66,6 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - Import preview: new / changed / invalid, "overwrite changed" toggle on by default. CSV export.
 - All 576 pairs listed; progress counts 552 (doubles excluded). Layout: **sections** (one section per first letter, 6-column grid, A–Z jump bar, search, "Only empty" toggle); the 24×24 matrix was rejected.
 - Scrambler event picker: all six types visible at once (3×2 grid), no horizontal scrolling.
-- Proposals: built-in ~15k imageable English words + **CMUdict** pronunciation; vowel second letter = first vowel sound; generated adjective+noun phrases ranked below words; used words ranked lower and tagged; no "hide forever" in v1. Downloaded on first use, cached offline, licenses credited.
 
 ## Flashcards (FSRS)
 - Separate cards per direction; word→pair off by default.
@@ -112,7 +111,7 @@ React + TypeScript + Vite, vite-plugin-pwa, Tailwind CSS, react-i18next, Dexie, 
 - Alg tables are verified by community sources + cube-model tests. The owner overrides individual algs in the app if they differ.
 - Questions that come up during development: pick the most sensible option, record it here with the reason, keep going, and list it in the final report.
 - Milestones M1–M5 run without stopping; a short summary after each.
-- App icon (Glacier tile, mono "BL") and the word list (permissive licence, credited) are chosen without owner approval.
+- App icon (Glacier tile, mono "BL") is chosen without owner approval.
 
 ## Decided during development
 Made without the owner, as agreed above. Listed in the final report.
@@ -144,10 +143,7 @@ Made without the owner, as agreed above. Listed in the final report.
 | #5 | An imported row without a note keeps the existing note | Losing them would be a surprise |
 | #5, #7 | Each flashcard review stores the word; a card uses only the reviews of its current word | Two devices then agree without comparing clocks. Going back to an earlier word also brings back its progress |
 | #5 | Files that are not UTF-8 are read as Windows-1251, or Windows-1252 when that gives mixed words | That is what Excel saves on Bulgarian and Western Windows |
-| #6 | The words come from the Lancaster Sensorimotor Norms, WordNet, CMUdict and a Google Books frequency list; `scripts/words.mjs` makes the list | All four may be used with credit. Lists with better ratings do not allow it |
-| #6 | A word with exactly the two sounds of a pair (bike for BK) ranks higher | It cannot be mistaken for another pair |
-| #6 | Order: words by sound, words by spelling, expressions such as "black widow", made-up phrases, then words with the second letter anywhere | "Hot house" is a better picture for HH than "highway". For X, words such as "exit" and "toolbox" come before made-up phrases |
-| #6 | Pronunciation only runs when the list is made; the app downloads one 90 KB file | Smaller and faster than the 1.5 MB that was planned |
+| #6, #31 | The word suggestions were removed; a pair has only its word and note | The owner found them not useful enough to justify their code and data |
 | #7 | A card is "learned" once it has passed its first steps, and "retention" is the share of learned cards remembered in the last 30 days | Two of the definitions that the critique offered, and the ones Anki users expect |
 | #7 | A new word → pair card waits until the day after its pair → word card | Both on one day would give the answer away |
 | #7 | Clearing a pair and giving it the same word again continues its flashcard | The reviews are still true |

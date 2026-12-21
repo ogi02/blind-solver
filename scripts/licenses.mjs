@@ -14,7 +14,6 @@ const packages = folders.map((folder) => {
   const texts = files.map((file) => readFileSync(path.join(folder, file), 'utf8').trim())
   return [`${name} ${version} (${license})`, homepage, ...texts].filter(Boolean).join('\n\n')
 })
-const words = readFileSync('src/ideas/licenses.txt', 'utf8').trim()
 const line = `\n\n${'-'.repeat(72)}\n`
-writeFileSync('public/licenses.txt', `\uFEFFBlind Learner uses these works. Thank you!\n\n${[words, ...[...new Set(packages)].sort()].join(line)}\n`)
+writeFileSync('public/licenses.txt', `\uFEFFBlind Learner uses these works. Thank you!\n\n${[...new Set(packages)].sort().join(line)}\n`)
 console.log(`${packages.length} packages in licenses.txt`)
