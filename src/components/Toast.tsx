@@ -15,7 +15,7 @@ export function Toast({ message, actionLabel, onAction, dismissLabel, onDismiss 
     <div
       className={
         visible
-          ? 'fixed inset-x-5 bottom-[calc(20px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-center gap-2 rounded-button bg-text py-1.5 pr-2 pl-4 text-bg'
+          ? 'fixed inset-x-5 bottom-[calc(var(--bottom-nav-height)+12px+env(safe-area-inset-bottom))] lg:bottom-5 z-50 mx-auto flex max-w-md items-center gap-2 rounded-button bg-text py-1.5 pr-2 pl-4 text-bg'
           : 'sr-only'
       }
     >

@@ -29,4 +29,6 @@ npm run dev
 | `npm run e2e` | Playwright against the build; run `npm run build` first, and `npx playwright install chromium` once |
 | `npm run icons` | regenerate the app icons in `public` |
 
+Interface texts live in `src/i18n`, in English and Bulgarian; see the [glossary](docs/glossary.md).
+
 CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Every merge to `main` deploys to https://blind-learner.pages.dev, and every pull request gets a preview. See [docs/deploy.md](docs/deploy.md).

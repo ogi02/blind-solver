@@ -1,0 +1,120 @@
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { SPEFFZ } from '../cube'
+import { bufferName, LETTER_PRESETS, methodName, schemeOf } from './labels'
+import {
+  ALL_PIECE_TYPES,
+  COLOURS,
+  DEFAULT_DEVICE_SETTINGS,
+  DEFAULT_USER_SETTINGS,
+  frontColours,
+  parseDeviceSettings,
+  parseUserSettings,
+  setActive,
+  setLetter,
+  toggleLearning,
+} from './schema'
+import { createLocalStore } from './store'
+
+describe('reading stored settings', () => {
+  test.each([[null], ['text'], [[]], [{ active: 'x', learning: 3, buffers: null, orientation: [] }]])(
+    'falls back to the defaults for %j',
+    (stored) => {
+      expect(parseUserSettings(stored)).toEqual(DEFAULT_USER_SETTINGS)
+      expect(parseDeviceSettings(stored)).toEqual(DEFAULT_DEVICE_SETTINGS)
+    },
+  )
+
+  test('keeps valid values next to invalid ones', () => {
+    const parsed = parseUserSettings({
+      letters: LETTER_PRESETS.zForX,
+      active: { edge: 'm2', corner: 'm2' },
+      learning: { edge: ['3style', 'nonsense'] },
+      buffers: { edge: 'U', corner: 'Z', wing: 'B' },
+      bigCubeOrder: ['edge', 'edge', 'edge', 'edge', 'edge'],
+      orientation: { top: 'yellow', front: 'white' },
+      sliceStyle: '2R',
+      showPositions: 'yes',
+    })
+    expect(parsed).toEqual({
+      ...DEFAULT_USER_SETTINGS,
+      letters: LETTER_PRESETS.zForX,
+      active: { ...DEFAULT_USER_SETTINGS.active, edge: 'm2' },
+      learning: { ...DEFAULT_USER_SETTINGS.learning, edge: ['m2', '3style'] },
+      // r2 has a fixed buffer, so the stored wing buffer is ignored.
+      buffers: { ...DEFAULT_USER_SETTINGS.buffers, edge: 'U' },
+      sliceStyle: '2R',
+    })
+  })
+
+  test('survives a round trip', () => {
+    const changed = setActive(toggleLearning(DEFAULT_USER_SETTINGS, 'corner', 'orozco'), 'edge', '3style')
+    expect(parseUserSettings(JSON.parse(JSON.stringify(changed)))).toEqual(changed)
+  })
+})
+
+test('default buffers are those in docs/decisions.md', () => {
+  const names = ALL_PIECE_TYPES.map((type) => bufferName(type, DEFAULT_USER_SETTINGS.buffers[type], SPEFFZ))
+  expect(names).toEqual(['UF (C)', 'UFR (C)', 'Ubl (A)', 'Ul (D)', 'DFr (U)'])
+})
+
+test('letters stay unique: a taken letter swaps, a free one replaces', () => {
+  const swapped = setLetter(SPEFFZ, 0, 'C')
+  expect(swapped.slice(0, 4)).toBe('CBAD')
+  expect(setLetter(SPEFFZ, 23, 'Z')).toBe(LETTER_PRESETS.zForX)
+  expect(setLetter(SPEFFZ, 4, 'E')).toBe(SPEFFZ)
+  expect([SPEFFZ, LETTER_PRESETS.zForX, swapped].map(schemeOf)).toEqual(['speffz', 'zForX', 'custom'])
+})
+
+test('the active method is always being learned', () => {
+  const m2 = setActive(DEFAULT_USER_SETTINGS, 'edge', 'm2')
+  expect(m2.learning.edge).toEqual(['op', 'm2'])
+  expect(toggleLearning(m2, 'edge', 'op').learning.edge).toEqual(['m2'])
+  expect(toggleLearning(m2, 'edge', 'm2').learning.edge).toEqual(['op', 'm2'])
+})
+
+test('names commutators for centers', () => {
+  expect(methodName('edge', '3style')).toBe('3-style')
+  expect(methodName('xcenter', '3style')).toBe('Comms')
+})
+
+test('every top colour leaves four fronts', () => {
+  for (const top of COLOURS) expect(frontColours(top)).toHaveLength(4)
+  expect(frontColours('white')).not.toContain('yellow')
+})
+
+describe('store', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+
+  test('saves, notifies, and picks up changes from another tab', () => {
+    const store = createLocalStore('test', parseDeviceSettings)
+    const listener = vi.fn()
+    const stop = store.subscribe(listener)
+    store.set((s) => ({ ...s, theme: 'dark' }))
+    expect(createLocalStore('test', parseDeviceSettings).get().theme).toBe('dark')
+    localStorage.setItem('test', '{"theme":"light"}')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'test' }))
+    expect(store.get().theme).toBe('light')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'other' }))
+    expect(listener).toHaveBeenCalledTimes(2)
+    stop()
+    store.set((s) => s)
+    expect(listener).toHaveBeenCalledTimes(2)
+  })
+
+  test('works with broken or blocked storage', () => {
+    localStorage.setItem('test', '{broken')
+    expect(createLocalStore('test', parseDeviceSettings).get()).toEqual(DEFAULT_DEVICE_SETTINGS)
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const store = createLocalStore('test', parseDeviceSettings)
+    store.set((s) => ({ ...s, theme: 'dark' }))
+    expect(store.get().theme).toBe('dark')
+  })
+})

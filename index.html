@@ -15,7 +15,13 @@
       // Runs before first paint so the page never flashes the wrong theme.
       // Keep the colours in step with --bg in src/index.css and src/theme.ts.
       ;(function () {
-        var dark = matchMedia('(prefers-color-scheme: dark)').matches
+        var setting
+        try {
+          setting = JSON.parse(localStorage.getItem('blind-learner:device')).theme
+        } catch (error) {
+          // Nothing stored yet, or storage is blocked.
+        }
+        var dark = setting === 'dark' || (setting !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         document.querySelector('meta[name="theme-color"]').content = dark ? '#0E1116' : '#F4F6F9'
       })()

@@ -1,0 +1,137 @@
+// What can be set, the defaults, and reading stored values safely.
+import { isLetterScheme, METHODS, SPEFFZ, type MethodId, type PieceType, type SliceStyle } from '../cube'
+
+export const ALL_PIECE_TYPES = ['edge', 'corner', 'xcenter', 'tcenter', 'wing'] as const satisfies PieceType[]
+
+export const LANGUAGES = ['en', 'bg'] as const
+export type Language = (typeof LANGUAGES)[number]
+export const THEMES = ['dark', 'light', 'auto'] as const
+export type ThemeSetting = (typeof THEMES)[number]
+
+/** Stays on this device. */
+export type DeviceSettings = {
+  /** `null` until the first start has picked one. */
+  language: Language | null
+  theme: ThemeSetting
+  setupDone: boolean
+}
+
+export const COLOURS = ['white', 'yellow', 'green', 'blue', 'red', 'orange'] as const
+export type Colour = (typeof COLOURS)[number]
+const OPPOSITE: Record<Colour, Colour> = {
+  white: 'yellow',
+  yellow: 'white',
+  green: 'blue',
+  blue: 'green',
+  red: 'orange',
+  orange: 'red',
+}
+export type Orientation = { top: Colour; front: Colour }
+/** The colours that can be in front when `top` is up. */
+export const frontColours = (top: Colour) => COLOURS.filter((c) => c !== top && c !== OPPOSITE[top])
+
+/** Follows the user's account once there is one. */
+export type UserSettings = {
+  /** Display letter for each Speffz position. */
+  letters: string
+  /** The one method used for each piece type. */
+  active: Record<PieceType, MethodId>
+  /** Methods shown in Learn and the trainers; always includes the active one. */
+  learning: Record<PieceType, MethodId[]>
+  /** 3-style buffers as Speffz letters. The other methods have fixed buffers. */
+  buffers: Record<PieceType, string>
+  bigCubeOrder: PieceType[]
+  orientation: Orientation
+  sliceStyle: SliceStyle
+  showAdjustedLetters: boolean
+  showPositions: boolean
+}
+
+const perPieceType = <T>(value: (type: PieceType) => T) =>
+  Object.fromEntries(ALL_PIECE_TYPES.map((type) => [type, value(type)])) as Record<PieceType, T>
+
+export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = { language: null, theme: 'auto', setupDone: false }
+
+export const DEFAULT_USER_SETTINGS: UserSettings = {
+  letters: SPEFFZ,
+  active: perPieceType((type) => METHODS[type][0].id),
+  learning: perPieceType((type) => [METHODS[type][0].id]),
+  buffers: perPieceType((type) => (METHODS[type].find((m) => m.anyBuffer) ?? METHODS[type][0]).buffer),
+  bigCubeOrder: ['tcenter', 'xcenter', 'wing', 'edge', 'corner'],
+  orientation: { top: 'white', front: 'green' },
+  sliceStyle: 'r',
+  showAdjustedLetters: true,
+  showPositions: false,
+}
+
+const asRecord = (value: unknown) =>
+  (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+const oneOf = <T>(options: readonly T[], value: unknown, fallback: T) =>
+  options.includes(value as T) ? (value as T) : fallback
+const asBoolean = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
+
+export function parseDeviceSettings(stored: unknown): DeviceSettings {
+  const input = asRecord(stored)
+  const defaults = DEFAULT_DEVICE_SETTINGS
+  return {
+    language: oneOf([...LANGUAGES, null], input.language, defaults.language),
+    theme: oneOf(THEMES, input.theme, defaults.theme),
+    setupDone: asBoolean(input.setupDone, defaults.setupDone),
+  }
+}
+
+/** Replaces every missing or invalid value with its default, and keeps the rest. */
+export function parseUserSettings(stored: unknown): UserSettings {
+  const input = asRecord(stored)
+  const defaults = DEFAULT_USER_SETTINGS
+  const methodIds = (type: PieceType) => METHODS[type].map((method) => method.id)
+
+  const storedActive = asRecord(input.active)
+  const active = perPieceType((type) => oneOf(methodIds(type), storedActive[type], defaults.active[type]))
+  const storedLearning = asRecord(input.learning)
+  const learning = perPieceType((type) => {
+    const list = storedLearning[type]
+    return methodIds(type).filter((id) => id === active[type] || (Array.isArray(list) && list.includes(id)))
+  })
+  const storedBuffers = asRecord(input.buffers)
+  const order = input.bigCubeOrder
+  const isOrder =
+    Array.isArray(order) && order.length === ALL_PIECE_TYPES.length && ALL_PIECE_TYPES.every((t) => order.includes(t))
+  const storedOrientation = asRecord(input.orientation)
+  const top = oneOf(COLOURS, storedOrientation.top, defaults.orientation.top)
+  const front = oneOf<Colour | null>(frontColours(top), storedOrientation.front, null)
+
+  return {
+    letters: typeof input.letters === 'string' && isLetterScheme(input.letters) ? input.letters : defaults.letters,
+    active,
+    learning,
+    buffers: perPieceType((type) =>
+      METHODS[type].some((m) => m.anyBuffer) ? oneOf([...SPEFFZ], storedBuffers[type], defaults.buffers[type]) : defaults.buffers[type],
+    ),
+    bigCubeOrder: isOrder ? (order as PieceType[]) : defaults.bigCubeOrder,
+    orientation: front ? { top, front } : defaults.orientation,
+    sliceStyle: oneOf(['r', '2R'], input.sliceStyle, defaults.sliceStyle),
+    showAdjustedLetters: asBoolean(input.showAdjustedLetters, defaults.showAdjustedLetters),
+    showPositions: asBoolean(input.showPositions, defaults.showPositions),
+  }
+}
+
+/** Gives the position at `index` a new letter. If another position has it, the two swap. */
+export function setLetter(letters: string, index: number, letter: string): string {
+  const other = letters.indexOf(letter)
+  const result = [...letters]
+  if (other >= 0) result[other] = result[index]
+  result[index] = letter
+  return result.join('')
+}
+
+/** Makes a method active, which also adds it to the ones being learned. */
+export function setActive(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+  return parseUserSettings({ ...settings, active: { ...settings.active, [type]: id } })
+}
+
+export function toggleLearning(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+  const current = settings.learning[type]
+  const next = current.includes(id) ? current.filter((other) => other !== id) : [...current, id]
+  return parseUserSettings({ ...settings, learning: { ...settings.learning, [type]: next } })
+}

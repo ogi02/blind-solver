@@ -1,12 +1,44 @@
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { HomePage, NotFoundPage, SectionPage } from './pages/placeholders.tsx'
+import {
+  ActiveMethodsPage,
+  BuffersPage,
+  LearningPage,
+  LettersPage,
+  OrderPage,
+  OrientationPage,
+} from './pages/settingsDetails.tsx'
+import { SettingsPage } from './pages/SettingsPage.tsx'
+import { SetupPage } from './pages/SetupPage.tsx'
 import { UpdateToast } from './pwa/UpdateToast.tsx'
+import { Shell } from './shell/Shell.tsx'
+
+const router = createBrowserRouter([
+  { path: '/setup', element: <SetupPage /> },
+  {
+    element: <Shell />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/learn', element: <SectionPage name="learn" /> },
+      { path: '/pairs', element: <SectionPage name="pairs" /> },
+      { path: '/train', element: <SectionPage name="train" /> },
+      { path: '/scramble', element: <SectionPage name="scramble" /> },
+      { path: '/settings', element: <SettingsPage /> },
+      { path: '/settings/letters', element: <LettersPage /> },
+      { path: '/settings/methods', element: <ActiveMethodsPage /> },
+      { path: '/settings/learning', element: <LearningPage /> },
+      { path: '/settings/buffers', element: <BuffersPage /> },
+      { path: '/settings/order', element: <OrderPage /> },
+      { path: '/settings/orientation', element: <OrientationPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])
 
 export default function App() {
   return (
     <>
-      <main className="mx-auto flex min-h-dvh max-w-[960px] flex-col justify-center gap-2 px-5 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-        <h1 className="text-2xl font-bold">Blind Learner</h1>
-        <p className="text-muted">Learn and practise blindfolded cube solving.</p>
-      </main>
+      <RouterProvider router={router} />
       <UpdateToast />
     </>
   )

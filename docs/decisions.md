@@ -126,3 +126,7 @@ Made without the owner, as agreed above. Listed in the final report.
 | #3 | On 3x3, `r` means the wide move `Rw`; on 4x4 and 5x5 it stays the single inner slice | A 3x3 has no separate inner slice next to R, and 3x3 alg sheets use it that way |
 | #3 | `3r` and `2r` are rejected with a clear message; `3R` and `3Rw` work | Sources disagree on whether it is one slice or a wide move, so guessing could teach a wrong alg |
 | #3 | The full wing letter table is checked by tests instead of by the owner | The owner no longer reviews tables, and the table itself was agreed earlier |
+| #2 | The first-run setup is built with the app shell, without the login step, which joins in #4 | It needs only letters and methods, which are settings |
+| #2 | Setup offers the two ready letter schemes; single letters are changed in Settings | A 24-letter form is too much for a first start |
+| #2 | Typing a letter that is already used swaps the two positions | The scheme stays valid at every moment, so there is no error state |
+| #2 | New users start with standard Speffz and OP; the setup asks right away | OP is where beginners start |
