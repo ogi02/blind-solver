@@ -40,5 +40,6 @@
   },
   "engines": {
     "node": ">=22.13"
-  }
+  },
+  "packageManager": "npm@10.9.2"
 }

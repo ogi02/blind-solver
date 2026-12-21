@@ -13,7 +13,7 @@ See [docs/decisions.md](docs/decisions.md) for product decisions and the GitHub 
 
 ## Development
 
-Needs the Node version in `.nvmrc`.
+Needs the Node version in `.nvmrc`. Add or update packages with the npm version CI uses, for example `npx npm@10.9.2 install <package>`: newer versions can write a lockfile that `npm ci` rejects on Linux.
 
 ```sh
 npm ci
