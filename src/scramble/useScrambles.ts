@@ -14,11 +14,14 @@ export function useScrambles(event: ScrambleEvent, count: number) {
   const [progress, setProgress] = useState<{ scrambles: string[]; total: number } | null>(null)
   const [hasFailed, setHasFailed] = useState(false)
   const running = useRef<AbortController>(null)
+  const isSaving = useRef(false)
   const source = event === 'mbld' ? '3bld' : event
 
   /** Makes a new set after `previous`, or changes how many scrambles `previous` has. */
   const make = useCallback(
     async (total: number, previous: ScrambleSet | null, isChange = false) => {
+      // Lasts only a moment. The next set has to come after the one being saved.
+      if (isSaving.current) return
       running.current?.abort()
       const run = new AbortController()
       running.current = run
@@ -41,10 +44,13 @@ export function useScrambles(event: ScrambleEvent, count: number) {
         isChange && previous
           ? { ...previous, scrambles }
           : { id: Date.now(), event, number: (previous?.number ?? 0) + 1, scrambles }
+      // Saved before it is shown, so that a scramble someone has seen is still there after a reload.
+      // Storage blocked or full: the set is still shown until the app closes.
+      isSaving.current = true
+      await scrambleDb.save(set).catch(() => {})
+      isSaving.current = false
       setMade(set)
       setProgress(null)
-      // Storage blocked or full: the set is still shown until the app closes.
-      scrambleDb.save(set).catch(() => {})
     },
     [event, source],
   )
