@@ -139,3 +139,6 @@ Made without the owner, as agreed above. Listed in the final report.
 | #4 | Restoring by replacing also deletes on the user's other devices | It should make the account exactly like the backup |
 | #4 | The login page accepts a code and a link, whichever the email has | Supabase's free plan sends only a link until an own email service is set up; then the code appears without a new app version |
 | #4 | Replacing everything from a backup needs a connection when logged in | Otherwise records this device has not seen yet would come back |
+| #5 | A word belongs to the letters shown, not to the stickers | "cat" fits C and T. After changing the scheme, words of a letter that is no longer used are kept but hidden, and come back with the letter |
+| #5 | The jump bar has 44px buttons and scrolls sideways | The 30px ones of the prototype are hard to hit |
+| #5 | An imported list without notes keeps the existing notes | Losing them would be a surprise |

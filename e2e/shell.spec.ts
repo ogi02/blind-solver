@@ -11,6 +11,8 @@ const ROUTES = [
   '/',
   '/learn',
   '/pairs',
+  '/pairs/BK',
+  '/pairs/import',
   '/train',
   '/scramble',
   '/settings',

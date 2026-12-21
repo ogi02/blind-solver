@@ -4,15 +4,20 @@ import { UpdateToast } from '../pwa/UpdateToast.tsx'
 
 /** Around every screen, setup included. */
 export function Root() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation() as { pathname: string; state: { keepFocus?: boolean } | null }
+  // For screens that focus something better by themselves.
+  const keepFocus = state?.keepFocus
 
   // The link that was used is gone, so move the focus to the new title. Screen readers announce it.
   const shown = useRef(pathname)
   useEffect(() => {
     if (shown.current === pathname) return
     shown.current = pathname
-    document.querySelector('h1')?.focus({ preventScroll: true })
-  }, [pathname])
+    if (keepFocus) return
+    // The last one, because a screen can show details next to a list.
+    const titles = document.querySelectorAll<HTMLElement>('h1, [data-page-title]')
+    titles[titles.length - 1]?.focus({ preventScroll: true })
+  }, [pathname, keepFocus])
 
   return (
     <>

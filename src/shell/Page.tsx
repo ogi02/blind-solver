@@ -27,6 +27,7 @@ export function Page({ title, back, actions, children }: PageProps) {
           </Link>
         )}
         <h1
+          data-page-title
           tabIndex={-1}
           className={`outline-none flex min-h-11 flex-1 items-center ${back ? 'text-lg font-semibold' : 'text-2xl font-bold'}`}
         >
