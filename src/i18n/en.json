@@ -224,6 +224,35 @@
     "keepEditing": "Keep editing",
     "discard": "Discard"
   },
+  "ideas": {
+    "title": "Ideas",
+    "hint": "Sounds like {{first}}…{{second}}",
+    "loading": "Loading ideas…",
+    "failed": "The ideas are downloaded once and need a connection for that.",
+    "retry": "Try again",
+    "usedBy": "used by {{pairs}}",
+    "more": "More ideas",
+    "noMore": "No more ideas for this pair."
+  },
+  "about": {
+    "title": "About",
+    "row": "Version, credits and licenses",
+    "version": "Version {{version}} · works offline",
+    "text": "Learn blindfolded solving: methods, letter pairs and algs, with spaced repetition. Free, and the source code is on GitHub.",
+    "source": "Source code on GitHub",
+    "credits": "Credits and licenses",
+    "wordsNote": "The word list for the ideas is a selection from the first four, filtered and ranked for this app.",
+    "licenses": "All license texts",
+    "uses": {
+      "sounds": "Pronunciation of the word ideas",
+      "imagery": "How easy a word is to picture",
+      "wordKinds": "Which words are things",
+      "frequency": "How common a word is",
+      "fonts": "Fonts",
+      "storage": "Offline storage",
+      "sync": "Sync and login"
+    }
+  },
   "import": {
     "title": "Import letter pairs",
     "paste": "Paste your list, one pair per line",

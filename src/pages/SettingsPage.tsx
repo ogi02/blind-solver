@@ -95,6 +95,10 @@ export function SettingsPage() {
       </Section>
 
       <DataSection />
+
+      <Section title={t('about.title')}>
+        <LinkRow to="/about" label={t('about.row')} />
+      </Section>
     </Page>
   )
 }
