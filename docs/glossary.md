@@ -1,0 +1,21 @@
+# Bulgarian glossary
+
+Use these in `src/i18n/bg.json`, so the same thing always has the same name. Address the user informally ("ти"). Cubing jargon, notation and letters stay in English.
+
+| English | Bulgarian |
+|---|---|
+| edges / corners | ръбове / ъгли |
+| piece / sticker | парче / стикер |
+| method | метод |
+| algorithm, alg | алгоритъм |
+| commutator (in running text) | комутатор |
+| tutorial | урок |
+| alg trainer | тренировка |
+| letter pair | буквена двойка |
+| flashcard | флашкарта |
+| review | преговор |
+| memorize | мемоизирам |
+| solve (blindfolded) | нареждам |
+| settings | настройки |
+
+**Stay in English:** buffer, parity, setup, helper, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).

@@ -73,6 +73,7 @@
 }
 
 @layer base {
+  :root { --bottom-nav-height: 60px; }
   :root { color-scheme: light; }
   [data-theme="dark"] { color-scheme: dark; }
   html { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }

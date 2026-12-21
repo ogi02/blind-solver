@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test'
 
-const heading = { name: 'Blind Learner', level: 1 }
+// The first start opens the setup; unknown addresses show the not-found page.
+const setup = { name: 'Your letters', level: 1 }
+const notFound = { name: 'Page not found', level: 1 }
 
 test('opens, and deep links load the app', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', heading)).toBeVisible()
+  await expect(page.getByRole('heading', setup)).toBeVisible()
   await page.goto('/some/deep/link')
-  await expect(page.getByRole('heading', heading)).toBeVisible()
+  await expect(page.getByRole('heading', notFound)).toBeVisible()
 })
 
 test('follows the system theme', async ({ page }) => {
@@ -40,9 +42,9 @@ test('works offline after the first visit, deep links and fonts included', async
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', heading)).toBeVisible()
+  await expect(page.getByRole('heading', setup)).toBeVisible()
   await page.goto('/some/deep/link')
-  await expect(page.getByRole('heading', heading)).toBeVisible()
+  await expect(page.getByRole('heading', notFound)).toBeVisible()
   const loaded = await page.evaluate(async () => {
     const fonts = await Promise.all([
       document.fonts.load('16px Inter', 'Aж'),

@@ -2,9 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import { followSystemTheme } from './theme.ts'
+import { startI18n } from './i18n/index.ts'
+import { startTheme } from './theme.ts'
 
-followSystemTheme()
+startTheme()
+startI18n()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

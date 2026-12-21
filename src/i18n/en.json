@@ -1,0 +1,123 @@
+{
+  "common": {
+    "back": "Back",
+    "comingSoon": "Coming soon",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "There is nothing at this address.",
+    "goHome": "Go to Home"
+  },
+  "update": {
+    "available": "New version available",
+    "reload": "Reload",
+    "dismiss": "Dismiss"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "learn": "Learn",
+    "pairs": "Pairs",
+    "train": "Train",
+    "scramble": "Scramble",
+    "settings": "Settings"
+  },
+  "pages": {
+    "home": { "title": "Home", "text": "Your reviews and progress will show up here." },
+    "learn": { "title": "Learn", "text": "Tutorials for every method, with worked examples." },
+    "pairs": { "title": "Letter pairs", "text": "Your words for every letter pair, with flashcards." },
+    "train": { "title": "Alg trainer", "text": "Practice the algs of the methods you are learning." },
+    "scramble": { "title": "Scramble", "text": "Scrambles for 3BLD, 4BLD, 5BLD and more." }
+  },
+  "pieces": {
+    "edge": "3x3 edges",
+    "corner": "3x3 corners",
+    "xcenter": "x-centers",
+    "tcenter": "+-centers",
+    "wing": "Wings"
+  },
+  "bigCubePieces": {
+    "edge": "Midges",
+    "corner": "Corners",
+    "xcenter": "x-centers",
+    "tcenter": "+-centers",
+    "wing": "Wings"
+  },
+  "colours": {
+    "white": "White",
+    "yellow": "Yellow",
+    "green": "Green",
+    "blue": "Blue",
+    "red": "Red",
+    "orange": "Orange"
+  },
+  "settings": {
+    "title": "Settings",
+    "app": "App",
+    "deviceNote": "Language and theme apply to this device only.",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": { "dark": "Dark", "light": "Light", "auto": "Auto" },
+    "letters": "Letters",
+    "letterScheme": "Letter scheme",
+    "methods": "Methods",
+    "active": "Active methods",
+    "learning": "Learning",
+    "learningCount_one": "{{count}} method",
+    "learningCount_other": "{{count}} methods",
+    "buffers": "Buffers",
+    "bigCubes": "Big cubes",
+    "order": "Execution order",
+    "orientation": "Reference orientation",
+    "orientationValue": "Top: {{top}} · Front: {{front}}",
+    "algs": "Algs",
+    "sliceStyle": "Slice notation",
+    "adjusted": "Show adjusted letters",
+    "adjustedHint": "M2 / r2 / U2: highlight the 2nd-target letter",
+    "positions": "Show sticker positions",
+    "positionsHint": "In the alg trainer, e.g. J (FR)"
+  },
+  "schemes": {
+    "speffz": "Speffz (standard)",
+    "zForX": "Speffz, Z instead of X",
+    "custom": "Custom letters"
+  },
+  "letters": {
+    "intro": "Pick a scheme, or type your own letters (Latin, A to Z). If another position already has the letter, the two swap.",
+    "presets": "Schemes",
+    "faces": { "U": "Up (U)", "L": "Left (L)", "F": "Front (F)", "R": "Right (R)", "B": "Back (B)", "D": "Down (D)" },
+    "facesHint": "Each face lists its positions clockwise, starting at the top left.",
+    "position": "Letter for Speffz {{letter}}"
+  },
+  "active": {
+    "intro": "The method you solve with, for each piece type."
+  },
+  "learning": {
+    "intro": "Learn and the trainers show these methods. The active one is always included."
+  },
+  "buffers": {
+    "intro": "3-style and commutators work with any buffer. The other methods have a fixed one.",
+    "choose": "Any buffer",
+    "fixed": "Fixed buffers",
+    "select": "Buffer for {{piece}}"
+  },
+  "order": {
+    "intro": "The order you execute the pieces of a 4x4 or 5x5 in. A 4x4 skips the types it does not have.",
+    "up": "Move {{piece}} up",
+    "down": "Move {{piece}} down"
+  },
+  "orientation": {
+    "intro": "How you hold the cube when you memorize.",
+    "top": "Top",
+    "front": "Front"
+  },
+  "setup": {
+    "step": "Step {{step}} of {{total}}",
+    "lettersTitle": "Your letters",
+    "lettersText": "Every sticker gets a letter. Pick the scheme you memo with. You can change single letters later in Settings.",
+    "methodsTitle": "What do you solve with?",
+    "methodsText": "Choose your active method per piece type. Trainers and tutorials can still show the others.",
+    "doneTitle": "All set",
+    "doneText": "You can change all of this later in Settings.",
+    "continue": "Continue",
+    "start": "Start learning"
+  }
+}

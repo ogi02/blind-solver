@@ -1,0 +1,174 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+/** Starts with these device settings, unless the page already saved others. */
+const startWith = (page: Page, settings: { language?: string; theme?: string; setupDone?: boolean }) =>
+  page.addInitScript((value) => {
+    if (!localStorage.getItem('blind-learner:device')) localStorage.setItem('blind-learner:device', value)
+  }, JSON.stringify({ language: 'en', theme: 'dark', setupDone: true, ...settings }))
+
+const ROUTES = [
+  '/',
+  '/learn',
+  '/pairs',
+  '/train',
+  '/scramble',
+  '/settings',
+  '/settings/letters',
+  '/settings/methods',
+  '/settings/learning',
+  '/settings/buffers',
+  '/settings/order',
+  '/settings/orientation',
+  '/setup',
+  '/setup/methods',
+  '/setup/done',
+  '/nothing/here',
+]
+
+test('first start: setup saves the choices and opens Home', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveURL('/setup')
+  await page.getByRole('radio', { name: 'Speffz, Z instead of X' }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'What do you solve with?' })).toBeFocused()
+  // The browser's back button goes one step back, and the choice is kept.
+  await page.goBack()
+  await expect(page.getByRole('radio', { name: 'Speffz, Z instead of X' })).toBeChecked()
+  await page.goForward()
+  // Arrow keys pass over M2; only the method chosen in the end counts as being learned.
+  await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'OP' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'M2' }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('main')).toContainText('Speffz, Z instead of X')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+
+  await page.goto('/settings')
+  await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Z instead of X')
+  await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('3x3 edges: M2')
+  await expect(page.getByRole('link', { name: 'Learning' })).toContainText('5 methods')
+})
+
+test('navigation reaches every section, and marks where you are', async ({ page }) => {
+  await startWith(page, {})
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav).toHaveCount(1)
+  for (const [link, title, url] of [
+    ['Learn', 'Learn', '/learn'],
+    ['Pairs', 'Letter pairs', '/pairs'],
+    ['Train', 'Alg trainer', '/train'],
+    ['Scramble', 'Scramble', '/scramble'],
+    ['Home', 'Home', '/'],
+  ]) {
+    await nav.getByRole('link', { name: link }).click()
+    await expect(page).toHaveURL(url)
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: title, level: 1 })).toBeFocused()
+    await expect(page).toHaveTitle(`${title} · Blind Learner`)
+    await expect(nav.getByRole('link', { name: link })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.locator('[aria-current=page]')).toHaveCount(1)
+  }
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page).toHaveURL('/settings')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
+})
+
+test('language and theme change at once and are remembered', async ({ page }) => {
+  await startWith(page, {})
+  await page.goto('/settings')
+  await page.getByRole('radio', { name: 'Български' }).check()
+  await page.getByRole('radio', { name: 'Светла' }).check()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bg')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Настройки', level: 1 })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+})
+
+test.describe('with a Bulgarian browser', () => {
+  test.use({ locale: 'bg-BG' })
+  test('starts in Bulgarian', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Твоите букви' })).toBeVisible()
+  })
+})
+
+test('settings details are saved', async ({ page }) => {
+  await startWith(page, {})
+  await page.goto('/settings/letters')
+  const letter = (speffz: string) => page.getByRole('textbox', { name: `Letter for Speffz ${speffz}`, exact: true })
+  await letter('A').click()
+  await page.keyboard.type('c')
+  await expect(letter('A')).toHaveValue('C')
+  await expect(letter('C')).toHaveValue('A')
+  await letter('B').fill('5')
+  await expect(letter('B')).toHaveValue('B')
+
+  await page.goto('/settings/buffers')
+  await page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).selectOption({ label: 'DF (U)' })
+  // The new letters are used everywhere: UFR is Speffz C, now shown as A.
+  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 corners' }).locator(':checked')).toHaveText('UFR (A)')
+
+  await page.goto('/settings/order')
+  await page.getByRole('button', { name: 'Move Corners up' }).press('Enter')
+  await expect(page.getByRole('button', { name: 'Move Corners up' })).toBeFocused()
+
+  await page.goto('/settings/learning')
+  await expect(page.getByRole('group', { name: '3x3 edges' }).getByRole('checkbox', { name: 'OP' })).toBeDisabled()
+  await page.getByRole('group', { name: '3x3 edges' }).getByRole('checkbox', { name: 'M2' }).check()
+
+  await page.goto('/settings/orientation')
+  await page.getByRole('radiogroup', { name: 'Top' }).getByRole('radio', { name: 'Green' }).check()
+
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Show sticker positions' }).click()
+  await page.reload()
+  await expect(page.getByRole('switch', { name: 'Show sticker positions' })).toBeChecked()
+  await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Custom letters')
+  await expect(page.getByRole('link', { name: 'Learning' })).toContainText('6 methods')
+  await expect(page.getByRole('link', { name: 'Execution order' })).toContainText('Wings → Corners → Midges')
+  await expect(page.getByRole('link', { name: 'Reference orientation' })).toContainText('Top: Green · Front: White')
+  await page.goto('/settings/buffers')
+  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).locator(':checked')).toHaveText('DF (U)')
+})
+
+for (const language of ['en', 'bg']) {
+  for (const theme of ['dark', 'light']) {
+    test(`every page fits and is accessible: ${language}, ${theme}`, async ({ page, isMobile }) => {
+      await startWith(page, { language, theme })
+      if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
+      for (const route of ROUTES) {
+        await page.goto(route)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        const problems = await page.evaluate(() => {
+          const found: string[] = []
+          const { scrollWidth, clientWidth } = document.documentElement
+          if (scrollWidth > clientWidth) found.push(`scrolls sideways: ${scrollWidth} > ${clientWidth}`)
+          for (const element of document.querySelectorAll('a, button, select, input')) {
+            // The switch is 32px tall and extends its touch area with a pseudo-element.
+            if (element.getAttribute('role') === 'switch') continue
+            // Tapping anywhere on a label works.
+            const { width, height } = (element.closest('label') ?? element).getBoundingClientRect()
+            if (width && (height < 43.5 || width < 43.5)) {
+              found.push(`small target ${Math.round(width)}x${Math.round(height)}: ${element.outerHTML.slice(0, 120)}`)
+            }
+          }
+          for (const element of document.querySelectorAll('nav a, label, h1, button')) {
+            if (element.scrollWidth > element.clientWidth + 1 && element.clientWidth) {
+              found.push(`text cut off: ${element.textContent}`)
+            }
+          }
+          return found
+        })
+        expect.soft(problems, route).toEqual([])
+        const { violations } = await new AxeBuilder({ page }).analyze()
+        expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target).join(' | ')}`), route).toEqual([])
+      }
+    })
+  }
+}
