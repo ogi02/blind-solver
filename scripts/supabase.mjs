@@ -30,16 +30,16 @@ async function call(what, url, { method = 'GET', headers = {}, body } = {}) {
   return { what, status: response.status, ok: response.ok, data }
 }
 function must(result) {
-  if (!result.ok) throw new Error(`${result.what} failed with status ${result.status}`)
+  // Only the management API's own explanation; other bodies could hold keys or tokens.
+  const reason = result.isManagement && typeof result.data?.message === 'string' ? `: ${result.data.message}` : ''
+  if (!result.ok) throw new Error(`${result.what} failed with status ${result.status}${reason}`)
   return result.data
 }
-const manage = async (what, path, options = {}) =>
-  must(
-    await call(what, `https://api.supabase.com/v1/projects/${SUPABASE_REF}${path}`, {
-      ...options,
-      headers: { Authorization: `Bearer ${SUPABASE_ACCESS_TOKEN}` },
-    }),
-  )
+const manage = async (what, path, options = {}) => {
+  const url = `https://api.supabase.com/v1/projects/${SUPABASE_REF}${path}`
+  const headers = { Authorization: `Bearer ${SUPABASE_ACCESS_TOKEN}` }
+  return must({ ...(await call(what, url, { ...options, headers })), isManagement: true })
+}
 
 async function publicKey() {
   const keys = await manage('Reading the public key', '/api-keys')
@@ -75,6 +75,8 @@ const AUTH = {
     : 'https://*.blind-learner.pages.dev/**,http://localhost:*/**',
   mailer_otp_length: 6,
   mailer_otp_exp: 3600,
+}
+const EMAILS = {
   // The first login of an address sends the confirmation email, later ones the magic link email.
   mailer_subjects_confirmation: SUBJECT,
   mailer_templates_confirmation_content: EMAIL,
@@ -94,17 +96,22 @@ async function deploy() {
   })
   if (status !== 0) throw new Error('Applying the migrations failed')
 
-  const current = await manage('Reading the login settings', '/config/auth')
-  const changed = Object.keys(AUTH).filter((name) => current[name] !== AUTH[name])
+  await configure('login settings', AUTH)
+  await configure('login emails', EMAILS)
+}
+
+async function configure(what, wanted) {
+  const current = await manage(`Reading the ${what}`, '/config/auth')
+  const changed = Object.keys(wanted).filter((name) => current[name] !== wanted[name])
   if (changed.length) {
-    const saved = await manage('Changing the login settings', '/config/auth', {
+    const saved = await manage(`Changing the ${what}`, '/config/auth', {
       method: 'PATCH',
-      body: Object.fromEntries(changed.map((name) => [name, AUTH[name]])),
+      body: Object.fromEntries(changed.map((name) => [name, wanted[name]])),
     })
-    const ignored = changed.filter((name) => saved[name] !== AUTH[name])
-    if (ignored.length) throw new Error(`These login settings were not accepted: ${ignored.join(', ')}`)
+    const ignored = changed.filter((name) => saved[name] !== wanted[name])
+    if (ignored.length) throw new Error(`These ${what} were not accepted: ${ignored.join(', ')}`)
   }
-  console.log(`Login settings: ${changed.length ? `changed ${changed.join(', ')}` : 'up to date'}`)
+  console.log(`${what}: ${changed.length ? `changed ${changed.join(', ')}` : 'up to date'}`)
 }
 
 async function check() {
