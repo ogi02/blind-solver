@@ -5,6 +5,7 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
 import { db } from '../data/db.ts'
+import { IdeaPicker } from '../ideas/IdeaPicker.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { alsoUsedBy, cleanWord, clearPair, MAX_NOTE, MAX_WORD, savePairs, usePairs } from './pairs.ts'
 
@@ -111,6 +112,7 @@ export function PairEditor({ pair }: { pair: string }) {
           )}
         </p>
       </div>
+      <IdeaPicker pair={pair} word={word} letters={letters} pairs={pairs} onPick={(idea) => edit({ word: idea })} />
       <div className="flex flex-col gap-2">
         <label htmlFor="note" className="text-sm font-medium">
           {t('pairs.note')} <span className="font-normal text-muted">{t('pairs.optional')}</span>
@@ -133,7 +135,7 @@ export function PairEditor({ pair }: { pair: string }) {
         {(message === 'saved' || message === 'failed') && t(`pairs.${message}`)}
       </p>
       {/* Above the navigation on phones, where the thumb is. */}
-      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 flex gap-2.5 border-t border-surface-2 bg-bg px-5 py-3 lg:static lg:mx-0 lg:border-0 lg:px-0">
+      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 flex gap-2.5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0 lg:mx-0 lg:border-0 lg:px-0">
         <button
           type="button"
           className={`${secondaryButton} flex-1`}

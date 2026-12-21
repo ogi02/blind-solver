@@ -20,6 +20,7 @@ const ROUTES = [
   '/settings/methods',
   '/settings/learning',
   '/settings/buffers',
+  '/about',
   '/settings/order',
   '/settings/orientation',
   '/login',

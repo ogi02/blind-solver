@@ -33,6 +33,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         globIgnores: ['assets/404.html'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/licenses\.txt$/],
         cleanupOutdatedCaches: true,
       },
     }),

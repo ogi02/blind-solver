@@ -37,7 +37,7 @@ export function PairsPage() {
         {!isEditing && <PairList selected={pair} />}
         {/* The same element on every screen, so that rotating a tablet does not lose what was typed. */}
         {(isEditing || isWide) && (
-          <section aria-label={t('pairs.edit')} className="border-surface-2 lg:sticky lg:top-6 lg:border-l lg:pl-7">
+          <section aria-label={t('pairs.edit')} className="border-surface-2 lg:sticky lg:top-6 lg:-mr-2 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:border-l lg:pr-2 lg:pl-7">
             {pair ? <PairEditor key={pair} pair={pair} /> : <p className="text-sm text-muted">{t('pairs.choose')}</p>}
           </section>
         )}

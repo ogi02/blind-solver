@@ -8,6 +8,7 @@ import {
   OrderPage,
   OrientationPage,
 } from './pages/settingsDetails.tsx'
+import { AboutPage } from './pages/AboutPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { SetupPage } from './pages/SetupPage.tsx'
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
           { path: '/settings/buffers', element: <BuffersPage /> },
           { path: '/settings/order', element: <OrderPage /> },
           { path: '/settings/orientation', element: <OrientationPage /> },
+          { path: '/about', element: <AboutPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
