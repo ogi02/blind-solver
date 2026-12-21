@@ -83,11 +83,15 @@ jobs:
       - name: Is this the newest commit?
         id: newest
         run: |
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$SHA" ]; then
-            echo "::notice::Not deployed: main has a newer commit, which has its own deploy."
-          else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # On its own line, so that a network error fails the job instead of skipping the deploy.
+            head=$(git ls-remote --exit-code origin refs/heads/main)
+            if [ "${head%%[[:space:]]*}" != "$SHA" ]; then
+              echo "::notice::Not deployed: main has a newer commit, which has its own deploy."
+              exit 0
+            fi
           fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           # Only runs wrangler, which needs a newer Node than the app does.
