@@ -31,7 +31,7 @@ const backTo = (letters: string) => ({ opened: letters, keepFocus: true })
 export function CasePage() {
   const { t } = useTranslation()
   const { type = '', method = '', letters = '' } = useParams()
-  const [{ letters: scheme }] = useUserSettings()
+  const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
   const [params] = useSearchParams()
   const set = findCaseSet(type, method)
@@ -39,6 +39,7 @@ export function CasePage() {
   const name = toDisplay(letters, scheme)
   const list = algsAddress(set, params.get('chapter') ?? '')
   const own = overrides?.get(overrideId(set, letters)) ?? null
+  const partner = showAdjustedLetters && set.secondTarget?.[letters]
   return (
     <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters)}>
       <div className="flex items-center gap-4">
@@ -55,6 +56,12 @@ export function CasePage() {
         <h2 className="text-[13px] text-muted">{t('learn.default')}</h2>
         <AlgText set={set} alg={defaultAlg(set, letters)} />
       </section>
+      {partner && (
+        <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
+          <h2 className="text-[13px] text-muted">{t('learn.second', { letter: toDisplay(partner, scheme) })}</h2>
+          <AlgText set={set} alg={overrides?.get(overrideId(set, partner)) ?? defaultAlg(set, partner)} />
+        </section>
+      )}
       {/* The field starts with the saved alg, so it waits for it. */}
       {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} list={list} />}
     </Page>
@@ -133,7 +140,8 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         className="rounded-button border-[1.5px] border-border bg-surface px-3.5 py-3 font-mono text-base"
       />
       <p id="alg-hint" className="text-xs text-muted">
-        {set.swap ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
+        {set.swap && !set.special?.includes(letters) ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
+        {set.leaves && ` ${t('learn.leavesHint', { name: set.leaves })}`}
       </p>
       <p id="alg-message" role="status" className={`min-h-6 text-sm ${'alg' in checked ? 'text-accent-text' : 'text-danger'}`}>
         {message()}

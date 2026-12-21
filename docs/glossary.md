@@ -19,8 +19,10 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | target | цел |
 | cycle break | нов цикъл |
 | trace | проследявам |
+| second (target) of a pair | втора (цел) в двойка |
+| half turned (M slice) | завъртян на 180° |
 | flipped edge / twisted corner | обърнат ръб / завъртян ъгъл |
 | setup, setups | setup, setup-и |
 | settings | настройки |
 
-**Stay in English:** buffer, parity, setup, helper, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).
+**Stay in English:** buffer, parity, setup, helper, insert, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).

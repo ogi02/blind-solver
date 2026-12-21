@@ -2,6 +2,7 @@
 import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
 import { createLive } from '../data/live.ts'
+import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 
 export type CaseSet = {
@@ -12,13 +13,20 @@ export type CaseSet = {
   size: CubeSize
   /** With a swap alg, the cases are setup moves for it, which are undone afterwards. */
   swap?: { name: string; alg: string }
-  /** What the whole alg of a case has to do. Speffz letters. */
+  /** The cases that the swap alg cannot do: these are whole algs. */
+  special?: string
+  /** Letters that change places in the second target of a pair, both ways. */
+  secondTarget?: Readonly<Record<string, string>>
+  parity?: string
+  /** What every alg of the method leaves behind, and the next one undoes. */
+  leaves?: string
+  /** What the whole alg of a case has to do, once `leaves` is undone. Speffz letters. */
   effect: (letters: string) => readonly Cycle[]
   /** Setups or algs by Speffz letters. */
   cases: Readonly<Record<string, string>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
 
@@ -27,8 +35,12 @@ export type CaseAlg = { text: string; isSetup: boolean }
 
 export const defaultAlg = (set: CaseSet, letters: string): CaseAlg => ({
   text: set.cases[letters],
-  isSetup: set.swap !== undefined,
+  isSetup: set.swap !== undefined && !set.special?.includes(letters),
 })
+
+/** The letter whose alg solves this target. `index` is its place in the memo, from 0. */
+export const letterToSolve = ({ secondTarget }: CaseSet, letter: string, index: number) =>
+  (index % 2 === 1 && secondTarget?.[letter]) || letter
 
 export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg): Move[] {
   const moves = parseMoves(text, size)
@@ -42,9 +54,11 @@ export function checkAlg(set: CaseSet, letters: string, input: string): CheckedA
   try {
     // With spaces between the moves, however it was typed. Brackets stay.
     const text = formatAlg(parseAlg(input, set.size), set.size)
-    for (const isSetup of set.swap ? [true, false] : [false]) {
+    const rest = invert(parseMoves(set.leaves ?? '', set.size))
+    // The whole alg first: the swap alg itself would also work as its own setup.
+    for (const isSetup of set.swap ? [false, true] : [false]) {
       const alg = { text, isSetup }
-      if (permutesExactly(set.size, wholeAlg(set, alg), set.effect(letters))) return { alg }
+      if (permutesExactly(set.size, [...wholeAlg(set, alg), ...rest], set.effect(letters))) return { alg }
     }
     return { error: 'wrong' }
   } catch (error) {

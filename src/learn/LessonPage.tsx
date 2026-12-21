@@ -6,7 +6,6 @@ import { Icon } from '../components/Icon.tsx'
 import { toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { defaultAlg, findCaseSet, overrideId, useOverrides, type CaseSet } from '../methods/cases.ts'
-import { OP_PARITY } from '../methods/op.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -55,7 +54,7 @@ export function LessonPage() {
         lesson.tips.map(({ id, title, blocks }) => (
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <Blocks blocks={blocks} type={set.type} />
+            <Blocks blocks={blocks} type={set.type} set={set} />
           </section>
         ))}
     </Page>
@@ -99,7 +98,7 @@ function Lesson({ set, chapters, index }: { set: CaseSet; chapters: Chapter[]; i
         {title}
       </h2>
       {/* The key starts every chapter with the basic way. */}
-      <Blocks key={id} blocks={blocks} type={set.type} />
+      <Blocks key={id} blocks={blocks} type={set.type} set={set} />
       <div className="mt-2 flex gap-2.5 *:flex-1">
         {index > 0 && (
           <Link to={address(chapters[index - 1])} state={{ keepFocus: true }} className={secondaryButton}>
@@ -121,7 +120,7 @@ function Lesson({ set, chapters, index }: { set: CaseSet; chapters: Chapter[]; i
 
 function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const { t } = useTranslation()
-  const [{ letters }] = useUserSettings()
+  const [{ letters, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
   // By the user's own letters, because that is how a case is looked up.
   const display = (letter: string) => toDisplay(letter, letters)
@@ -140,11 +139,12 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   return (
     <>
       {set.swap && <AlgCard title={t('learn.swap', { name: set.swap.name })} alg={set.swap.alg} />}
-      {set.method === 'op' && <AlgCard title={t('learn.parity')} alg={OP_PARITY} />}
+      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} />}
       <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
         {cases.map((letter) => {
           const own = overrides?.get(overrideId(set, letter))
           const alg = own ?? defaultAlg(set, letter)
+          const partner = showAdjustedLetters && set.secondTarget?.[letter]
           return (
             <li key={letter}>
               <Link
@@ -158,6 +158,10 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
                   ) : (
                     <span className="text-muted">{t('learn.noSetup')}</span>
                   )}
+                  {set.special?.includes(letter) && !alg.isSetup && (
+                    <span className="block text-[13px] text-muted">{t('learn.whole', { name: set.swap?.name })}</span>
+                  )}
+                  {partner && <span className="block text-[13px] text-muted">{t('learn.second', { letter: display(partner) })}</span>}
                 </CaseText>
                 {own && <CustomBadge />}
                 <Icon name="forward" size={16} />

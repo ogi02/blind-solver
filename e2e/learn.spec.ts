@@ -142,9 +142,34 @@ test('works offline after the first visit', async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'Alg for C' })).toBeVisible()
 })
 
+test('M2 shows which letters change in the second place of a pair', async ({ page }) => {
+  await page.goto('/learn/edge/m2?chapter=tracing')
+  await expect(page.getByText('BP GI FV SR EN')).toBeVisible()
+  await expect(page.getByText('BP GS FV SR EN')).toBeVisible()
+  await expect(page.locator('mark')).toHaveText('S')
+  await isAccessible(page)
+  await page.goto('/learn/edge/m2?view=algs')
+  await expect(setup(page, 'FL')).toHaveText("LFLU' L' U")
+  await expect(setup(page, 'UF')).toContainText('Second in a pair: the alg for W')
+  await setup(page, 'UF').click()
+  await expect(page.getByText('M U2 M U2')).toBeVisible()
+  await field(page).fill("U2 M' U2 M")
+  await expect(page.getByText(/^This does not solve C/)).toBeVisible()
+  await isAccessible(page)
+
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Show adjusted letters' }).click()
+  await page.goto('/learn/edge/m2?view=algs')
+  await expect(setup(page, 'UF')).toContainText('A whole alg, without another M2')
+  await expect(page.getByText(/^Second in a pair/)).toHaveCount(0)
+  await page.goto('/learn/edge/m2?chapter=tracing')
+  await expect(page.getByText('BP GI FV SR EN')).toBeVisible()
+  await expect(page.locator('mark')).toHaveCount(0)
+})
+
 test('unknown lessons and letters are not found', async ({ page }) => {
-  // B is the buffer, M2 has no lesson yet, and the last ones are names that every object has.
-  for (const address of ['/learn/edge/op/B', '/learn/edge/m2', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
+  // B is the buffer, 3-style has no lesson yet, and the last ones are names that every object has.
+  for (const address of ['/learn/edge/op/B', '/learn/edge/3style', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
     await page.goto(address)
     await expect(page.getByRole('heading', { name: 'Page not found' }), address).toBeVisible()
   }

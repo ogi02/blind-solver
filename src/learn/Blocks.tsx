@@ -3,6 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
 import { stickerName, toDisplay, type PieceType } from '../cube'
+import { letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import type { Block, Span } from './lesson.ts'
 
@@ -45,9 +46,24 @@ export function CaseText({ type, letter, children }: { type: PieceType; letter: 
 
 const inPairs = (memo: string) => memo.replaceAll(' ', '').match(/..?/g)?.join(' ') ?? ''
 
-function Solve({ block }: { block: Extract<Block, { kind: 'solve' }> }) {
-  const { t } = useTranslation()
+/** The memo as it is solved, with the letters marked that change places in the second target of a pair. */
+function AdjustedMemo({ memo, set }: { memo: string; set: CaseSet }) {
   const [{ letters }] = useUserSettings()
+  return [...memo].map((letter, index) => {
+    const solved = letterToSolve(set, letter, index)
+    const text = toDisplay(solved, letters)
+    return (
+      <Fragment key={index}>
+        {index > 0 && index % 2 === 0 && ' '}
+        {solved === letter ? text : <mark className="rounded bg-accent px-1 text-on-accent">{text}</mark>}
+      </Fragment>
+    )
+  })
+}
+
+function Solve({ block, set }: { block: Extract<Block, { kind: 'solve' }>; set?: CaseSet }) {
+  const { t } = useTranslation()
+  const [{ letters, showAdjustedLetters }] = useUserSettings()
   const memo = (text: string) => toDisplay(text.replaceAll(' ', ''), letters)
   const rows = [
     { name: t('learn.scramble'), value: block.scramble },
@@ -64,6 +80,14 @@ function Solve({ block }: { block: Extract<Block, { kind: 'solve' }> }) {
               <Alg className={isMemo ? '[word-spacing:0]' : ''}>{value}</Alg>
             </dd>
           </div>
+          {index === 1 && set?.type === 'edge' && set.secondTarget && showAdjustedLetters && (
+            <div>
+              <dt className="text-xs text-muted">{t('learn.adjusted')}</dt>
+              <dd lang="en" translate="no" className="font-mono text-lg font-bold">
+                <AdjustedMemo memo={block.edges.replaceAll(' ', '')} set={set} />
+              </dd>
+            </div>
+          )}
           {index === 1 && block.parity && (
             <div>
               <dt className="text-sm">{t('learn.parityAlg')}</dt>
@@ -75,7 +99,7 @@ function Solve({ block }: { block: Extract<Block, { kind: 'solve' }> }) {
   )
 }
 
-function Choice({ block, type }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType }) {
+function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType; set?: CaseSet }) {
   const { t } = useTranslation()
   const [way, setWay] = useState<'basic' | 'advanced'>('basic')
   return (
@@ -91,13 +115,13 @@ function Choice({ block, type }: { block: Extract<Block, { kind: 'choice' }>; ty
           onChange={setWay}
         />
       </div>
-      <Blocks blocks={block[way]} type={type} />
+      <Blocks blocks={block[way]} {...rest} />
     </>
   )
 }
 
-/** `type` is what the letters without a piece type stand for. */
-export function Blocks({ blocks, type }: { blocks: Block[]; type: PieceType }) {
+/** `type` is what the letters without a piece type stand for, `set` the method of the lesson. */
+export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType; set?: CaseSet }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
       case 'text': {
@@ -148,9 +172,9 @@ export function Blocks({ blocks, type }: { blocks: Block[]; type: PieceType }) {
           </dl>
         )
       case 'solve':
-        return <Solve key={index} block={block} />
+        return <Solve key={index} block={block} set={set} />
       case 'choice':
-        return <Choice key={index} block={block} type={type} />
+        return <Choice key={index} block={block} type={type} set={set} />
     }
   })
 }
