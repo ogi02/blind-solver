@@ -45,7 +45,7 @@ export function PairEditor({ pair }: { pair: string }) {
 
   const leave = () => {
     mayLeave.current = true
-    void navigate('/pairs', { state: { edited: pair, keepFocus: true } })
+    void navigate('/pairs', { replace: true, state: { edited: pair, keepFocus: true } })
   }
   /** Phones go back to the list. Wide screens show it already. */
   const finish = () => {

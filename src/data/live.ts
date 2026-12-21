@@ -1,5 +1,23 @@
 import { liveQuery } from 'dexie'
 import { useSyncExternalStore } from 'react'
+import { db } from './db.ts'
+
+const RETRY_AFTER = 2000
+
+/** The queries that cannot read the database now, for example because the browser blocks it. */
+const failing = new Set<symbol>()
+const failureListeners = new Set<() => void>()
+function setFailing(query: symbol, isFailing: boolean) {
+  if (failing.has(query) === isFailing) return
+  if (isFailing) failing.add(query)
+  else failing.delete(query)
+  failureListeners.forEach((notify) => notify())
+}
+const subscribeToFailures = (listener: () => void) => {
+  failureListeners.add(listener)
+  return () => void failureListeners.delete(listener)
+}
+export const useStorageFailed = () => useSyncExternalStore(subscribeToFailures, () => failing.size > 0)
 
 /**
  * A hook for data from the database that follows every change, from any tab or device.
@@ -7,24 +25,30 @@ import { useSyncExternalStore } from 'react'
  * coming back to a screen shows it at once. `null` until the first result.
  */
 export function createLive<T>(read: () => Promise<T>): () => T | null {
+  const query = Symbol()
   let value: T | null = null
   let isStarted = false
   const listeners = new Set<() => void>()
 
+  const start = () =>
+    // Live queries say nothing about a database that does not open, so give that error another name.
+    liveQuery(() => read().catch((cause) => Promise.reject(new Error('Cannot read the database', { cause })))).subscribe({
+      next(result) {
+        value = result
+        setFailing(query, false)
+        listeners.forEach((notify) => notify())
+      },
+      error() {
+        setFailing(query, true)
+        // Dexie does not open again by itself after a failure.
+        setTimeout(() => void db.open().then(start, start), RETRY_AFTER)
+      },
+    })
   const subscribe = (listener: () => void) => {
     listeners.add(listener)
     if (!isStarted) {
       isStarted = true
-      liveQuery(read).subscribe({
-        next(result) {
-          value = result
-          listeners.forEach((notify) => notify())
-        },
-        error() {
-          // Tried again when the next component needs it.
-          isStarted = false
-        },
-      })
+      start()
     }
     return () => void listeners.delete(listener)
   }

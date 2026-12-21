@@ -3,8 +3,8 @@ import { SPEFFZ, toDisplay } from '../cube'
 import { cleanWord, MAX_NOTE, MAX_WORD, type Pair, type Pairs } from './pairs.ts'
 
 export type Problem =
-  | { reason: 'not-a-pair' | 'no-word' | 'too-long' | 'cyrillic' }
-  | { reason: 'unknown-letter'; letter: string }
+  | { reason: 'not-a-pair' | 'no-word' | 'too-long' | 'cyrillic' | 'unreadable' }
+  | { reason: 'unknown-letter' | 'not-speffz'; letter: string }
   /** The letter exists in Speffz, but the user has replaced it. */
   | { reason: 'replaced-letter'; letter: string; instead: string }
   | { reason: 'repeated'; pair: string }
@@ -18,35 +18,66 @@ export type Preview = {
   problems: ({ line: string } & Problem)[]
 }
 
-type Row = { line: string; pair: string; word: string; note: string | null }
+type Row = { line: string; pair: string; word: string; note: string }
 
-/** Splits "AB word", "AB, word, note" and quoted CSV, where quotes may contain separators and line breaks. */
+/** A quote that is not closed within this many characters is an ordinary character. */
+const MAX_QUOTED = 5000
+
+/** The settings of a file and not a pair: Anki's "#separator:tab", Excel's "sep=;", and empty table rows. */
+const isSkipped = (line: string) => /^#[\w ]+:|^sep=.?$|^[\s,;]*$/i.test(line.trim())
+
+/** Splits "AB word", "AB, word, note" and quoted CSV, where a note may contain line breaks. */
 function readRows(text: string): Row[] {
   const rows: Row[] = []
   let at = text.startsWith('\uFEFF') ? 1 : 0
 
-  /** Reads up to one of the `ends`, which is left for the caller. */
-  const readField = (ends: RegExp) => {
-    while (text[at] === ' ') at++
+  /** The text between quotes, or `null` when these are not quotes around a whole field. */
+  const readQuoted = (ends: RegExp, allowBreaks: boolean) => {
     let field = ''
-    if (text[at] === '"') {
-      at++
-      while (at < text.length) {
-        if (text[at] === '"') {
-          if (text[at + 1] !== '"') break
-          at++
+    for (let i = at + 1; i < text.length && i < at + MAX_QUOTED; i++) {
+      if (text[i] === '"') {
+        if (text[i + 1] !== '"') {
+          let end = i + 1
+          while (text[end] === ' ') end++
+          if (end < text.length && !ends.test(text[end]) && !(end > i + 1 && ends.test(' '))) return null
+          at = end
+          return field
         }
-        field += text[at++]
-      }
-      at++
+        i++
+      } else if (!allowBreaks && /[\r\n]/.test(text[i])) return null
+      field += text[i]
     }
-    while (at < text.length && !ends.test(text[at])) field += text[at++]
-    return field.trim()
+    return null
+  }
+  /** Reads up to one of the `ends`, which is left for the caller. */
+  const readField = (ends: RegExp, allowBreaks = false) => {
+    while (text[at] === ' ') at++
+    const quoted = text[at] === '"' ? readQuoted(ends, allowBreaks) : null
+    if (quoted !== null) return quoted.trim()
+    const start = at
+    while (at < text.length && !ends.test(text[at])) at++
+    return text.slice(start, at).trim()
+  }
+  const lineEnd = () => {
+    const newline = /[\r\n]/g
+    newline.lastIndex = at
+    return newline.exec(text)?.index ?? text.length
   }
 
   while (at < text.length) {
     const start = at
+    const end = lineEnd()
+    if (isSkipped(text.slice(at, end))) {
+      at = end + 1
+      continue
+    }
     const pair = readField(/[\s,;:=–—-]/)
+    if (/[,;\t]/.test(pair) && /^[\s,;]*$/.test(text.slice(at, end))) {
+      // Excel puts a whole row in one cell when it expects another separator.
+      rows.push(...readRows(pair))
+      at = end + 1
+      continue
+    }
     // "AB , word" is separated by the comma, not by the space.
     while (text[at] === ' ') at++
     const fields: string[] = []
@@ -55,7 +86,7 @@ function readRows(text: string): Row[] {
       const ends = separator === '\t' ? /[\t\r\n]/ : new RegExp(`[${separator}\\r\\n]`)
       while (text[at] === separator) {
         at++
-        fields.push(readField(ends))
+        fields.push(readField(ends, fields.length > 0))
       }
     } else {
       while (/[:=–—-]/.test(text[at] ?? '')) at++
@@ -63,23 +94,41 @@ function readRows(text: string): Row[] {
     }
     const line = text.slice(start, at).trim()
     while (at < text.length && /[\r\n]/.test(text[at])) at++
-    if (line) rows.push({ line, pair: pair.toUpperCase(), word: cleanWord(fields[0] ?? ''), note: fields[1] ?? null })
+    const [word, ...notes] = fields
+    // A note without quotes can contain the separator itself.
+    rows.push({ line, pair: pair.toUpperCase(), word: cleanWord(word), note: notes.filter(Boolean).join(', ') })
   }
   return rows[0]?.pair === 'PAIR' ? rows.slice(1) : rows
 }
 
-function findProblem({ pair, word, note }: Row, letters: string, own: string): Problem | null {
+/** Files are UTF-8, or what Excel writes on Windows: UTF-16, or the code page of the system. */
+export function decodeText(bytes: ArrayBuffer): string {
+  const [first, second] = new Uint8Array(bytes)
+  if (first === 0xff && second === 0xfe) return new TextDecoder('utf-16le').decode(bytes)
+  if (first === 0xfe && second === 0xff) return new TextDecoder('utf-16be').decode(bytes)
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    const cyrillic = new TextDecoder('windows-1251').decode(bytes)
+    // "cafй": a Western file, not a Bulgarian one.
+    return /[a-z][а-я]|[а-я][a-z]/i.test(cyrillic) ? new TextDecoder('windows-1252').decode(bytes) : cyrillic
+  }
+}
+
+function findProblem({ line, pair, word, note }: Row, uses: 'speffz' | 'own', own: string): Problem | null {
+  if (line.includes('\uFFFD')) return { reason: 'unreadable' }
   if (/[А-Яа-я]/.test(pair)) return { reason: 'cyrillic' }
   if (!/^[A-Z]{2}$/.test(pair)) return { reason: 'not-a-pair' }
-  const letter = [...pair].find((l) => !letters.includes(l))
+  const letter = [...pair].find((l) => !(uses === 'speffz' ? SPEFFZ : own).includes(l))
   if (letter) {
+    if (uses === 'speffz') return { reason: 'not-speffz', letter }
     const position = SPEFFZ.indexOf(letter)
     return position < 0
       ? { reason: 'unknown-letter', letter }
       : { reason: 'replaced-letter', letter, instead: own[position] }
   }
   if (!word) return { reason: 'no-word' }
-  if (word.length > MAX_WORD || (note?.length ?? 0) > MAX_NOTE) return { reason: 'too-long' }
+  if (word.length > MAX_WORD || note.length > MAX_NOTE) return { reason: 'too-long' }
   return null
 }
 
@@ -88,7 +137,7 @@ export function previewImport(text: string, own: string, uses: 'speffz' | 'own',
   const preview: Preview = { added: [], changed: [], unchanged: 0, problems: [] }
   const valid = new Map<string, Row>()
   for (const row of readRows(text)) {
-    const problem = findProblem(row, uses === 'speffz' ? SPEFFZ : own, own)
+    const problem = findProblem(row, uses, own)
     if (problem) {
       preview.problems.push({ line: row.line, ...problem })
       continue
@@ -101,8 +150,8 @@ export function previewImport(text: string, own: string, uses: 'speffz' | 'own',
   }
   for (const [pair, { word, note }] of valid) {
     const before = pairs.get(pair)
-    // A list without notes keeps the ones that exist.
-    const row = { pair, word, note: note ?? before?.note ?? '' }
+    // A row without a note keeps the one that exists.
+    const row = { pair, word, note: note || before?.note || '' }
     if (!before) preview.added.push(row)
     else if (before.word === word && before.note === row.note) preview.unchanged++
     else preview.changed.push({ ...row, before })

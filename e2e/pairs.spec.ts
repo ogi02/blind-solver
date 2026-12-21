@@ -89,3 +89,46 @@ test('import with a preview, then export', async ({ page }) => {
   ])
   expect(await readFile(await file.path(), 'utf8')).toBe('\uFEFFpair,word,note\r\nAB,abbey,\r\nAC,acid,\r\nAZ,axe,\r\nBK,book,heavy\r\n')
 })
+
+test('keeps unsaved text when the screen gets wider or narrower', async ({ page }) => {
+  await page.goto('/pairs/BK')
+  const word = page.getByLabel('Word', { exact: true })
+  await word.fill('book')
+  for (const width of [1400, 800, 1400]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(page.locator('#pair-BK')).toHaveCount(width > 1280 ? 1 : 0)
+    await expect(word).toHaveValue('book')
+  }
+})
+
+test('filling pairs one after another on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'wide screens keep the list')
+  await page.goto('/')
+  await page.goto('/pairs')
+  await page.getByRole('button', { name: 'Only empty' }).click()
+  await cell(page, 'TB: empty').click()
+  await page.getByLabel('Word', { exact: true }).fill('tuba')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(cell(page, 'TC: empty')).toBeFocused()
+  await expect(cell(page, 'TC: empty')).toBeInViewport()
+  await cell(page, 'TC: empty').click()
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(cell(page, 'TC: empty')).toBeInViewport()
+  // Back does not open the editor again after saving.
+  await cell(page, 'TC: empty').click()
+  await page.getByLabel('Word', { exact: true }).fill('taco')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(cell(page, 'TD: empty')).toBeFocused()
+  await page.goBack()
+  await expect(page).toHaveURL('/pairs')
+})
+
+test('says when the browser blocks the storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('blocked', 'SecurityError')
+    }
+  })
+  await page.goto('/pairs')
+  await expect(page.getByRole('alert')).toContainText('does not let the app use its storage')
+})

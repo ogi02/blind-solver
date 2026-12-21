@@ -19,26 +19,25 @@ export function PairsPage() {
   const [{ letters }] = useUserSettings()
   const isWide = useIsWide()
   if (pair && !isPairOf(letters, pair)) return <NotFoundPage />
-  if (pair && !isWide) {
-    return (
-      <Page title={t('pairs.edit')} back="/pairs">
-        <PairEditor key={pair} pair={pair} />
-      </Page>
-    )
-  }
+  const isEditing = pair !== undefined && !isWide
   return (
     <Page
-      title={t('pages.pairs.title')}
+      title={t(isEditing ? 'pairs.edit' : 'pages.pairs.title')}
+      back={isEditing ? '/pairs' : undefined}
+      backState={{ edited: pair, keepFocus: true }}
       actions={
-        <Link to="/pairs/import" className="flex min-h-11 items-center rounded-xl border border-border px-3.5 text-sm font-medium">
-          {t('pairs.import')}
-        </Link>
+        !isEditing && (
+          <Link to="/pairs/import" className="flex min-h-11 items-center rounded-xl border border-border px-3.5 text-sm font-medium">
+            {t('pairs.import')}
+          </Link>
+        )
       }
     >
       <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-7">
-        <PairList selected={pair} />
-        {isWide && (
-          <section aria-label={t('pairs.edit')} className="sticky top-6 border-l border-surface-2 pl-7">
+        {!isEditing && <PairList selected={pair} />}
+        {/* The same element on every screen, so that rotating a tablet does not lose what was typed. */}
+        {(isEditing || isWide) && (
+          <section aria-label={t('pairs.edit')} className="border-surface-2 lg:sticky lg:top-6 lg:border-l lg:pl-7">
             {pair ? <PairEditor key={pair} pair={pair} /> : <p className="text-sm text-muted">{t('pairs.choose')}</p>}
           </section>
         )}
@@ -111,11 +110,18 @@ function PairList({ selected }: { selected?: string }) {
           <PairGrid pairs={found} words={pairs} selected={selected} />
         </>
       ) : (
-        <div className="mt-2 flex flex-col gap-5">
+        <div className="mt-2 flex flex-col gap-4">
           {sections.map(
             ({ letter, pairs: all, shown }) =>
               shown.length > 0 && (
-                <section key={letter} id={`pairs-${letter}`} aria-labelledby={`pairs-title-${letter}`} className="scroll-mt-32">
+                <section
+                  key={letter}
+                  id={`pairs-${letter}`}
+                  aria-labelledby={`pairs-title-${letter}`}
+                  // Skips the layout of sections out of view. The padding leaves room for focus outlines.
+                  className="-mx-1 scroll-mt-32 px-1 pb-1 [content-visibility:auto]"
+                  style={{ containIntrinsicHeight: `auto ${40 + 60 * Math.ceil(shown.length / 6)}px` }}
+                >
                   <div className="mb-2 flex items-baseline justify-between">
                     <h2 id={`pairs-title-${letter}`} tabIndex={-1} className="font-mono text-lg font-bold outline-none">
                       {letter}…
@@ -213,8 +219,10 @@ function useShowEdited(isLoaded: boolean) {
   const edited = state?.edited
   useEffect(() => {
     if (!isLoaded || !edited) return
-    const cell = document.getElementById(`pair-${edited}`)
+    const cells = [...document.querySelectorAll<HTMLElement>('[id^="pair-"]')]
+    // With "Only empty" on, a pair that just got its word is gone: the next one is up.
+    const cell = cells.find(({ id }) => id >= `pair-${edited}`) ?? cells.at(-1)
     cell?.scrollIntoView({ block: 'center' })
-    cell?.focus({ preventScroll: true })
+    ;(cell ?? document.querySelector<HTMLElement>('h1'))?.focus({ preventScroll: true })
   }, [isLoaded, edited])
 }

@@ -1,5 +1,6 @@
 {
   "common": {
+    "storageFailed": "The browser does not let the app use its storage, so your data cannot be shown or saved. Private windows and blocked site data can cause this.",
     "cancel": "Cancel",
     "back": "Back",
     "comingSoon": "Coming soon",
@@ -242,13 +243,15 @@
     "apply_one": "Import {{count}} pair",
     "apply_other": "Import {{count}} pairs",
     "export": "Export",
-    "exportHint": "Opens in Excel, and can be imported again.",
+    "exportHint": "For a spreadsheet, or to import again later.",
     "download": "Download my pairs as CSV",
     "reasons": {
       "not-a-pair": "Does not start with two letters",
       "no-word": "The word is missing",
       "too-long": "The word or note is too long",
       "cyrillic": "These are Cyrillic letters. Use Latin ones.",
+      "unreadable": "Some characters could not be read. Save the file as CSV UTF-8.",
+      "not-speffz": "{{letter}} is not a Speffz letter. Choose “My letters” if this list uses yours.",
       "unknown-letter": "{{letter}} is not one of your letters",
       "replaced-letter": "You use {{instead}} instead of {{letter}}",
       "repeated": "{{pair}} comes again later. The last row counts."

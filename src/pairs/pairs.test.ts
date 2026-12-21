@@ -1,12 +1,12 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { SPEFFZ } from '../cube'
 import { Database } from '../data/db'
-import { previewImport, toCsv } from './csv'
+import { decodeText, previewImport, toCsv } from './csv'
 import { alsoUsedBy, clearPair, countFilled, pairSections, readPairs, savePairs, searchPairs, type Pairs } from './pairs'
 
 const OWN = SPEFFZ.replace('X', 'Z')
 const make = (words: Record<string, string>): Pairs =>
-  new Map(Object.entries(words).map(([pair, word]) => [pair, { word, note: '', wordAt: 1 }]))
+  new Map(Object.entries(words).map(([pair, word]) => [pair, { word, note: '' }]))
 
 describe('list', () => {
   test('has all 576 pairs in the letters of the user', () => {
@@ -39,20 +39,12 @@ describe('list', () => {
 describe('saving', () => {
   const db = new Database('pairs')
   afterEach(async () => {
-    vi.useRealTimers()
     await db.wipe()
   })
 
-  test('starts the flashcard over only when the word changes', async () => {
-    await savePairs(db, [{ pair: 'BK', word: '  black   knight ', note: '' }])
-    const first = (await readPairs(db)).get('BK')!
-    expect(first).toMatchObject({ word: 'black knight', note: '' })
-    await savePairs(db, [{ pair: 'BK', word: 'black knight', note: ' chess ' }])
-    expect((await readPairs(db)).get('BK')).toEqual({ ...first, note: 'chess' })
-    // Even with a clock that went back.
-    vi.useFakeTimers({ toFake: ['Date'], now: 1000 })
-    await savePairs(db, [{ pair: 'BK', word: 'book', note: '' }])
-    expect((await readPairs(db)).get('BK')!.wordAt).toBeGreaterThan(first.wordAt)
+  test('cleans words and notes', async () => {
+    await savePairs(db, [{ pair: 'BK', word: '  black   knight ', note: ' chess ' }])
+    expect((await readPairs(db)).get('BK')).toEqual({ word: 'black knight', note: 'chess' })
   })
 
   test('refuses an empty word, and clears a pair', async () => {
@@ -107,9 +99,9 @@ describe('import', () => {
 
   test('tells new, changed and unchanged rows apart, and keeps notes that the list does not have', () => {
     const pairs: Pairs = new Map([
-      ['AB', { word: 'abbot', note: 'mine', wordAt: 1 }],
-      ['AC', { word: 'acid', note: 'mine', wordAt: 1 }],
-      ['AD', { word: 'adder', note: 'mine', wordAt: 1 }],
+      ['AB', { word: 'abbot', note: 'mine' }],
+      ['AC', { word: 'acid', note: 'mine' }],
+      ['AD', { word: 'adder', note: 'mine' }],
     ])
     const { added, changed, unchanged } = previewImport('AB abbey\nAC acid\nAD,adder,new note\nAE aero', OWN, 'own', pairs)
     expect(added.map((r) => r.pair)).toEqual(['AE'])
@@ -122,17 +114,60 @@ describe('import', () => {
 
   test('reads back its own export', () => {
     const pairs: Pairs = new Map([
-      ['BK', { word: 'black "knight"', note: 'line one\nline two; more, "quoted"', wordAt: 1 }],
-      ['AB', { word: 'x, y', note: '', wordAt: 1 }],
-      ['AC', { word: '-dash', note: ': odd', wordAt: 1 }],
+      ['BK', { word: 'black "knight"', note: 'line one\nline two; more, "quoted"' }],
+      ['AB', { word: 'x, y', note: '' }],
+      ['AC', { word: '-dash', note: ': odd' }],
     ])
     const csv = toCsv(pairs)
     expect(csv.startsWith('\uFEFFpair,word,note\r\nAB,"x, y",\r\n')).toBe(true)
     expect(previewImport(csv, OWN, 'own', pairs)).toEqual({ added: [], changed: [], unchanged: 3, problems: [] })
   })
 
-  test('is not confused by an open quote or odd input', () => {
-    expect(words('AB,"never closed\nAC acid')).toEqual([['AB', 'never closed AC acid', '']])
-    expect(words('AB 5" disk\n"')).toEqual([['AB', '5" disk', '']])
+  test('is not confused by quotes that do not belong to CSV', () => {
+    expect(words('AB,"never closed\nAC "acid\nAD "adder" snake\nAE 5" disk\n"')).toEqual([
+      ['AB', '"never closed', ''],
+      ['AC', '"acid', ''],
+      ['AD', '"adder" snake', ''],
+      ['AE', '5" disk', ''],
+    ])
+  })
+
+  test('keeps the whole note when it contains the separator', () => {
+    expect(words('BK, book, a heavy, old one\nBR;bread;;')).toEqual([
+      ['BK', 'book', 'a heavy, old one'],
+      ['BR', 'bread', ''],
+    ])
+  })
+
+  test('an empty last column does not erase a note', () => {
+    const pairs: Pairs = new Map([['AB', { word: 'abbey', note: 'mine' }]])
+    expect(previewImport('AB;abbey;', OWN, 'own', pairs)).toMatchObject({ changed: [], unchanged: 1 })
+    expect(previewImport('AB;abbot;', OWN, 'own', pairs).changed).toMatchObject([{ word: 'abbot', note: 'mine' }])
+  })
+
+  test('reads what Excel and Anki add, and rows that Excel put in one cell', () => {
+    const { added, problems } = previewImport('sep=;\n#separator:tab\n#html:true\n;;\n"pair,word,note"\n"AC,acid,"\n"AD,""x, y"",odd"', OWN, 'own', new Map())
+    expect(problems).toEqual([])
+    expect(added).toEqual([{ pair: 'AC', word: 'acid', note: '' }, { pair: 'AD', word: 'x, y', note: 'odd' }])
+  })
+
+  test('says that a letter is not in Speffz', () => {
+    expect(previewImport('ZA,zap', OWN, 'speffz', new Map()).problems).toEqual([{ line: 'ZA,zap', reason: 'not-speffz', letter: 'Z' }])
+  })
+
+  test('reads files in the encodings of Excel', () => {
+    const decode = (...bytes: number[]) => decodeText(new Uint8Array(bytes).buffer)
+    expect(decode(0xef, 0xbb, 0xbf, 0x41, 0xd0, 0xba)).toBe('Aк')
+    expect(decode(0xff, 0xfe, 0x41, 0, 0x3a, 0x04)).toBe('Aк')
+    expect(decode(0xfe, 0xff, 0, 0x41, 0x04, 0x3a)).toBe('Aк')
+    expect(decode(0x41, 0x20, 0xea, 0xee, 0xf2)).toBe('A кот')
+    expect(decode(0x63, 0x61, 0x66, 0xe9)).toBe('café')
+    expect(previewImport('AB,\uFFFD', OWN, 'own', new Map()).problems).toMatchObject([{ reason: 'unreadable' }])
+  })
+
+  test('reads a large file fast', () => {
+    const started = performance.now()
+    previewImport('AB,"abbey\n'.repeat(100_000), OWN, 'own', new Map())
+    expect(performance.now() - started).toBeLessThan(3000)
   })
 })

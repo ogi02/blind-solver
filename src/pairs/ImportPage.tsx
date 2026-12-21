@@ -7,7 +7,7 @@ import { download } from '../data/download.ts'
 import { db } from '../data/db.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { previewImport, toCsv, type Preview } from './csv.ts'
+import { decodeText, previewImport, toCsv, type Preview } from './csv.ts'
 import { savePairs, usePairs } from './pairs.ts'
 
 /** Long lists would only slow the page down. */
@@ -64,7 +64,7 @@ export function ImportPage() {
           aria-label={t('import.chooseFile')}
           hidden
           onChange={(event) => {
-            void event.target.files?.[0]?.text().then(setText, () => setFailed(true))
+            void event.target.files?.[0]?.arrayBuffer().then((bytes) => setText(decodeText(bytes)), () => setFailed(true))
             event.target.value = ''
           }}
         />
@@ -148,13 +148,11 @@ function PreviewDetails({ preview, overwrite, onOverwrite }: { preview: Preview;
             <SwitchRow label={t('import.overwrite')} hint={t('import.overwriteHint')} checked={overwrite} onChange={onOverwrite} />
           </div>
           <RowList title={t('import.changed')} rows={changed}>
-            {({ pair, word, before }) => (
+            {({ pair, word, note, before }) => (
               <span className="flex flex-wrap gap-x-3 text-sm">
                 <span className="font-mono font-bold">{pair}</span>
                 {before.word === word ? (
-                  <span>
-                    {word} <span className="text-muted">({t('import.noteChanges')})</span>
-                  </span>
+                  word
                 ) : (
                   <>
                     <del className="text-muted">{before.word}</del>
@@ -164,6 +162,7 @@ function PreviewDetails({ preview, overwrite, onOverwrite }: { preview: Preview;
                     <ins className="font-semibold no-underline">{word}</ins>
                   </>
                 )}
+                {before.note !== note && <span className="text-muted">({t('import.noteChanges')})</span>}
               </span>
             )}
           </RowList>

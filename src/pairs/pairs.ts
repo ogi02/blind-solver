@@ -6,12 +6,7 @@ import { createLive } from '../data/live.ts'
 export const MAX_WORD = 60
 export const MAX_NOTE = 500
 
-export type Pair = {
-  word: string
-  note: string
-  /** When this word was given to the pair. Its flashcard starts over whenever this changes. */
-  wordAt: number
-}
+export type Pair = { word: string; note: string }
 export type Pairs = ReadonlyMap<string, Pair>
 
 /** Trims, and turns line breaks and repeated spaces into one space. */
@@ -19,13 +14,9 @@ export const cleanWord = (word: string) => word.trim().replace(/\s+/g, ' ')
 
 function parsePair(data: unknown): Pair | null {
   if (typeof data !== 'object' || data === null) return null
-  const { word, note, wordAt } = data as Record<string, unknown>
+  const { word, note } = data as Record<string, unknown>
   if (typeof word !== 'string' || !cleanWord(word)) return null
-  return {
-    word: cleanWord(word),
-    note: typeof note === 'string' ? note : '',
-    wordAt: typeof wordAt === 'number' ? wordAt : 0,
-  }
+  return { word: cleanWord(word), note: typeof note === 'string' ? note : '' }
 }
 
 export async function readPairs(database: Database): Promise<Pairs> {
@@ -40,26 +31,14 @@ export async function readPairs(database: Database): Promise<Pairs> {
 /** `null` until they are loaded. */
 export const usePairs = createLive(() => readPairs(db))
 
-/** Saves words and notes. A pair that keeps its word also keeps its flashcard. */
-export async function savePairs(
-  database: Database,
-  entries: readonly { pair: string; word: string; note: string }[],
-): Promise<void> {
-  const now = Date.now()
-  await database.transaction('rw', database.records, async () => {
-    const existing = await readPairs(database)
-    await database.save(
-      'pair',
-      entries.map(({ pair, word, note }) => {
-        const before = existing.get(pair)
-        const cleaned = cleanWord(word)
-        if (!cleaned) throw new RangeError(`No word for ${pair}`)
-        // Always a new number, even if the device's clock went back.
-        const wordAt = before?.word === cleaned ? before.wordAt : Math.max(now, (before?.wordAt ?? 0) + 1)
-        return { id: pair, data: { word: cleaned, note: note.trim(), wordAt } satisfies Pair }
-      }),
-    )
-  })
+export async function savePairs(database: Database, entries: readonly (Pair & { pair: string })[]): Promise<void> {
+  await database.save(
+    'pair',
+    entries.map(({ pair, word, note }) => {
+      if (!cleanWord(word)) throw new RangeError(`No word for ${pair}`)
+      return { id: pair, data: { word: cleanWord(word), note: note.trim() } satisfies Pair }
+    }),
+  )
 }
 
 export const clearPair = (database: Database, pair: string) => database.remove('pair', [pair])
