@@ -140,7 +140,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         className="rounded-button border-[1.5px] border-border bg-surface px-3.5 py-3 font-mono text-base"
       />
       <p id="alg-hint" className="text-xs text-muted">
-        {set.swap ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
+        {set.swap && !set.special?.includes(letters) ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
         {set.leaves && ` ${t('learn.leavesHint', { name: set.leaves })}`}
       </p>
       <p id="alg-message" role="status" className={`min-h-6 text-sm ${'alg' in checked ? 'text-accent-text' : 'text-danger'}`}>
