@@ -51,7 +51,7 @@ Everything agreed with the product owner. The critique agent reads this file and
 | M2 edges + OP corners (owner's method) | parity alg | **Owner's way:** trace corners first; if odd, trace edges as if UB and UL were swapped (A↔D, Q↔E); execute edges, then corners; the last Y-perm fixes it |
 | 3-style | trace edges with UF/UR swapped; last corner with corner + UF/UR swap alg | — |
 | Orozco | last target with parity alg per edge method | — |
-| r2 wings | owner's alg `r' U2 r U2 r' U2 x r U2 r U2 r U2 r2 U2 x' r' U2` (pure alg, no extra r2 before it); verified on 4x4 and 5x5 models, effect documented | none for now |
+| r2 wings | owner's alg `r' U2 r U2 r' U2 x r U2 r U2 r U2 r2 U2 x' r' U2` (pure alg, no extra r2 before it). Checked on 4x4 and 5x5 against cubing.js: it swaps wings UFr and DBr and undoes the half-turned r-slice centers that an odd number of r2 targets leaves. Corners and midges stay solved | none for now |
 | U2 centers | add a target to make the count even (interchangeable centers); default closing target = helper (bare U2) | — |
 | 4x4 corner parity with OP | separate fix alg (owner uses this) | absorb into wing memo; both taught |
 
@@ -123,3 +123,6 @@ Made without the owner, as agreed above. Listed in the final report.
 | #1 | Installed apps check for a new version when resumed, at most once an hour | Resuming is not a page load, so the browser would not check |
 | #21 | Preview addresses are `pr-<number>.blind-learner.pages.dev`, not the branch name | Short and predictable, and not affected by how branch names are shortened |
 | #21 | Database migrations and the Supabase build settings join the pipeline in #4 | There is no database schema to test them with before that |
+| #3 | On 3x3, `r` means the wide move `Rw`; on 4x4 and 5x5 it stays the single inner slice | A 3x3 has no separate inner slice next to R, and 3x3 alg sheets use it that way |
+| #3 | `3r` and `2r` are rejected with a clear message; `3R` and `3Rw` work | Sources disagree on whether it is one slice or a wide move, so guessing could teach a wrong alg |
+| #3 | The full wing letter table is checked by tests instead of by the owner | The owner no longer reviews tables, and the table itself was agreed earlier |
