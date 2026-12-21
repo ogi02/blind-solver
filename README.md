@@ -1,4 +1,4 @@
-# Blind Solver
+# Blind Learner
 
 A mobile-first web app (PWA) for learning and practicing blindfolded Rubik's cube solving.
 
@@ -13,7 +13,20 @@ See [docs/decisions.md](docs/decisions.md) for product decisions and the GitHub 
 
 ## Development
 
+Needs the Node version in `.nvmrc`. Add or update packages with the npm version CI uses, for example `npx npm@10.9.2 install <package>`: newer versions can write a lockfile that `npm ci` rejects on Linux.
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | oxlint, warnings fail |
+| `npm run typecheck` | TypeScript |
+| `npm test` | unit tests (Vitest) |
+| `npm run build` | production build in `dist` |
+| `npm run e2e` | Playwright against the build; run `npm run build` first, and `npx playwright install chromium` once |
+| `npm run icons` | regenerate the app icons in `public` |
+
+CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Deployment to Cloudflare Pages is tracked in [#21](https://github.com/ogi02/blind-solver/issues/21).

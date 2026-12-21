@@ -2,9 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Blind Learner</title>
+    <meta name="description" content="Learn and practise blindfolded Rubik's cube solving." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>blind-solver</title>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Blind Learner" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#F4F6F9" />
+    <script>
+      // Runs before first paint so the page never flashes the wrong theme.
+      // Keep the colours in step with --bg in src/index.css and src/theme.ts.
+      ;(function () {
+        var dark = matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0E1116' : '#F4F6F9'
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
