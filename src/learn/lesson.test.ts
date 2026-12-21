@@ -151,6 +151,28 @@ describe('the M2 lesson', () => {
     expect([...'GISR'].map((letter, index) => letterToSolve(m2, letter, index)).join('')).toBe('GSSR')
   })
 
+  test('one forgotten swap in an example leaves exactly three wrong edges', () => {
+    const blocks = chaptersOf('edge/m2', 'en').flatMap((chapter) => flatten(chapter.blocks))
+    const wrong = blocks.flatMap((block) => {
+      if (block.kind !== 'solve') return []
+      const memo = [...block.edges.replaceAll(' ', '')]
+      const swapped = memo.map((letter, index) => letterToSolve(m2, letter, index))
+      return memo.flatMap((letter, forgotten) => {
+        if (letter === swapped[forgotten]) return []
+        const moves = [
+          ...parseMoves(block.scramble, 3),
+          ...swapped.flatMap((other, index) => wholeAlg(m2, defaultAlg(m2, index === forgotten ? letter : other))),
+          ...(block.parity ? parseMoves(m2.parity!, 3) : []),
+          ...solveMemo('corner', block.corners),
+        ]
+        const state = applyMoves(solvedCube(3), moves)
+        expect(isSolved(state, 'corner')).toBe(true)
+        return [[...'ABCDFHJTUVWX'].filter((place) => pieceStatus(state, 'edge', place) !== 'solved').join('')]
+      })
+    })
+    expect(wrong).toEqual(['CFH', 'BCH', 'FTW', 'CTW'])
+  })
+
   test('a setup leaves the buffer, UF and DB in their places', () => {
     for (const letter of Object.keys(m2.cases)) {
       const { text, isSetup } = defaultAlg(m2, letter)

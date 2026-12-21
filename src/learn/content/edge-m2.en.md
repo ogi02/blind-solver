@@ -70,7 +70,7 @@ This is the same scramble. After {O} comes a piece that belongs to {Q}. Because 
 - Trace the corners, then the edges. With the advanced way for parity the order matters, because you have to know first if the number is odd.
 - Go through the edges in pairs once more, and notice where {C}, {W}, {I} or {S} comes second. Then put on the blindfold.
 - Solve the edges, do the parity alg if you need it, and solve the corners.
-If the M slice is half turned at the end, you did one target too many or too few, or forgot the parity alg. If only a few edges of the M slice are wrong, look for a {C}, {W}, {I} or {S} that was the second of its pair.
+If the M slice is half turned at the end, you did one target too many or too few, or forgot the parity alg. If exactly three edges are wrong, you probably forgot to swap a {C}, {W}, {I} or {S} that was the second of its pair.
 Begin with only the edges, eyes open. Learn the algs of {I} and {S} last, and look them up until then. When the edges work with the blindfold on, add the corners.
 ## tip-comms: Whole pairs instead of the long algs
 The algs of {I} and {S} are long. A commutator solves the whole pair at once, and leaves the M slice as it was. For {J} you need one insert, `D R' D'`, which brings the piece from FR to the buffer DF:
