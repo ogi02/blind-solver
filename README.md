@@ -29,4 +29,4 @@ npm run dev
 | `npm run e2e` | Playwright against the build; run `npm run build` first, and `npx playwright install chromium` once |
 | `npm run icons` | regenerate the app icons in `public` |
 
-CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Deployment to Cloudflare Pages is tracked in [#21](https://github.com/ogi02/blind-solver/issues/21).
+CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Every merge to `main` deploys to https://blind-learner.pages.dev, and every pull request gets a preview. See [docs/deploy.md](docs/deploy.md).
