@@ -1,11 +1,8 @@
 // Main sections until their own issues fill them.
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate } from 'react-router'
+import { Link } from 'react-router'
 import { primaryButton } from '../components/controls.tsx'
-import { Icon } from '../components/Icon.tsx'
-import { useDeviceSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { SyncButton } from '../sync/SyncStatus.tsx'
 
 function ComingSoon({ text }: { text: string }) {
   const { t } = useTranslation()
@@ -14,31 +11,6 @@ function ComingSoon({ text }: { text: string }) {
       <p className="font-semibold">{t('common.comingSoon')}</p>
       <p className="mt-1 text-[13px] text-muted">{text}</p>
     </div>
-  )
-}
-
-export function HomePage() {
-  const { t } = useTranslation()
-  const [{ setupDone }] = useDeviceSettings()
-  if (!setupDone) return <Navigate to="/login" replace />
-  return (
-    <Page
-      title={t('pages.home.title')}
-      actions={
-        <div className="flex lg:hidden">
-          <SyncButton />
-          <Link
-            to="/settings"
-            aria-label={t('nav.settings')}
-            className="flex size-11 items-center justify-center rounded-chip text-muted"
-          >
-            <Icon name="settings" />
-          </Link>
-        </div>
-      }
-    >
-      <ComingSoon text={t('pages.home.text')} />
-    </Page>
   )
 }
 

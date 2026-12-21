@@ -22,7 +22,7 @@ export function Root() {
   return (
     <>
       <Outlet />
-      <UpdateToast atTop={/^\/(setup|login)/.test(pathname)} />
+      <UpdateToast atTop={/^\/(setup|login|review|drill\/)/.test(pathname)} />
     </>
   )
 }

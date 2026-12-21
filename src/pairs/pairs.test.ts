@@ -6,7 +6,7 @@ import { alsoUsedBy, clearPair, countFilled, pairSections, readPairs, savePairs,
 
 const OWN = SPEFFZ.replace('X', 'Z')
 const make = (words: Record<string, string>): Pairs =>
-  new Map(Object.entries(words).map(([pair, word]) => [pair, { word, note: '' }]))
+  new Map(Object.entries(words).map(([pair, word]) => [pair, { word, note: '', changedAt: 1 }]))
 
 describe('list', () => {
   test('has all 576 pairs in the letters of the user', () => {
@@ -44,7 +44,7 @@ describe('saving', () => {
 
   test('cleans words and notes', async () => {
     await savePairs(db, [{ pair: 'BK', word: '  black   knight ', note: ' chess ' }])
-    expect((await readPairs(db)).get('BK')).toEqual({ word: 'black knight', note: 'chess' })
+    expect((await readPairs(db)).get('BK')).toMatchObject({ word: 'black knight', note: 'chess' })
   })
 
   test('refuses an empty word, and clears a pair', async () => {
@@ -99,9 +99,9 @@ describe('import', () => {
 
   test('tells new, changed and unchanged rows apart, and keeps notes that the list does not have', () => {
     const pairs: Pairs = new Map([
-      ['AB', { word: 'abbot', note: 'mine' }],
-      ['AC', { word: 'acid', note: 'mine' }],
-      ['AD', { word: 'adder', note: 'mine' }],
+      ['AB', { word: 'abbot', note: 'mine', changedAt: 1 }],
+      ['AC', { word: 'acid', note: 'mine', changedAt: 1 }],
+      ['AD', { word: 'adder', note: 'mine', changedAt: 1 }],
     ])
     const { added, changed, unchanged } = previewImport('AB abbey\nAC acid\nAD,adder,new note\nAE aero', OWN, 'own', pairs)
     expect(added.map((r) => r.pair)).toEqual(['AE'])
@@ -114,9 +114,9 @@ describe('import', () => {
 
   test('reads back its own export', () => {
     const pairs: Pairs = new Map([
-      ['BK', { word: 'black "knight"', note: 'line one\nline two; more, "quoted"' }],
-      ['AB', { word: 'x, y', note: '' }],
-      ['AC', { word: '-dash', note: ': odd' }],
+      ['BK', { word: 'black "knight"', note: 'line one\nline two; more, "quoted"', changedAt: 1 }],
+      ['AB', { word: 'x, y', note: '', changedAt: 1 }],
+      ['AC', { word: '-dash', note: ': odd', changedAt: 1 }],
     ])
     const csv = toCsv(pairs)
     expect(csv.startsWith('\uFEFFpair,word,note\r\nAB,"x, y",\r\n')).toBe(true)
@@ -144,7 +144,7 @@ describe('import', () => {
   })
 
   test('an empty last column does not erase a note', () => {
-    const pairs: Pairs = new Map([['AB', { word: 'abbey', note: 'mine' }]])
+    const pairs: Pairs = new Map([['AB', { word: 'abbey', note: 'mine', changedAt: 1 }]])
     expect(previewImport('AB;abbey;', OWN, 'own', pairs)).toMatchObject({ changed: [], unchanged: 1 })
     expect(previewImport('AB;abbot;', OWN, 'own', pairs).changed).toMatchObject([{ word: 'abbot', note: 'mine' }])
   })

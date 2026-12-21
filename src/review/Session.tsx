@@ -1,0 +1,258 @@
+// What a review and a drill have in common: the frame, the card and its buttons.
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { Icon } from '../components/Icon.tsx'
+import type { Grade } from './logs.ts'
+
+type FrameProps = {
+  title: string
+  /** Where "End session" goes. */
+  closeTo: string
+  done: number
+  total: number
+  onUndo?: () => void
+  tags: string[]
+  children: ReactNode
+}
+
+/** The whole screen, without the navigation. */
+export function SessionFrame({ title, closeTo, done, total, onUndo, tags, children }: FrameProps) {
+  const { t } = useTranslation()
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      <title>{`${title} · Blind Learner`}</title>
+      <header className="flex items-center justify-between px-3 pt-3 pb-1">
+        <Link to={closeTo} aria-label={t('review.close')} className="flex size-11 items-center justify-center rounded-chip">
+          <Icon name="close" />
+        </Link>
+        <p className="text-sm text-muted">{t('review.position', { position: Math.min(done + 1, total), total })}</p>
+        {onUndo ? (
+          <button
+            type="button"
+            aria-label={t('review.undo')}
+            onClick={onUndo}
+            className="flex size-11 items-center justify-center rounded-chip text-muted"
+          >
+            <Icon name="undo" />
+          </button>
+        ) : (
+          <span className="size-11" />
+        )}
+      </header>
+      <div aria-hidden="true" className="mx-5 mt-1 h-1 rounded-full bg-surface-2">
+        <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
+      </div>
+      <main className="flex flex-1 flex-col gap-4 px-5 pt-3 pb-7">
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+          <h1 className="rounded-full bg-surface-2 px-3 py-1.5">{title}</h1>
+          {tags.map((tag) => (
+            <span key={tag} className="rounded-full border border-border px-3 py-1.5 text-muted">
+              {tag}
+            </span>
+          ))}
+        </div>
+        {children}
+      </main>
+    </div>
+  )
+}
+
+/** How far a finger has to move. */
+const SWIPE = 90
+
+type FlashCardProps = {
+  prompt: ReactNode
+  answer: ReactNode
+  isRevealed: boolean
+  /** A tap anywhere on the card. */
+  onReveal?: () => void
+  onSwipe?: (direction: 'left' | 'right') => void
+}
+
+/** Give it a `key` per turn, so that it starts in the middle again. */
+export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: FlashCardProps) {
+  const [offset, setOffset] = useState(0)
+  const start = useRef<number | null>(null)
+  const result = useRef<HTMLDivElement>(null)
+  const canSwipe = isRevealed && onSwipe !== undefined
+
+  // The button that showed the answer is gone. Screen readers read the answer from here.
+  useEffect(() => {
+    if (isRevealed) result.current?.focus({ preventScroll: true })
+  }, [isRevealed])
+
+  const end = (isSwipe: boolean) => {
+    if (start.current === null) return
+    start.current = null
+    setOffset(0)
+    if (isSwipe && Math.abs(offset) >= SWIPE) onSwipe?.(offset < 0 ? 'left' : 'right')
+  }
+  const border = !canSwipe || Math.abs(offset) < SWIPE ? 'border-border' : offset < 0 ? 'border-again' : 'border-good'
+  return (
+    // The button below does the same for the keyboard and screen readers.
+    <div
+      data-testid="card"
+      onClick={isRevealed ? undefined : onReveal}
+      onPointerDown={(event) => {
+        if (!canSwipe || !event.isPrimary || event.pointerType === 'mouse') return
+        start.current = event.clientX
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => {
+        if (start.current !== null) setOffset(event.clientX - start.current)
+      }}
+      onPointerUp={() => end(true)}
+      onPointerCancel={() => end(false)}
+      style={{ transform: offset ? `translateX(${offset}px) rotate(${offset / 40}deg)` : undefined }}
+      className={`flex min-h-56 flex-1 flex-col items-center justify-center gap-5 rounded-hero border-2 bg-surface p-6 text-center wrap-anywhere ${border} ${canSwipe ? 'touch-pan-y select-none' : ''} ${onReveal && !isRevealed ? 'cursor-pointer' : ''}`}
+    >
+      {prompt}
+      <div ref={result} tabIndex={-1} className="flex flex-col items-center gap-3 outline-none">
+        {answer}
+      </div>
+    </div>
+  )
+}
+
+export const PairText = ({ children }: { children: string }) => (
+  // The letter spacing also comes after the last letter.
+  <span className="-mr-3 font-mono text-[88px] leading-none font-bold tracking-[12px]">{children}</span>
+)
+export const WordText = ({ children }: { children: string }) => (
+  <span lang="en" className="text-5xl leading-14 font-semibold">
+    {children}
+  </span>
+)
+
+type AnswerProps = { word?: string; pairs?: string[]; note: string }
+
+export function Answer({ word, pairs, note }: AnswerProps) {
+  return (
+    <>
+      {word !== undefined ? (
+        <span lang="en" className="text-[34px] leading-10 font-semibold text-accent-text">
+          {word}
+        </span>
+      ) : (
+        <span className="font-mono text-[34px] leading-10 font-bold text-accent-text">{pairs?.join(', ')}</span>
+      )}
+      {note && <span className="text-[15px] whitespace-pre-line text-muted">{note}</span>}
+    </>
+  )
+}
+
+export const bigButton =
+  'flex min-h-16 w-full items-center justify-center rounded-button bg-surface-2 px-4 text-base font-semibold'
+
+/** Focused for every new card, so that the keyboard works at once and screen readers read the question. */
+export function ShowButton({ label, question, onShow }: { label: string; question: string; onShow: () => void }) {
+  const button = useRef<HTMLButtonElement>(null)
+  const id = useId()
+  useEffect(() => button.current?.focus({ preventScroll: true }), [])
+  return (
+    <>
+      <button ref={button} type="button" aria-describedby={id} onClick={onShow} className={bigButton}>
+        {label}
+      </button>
+      <span id={id} hidden>
+        {question}
+      </span>
+    </>
+  )
+}
+
+const GRADE_STYLES: Record<Grade, { name: 'again' | 'hard' | 'good' | 'easy'; colour: string }> = {
+  1: { name: 'again', colour: 'bg-again' },
+  2: { name: 'hard', colour: 'bg-hard' },
+  3: { name: 'good', colour: 'bg-good' },
+  4: { name: 'easy', colour: 'bg-easy' },
+}
+
+type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void }
+
+/** The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
+export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
+  const { t } = useTranslation()
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      const isOnControl = event.target instanceof Element && event.target.closest('button, a, input') !== null
+      const typed = Number(event.key) as Grade
+      if (grades.includes(typed)) onGrade(typed)
+      else if ((event.key === ' ' || event.key === 'Enter') && !isOnControl) {
+        event.preventDefault()
+        onGrade(3)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [grades, onGrade])
+  return (
+    <div className="grid auto-cols-fr grid-flow-col gap-2">
+      {grades.map((grade) => (
+        <button
+          key={grade}
+          type="button"
+          onClick={() => onGrade(grade)}
+          className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-button text-on-grade ${GRADE_STYLES[grade].colour}`}
+        >
+          <span className="text-[15px] font-semibold">{t(`review.grades.${GRADE_STYLES[grade].name}`)}</span>
+          {hints && <span className="text-xs">{hints[grade]}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The end of a session. */
+export function Finished({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[640px] flex-col gap-5 px-5 pt-[calc(64px+env(safe-area-inset-top))] pb-[calc(28px+env(safe-area-inset-bottom))]">
+      <title>{`${title} · Blind Learner`}</title>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="flex size-18 items-center justify-center rounded-full bg-accent text-on-accent">
+          <Icon name="check" size={36} />
+        </span>
+        <h1 ref={heading} tabIndex={-1} className="mt-2 text-[28px] leading-9 font-bold outline-none">
+          {title}
+        </h1>
+        {text && <p className="text-[15px] leading-[22px] text-muted">{text}</p>}
+      </div>
+      {children}
+    </main>
+  )
+}
+
+export function Numbers({ items }: { items: { name: string; value: string; isAccent?: boolean }[] }) {
+  return (
+    <dl className="grid auto-cols-fr grid-flow-col gap-2">
+      {items.map(({ name, value, isAccent }) => (
+        <div key={name} className="flex flex-col-reverse justify-end rounded-card border border-border bg-surface p-3.5 text-center">
+          <dt className="text-xs text-muted">{name}</dt>
+          <dd className={`text-[26px] leading-8 font-bold ${isAccent ? 'text-accent-text' : ''}`}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+const LISTED = 24
+
+export function PairList({ title, pairs }: { title: string; pairs: string[] }) {
+  return (
+    <section className="rounded-card border border-border bg-surface px-4 py-3.5">
+      <h2 className="mb-2 text-sm font-semibold">{title}</h2>
+      <ul className="flex flex-wrap gap-1.5 font-mono text-sm">
+        {pairs.slice(0, LISTED).map((pair) => (
+          <li key={pair} className="rounded-lg bg-surface-2 px-2.5 py-1.5">
+            {pair}
+          </li>
+        ))}
+        {pairs.length > LISTED && <li className="px-1 py-1.5 text-muted">+{pairs.length - LISTED}</li>}
+      </ul>
+    </section>
+  )
+}

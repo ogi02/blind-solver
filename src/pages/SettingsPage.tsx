@@ -41,6 +41,14 @@ export function SettingsPage() {
         <LinkRow to="/settings/letters" label={t('settings.letterScheme')} hint={t(`schemes.${schemeOf(user.letters)}`)} />
       </Section>
 
+      <Section title={t('cards.title')}>
+        <LinkRow
+          to="/settings/cards"
+          label={t('cards.row')}
+          value={t('cards.perDayValue', { count: user.cards.newPerDay })}
+        />
+      </Section>
+
       <Section title={t('settings.methods')}>
         <LinkRow
           to="/settings/methods"

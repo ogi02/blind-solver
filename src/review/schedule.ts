@@ -1,0 +1,190 @@
+// When each card is due. Nothing here is stored: it follows from the reviews, which are
+// replayed through FSRS. So every device comes to the same result once it has the same reviews.
+import { createEmptyCard, fsrs, State, type Card as FsrsCard, type FSRS } from 'ts-fsrs'
+import { dayOf } from './days.ts'
+import { GRADES, type Grade, type Review } from './logs.ts'
+
+const MINUTE = 60 * 1000
+const DAY = 24 * 60 * MINUTE
+/** A card that comes back within this time is shown early when nothing else is left. */
+const AHEAD = 20 * MINUTE
+/** For the share of remembered cards. */
+const RETENTION_DAYS = 30
+
+/** A card that can be learned. The list of them is in the order in which new ones are introduced. */
+export type Card = {
+  id: string
+  answer: string
+  /** Another card about the same thing: a new card waits until that one was learned on an earlier day. */
+  after?: string
+}
+
+type Outcome = { at: number; wasKnown: boolean; isRemembered: boolean }
+export type Progress = {
+  fsrs: FsrsCard
+  due: number
+  first: number
+  last: Grade
+  outcomes: Outcome[]
+}
+
+const schedulers = new Map<number, FSRS>()
+function schedulerFor(retention: number): FSRS {
+  let scheduler = schedulers.get(retention)
+  if (!scheduler) {
+    // Without fuzz, because every device has to get the same dates.
+    scheduler = fsrs({
+      request_retention: retention,
+      enable_fuzz: false,
+      enable_short_term: true,
+      learning_steps: ['1m', '10m'],
+      relearning_steps: ['10m'],
+    })
+    schedulers.set(retention, scheduler)
+  }
+  return scheduler
+}
+
+/** Whether an answer is still the same, apart from capitals and spaces. */
+export const sameAnswer = (a: string, b: string) => normal(a) === normal(b)
+const normal = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+
+function replay(reviews: readonly Review[], retention: number): Progress {
+  const scheduler = schedulerFor(retention)
+  let card = createEmptyCard(reviews[0].at)
+  const outcomes: Outcome[] = []
+  for (const { grade, at } of reviews) {
+    outcomes.push({ at, wasKnown: card.state === State.Review, isRemembered: grade > 1 })
+    card = scheduler.next(card, at, grade).card
+  }
+  return { fsrs: card, due: card.due.getTime(), first: reviews[0].at, last: reviews.at(-1)!.grade, outcomes }
+}
+
+/** Reviews hardly ever change, so replays are kept. */
+const replays = new Map<string, { key: string; progress: Progress }>()
+
+/** The progress of every card that was reviewed with its present answer. */
+export function getProgress(cards: readonly Card[], reviews: readonly Review[], retention: number): Map<string, Progress> {
+  const byCard = new Map<string, Review[]>()
+  for (const review of reviews) {
+    const list = byCard.get(review.card)
+    if (list) list.push(review)
+    else byCard.set(review.card, [review])
+  }
+  const result = new Map<string, Progress>()
+  for (const { id, answer } of cards) {
+    const own = byCard.get(id)?.filter((review) => sameAnswer(review.answer, answer))
+    if (!own?.length) continue
+    const key = `${retention} ${own.map((review) => review.id).join(' ')}`
+    let kept = replays.get(id)
+    if (kept?.key !== key) {
+      kept = { key, progress: replay(own, retention) }
+      replays.set(id, kept)
+    }
+    result.set(id, kept.progress)
+  }
+  return result
+}
+
+const isLearning = ({ fsrs: { state } }: Progress) => state !== State.Review
+
+export type Queue<T extends Card = Card> = {
+  /** Seen a moment ago and coming back in this session, soonest first. */
+  learning: T[]
+  due: T[]
+  fresh: T[]
+}
+
+/** What is left to do today. `newPerDay` counts the new cards that were already seen today, on any device. */
+export function getQueue<T extends Card>(
+  cards: readonly T[],
+  progress: ReadonlyMap<string, Progress>,
+  now: number,
+  newPerDay: number,
+): Queue<T> {
+  const today = dayOf(now)
+  const seen = cards.filter(({ id }) => progress.has(id))
+  const of = (card: Card) => progress.get(card.id)!
+  const byDue = (a: Card, b: Card) => of(a).due - of(b).due
+  const newToday = seen.filter((card) => dayOf(of(card).first) === today).length
+  const ids = new Set(cards.map(({ id }) => id))
+  const isReady = ({ after }: Card) => {
+    if (!after || !ids.has(after)) return true
+    const other = progress.get(after)
+    return other !== undefined && dayOf(other.first) < today
+  }
+  return {
+    learning: seen.filter((card) => isLearning(of(card))).sort(byDue),
+    due: seen.filter((card) => !isLearning(of(card)) && dayOf(of(card).due) <= today).sort(byDue),
+    fresh: cards.filter((card) => !progress.has(card.id) && isReady(card)).slice(0, Math.max(0, newPerDay - newToday)),
+  }
+}
+
+export const queueLength = ({ learning, due, fresh }: Queue) => learning.length + due.length + fresh.length
+
+/** The next card to show. Cards that come back later wait until there is nothing else. */
+export function nextCard<T extends Card>(
+  queue: Queue<T>,
+  progress: ReadonlyMap<string, Progress>,
+  now: number,
+): T | null {
+  const { learning, due, fresh } = queue
+  const soonest = learning.at(0)
+  const wait = soonest ? progress.get(soonest.id)!.due - now : Infinity
+  if (soonest && wait <= 0) return soonest
+  return due.at(0) ?? fresh.at(0) ?? (soonest && wait <= AHEAD ? soonest : null)
+}
+
+/** How long until the card comes back, for each grade, in milliseconds. */
+export function previewGrades(progress: Progress | undefined, now: number, retention: number): Record<Grade, number> {
+  const scheduler = schedulerFor(retention)
+  const card: FsrsCard = progress?.fsrs ?? createEmptyCard(now)
+  return Object.fromEntries(
+    GRADES.map((grade) => [grade, scheduler.next(card, now, grade).card.due.getTime() - now]),
+  ) as Record<Grade, number>
+}
+
+export const isWeak = (progress: Progress | undefined) => progress !== undefined && progress.last <= 2
+
+export type Stats = {
+  /** Cards answered today. */
+  today: number
+  /** New cards of today that are learned. */
+  learnedToday: number
+  learned: number
+  weak: number
+  /** The share of known cards that were remembered in the last 30 days, or `null` without any. */
+  retention: number | null
+}
+
+export function getStats(progress: ReadonlyMap<string, Progress>, now: number): Stats {
+  const today = dayOf(now)
+  const all = [...progress.values()]
+  const learned = all.filter((card) => !isLearning(card))
+  const known = all.flatMap(({ outcomes }) => outcomes).filter(({ at, wasKnown }) => wasKnown && at > now - RETENTION_DAYS * DAY)
+  return {
+    today: all.filter(({ outcomes }) => dayOf(outcomes.at(-1)!.at) === today).length,
+    learnedToday: learned.filter(({ first }) => dayOf(first) === today).length,
+    learned: learned.length,
+    weak: all.filter(isWeak).length,
+    retention: known.length ? known.filter(({ isRemembered }) => isRemembered).length / known.length : null,
+  }
+}
+
+/** The next day with something to do, and how much. For when today is done. */
+export function nextDay(
+  cards: readonly Card[],
+  progress: ReadonlyMap<string, Progress>,
+  now: number,
+  newPerDay: number,
+): { days: number; count: number } | null {
+  const today = dayOf(now)
+  // By tomorrow every card that waits for another one has had its day.
+  const fresh = Math.min(newPerDay, cards.filter(({ id }) => !progress.has(id)).length)
+  const days = cards
+    .filter(({ id }) => progress.has(id))
+    .map(({ id }) => Math.max(1, dayOf(progress.get(id)!.due) - today))
+  const next = fresh ? 1 : Math.min(...days)
+  if (!Number.isFinite(next)) return null
+  return { days: next, count: days.filter((day) => day <= next).length + fresh }
+}

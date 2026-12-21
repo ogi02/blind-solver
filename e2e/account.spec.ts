@@ -91,7 +91,7 @@ test('two devices share settings through an account', async ({ browser, contextO
   // The second device gets the settings, so it skips the setup.
   const laptop = await open()
   await logIn(laptop)
-  await expect(laptop.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+  await expect(laptop.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
   await laptop.goto('/settings')
   await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Z instead of X')
 
@@ -156,7 +156,7 @@ test('a new device waits for the settings in the account before the setup', asyn
   await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
   isDataDown = false
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
   expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
 })
 

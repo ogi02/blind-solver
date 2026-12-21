@@ -1,0 +1,156 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const NOON = new Date(2026, 2, 10, 12)
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: NOON })
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device'))
+      localStorage.setItem('blind-learner:device', '{"language":"en","theme":"dark","setupDone":true}')
+  })
+})
+
+async function addWords(page: Page, list: string) {
+  await page.goto('/pairs/import')
+  await page.getByLabel(/Paste your list/).fill(list)
+  await page.getByRole('button', { name: /^Import \d+ pairs?$/ }).click()
+  await expect(page).toHaveURL('/pairs')
+}
+const card = (page: Page) => page.getByTestId('card')
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
+const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+const nextNoon = (page: Page, days: number) => page.clock.setSystemTime(new Date(2026, 2, 10 + days, 12))
+
+test('learn new cards, undo a grade, and come back on another day', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Good afternoon' })).toBeVisible()
+  await page.getByRole('link', { name: 'Add words' }).click()
+  await expect(page).toHaveURL('/pairs')
+  await addWords(page, 'AB, abbey, a big one\nAC acid')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Start review' }).click()
+
+  await expect(card(page)).toContainText('AB')
+  await expect(card(page)).not.toContainText('abbey')
+  await expect(page.getByText('1 of 2')).toBeVisible()
+  await expect(button(page, 'Show word')).toBeFocused()
+  await isAccessible(page)
+  await card(page).click()
+  await expect(card(page)).toContainText('abbey')
+  await expect(card(page)).toContainText('a big one')
+  await expect(button(page, /^Again/)).toContainText('1m')
+  await expect(button(page, /^Good/)).toContainText('10m')
+  await isAccessible(page)
+  await button(page, /^Easy/).click()
+
+  // AC: with the keyboard only.
+  await expect(card(page)).toContainText('AC')
+  await page.keyboard.press('Enter')
+  await expect(card(page)).toContainText('acid')
+  await page.keyboard.press('4')
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeFocused()
+  await isAccessible(page)
+  await button(page, 'Undo last grade').click()
+  await expect(card(page)).toContainText('AC')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('1')
+  // Nothing else is left, so it comes back at once.
+  await expect(card(page)).toContainText('AC')
+  await expect(page.getByText('2 of 2')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('4')
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
+
+  // All of it is saved.
+  await page.goto('/')
+  await expect(page.getByText('Done for today')).toBeVisible()
+  await expect(page.getByText('2 cards learned')).toBeVisible()
+  await page.goto('/pairs/AB')
+  await expect(page.getByText(/^Flashcard: reviewed 1 time · next in \d+ days$/)).toBeVisible()
+  await page.getByLabel('Word', { exact: true }).fill('abbot')
+  await expect(page.getByText('starts over')).toBeVisible()
+  await page.getByLabel('Word', { exact: true }).fill('Abbey')
+  await expect(page.getByText('starts over')).toHaveCount(0)
+
+  await nextNoon(page, 60)
+  await page.goto('/review')
+  await expect(page.getByText('1 of 2')).toBeVisible()
+})
+
+test('the limit of new cards, and swiping', async ({ page }) => {
+  await addWords(page, 'AB abbey\nAC acid\nAD adder')
+  await page.goto('/settings/cards')
+  await page.getByLabel('New cards a day').fill('1')
+  await page.getByRole('switch', { name: 'Also ask from word to pair' }).click()
+  await page.goto('/review')
+  await expect(page.getByText('1 of 1')).toBeVisible()
+  await button(page, 'Show word').click()
+
+  const swipe = (to: number) =>
+    card(page).evaluate((element, x) => {
+      // There is no real finger to capture.
+      element.setPointerCapture = () => {}
+      const send = (type: string, clientX: number) =>
+        element.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, pointerType: 'touch', clientX }))
+      send('pointerdown', 200)
+      send('pointermove', x)
+      return new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          send('pointerup', x)
+          resolve()
+        })
+      })
+    }, to)
+  // Too short.
+  await swipe(230)
+  await expect(button(page, /^Good/)).toBeVisible()
+  await swipe(350)
+  await expect(button(page, 'Show word')).toBeVisible()
+  await button(page, 'Show word').click()
+  await swipe(350)
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
+  await expect(page.getByText('Next: tomorrow, 1 card')).toBeVisible()
+
+  // The next day asks for the pair of yesterday's word.
+  await nextNoon(page, 1)
+  await page.goto('/review')
+  await expect(card(page)).toContainText('abbey')
+  await button(page, 'Show pair').click()
+  await expect(card(page)).toContainText('AB')
+})
+
+test('drill with typed answers does not change the schedule', async ({ page }) => {
+  await addWords(page, 'AB abbey\nBK black knight\nCA abbey')
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Drill' }).click()
+  await page.getByLabel('First letter').selectOption('B')
+  await page.getByRole('switch', { name: 'Type the answer' }).click()
+  await page.getByRole('link', { name: 'Start with 1 card' }).click()
+  const input = page.getByRole('textbox', { name: 'B K: Word' })
+  await expect(input).toBeFocused()
+  await input.fill('book')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('You typed: book')).toBeVisible()
+  await expect(card(page)).toContainText('black knight')
+  await isAccessible(page)
+  await page.keyboard.press('Enter')
+  await input.fill(' Black  KNIGHT ')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Right!')).toBeVisible()
+  await button(page, 'Next').click()
+  await expect(page.getByRole('heading', { name: 'Drill finished' })).toBeVisible()
+  await expect(page.getByText('0%')).toBeVisible()
+  await isAccessible(page)
+
+  // Every pair with the word is right.
+  await page.goto('/drill/cards?asks=pair&typing=1&first=A')
+  await page.getByRole('textbox', { name: 'abbey: Pair' }).fill('ca')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Right!')).toBeVisible()
+
+  await page.goto('/')
+  await expect(page.getByText('0 cards learned')).toBeVisible()
+  await page.goto('/drill?weak=1')
+  await expect(page.getByText('No cards match.')).toBeVisible()
+})
