@@ -23,6 +23,7 @@ export const OP_EDGES: CaseSet = {
   method: 'op',
   size: 3,
   swap: { name: 'T-perm', alg: T_PERM },
+  parity: OP_PARITY,
   effect: swaps('edge', 'B'),
   cases: {
     A: "Lw2 D' L2",
@@ -56,6 +57,7 @@ export const OP_CORNERS: CaseSet = {
   method: 'op',
   size: 3,
   swap: { name: 'Y-perm', alg: Y_PERM },
+  parity: OP_PARITY,
   effect: swaps('corner', 'A'),
   cases: {
     B: "R D'",

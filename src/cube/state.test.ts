@@ -11,6 +11,7 @@ import {
   isSolved,
   letterAt,
   normalizeOrientation,
+  permutesExactly,
   pieceStatus,
   solvedCube,
   type CubeState,
@@ -182,6 +183,17 @@ describe('cycle check', () => {
     expect(cyclesExactly(3, [...comm, ...parseMoves('R', 3)], 'edge', ['C', 'U', 'A'])).toBe(false)
     expect(cyclesExactly(3, comm, 'edge', ['C', 'I', 'A'])).toBe(false)
     expect(cyclesExactly(3, [], 'edge', ['C', 'U', 'A'])).toBe(false)
+  })
+
+  test('knows pieces that are turned in place', () => {
+    const flip = parseMoves("M' U M' U M' U2 M U M U M U2", 3)
+    expect(permutesExactly(3, flip, [{ type: 'edge', letters: ['A', 'Q'] }, { type: 'edge', letters: ['C', 'I'] }])).toBe(true)
+    expect(permutesExactly(3, flip, [{ type: 'edge', letters: ['A', 'Q'] }])).toBe(false)
+    const twist = parseMoves("R' D R D' R' D R U' R' D' R D R' D' R U", 3)
+    const turned = (...cycles: string[]) => permutesExactly(3, twist, cycles.map((letters) => ({ type: 'corner', letters: [...letters] })))
+    expect([turned('CMJ', 'DFI'), turned('CJM', 'DIF')].sort()).toEqual([false, true])
+    // Two sides of a corner cannot change places.
+    expect(turned('CM', 'DF')).toBe(false)
   })
 
   test('can ignore a rotation at the end', () => {
