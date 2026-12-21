@@ -230,6 +230,23 @@ test('after sending, the page explains the link and asks for a code only on requ
   await page.goto('/login?error=access_denied&error_code=otp_expired')
   await expect(page.getByRole('alert')).toContainText('already used, or too old')
   await expect(sent).toBeVisible()
+
+  // The message is about the old link, so it does not come back after a new email.
+  await page.clock.fastForward(61_000)
+  await page.getByRole('button', { name: 'Send a new email' }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(sent).toBeFocused()
+  await page.reload()
+  await expect(sent).toBeVisible()
+  await expect(page.getByRole('alert')).toBeHidden()
+
+  // Asking for the code field does not submit it.
+  await page.evaluate(() => {
+    document.addEventListener('invalid', () => (document.body.dataset.invalid = 'yes'), true)
+  })
+  await page.getByRole('button', { name: 'I have a code' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeFocused()
+  await expect(page.locator('body')).not.toHaveAttribute('data-invalid')
 })
 
 test('a link that did not work says why and offers a new email', async ({ page, context }) => {

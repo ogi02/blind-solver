@@ -104,6 +104,8 @@ export function LoginPage() {
       writePending(sent)
       setPending(sent)
       setCode('')
+      // What an earlier link left in the address says nothing about the new email.
+      if (location.search || location.hash) void navigate('/login', { replace: true })
     })
 
   const submit = (event: FormEvent) => {
@@ -237,11 +239,17 @@ export function LoginPage() {
           {message && t(`login.errors.${message}`)}
         </p>
         {pending && !hasCode && !isLoggingIn ? (
-          <button type="button" className={`${secondaryButton} mt-2`} onClick={() => setHasCode(true)}>
+          // The keys keep React from turning this button into the submit button during its own click.
+          <button key="code" type="button" className={`${secondaryButton} mt-2`} onClick={() => setHasCode(true)}>
             {t('login.haveCode')}
           </button>
         ) : (
-          <button type="submit" aria-disabled={isWaiting} className={`${primaryButton} mt-2 aria-disabled:opacity-60`}>
+          <button
+            key="submit"
+            type="submit"
+            aria-disabled={isWaiting}
+            className={`${primaryButton} mt-2 aria-disabled:opacity-60`}
+          >
             {t(isWaiting ? 'login.wait' : needsFirstSync ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
           </button>
         )}
