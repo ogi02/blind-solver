@@ -42,7 +42,7 @@ export function HomePage() {
   )
 }
 
-export function SectionPage({ name }: { name: 'learn' | 'pairs' | 'train' | 'scramble' }) {
+export function SectionPage({ name }: { name: 'learn' | 'train' | 'scramble' }) {
   const { t } = useTranslation()
   return (
     <Page title={t(`pages.${name}.title`)}>

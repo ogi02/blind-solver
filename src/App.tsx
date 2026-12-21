@@ -11,6 +11,8 @@ import {
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { SetupPage } from './pages/SetupPage.tsx'
+import { ImportPage } from './pairs/ImportPage.tsx'
+import { PairsPage } from './pairs/PairsPage.tsx'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
 
@@ -25,7 +27,9 @@ const router = createBrowserRouter([
         children: [
           { path: '/', element: <HomePage /> },
           { path: '/learn', element: <SectionPage name="learn" /> },
-          { path: '/pairs', element: <SectionPage name="pairs" /> },
+          // One route, so that the list stays as it is while its pairs are opened next to it.
+          { path: '/pairs/:pair?', element: <PairsPage /> },
+          { path: '/pairs/import', element: <ImportPage /> },
           { path: '/train', element: <SectionPage name="train" /> },
           { path: '/scramble', element: <SectionPage name="scramble" /> },
           { path: '/settings', element: <SettingsPage /> },

@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon.tsx'
 import { LinkRow, primaryButton, secondaryButton, Section } from '../components/controls.tsx'
 import { BackupError, createBackup, parseBackup, restoreBackup, type Backup } from '../data/backup.ts'
 import { db } from '../data/db.ts'
+import { download } from '../data/download.ts'
 import { deviceStore, forgetUnsavedSettings } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { SyncIcon } from '../sync/SyncStatus.tsx'
@@ -183,13 +184,7 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?:
 
 async function downloadBackup() {
   const backup = await createBackup(db)
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `blind-learner-${backup.exportedAt.slice(0, 10)}.json`
-  link.click()
-  // Some browsers start reading only after the click has been handled.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  download(JSON.stringify(backup, null, 1), 'application/json', `blind-learner-${backup.exportedAt.slice(0, 10)}.json`)
 }
 
 export function DataSection() {
@@ -226,6 +221,7 @@ export function DataSection() {
             file.current!.click()
           }}
         />
+        <LinkRow to="/pairs/import" label={t('data.pairsCsv')} />
       </Section>
       <input
         ref={file}
