@@ -110,11 +110,15 @@ export function parseAlg(text: string, n: CubeSize): AlgNode[] {
     if (!match) return fail('unexpected-character')
     const [family, digits, letters] = match
     // `3r` is a wide move to some people and a single slice to others.
-    if (digits && !/^[UDLRFB]/.test(letters)) fail('ambiguous-move', start)
+    if (digits && /[udlrfb]/.test(letters)) fail('ambiguous-move', start)
+    if (digits && /[MESxyz]/.test(letters)) fail('unexpected-character', start)
     if (!layersOf(n, family)) fail('move-not-on-this-cube', start)
     position += family.length
     const { times, inverted, start: amountStart } = readTimes()
     if (times > 3) fail('invalid-amount', amountStart)
+    // In `U'3Rw` or `R3Rw` the number may belong to either move. `R2R` can only mean `R2 R`.
+    const numberIsLast = /['3]\d*$/.test(input.slice(amountStart, position)) && /\d/.test(input[position - 1])
+    if (numberIsLast && /[UDLRFB]/.test(input[position] ?? '')) fail('ambiguous-move', position - 1)
     return { type: 'move', family, amount: inverted ? inverseAmount(times as Amount) : (times as Amount) }
   }
 
@@ -135,6 +139,8 @@ export function parseAlg(text: string, n: CubeSize): AlgNode[] {
     let node: AlgNode
     if (round) {
       take(')', 'unexpected-character')
+      // Would also slip past the length limit, whatever its repeat count.
+      if (!a.length) fail('empty-part', position - 1)
       node = { type: 'group', nodes: a, times: 1 }
     } else {
       // `[A]` closes correctly but lacks its second part.
@@ -214,8 +220,9 @@ export const invert = (moves: readonly Move[]): Move[] => moves.map(invertMove).
 /** Merges and cancels moves, also across parallel layers (`U D U'` becomes `D`). Never reorders others. */
 export function simplify(moves: readonly Move[], n: CubeSize): Move[] {
   const axisOf = (move: Move) => turnOf(n, move).axis
-  // `2R` and `r` are the same slice on big cubes.
-  const layers = (move: Move) => JSON.stringify(layersOf(n, move.family))
+  // Compares what turns, not the name: `2R`, `r` and, from the other side on 4x4, `3L`.
+  const layers = (move: Move) => turnOf(n, move).layers.join()
+  const isPositive = (move: Move) => turnOf(n, { ...move, amount: 1 }).amount === 1
   const result: Move[] = []
   for (const move of moves) {
     let i = result.length - 1
@@ -224,7 +231,8 @@ export function simplify(moves: readonly Move[], n: CubeSize): Move[] {
       result.push(move)
       continue
     }
-    const amount = (result[i].amount + move.amount) % 4
+    const added = isPositive(result[i]) === isPositive(move) ? move.amount : inverseAmount(move.amount)
+    const amount = (result[i].amount + added) % 4
     if (amount) result[i] = { ...result[i], amount: amount as Amount }
     else result.splice(i, 1)
   }
@@ -248,9 +256,9 @@ export function mirror(moves: readonly Move[], plane: 'M' | 'S'): Move[] {
 
 /** Rotations are free. HTM counts a middle slice on 3x3 as two turns; every other move is one. */
 export function countMoves(moves: readonly Move[], n: CubeSize, metric: 'STM' | 'HTM' = 'STM'): number {
-  return moves.reduce((sum, { family }) => {
-    if ('xyz'.includes(family)) return sum
-    return sum + (metric === 'HTM' && n === 3 && 'MES'.includes(family) ? 2 : 1)
+  return moves.reduce((sum, move) => {
+    if ('xyz'.includes(move.family)) return sum
+    return sum + (metric === 'HTM' && n === 3 && turnOf(n, move).layers.join() === '2' ? 2 : 1)
   }, 0)
 }
 

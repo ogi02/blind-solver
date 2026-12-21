@@ -111,6 +111,14 @@ describe.each([3, 4, 5] as const)('%dx', (n) => {
   })
 })
 
+test('`r` is the wide move on 3x3, and the inner slice on big cubes', () => {
+  expect(after(3, "r u' f2")).toEqual(after(3, "Rw Uw' Fw2"))
+  for (const n of [4, 5] as const) {
+    expect(after(n, "r u' f2")).toEqual(after(n, "2R 2U' 2F2"))
+    expect(after(n, 'R r')).toEqual(after(n, 'Rw'))
+  }
+})
+
 describe('known 3x3 algs', () => {
   test('a U turn moves UFR to UFL', () => {
     expect(letterAt(after(3, 'U'), 'corner', 'D')).toBe('C')
@@ -180,6 +188,25 @@ describe('cycle check', () => {
     const rotated = [...comm, ...parseMoves('x y', 3)]
     expect(cyclesExactly(3, rotated, 'edge', ['C', 'U', 'A'])).toBe(false)
     expect(cyclesExactly(3, rotated, 'edge', ['C', 'U', 'A'], { upToRotation: true })).toBe(true)
+  })
+
+  test('ignores a rotation also when the cycle moves the DBL corner of a 4x4', () => {
+    for (const n of [3, 4, 5] as const) {
+      const corners = parseMoves("[L D: [R' D' R, U2]]", n)
+      expect(cyclesExactly(n, corners, 'corner', ['C', 'S', 'D'])).toBe(true)
+      expect(cyclesExactly(n, corners, 'corner', ['C', 'S', 'D'], { upToRotation: true })).toBe(true)
+      const rotated = [...corners, ...parseMoves("y' z", n)]
+      expect(cyclesExactly(n, rotated, 'corner', ['C', 'S', 'D'])).toBe(false)
+      expect(cyclesExactly(n, rotated, 'corner', ['C', 'S', 'D'], { upToRotation: true })).toBe(true)
+    }
+  })
+
+  test('compares centers by piece unless told to use colours', () => {
+    const centers = parseMoves("[r' d r, U2]", 4)
+    const check = (first: string, centersByColour: boolean) =>
+      cyclesExactly(4, centers, 'xcenter', [first, 'G', 'C'], { centersByColour })
+    expect([check('A', false), check('A', true)]).toEqual([true, true])
+    expect([check('B', false), check('B', true)]).toEqual([false, true])
   })
 
   test('a mirrored alg cycles the mirrored stickers', () => {

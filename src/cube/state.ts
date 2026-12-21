@@ -80,7 +80,8 @@ const ROTATIONS: readonly (readonly Move[])[] = (() => {
 
 /**
  * Rotates the whole cube back so that the U and F centers are home, or on 4x4, which has no fixed
- * centers, the DBL corner. Returns `null` if no rotation does that.
+ * centers, the DBL corner: on 4x4, an alg that moves DBL (such as `L`) therefore looks rotated.
+ * Returns `null` if no rotation does that.
  */
 export function normalizeOrientation(state: CubeState): CubeState | null {
   const { n } = state
@@ -112,10 +113,6 @@ export function cyclesExactly(
   cycle: readonly string[],
   { centersByColour = false, upToRotation = false }: CycleOptions = {},
 ): boolean {
-  const turned = applyMoves(solvedCube(n), moves)
-  const state = upToRotation ? normalizeOrientation(turned) : turned
-  if (!state) return false
-
   const expected = solvedCube(n).stickers.slice()
   const touched = new Set<number>()
   for (const [i, letter] of cycle.entries()) {
@@ -128,5 +125,11 @@ export function cyclesExactly(
       expected[to[side]] = sticker
     })
   }
-  return state.stickers.every((home, position) => isSame(n, home, expected[position], centersByColour))
+  const state = applyMoves(solvedCube(n), moves)
+  // Tries every rotation: the cycle itself may move the pieces that normalizeOrientation relies on.
+  return (upToRotation ? ROTATIONS : [[]]).some((rotation) =>
+    applyMoves(state, rotation).stickers.every((home, position) =>
+      isSame(n, home, expected[position], centersByColour),
+    ),
+  )
 }
