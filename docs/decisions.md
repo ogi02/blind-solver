@@ -105,3 +105,11 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 
 ## Tech stack
 React + TypeScript + Vite, vite-plugin-pwa, Tailwind CSS, react-i18next, Dexie, supabase-js, ts-fsrs, cubing.js (scrambles, 3x3 solver), own TS cube model, Vitest, Playwright, GitHub Actions.
+
+## Working agreement for development
+- The owner does **not** review PRs or alg tables. A code-reviewer agent reviews every PR; findings are fixed, then the PR is merged once CI passes.
+- `main` is protected: PR required, the `ci` check must pass, no human approval required, no force pushes.
+- Alg tables are verified by community sources + cube-model tests. The owner overrides individual algs in the app if they differ.
+- Questions that come up during development: pick the most sensible option, record it here with the reason, keep going, and list it in the final report.
+- Milestones M1–M5 run without stopping; a short summary after each.
+- App icon (Glacier tile, mono "BL") and the word list (permissive licence, credited) are chosen without owner approval.
