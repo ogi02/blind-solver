@@ -106,6 +106,7 @@ test('updates only the tab where the user clicks Reload', async ({ page, context
 test('Reload works in a first-visit tab that no service worker controls', async ({ page, site, url }) => {
   await page.goto(url)
   expect(await ready(page)).toBe(false)
+  await expect(toast(page)).toBeHidden()
   site.release()
   await checkForUpdate(page)
   await reload(page).click()

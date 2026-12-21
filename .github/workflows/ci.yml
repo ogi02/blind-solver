@@ -42,6 +42,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
+      # Deployed as is, so production runs exactly what was tested.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -56,3 +63,59 @@ jobs:
     steps:
       - name: All checks passed
         run: test "${{ needs.check.result }}" = success && test "${{ needs.e2e.result }}" = success
+
+  # Pull requests go to https://pr-<number>.blind-learner.pages.dev, main to production.
+  # Forks and Dependabot get no secrets, so their pull requests are only checked.
+  deploy:
+    needs: [ci, e2e]
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: deploy-${{ github.event.pull_request.number || 'production' }}
+      cancel-in-progress: false
+    env:
+      BRANCH: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+      SITE: ${{ github.event_name == 'push' && 'https://blind-learner.pages.dev' || format('https://pr-{0}.blind-learner.pages.dev', github.event.pull_request.number) }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: >-
+          npx --yes wrangler@4.176.0 pages deploy dist --project-name=blind-learner
+          --branch="$BRANCH" --commit-hash="$SHA" --commit-dirty=true
+      - name: Check the live site
+        run: bash scripts/smoke.sh "$SITE"
+      - name: Post the preview link
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- preview -->'
+          body="$marker
+          **Preview:** $SITE (commit ${SHA:0:7})"
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --silent
+          fi

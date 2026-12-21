@@ -113,3 +113,13 @@ React + TypeScript + Vite, vite-plugin-pwa, Tailwind CSS, react-i18next, Dexie, 
 - Questions that come up during development: pick the most sensible option, record it here with the reason, keep going, and list it in the final report.
 - Milestones M1–M5 run without stopping; a short summary after each.
 - App icon (Glacier tile, mono "BL") and the word list (permissive licence, credited) are chosen without owner approval.
+
+## Decided during development
+Made without the owner, as agreed above. Listed in the final report.
+
+| Issue | Decision | Reason |
+|---|---|---|
+| #1 | The app registers its own service worker instead of using the vite-plugin-pwa helper | The helper reloaded other open tabs, and missed later updates after one was dismissed |
+| #1 | Installed apps check for a new version when resumed, at most once an hour | Resuming is not a page load, so the browser would not check |
+| #21 | Preview addresses are `pr-<number>.blind-learner.pages.dev`, not the branch name | Short and predictable, and not affected by how branch names are shortened |
+| #21 | Database migrations and the Supabase build settings join the pipeline in #4 | There is no database schema to test them with before that |
