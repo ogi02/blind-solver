@@ -8,8 +8,11 @@
 //   @basic / @advanced / @end  two ways to do the same
 //   @case C | setup | alg      an alg for a target
 //   @row R2 | text             a term and what it means
-//   @solve scramble | edge memo | corner memo | parity
-import type { PieceType } from '../cube'
+//   @solve scramble | edge memo | corner memo | parity | edge method
+//                              "parity" for the parity alg of the edges; the edge method if not that of the lesson
+import type { MethodId, PieceType } from '../cube'
+import { findCaseSet } from '../methods/cases.ts'
+import { OP_PARITY } from '../methods/op.ts'
 
 export type Span =
   | { kind: 'text' | 'bold' | 'alg'; text: string }
@@ -19,8 +22,9 @@ export type Block =
   | { kind: 'list'; items: Span[][] }
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
-  | { kind: 'solve'; scramble: string; edges: string; corners: string; parity: string }
+  | SolveBlock
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
+export type SolveBlock = { kind: 'solve'; scramble: string; edges: string; corners: string; parity: string; edgeMethod?: MethodId }
 export type Chapter = { id: string; title: string; blocks: Block[] }
 
 const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(?:(\w+):)?([A-X]+)\}/g
@@ -66,8 +70,8 @@ export function parseLesson(source: string, type: PieceType): Chapter[] {
         if (last?.kind === 'table') last.rows.push(row)
         else blocks.push({ kind: 'table', rows: [row] })
       } else if (name === 'solve') {
-        const [scramble, edges, corners, parity = ''] = parts
-        blocks.push({ kind: 'solve', scramble, edges, corners, parity })
+        const [scramble, edges, corners, parity = '', edgeMethod] = parts
+        blocks.push({ kind: 'solve', scramble, edges, corners, parity, ...(edgeMethod && { edgeMethod: edgeMethod as MethodId }) })
       } else throw new Error(`Unknown line in a lesson: ${line}`)
     } else if (line.startsWith('- ')) {
       const last = blocks.at(-1)
@@ -78,6 +82,24 @@ export function parseLesson(source: string, type: PieceType): Chapter[] {
     else blocks.push({ kind: 'text', spans: readSpans(line, type) })
   }
   return chapters
+}
+
+export type SolveStep = { kind: 'edges' | 'corners'; memo: string; method: MethodId } | { kind: 'parity'; alg: string }
+
+/** The order in which an example is solved. Without a method of their own, its pieces are solved by that of the lesson, or OP. */
+export function solveSteps(block: SolveBlock, lesson: { type: PieceType; method: MethodId }): SolveStep[] {
+  const { edges, corners, parity } = block
+  const edgeMethod = block.edgeMethod ?? (lesson.type === 'edge' ? lesson.method : 'op')
+  const cornerMethod = lesson.type === 'corner' ? lesson.method : 'op'
+  const edgeStep: SolveStep = { kind: 'edges', memo: edges, method: edgeMethod }
+  const cornerStep: SolveStep = { kind: 'corners', memo: corners, method: cornerMethod }
+  const parityStep: SolveStep[] = parity ? [{ kind: 'parity', alg: findCaseSet('edge', edgeMethod)!.parity! }] : []
+  if (cornerMethod !== 'orozco') return [edgeStep, ...parityStep, cornerStep]
+  // After an odd number of corners UFR and UBR have changed places, and the last T-perm swaps them back.
+  if (edgeMethod === 'op') return [cornerStep, edgeStep]
+  // With UB and UL, which the parity alg of OP swaps back too.
+  const isOdd = corners.replaceAll(' ', '').length % 2 === 1
+  return [edgeStep, ...parityStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: OP_PARITY }] : [])]
 }
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })

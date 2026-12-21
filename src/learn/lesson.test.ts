@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest'
-import { applyMoves, invert, isSolved, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type Move, type PieceType } from '../cube'
-import { checkAlg, defaultAlg, findCaseSet, letterToSolve, wholeAlg } from '../methods/cases'
+import { applyMoves, invert, isSolved, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { checkAlg, defaultAlg, findCaseSet, letterToSolve, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
-import { getLesson, type Block, type Chapter, type Span } from './lesson'
+import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 const files = Object.keys(import.meta.glob('./content/*.md'))
 const names = [...new Set(files.map((file) => file.replace(/^.*\/|\.(en|bg)\.md$/g, '').replace('-', '/')))]
@@ -38,7 +38,15 @@ const skeleton = (chapters: Chapter[]) =>
 
 const solveMemo = (type: PieceType, memo: string, method = 'op') => {
   const set = findCaseSet(type, method)!
-  return [...memo.replaceAll(' ', '')].flatMap((letter, index) => wholeAlg(set, defaultAlg(set, letterToSolve(set, letter, index))))
+  return [...memo.replaceAll(' ', '')].flatMap((letter, index) => targetMoves(set, letter, index))
+}
+
+/** As the example shows it, step by step. */
+const solveExample = (block: SolveBlock, lesson: string) => {
+  const [type, method] = lesson.split('/') as [PieceType, MethodId]
+  return solveSteps(block, { type, method }).flatMap((step) =>
+    step.kind === 'parity' ? parseMoves(step.alg, 3) : solveMemo(step.kind === 'edges' ? 'edge' : 'corner', step.memo, step.method),
+  )
 }
 
 describe.each(names)('%s', (name) => {
@@ -61,16 +69,9 @@ describe.each(names)('%s', (name) => {
   })
 
   test('every example ends with a solved cube', () => {
-    const [type, method] = name.split('/')
-    const edgeMethod = type === 'edge' ? method : 'op'
     for (const block of blocks) {
       if (block.kind !== 'solve') continue
-      const moves = [
-        ...parseMoves(block.scramble, 3),
-        ...solveMemo('edge', block.edges, edgeMethod),
-        ...(block.parity ? parseMoves(findCaseSet('edge', edgeMethod)!.parity!, 3) : []),
-        ...solveMemo('corner', block.corners),
-      ]
+      const moves = [...parseMoves(block.scramble, 3), ...solveExample(block, name)]
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
   })
@@ -216,5 +217,107 @@ describe('the M2 lesson', () => {
     const [buffer, helper] = algsIn('edge/m2', 'tip-flips')
     expect(does(buffer, edge('UK'), edge('CI'))).toBe(true)
     expect(does(helper, edge('AQ'), edge('CI'))).toBe(true)
+  })
+})
+
+describe('the Orozco lesson', () => {
+  const orozco = findCaseSet('corner', 'orozco')!
+  const blocks = chaptersOf('corner/orozco', 'en').flatMap((chapter) => flatten(chapter.blocks))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [block] : []))
+  const corner = (letters: string): Cycle => ({ type: 'corner', letters: [...letters] })
+  const edge = (letters: string): Cycle => ({ type: 'edge', letters: [...letters] })
+  const insert = (letter: string) => defaultAlg(orozco, letter).text
+
+  test('the examples are traced from UFR, as in OP', () => {
+    const broken = solves.map(({ scramble, corners }) => {
+      const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
+      return corners.split(' ').flatMap((cycle, index) =>
+        [...cycle].filter((letter, at) => (at > 0 || index === 0) && letterAt(state, 'corner', at > 0 ? cycle[at - 1] : 'C') !== letter),
+      )
+    })
+    expect(broken).toEqual(solves.map(() => []))
+    expect(solves.map(({ corners }) => corners)).toEqual(['NRFKSU', 'TGEND HVH', 'HQWVAIG', 'HQWVAIG', 'HQWVAIG'])
+    // The colours that the text names.
+    expect(['N', 'R', 'F'].map((letter) => stickerName(3, 'corner', letter))).toEqual(['RUB', 'BUL', 'LUF'])
+  })
+
+  test('one target goes as the first chapter explains', () => {
+    const state = (alg: string) => applyMoves(solvedCube(3), parseMoves(alg, 3))
+    expect(insert('O')).toBe("R D R'")
+    // The insert brings the target to UBR, and the rest of the U layer is as it was.
+    expect(letterAt(state("R D R'"), 'corner', 'B')).toBe('O')
+    expect(isSolved(applyMoves(state("R D R'"), parseMoves("R D' R'", 3)))).toBe(true)
+    // After U' the buffer piece is at UBR, and the target at UBL.
+    expect(['B', 'A'].map((letter) => letterAt(state("R D R' U'"), 'corner', letter))).toEqual(['C', 'O'])
+    expect(permutesExactly(3, parseMoves("[R D R', U']", 3), [corner('COB')])).toBe(true)
+    // Backwards for the second target.
+    expect(permutesExactly(3, parseMoves("[U', R D R']", 3), [corner('CBO')])).toBe(true)
+    // The pair in fewer moves, from the tips.
+    const cancelled = algsIn('corner/orozco', 'tip-cancel').at(-1)!
+    expect(permutesExactly(3, cancelled, [corner('COH')])).toBe(true)
+  })
+
+  test('the inserts are the ones that the text builds', () => {
+    expect(['O', 'H', 'L', 'T', 'K', 'G'].map(insert)).toEqual(["R D R'", "R D' R'", "R D2 R'", "B' D' B", "B' D B", "B' D2 B"])
+    expect(['P', 'S', 'V', 'U', 'X'].map(insert)).toEqual(['P', 'S', 'V', 'U', 'X'].map((letter, index) =>
+      `${['D', "D'", 'D', 'D2', "D'"][index]} ${insert('PS'.includes(letter) ? { P: 'T', S: 'O' }[letter]! : 'W')}`,
+    ))
+  })
+
+  test('the two steps for special targets leave the buffer and UBR alone', () => {
+    for (const move of ['L', "L'", 'L2']) {
+      const state = applyMoves(solvedCube(3), parseMoves(move, 3))
+      expect([...'CJMBNQ'].map((letter) => letterAt(state, 'corner', letter)).join('')).toBe('CJMBNQ')
+    }
+    const backwards = algsIn('corner/orozco', 'special').at(-1)!
+    expect(permutesExactly(3, backwards, [corner('CBD')])).toBe(true)
+  })
+
+  test('parity: an odd number of corners swaps UFR and UBR, and each edge method puts them back', () => {
+    const [example] = solves.filter(({ corners }) => corners.replaceAll(' ', '').length % 2 === 1)
+    const state = applyMoves(solvedCube(3), [...parseMoves(example.scramble, 3), ...solveMemo('corner', example.corners, 'orozco')])
+    expect([...'CBA'].map((letter) => letterAt(state, 'corner', letter)).join('')).toBe('BCA')
+    expect([...SPEFFZ].filter((letter) => pieceStatus(state, 'corner', letter) !== 'solved').join('')).toBe('BCJMNQ')
+    // 3-style: UF and UR swapped by the memo, and the J-perm.
+    const [jPerm, opParity] = algsIn('corner/orozco', 'parity')
+    expect(permutesExactly(3, jPerm, [edge('CB'), corner('CB')])).toBe(true)
+    // M2: the alg of OP swaps UFR and UBR, and UB and UL.
+    expect(permutesExactly(3, opParity, [edge('AD'), corner('CB')])).toBe(true)
+    // As the lesson on M2 says: if the last target is a side of UBR, its alg is all that is needed.
+    for (const last of 'NQ') {
+      const scrambled = applyMoves(solvedCube(3), invert([...targetMoves(orozco, last, 0), ...opParity]))
+      // The memo is just that letter: the piece at it belongs to the buffer.
+      expect(letterAt(scrambled, 'corner', 'C')).toBe(last)
+      expect('CJM').toContain(letterAt(scrambled, 'corner', last))
+    }
+  })
+
+  test('a second target that is not done backwards leaves exactly three wrong corners, or two for UBR', () => {
+    const wrong = solves.flatMap((block) => {
+      const steps = solveSteps(block, { type: 'corner', method: 'orozco' })
+      const memo = [...block.corners.replaceAll(' ', '')]
+      return memo.flatMap((_, forgotten) => {
+        if (forgotten % 2 === 0) return []
+        const moves = steps.flatMap((step) => {
+          if (step.kind === 'parity') return parseMoves(step.alg, 3)
+          if (step.kind === 'edges') return solveMemo('edge', step.memo, step.method)
+          return memo.flatMap((letter, index) => (index === forgotten ? targetMoves(orozco, letter, 0) : targetMoves(orozco, letter, index)))
+        })
+        const state = applyMoves(solvedCube(3), [...parseMoves(block.scramble, 3), ...moves])
+        expect(isSolved(state, 'edge')).toBe(true)
+        const pieces = new Set([...SPEFFZ].filter((letter) => pieceStatus(state, 'corner', letter) !== 'solved').map((letter) => stickerName(3, 'corner', letter).split('').sort().join('')))
+        return [pieces.size === ('NQ'.includes(memo[forgotten]) ? 2 : 3)]
+      })
+    })
+    // With N or Q, two corners are twisted.
+    expect(wrong).toHaveLength(16)
+    expect(wrong.every(Boolean)).toBe(true)
+  })
+
+  test('the twist alg does what the tip says', () => {
+    const [twist] = algsIn('corner/orozco', 'tip-twists')
+    const twisted = applyMoves(solvedCube(3), twist)
+    expect(['C', 'D'].map((letter) => pieceStatus(twisted, 'corner', letter))).toEqual(['twisted-cw', 'twisted-ccw'])
+    expect(permutesExactly(3, twist, [corner('CJM'), corner('DIF')]) || permutesExactly(3, twist, [corner('CMJ'), corner('DFI')])).toBe(true)
   })
 })

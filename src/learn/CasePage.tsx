@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import { AlgError, formatAlg, stickerName, toDisplay } from '../cube'
+import { AlgError, formatAlg, invert, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import {
   checkAlg,
@@ -56,6 +56,7 @@ export function CasePage() {
         <h2 className="text-[13px] text-muted">{t('learn.default')}</h2>
         <AlgText set={set} alg={defaultAlg(set, letters)} />
       </section>
+      {set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
       {partner && (
         <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
           <h2 className="text-[13px] text-muted">{t('learn.second', { letter: toDisplay(partner, scheme) })}</h2>
@@ -68,6 +69,20 @@ export function CasePage() {
   )
 }
 
+/** The second target of a pair, which is the whole alg backwards. */
+function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
+  const { t } = useTranslation()
+  const [{ sliceStyle }] = useUserSettings()
+  return (
+    <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
+      <h2 className="text-[13px] text-muted">{t('learn.secondBackwards')}</h2>
+      <p className="font-semibold">
+        <Alg>{formatAlg(invert(wholeAlg(set, alg)), set.size, sliceStyle)}</Alg>
+      </p>
+    </section>
+  )
+}
+
 /** As it is written, and then every move of it. */
 function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
@@ -75,8 +90,10 @@ function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const moves = formatAlg(wholeAlg(set, alg), set.size, sliceStyle)
   return (
     <>
-      <p className="text-lg font-semibold">{alg.text ? <Alg>{alg.text}</Alg> : t('learn.noSetup')}</p>
-      {alg.isSetup && set.swap && <p className="text-[13px] text-muted">{t('learn.setupHint', { name: set.swap.name })}</p>}
+      <p className="text-lg font-semibold">{alg.text ? <Alg>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
+      {alg.isSetup && set.swap && alg.text && (
+        <p className="text-[13px] text-muted">{t(set.swap.isInterchange ? 'learn.insertHint' : 'learn.setupHint', { name: set.swap.name })}</p>
+      )}
       {moves !== alg.text && (
         <p className="text-sm text-muted">
           <Alg>{moves}</Alg>
@@ -102,7 +119,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
     if ('alg' in checked) {
       if (isDefault) return t('learn.same')
       return checked.alg.isSetup
-        ? t('learn.rightSetup', { letters: name, name: set.swap?.name })
+        ? t(set.swap?.isInterchange ? 'learn.rightInsert' : 'learn.rightSetup', { letters: name, name: set.swap?.name })
         : t('learn.right', { letters: name })
     }
     if (!(checked.error instanceof AlgError)) return t('learn.wrong', { letters: name })
@@ -140,7 +157,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         className="rounded-button border-[1.5px] border-border bg-surface px-3.5 py-3 font-mono text-base"
       />
       <p id="alg-hint" className="text-xs text-muted">
-        {set.swap && !set.special?.includes(letters) ? t('learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
+        {set.swap && !set.special?.includes(letters) ? t(set.swap.isInterchange ? 'learn.yoursHintInsert' : 'learn.yoursHintSetup', { name: set.swap.name }) : t('learn.yoursHint')}
         {set.leaves && ` ${t('learn.leavesHint', { name: set.leaves })}`}
       </p>
       <p id="alg-message" role="status" className={`min-h-6 text-sm ${'alg' in checked ? 'text-accent-text' : 'text-danger'}`}>

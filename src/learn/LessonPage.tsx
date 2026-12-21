@@ -138,7 +138,13 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
 
   return (
     <>
-      {set.swap && <AlgCard title={t('learn.swap', { name: set.swap.name })} alg={set.swap.alg} />}
+      {set.swap && (
+        <AlgCard
+          title={t(set.swap.isInterchange ? 'learn.interchange' : 'learn.swap', { name: set.swap.name })}
+          alg={set.swap.alg}
+          note={set.swap.isInterchange ? t('learn.backwards') : undefined}
+        />
+      )}
       {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} />}
       <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
         {cases.map((letter) => {
@@ -156,10 +162,10 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
                   {alg.text ? (
                     <Alg className="font-semibold">{alg.text}</Alg>
                   ) : (
-                    <span className="text-muted">{t('learn.noSetup')}</span>
+                    <span className="text-muted">{t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</span>
                   )}
                   {set.special?.includes(letter) && !alg.isSetup && (
-                    <span className="block text-[13px] text-muted">{t('learn.whole', { name: set.swap?.name })}</span>
+                    <span className="block text-[13px] text-muted">{t(set.swap?.isInterchange ? 'learn.special' : 'learn.whole', { name: set.swap?.name })}</span>
                   )}
                   {partner && <span className="block text-[13px] text-muted">{t('learn.second', { letter: display(partner) })}</span>}
                 </CaseText>
@@ -179,13 +185,14 @@ export function CustomBadge() {
   return <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-accent-text">{t('learn.custom')}</span>
 }
 
-export function AlgCard({ title, alg }: { title: string; alg: string }) {
+export function AlgCard({ title, alg, note }: { title: string; alg: string; note?: string }) {
   return (
     <section className="rounded-card border border-border bg-surface px-4 py-3.5">
       <h2 className="text-[13px] text-muted">{title}</h2>
       <p>
         <Alg className="font-semibold">{alg}</Alg>
       </p>
+      {note && <p className="text-[13px] text-muted">{note}</p>}
     </section>
   )
 }
