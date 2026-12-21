@@ -1,4 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
+import { CasePage } from './learn/CasePage.tsx'
+import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
+import { LessonPage } from './learn/LessonPage.tsx'
 import { CardSettingsPage } from './pages/CardSettingsPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { NotFoundPage, SectionPage } from './pages/placeholders.tsx'
@@ -33,11 +36,14 @@ const router = createBrowserRouter([
         element: <Shell />,
         children: [
           { path: '/', element: <HomePage /> },
-          { path: '/learn', element: <SectionPage name="learn" /> },
           // One route, so that the list stays as it is while its pairs are opened next to it.
           { path: '/pairs/:pair?', element: <PairsPage /> },
           { path: '/pairs/import', element: <ImportPage /> },
           { path: '/drill', element: <DrillPage /> },
+          { path: '/learn', element: <LearnPage /> },
+          { path: '/learn/notation', element: <NotationPage /> },
+          { path: '/learn/:type/:method', element: <LessonPage /> },
+          { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <SectionPage name="train" /> },
           { path: '/scramble', element: <SectionPage name="scramble" /> },
           { path: '/settings', element: <SettingsPage /> },

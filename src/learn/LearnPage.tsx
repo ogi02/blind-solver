@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { SegmentedControl } from '../components/controls.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { METHODS, type MethodId, type PieceType } from '../cube'
+import { longMethodName } from '../settings/labels.ts'
+import { ALL_PIECE_TYPES } from '../settings/schema.ts'
+import { useUserSettings } from '../settings/store.ts'
+import { Page } from '../shell/Page.tsx'
+import { Blocks } from './Blocks.tsx'
+import { getLesson } from './lesson.ts'
+import { chapterId, useFinishedChapters } from './progress.ts'
+
+export function LearnPage() {
+  const { t } = useTranslation()
+  const [{ learning }] = useUserSettings()
+  const [show, setShow] = useState<'learning' | 'all'>('learning')
+  return (
+    <Page
+      title={t('pages.learn.title')}
+      actions={
+        <SegmentedControl
+          label={t('learn.show')}
+          options={[
+            { value: 'learning', label: t('learn.learning') },
+            { value: 'all', label: t('learn.all') },
+          ]}
+          value={show}
+          onChange={setShow}
+        />
+      }
+    >
+      <Link to="/learn/notation" className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
+        <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-surface-2 font-mono font-bold text-accent-text">
+          R'
+        </span>
+        <span className="flex flex-1 flex-col">
+          <span className="font-semibold">{t('learn.notation')}</span>
+          <span className="text-[13px] text-muted">{t('learn.notationMeta')}</span>
+        </span>
+        <Icon name="forward" size={16} />
+      </Link>
+      {ALL_PIECE_TYPES.map((type) => (
+        <section key={type}>
+          <h2 className="mb-2 text-[13px] font-semibold text-muted">{t(`pieces.${type}`)}</h2>
+          <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+            {METHODS[type]
+              .filter(({ id }) => show === 'all' || learning[type].includes(id))
+              .map(({ id }) => (
+                <li key={id}>
+                  <MethodRow type={type} method={id} />
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </Page>
+  )
+}
+
+function MethodRow({ type, method }: { type: PieceType; method: MethodId }) {
+  const { t, i18n } = useTranslation()
+  const [{ active }] = useUserSettings()
+  const finished = useFinishedChapters()
+  const id = `${type}/${method}`
+  const lesson = getLesson(id, i18n.language)
+  const row = 'flex min-h-15 items-center gap-2.5 px-4 py-2.5'
+
+  const status = () => {
+    if (!lesson) return t('common.comingSoon')
+    const done = lesson.chapters.filter((chapter) => finished?.has(chapterId(id, chapter.id))).length
+    if (!done) return t('learn.notStarted')
+    if (done === lesson.chapters.length) return t('learn.done')
+    return t('learn.progress', { percent: Math.round((100 * done) / lesson.chapters.length) })
+  }
+  const content = (
+    <>
+      <span className="flex flex-1 flex-col">
+        <span className="font-semibold">{longMethodName(type, method)}</span>
+        <span className="text-[13px] text-muted">{status()}</span>
+      </span>
+      {active[type] === method && (
+        <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">{t('learn.active')}</span>
+      )}
+    </>
+  )
+  if (!lesson) return <div className={row}>{content}</div>
+  return (
+    <Link to={`/learn/${id}`} className={`${row} -outline-offset-2`}>
+      {content}
+      <Icon name="forward" size={16} />
+    </Link>
+  )
+}
+
+export function NotationPage() {
+  const { t, i18n } = useTranslation()
+  return (
+    <Page title={t('learn.notation')} back="/learn">
+      {getLesson('notation', i18n.language)!.chapters.map(({ id, title, blocks }) => (
+        <section key={id} className="flex flex-col gap-2">
+          <h2 className="text-[13px] font-semibold text-muted">{title}</h2>
+          <Blocks blocks={blocks} type="edge" />
+        </section>
+      ))}
+    </Page>
+  )
+}

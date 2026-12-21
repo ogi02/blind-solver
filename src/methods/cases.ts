@@ -1,0 +1,82 @@
+// The algs of a method, one per target, and the user's own versions of them.
+import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { db, type Database } from '../data/db.ts'
+import { createLive } from '../data/live.ts'
+import { OP_CORNERS, OP_EDGES } from './op.ts'
+
+export type CaseSet = {
+  /** Piece type and method, such as "edge/op". */
+  id: string
+  type: PieceType
+  method: MethodId
+  size: CubeSize
+  /** With a swap alg, the cases are setup moves for it, which are undone afterwards. */
+  swap?: { name: string; alg: string }
+  /** What the whole alg of a case has to do. Speffz letters. */
+  effect: (letters: string) => readonly Cycle[]
+  /** Setups or algs by Speffz letters. */
+  cases: Readonly<Record<string, string>>
+}
+
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS]
+export const findCaseSet = (type: string, method: string) =>
+  CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
+
+/** `isSetup`: only the moves before the swap alg. */
+export type CaseAlg = { text: string; isSetup: boolean }
+
+export const defaultAlg = (set: CaseSet, letters: string): CaseAlg => ({
+  text: set.cases[letters],
+  isSetup: set.swap !== undefined,
+})
+
+export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg): Move[] {
+  const moves = parseMoves(text, size)
+  return isSetup && swap ? [...moves, ...parseMoves(swap.alg, size), ...invert(moves)] : moves
+}
+
+export type CheckedAlg = { alg: CaseAlg } | { error: AlgError | 'wrong' }
+
+/** Reads an alg for a case: setup moves if the method has them, or an alg that does everything itself. */
+export function checkAlg(set: CaseSet, letters: string, input: string): CheckedAlg {
+  try {
+    // With spaces between the moves, however it was typed. Brackets stay.
+    const text = formatAlg(parseAlg(input, set.size), set.size)
+    for (const isSetup of set.swap ? [true, false] : [false]) {
+      const alg = { text, isSetup }
+      if (permutesExactly(set.size, wholeAlg(set, alg), set.effect(letters))) return { alg }
+    }
+    return { error: 'wrong' }
+  } catch (error) {
+    if (error instanceof AlgError) return { error }
+    throw error
+  }
+}
+
+/** The user's own algs by case set and letters, such as "edge/op/L". */
+export type Overrides = ReadonlyMap<string, CaseAlg>
+
+export async function readOverrides(database: Database): Promise<Overrides> {
+  const overrides = new Map<string, CaseAlg>()
+  for (const { id, data } of await database.list('alg')) {
+    const cut = id.lastIndexOf('/')
+    const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
+    const letters = id.slice(cut + 1)
+    const text = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).text : null
+    if (!set || !Object.hasOwn(set.cases, letters) || typeof text !== 'string') continue
+    // Checked again: a backup or another version of the app can hold anything.
+    const checked = checkAlg(set, letters, text)
+    if ('alg' in checked) overrides.set(id, checked.alg)
+  }
+  return overrides
+}
+
+/** `null` until they are loaded. */
+export const useOverrides = createLive(() => readOverrides(db))
+
+export const overrideId = (set: CaseSet, letters: string) => `${set.id}/${letters}`
+
+export const saveOverride = (database: Database, set: CaseSet, letters: string, { text }: CaseAlg) =>
+  database.save('alg', [{ id: overrideId(set, letters), data: { text } }])
+export const revertOverride = (database: Database, set: CaseSet, letters: string) =>
+  database.remove('alg', [overrideId(set, letters)])

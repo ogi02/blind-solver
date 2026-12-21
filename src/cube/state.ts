@@ -102,28 +102,41 @@ type CycleOptions = ColourOption & {
   upToRotation?: boolean
 }
 
+/** A piece type and the stickers that take each other's place, the last one going to the first. */
+export type Cycle = { type: PieceType; letters: readonly string[] }
+
 /**
  * Whether the alg moves the sticker at each listed position to the next one, the last to the first,
  * and leaves everything else solved. For a memo pair "AB" the cycle is buffer, A, B.
  */
-export function cyclesExactly(
+export const cyclesExactly = (
   n: CubeSize,
   moves: readonly Move[],
   type: PieceType,
   cycle: readonly string[],
+  options?: CycleOptions,
+) => permutesExactly(n, moves, [{ type, letters: cycle }], options)
+
+/** The same for several cycles at once, such as an edge swap that also swaps two corners. */
+export function permutesExactly(
+  n: CubeSize,
+  moves: readonly Move[],
+  cycles: readonly Cycle[],
   { centersByColour = false, upToRotation = false }: CycleOptions = {},
 ): boolean {
   const expected = solvedCube(n).stickers.slice()
   const touched = new Set<number>()
-  for (const [i, letter] of cycle.entries()) {
-    const from = pieceStickers(n, stickerOfLetter(n, type, letter))
-    const to = pieceStickers(n, stickerOfLetter(n, type, cycle[(i + 1) % cycle.length]))
-    // Two stickers of the same piece cannot be in one cycle.
-    if (touched.has(from[0])) return false
-    from.forEach((sticker, side) => {
-      touched.add(sticker)
-      expected[to[side]] = sticker
-    })
+  for (const { type, letters } of cycles) {
+    for (const [i, letter] of letters.entries()) {
+      const from = pieceStickers(n, stickerOfLetter(n, type, letter))
+      const to = pieceStickers(n, stickerOfLetter(n, type, letters[(i + 1) % letters.length]))
+      // Two stickers of the same piece cannot be in one cycle.
+      if (touched.has(from[0])) return false
+      from.forEach((sticker, side) => {
+        touched.add(sticker)
+        expected[to[side]] = sticker
+      })
+    }
   }
   const state = applyMoves(solvedCube(n), moves)
   // Tries every rotation: the cycle itself may move the pieces that normalizeOrientation relies on.

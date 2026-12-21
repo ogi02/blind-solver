@@ -13,6 +13,9 @@ const METHOD_NAMES: Record<MethodId, string> = {
 export const methodName = (type: PieceType, id: MethodId) =>
   id === '3style' && (type === 'xcenter' || type === 'tcenter') ? 'Comms' : METHOD_NAMES[id]
 
+/** Written out, for the lessons. */
+export const longMethodName = (type: PieceType, id: MethodId) => (id === 'op' ? 'Old Pochmann' : methodName(type, id))
+
 export const methodOptions = (type: PieceType) =>
   METHODS[type].map(({ id }) => ({ value: id, label: methodName(type, id) }))
 

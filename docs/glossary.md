@@ -16,6 +16,11 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | review | преговор |
 | memorize | мемоизирам |
 | solve (blindfolded) | нареждам |
+| target | цел |
+| cycle break | нов цикъл |
+| trace | проследявам |
+| flipped edge / twisted corner | обърнат ръб / завъртян ъгъл |
+| setup, setups | setup, setup-и |
 | settings | настройки |
 
 **Stay in English:** buffer, parity, setup, helper, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).
