@@ -46,6 +46,8 @@ test('moves settings of the previous app version once, without replacing newer o
   await store.start()
   expect(store.get()).toMatchObject({ sliceStyle: 'r', showPositions: true })
   expect(localStorage.getItem('blind-learner:settings')).toBeNull()
+  // Newer choices in the account have to win over these.
+  expect((await db.records.get(['setting', 'showPositions']))?.updatedAt).toBe(1)
 })
 
 test('still works when the database cannot be used', async () => {

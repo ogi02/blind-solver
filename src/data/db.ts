@@ -58,6 +58,16 @@ export class Database extends Dexie {
     return this.change(kind, entries.map((entry) => ({ ...entry, deleted: false })))
   }
 
+  /** Creates records that lose against any other version, such as the one in the account. */
+  async fill(kind: RecordKind, entries: readonly { id: string; data: unknown }[]) {
+    const valid = entries.filter(({ id, data }) => isStorable(kind, id, data))
+    await this.transaction('rw', this.records, async () => {
+      const existing = await this.records.bulkGet(valid.map(({ id }) => [kind, id]))
+      const missing = valid.filter((_, i) => !existing[i])
+      await this.records.bulkPut(missing.map(({ id, data }) => ({ kind, id, data, deleted: false, updatedAt: 1, dirty: 1 })))
+    })
+  }
+
   /** Marks records as deleted, so that other devices delete them too. */
   remove(kind: RecordKind, ids: readonly string[]) {
     return this.change(kind, ids.map((id) => ({ id, data: null, deleted: true })))

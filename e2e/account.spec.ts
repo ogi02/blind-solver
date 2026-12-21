@@ -53,7 +53,7 @@ function fakeService() {
 
 async function logIn(page: Page, email = 'cuber@example.com') {
   await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await page.getByRole('button', { name: 'Send me an email' }).click()
   await page.getByLabel(/6-digit code/).fill('123 456')
   await page.getByRole('button', { name: 'Log in' }).click()
 }
@@ -72,13 +72,13 @@ test('two devices share settings through an account', async ({ browser, contextO
   const phone = await open()
   // A mistyped code can be corrected; the address survives a reload.
   await phone.getByLabel('Email').fill('cuber@example.com')
-  await phone.getByRole('button', { name: 'Send me a code' }).click()
-  await expect(phone.getByLabel(/code sent to cuber@example.com/)).toBeFocused()
+  await phone.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(phone.getByLabel(/email to cuber@example.com/)).toBeFocused()
   await phone.reload()
   await phone.getByLabel(/6-digit code/).fill('999999')
   await phone.getByRole('button', { name: 'Log in' }).click()
   await expect(phone.getByRole('alert')).toHaveText('This code is wrong or no longer valid.')
-  await expect(phone.getByRole('button', { name: /New code in \d+ s/ })).toBeDisabled()
+  await expect(phone.getByRole('button', { name: /New email in \d+ s/ })).toBeDisabled()
   await phone.getByLabel(/6-digit code/).fill('123456')
   await phone.getByRole('button', { name: 'Log in' }).click()
   await expect(phone).toHaveURL('/setup')
@@ -125,7 +125,7 @@ test('says what is wrong when the service is down, and recovers', async ({ page,
   service.isDown = true
   await page.goto('/login')
   await page.getByLabel('Email').fill('cuber@example.com')
-  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await page.getByRole('button', { name: 'Send me an email' }).click()
   await expect(page.getByRole('alert')).toContainText('does not answer')
   service.isDown = false
   await logIn(page)
@@ -136,6 +136,28 @@ test('says what is wrong when the service is down, and recovers', async ({ page,
   await page.getByRole('button', { name: 'Sync now' }).last().click()
   await expect(status(page)).toContainText('Your data is safe on this device')
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
+test('a new device waits for the settings in the account before the setup', async ({ page, context }) => {
+  const service = fakeService()
+  service.records.set('setting/letters', { kind: 'setting', id: 'letters', data: 'ABCDEFGHIJKLMNOPQRSTUVWZ', deleted: false, updatedAt: 1, rev: 1 })
+  await service.connect(context)
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  // Only the data is unavailable; the login itself works.
+  let isDataDown = true
+  await context.route(/\/rest\/v1\//, (route) => (isDataDown ? route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }) : route.fallback()))
+  await page.getByLabel(/6-digit code/).fill('123456')
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  await page.goto('/setup')
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  isDataDown = false
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible()
+  expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
 })
 
 test('a link opened in another browser offers a code instead', async ({ page, context }) => {

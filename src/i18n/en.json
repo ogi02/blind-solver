@@ -125,16 +125,16 @@
     "title": "Log in",
     "tagline": "Learn blindfolded solving. Your letter pairs, algs and progress on every device.",
     "email": "Email",
-    "send": "Send me a code",
-    "sendHint": "We email you a 6-digit code. No password needed.",
-    "codeLabel": "Enter the 6-digit code sent to {{email}}",
+    "send": "Send me an email",
+    "sendHint": "We send you a code or a login link. No password needed.",
+    "codeLabel": "Enter the 6-digit code from the email to {{email}}",
     "verify": "Log in",
     "wait": "One moment…",
     "retry": "Try again",
     "changeEmail": "Change email",
-    "resend": "Send a new code",
-    "resendIn": "New code in {{seconds}} s",
-    "linkHint": "You can also open the link in the email, in this same browser.",
+    "resend": "Send a new email",
+    "resendIn": "New email in {{seconds}} s",
+    "linkHint": "No code in the email? Open its link instead, in this same browser.",
     "skip": "Continue without an account",
     "skipHint": "Your data stays on this device. You can log in later to sync.",
     "errors": {
@@ -145,7 +145,7 @@
       "bad-email": "This email address does not work. Check it for typos.",
       "too-many": "Too many attempts. Wait a while, then try again.",
       "failed": "Something went wrong. Try again.",
-      "link": "This link did not work here. Enter your email to get a code.",
+      "link": "This link did not work here. Enter your email to get a new one.",
       "first-sync": "You are logged in, but your data could not be loaded yet."
     }
   },
@@ -190,6 +190,7 @@
       "restored": "Backup restored.",
       "failed": "That did not work. Nothing was changed.",
       "not-a-backup": "This file is not a Blind Learner backup.",
+      "needs-sync": "Replacing needs a connection to your account. Nothing was changed.",
       "newer-version": "This backup comes from a newer version of the app. Update the app first."
     }
   }

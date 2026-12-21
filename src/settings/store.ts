@@ -82,9 +82,7 @@ export function createUserStore(db: Database): Store<UserSettings> & { start: ()
   async function moveOldSettings() {
     const old: unknown = JSON.parse(localStorage.getItem(OLD_SETTINGS_KEY) ?? 'null')
     if (typeof old !== 'object' || old === null) return
-    const stored = new Set((await db.list('setting')).map(({ id }) => id))
-    const missing = Object.entries(old).filter(([id]) => !stored.has(id))
-    await db.save('setting', missing.map(([id, data]) => ({ id, data })))
+    await db.fill('setting', Object.entries(old).map(([id, data]) => ({ id, data })))
     localStorage.removeItem(OLD_SETTINGS_KEY)
   }
 

@@ -108,10 +108,23 @@ function ActionRow({ label, value, onClick }: { label: string; value?: string; o
   )
 }
 
-function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?: 'restored' | 'failed') => void }) {
+type RestoreResult = 'restored' | 'failed' | 'needs-sync'
+
+function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?: RestoreResult) => void }) {
   const { t, i18n } = useTranslation()
   const [mode, setMode] = useState<'merge' | 'replace'>('merge')
   const made = new Date(backup.exportedAt)
+  const [isBusy, setBusy] = useState(false)
+
+  const restore = async (): Promise<RestoreResult> => {
+    // Records that this device has not heard of yet would survive the replacing.
+    if (mode === 'replace' && account.get().email !== null) {
+      await account.run()
+      if (account.get().status !== 'synced') return 'needs-sync'
+    }
+    await restoreBackup(db, backup, mode)
+    return 'restored'
+  }
   const date = Number.isNaN(made.getTime()) ? '?' : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(made)
 
   return (
@@ -141,12 +154,11 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?:
         <button
           type="button"
           className={`${mode === 'replace' ? dangerButton : primaryButton} flex-1`}
-          onClick={() =>
-            restoreBackup(db, backup, mode).then(
-              () => onClose('restored'),
-              () => onClose('failed'),
-            )
-          }
+          disabled={isBusy}
+          onClick={() => {
+            setBusy(true)
+            restore().then(onClose, () => onClose('failed'))
+          }}
         >
           {t(mode === 'replace' ? 'data.doReplace' : 'data.doMerge')}
         </button>
@@ -170,7 +182,7 @@ export function DataSection() {
   const { t } = useTranslation()
   const file = useRef<HTMLInputElement>(null)
   const [backup, setBackup] = useState<Backup | null>(null)
-  const [result, setResult] = useState<'restored' | 'failed' | 'not-a-backup' | 'newer-version' | null>(null)
+  const [result, setResult] = useState<RestoreResult | 'not-a-backup' | 'newer-version' | null>(null)
 
   const open = async (chosen: File | undefined) => {
     if (!chosen) return

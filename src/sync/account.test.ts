@@ -15,25 +15,27 @@ afterEach(() => {
 
 function setUp() {
   const db = new Database(`account-${++count}`)
-  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null }
-  const answer = () => {
+  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, next: USER }
+  const answer = async (userId: string) => {
+    await server.gate
     if (server.failure) throw server.failure
+    if (server.user?.id !== userId) throw new AccountError('expired')
   }
   const backend: Backend = {
     session: async () => server.user,
     sendCode: async () => {},
-    verify: async () => (server.user = USER),
+    verify: async () => (server.user = server.next),
     signOut: async () => void (server.user = null),
-    remote: {
+    remote: (userId) => ({
       push: async (changes) => {
-        answer()
+        await answer(userId)
         for (const change of changes) server.saved.push({ ...change, rev: server.saved.length + 1 })
       },
       pull: async (after) => {
-        answer()
+        await answer(userId)
         return server.saved.filter(({ rev }) => rev > after)
       },
-    },
+    }),
   }
   const account = createAccount(db, async () => backend)
   const stop = account.start()
@@ -92,6 +94,24 @@ describe('account', () => {
     await account.verify(USER.email, '123456')
     expect(account.get().status).toBe('synced')
     expect(server.saved.map(({ id }) => id)).toEqual(['AB'])
+  })
+
+  test('someone else logging in during a sync gets none of the data', async () => {
+    const { db, server, account } = setUp()
+    await account.verify(USER.email, '123456')
+    let open!: () => void
+    server.gate = new Promise((resolve) => (open = resolve))
+    await db.save('pair', Array.from({ length: 450 }, (_, i) => ({ id: `P${i}`, data: 'private' })))
+    const syncing = account.run()
+    server.next = { id: 'user-2', email: 'other@example.com' }
+    const login = account.verify('other@example.com', '123456')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    open()
+    await Promise.all([syncing, login])
+    expect(server.saved).toEqual([])
+    expect(await db.list('pair')).toEqual([])
+    expect(account.get().status).toBe('synced')
+    await vi.waitFor(() => expect(account.get().email).toBe('other@example.com'))
   })
 
   test('logging out removes the data, or keeps it for the next login', async () => {

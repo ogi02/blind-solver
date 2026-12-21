@@ -28,13 +28,15 @@ const withLock = <T>(work: () => Promise<T>): Promise<T> =>
   navigator.locks ? (navigator.locks.request('blind-learner:sync', work) as Promise<T>) : work()
 
 export function createAccount(db: Database, load: () => Promise<Backend>) {
-  let state: AccountState = { email: null, status: 'synced', lastSync: null, unsent: 0 }
+  let state: AccountState = { email: null, status: 'syncing', lastSync: null, unsent: 0 }
   let owner: string | null = null
   let running: Promise<void> | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
   let failures = 0
   let lastRun = 0
   const listeners = new Set<() => void>()
+  let setReady!: () => void
+  const ready = new Promise<void>((resolve) => (setReady = resolve))
 
   const update = (changes: Partial<AccountState>) => {
     state = { ...state, ...changes }
@@ -63,13 +65,17 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
         update({ status: 'expired' })
         return
       }
-      await withLock(() => sync(db, backend.remote, userId))
+      await withLock(() => sync(db, backend.remote(userId), userId))
       failures = 0
       update({ status: 'synced' })
       // Edited during the upload.
       if (await countUnsent()) runIn(EDIT_DELAY_MS)
     } catch (error) {
-      if (error instanceof OwnerChangedError) return
+      if (error instanceof OwnerChangedError) {
+        // Someone else logged in, perhaps in another tab: start again for them.
+        if (await readOwner()) runIn(0)
+        return
+      }
       const code = navigator.onLine ? errorCode(error) : 'offline'
       update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
       if (code !== 'expired') runIn(Math.min(FIRST_RETRY_MS * 2 ** failures++, LAST_RETRY_MS))
@@ -104,6 +110,8 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       return () => void listeners.delete(listener)
     },
     run,
+    /** Resolves when `state` knows whether there is an account. */
+    ready,
 
     /** Follows the database, the network and the app being opened. Returns a cleanup function. */
     start() {
@@ -117,12 +125,13 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
           const isNew = found.owner !== owner
           owner = found.owner
           update({ email: owner ? found.email : null, lastSync: found.lastSync, unsent: found.unsent })
+          setReady()
           if (!owner) clearTimeout(timer)
           else if (isNew) void run()
           else if (found.unsent && !running && !failures && state.status !== 'expired') runIn(EDIT_DELAY_MS)
         },
         // Without a database there is nothing to sync.
-        error: () => {},
+        error: setReady,
       })
       const retryNow = () => {
         failures = 0

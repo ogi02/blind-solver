@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
 import { deviceStore } from '../settings/store.ts'
-import { account } from '../sync/account.ts'
+import { account, useAccount } from '../sync/account.ts'
 import { errorCode, type AccountErrorCode } from '../sync/errors.ts'
 
 const PENDING_KEY = 'blind-learner:login'
@@ -64,7 +64,7 @@ export function LoginPage() {
   const [pending, setPending] = useState(readPending)
   const [email, setEmail] = useState(pending?.email ?? '')
   const [code, setCode] = useState('')
-  const [error, setError] = useState<AccountErrorCode | 'link' | 'first-sync' | null>(null)
+  const [error, setError] = useState<AccountErrorCode | 'link' | null>(null)
   const [link] = useState(readLink)
   const [isBusy, setBusy] = useState(link !== null)
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
@@ -82,9 +82,12 @@ export function LoginPage() {
     }
   }
 
+  const { email: loggedInAs, status, lastSync } = useAccount()
+  /** Logged in, but this device has never had the account's data. Also after a reload. */
+  const needsFirstSync = loggedInAs !== null && lastSync === null && status !== 'expired'
+
   const goOn = async () => {
-    // Choosing settings now could replace the ones in the account, so those come first.
-    if (!setupDone && account.get().status !== 'synced') return setError('first-sync')
+    writePending(null)
     const hasSettings = (await db.list('setting')).length > 0
     if (hasSettings) deviceStore.set((s) => ({ ...s, setupDone: true }))
     void navigate(setupDone || hasSettings ? '/' : '/setup', { replace: true })
@@ -102,18 +105,14 @@ export function LoginPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (error === 'first-sync') {
-      void work(async () => {
-        await account.run()
-        await goOn()
-      })
+    if (needsFirstSync) {
+      void work(() => account.run())
     } else if (!pending) {
       void send()
     } else {
       void work(async () => {
         await account.verify(pending.email, code)
-        writePending(null)
-        await goOn()
+        if (setupDone) await goOn()
       })
     }
   }
@@ -125,20 +124,36 @@ export function LoginPage() {
     checkedLink.current = true
     const finish = async () => {
       if (link === 'broken' || !(await account.finishLink())) return setError('link')
-      writePending(null)
-      await goOn()
+      if (setupDone) await goOn()
     }
     void finish()
       .catch((failure: unknown) => setError(errorCode(failure)))
       .finally(() => setBusy(false))
   })
 
+  // Also when the link was opened in another tab. A new device waits here for the account's settings.
+  const isDone = loggedInAs !== null && lastSync !== null && status === 'synced'
+  const wentOn = useRef(false)
+  useEffect(() => {
+    if (!isDone || wentOn.current) return
+    wentOn.current = true
+    void goOn()
+  })
+
+  const skip = async () => {
+    // Otherwise the setup would send them back here.
+    if (loggedInAs !== null && !setupDone) await account.logOut(false)
+    void navigate(setupDone ? '/' : '/setup')
+  }
+
   const codeInput = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (pending) codeInput.current?.focus()
   }, [pending])
 
-  const errorId = error ? 'login-error' : undefined
+  const isWaiting = isBusy || (needsFirstSync && status === 'syncing') || isDone
+  const message = needsFirstSync ? (isWaiting ? null : 'first-sync') : error
+  const errorId = message ? 'login-error' : undefined
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <title>{`${t('login.title')} · Blind Learner`}</title>
@@ -156,7 +171,7 @@ export function LoginPage() {
       </div>
 
       <form onSubmit={submit} className="mt-10 flex flex-col gap-2.5">
-        {error === 'first-sync' ? null : pending ? (
+        {needsFirstSync ? null : pending ? (
           <>
             <label htmlFor="code" className="text-sm font-medium wrap-anywhere">
               {t('login.codeLabel', { email: pending.email })}
@@ -194,12 +209,12 @@ export function LoginPage() {
           </>
         )}
         <p role="alert" id="login-error" className="text-sm text-danger empty:hidden">
-          {error && t(`login.errors.${error}`)}
+          {message && t(`login.errors.${message}`)}
         </p>
-        <button type="submit" aria-disabled={isBusy} className={`${primaryButton} mt-2 aria-disabled:opacity-60`}>
-          {t(isBusy ? 'login.wait' : error === 'first-sync' ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
+        <button type="submit" aria-disabled={isWaiting} className={`${primaryButton} mt-2 aria-disabled:opacity-60`}>
+          {t(isWaiting ? 'login.wait' : needsFirstSync ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
         </button>
-        {error === 'first-sync' ? null : pending ? (
+        {needsFirstSync ? null : pending ? (
           <>
             <div className="flex justify-between gap-4">
               <button
@@ -225,9 +240,9 @@ export function LoginPage() {
       </form>
 
       <div className="flex-1" />
-      <Link to={setupDone ? '/' : '/setup'} className={`${secondaryButton} mt-8`}>
+      <button type="button" className={`${secondaryButton} mt-8`} onClick={() => void skip()}>
         {t('login.skip')}
-      </Link>
+      </button>
       <p className="mt-3 text-center text-xs leading-[18px] text-muted">{t('login.skipHint')}</p>
     </main>
   )

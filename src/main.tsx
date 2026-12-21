@@ -13,7 +13,7 @@ account.start()
 
 // Normally takes milliseconds. If the database is blocked or hangs, the app still opens.
 const giveUp = new Promise((resolve) => setTimeout(resolve, 2_000))
-await Promise.race([userStore.start().catch(() => {}), giveUp])
+await Promise.race([Promise.all([userStore.start().catch(() => {}), account.ready]), giveUp])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

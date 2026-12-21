@@ -4,6 +4,7 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { LETTER_PRESETS, methodName, schemeOf } from '../settings/labels.ts'
 import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { useAccount } from '../sync/account.ts'
 import { ActiveMethodChips } from './settingsDetails.tsx'
 
 const STEPS = ['letters', 'methods', 'done'] as const
@@ -61,8 +62,11 @@ export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [, setDevice] = useDeviceSettings()
+  const { email, lastSync } = useAccount()
   const params = useParams()
   const step = params.step ? STEPS.findIndex((name) => name === params.step) : 0
+  // Choices made here would replace the ones in the account, so those have to be loaded first.
+  if (email !== null && lastSync === null) return <Navigate to="/login" replace />
   if (step < 0) return <Navigate to="/setup" replace />
   const name = STEPS[step]
   const isLast = step === STEPS.length - 1

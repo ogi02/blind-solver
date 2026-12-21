@@ -220,7 +220,7 @@ describe('after a long time', () => {
     await put(laptop, { EF: 'unsent' })
     await phone.remove('pair', ['AB'])
     await syncAs(phone)
-    await accounts.pg.query(`update public.records set updated_at = updated_at - $1 where deleted`, [91 * DAY])
+    await accounts.pg.query(`update public.records set received_at = received_at - interval '91 days' where deleted`)
     // The newest row is never cleaned up, so another change has to follow.
     await put(phone, { GH: 'ghost' })
     await syncAs(phone)
@@ -229,6 +229,22 @@ describe('after a long time', () => {
     setTime(Date.now() + 91 * DAY)
     await syncAs(laptop)
     expect(await pairs(laptop)).toEqual({ CD: 'cd', EF: 'unsent', GH: 'ghost' })
+  })
+
+  test('a deletion that arrives late still reaches the other devices', async () => {
+    const [phone, laptop] = [device(), device()]
+    setTime(Date.now() - 95 * DAY)
+    await put(phone, { AB: 'abbey', CD: 'cd' })
+    await syncAs(phone)
+    await phone.remove('pair', ['AB'])
+    vi.useRealTimers()
+    await syncAs(laptop)
+    await put(phone, { EF: 'effort' })
+    await syncAs(phone)
+    await put(phone, { GH: 'ghost' })
+    await syncAs(phone)
+    await syncAs(laptop)
+    expect(Object.keys(await pairs(laptop))).toEqual(['CD', 'EF', 'GH'])
   })
 
   test('old deletions are cleaned up on the device', async () => {

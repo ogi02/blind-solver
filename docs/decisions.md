@@ -137,3 +137,5 @@ Made without the owner, as agreed above. Listed in the final report.
 | #4 | The link in the email works only in the browser that asked for the code | Otherwise someone could send you a link that logs you in to their account and collects your data |
 | #4 | Logging out without keeping data also shows the first start again | The next person on a shared device starts clean |
 | #4 | Restoring by replacing also deletes on the user's other devices | It should make the account exactly like the backup |
+| #4 | The login page accepts a code and a link, whichever the email has | Supabase's free plan sends only a link until an own email service is set up; then the code appears without a new app version |
+| #4 | Replacing everything from a backup needs a connection when logged in | Otherwise records this device has not seen yet would come back |

@@ -93,11 +93,15 @@ async function deploy() {
   const url = `postgresql://postgres.${SUPABASE_REF}:${password}@${host}:5432/postgres`
   const { status } = spawnSync('npx', ['--yes', 'supabase@3.7.0', 'db', 'push', '--yes', '--db-url', url], {
     stdio: 'inherit',
+    // Without the access token, which this does not need.
+    env: { ...process.env, SUPABASE_ACCESS_TOKEN: '', SUPABASE_DB_PASSWORD: '' },
   })
   if (status !== 0) throw new Error('Applying the migrations failed')
 
   await configure('login settings', AUTH)
-  await configure('login emails', EMAILS)
+  const { smtp_host: ownEmailService } = await manage('Reading the email service', '/config/auth')
+  if (ownEmailService) await configure('login emails', EMAILS)
+  else console.log('::notice::Login emails keep the standard text, with a link and no code: the free plan needs an own email service (docs/deploy.md)')
 }
 
 async function configure(what, wanted) {

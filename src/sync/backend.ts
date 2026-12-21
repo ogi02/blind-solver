@@ -12,7 +12,8 @@ export type Backend = {
   verify: (email: string, code: string) => Promise<User>
   /** Logs out this device only; also works offline. */
   signOut: () => Promise<void>
-  remote: Remote
+  /** Every request fails if someone else has logged in meanwhile, so data never reaches another account. */
+  remote: (userId: string) => Remote
 }
 
 const TIMEOUT_MS = 20_000
@@ -78,20 +79,29 @@ export function createBackend(url: string, key: string): Backend {
     async signOut() {
       await client.auth.signOut({ scope: 'local' })
     },
-    remote: {
-      async push(changes) {
-        throwIfFailed(await client.rpc('push_records', { changes }))
-      },
-      async pull(after, limit) {
-        const result = await client
-          .from('records')
-          .select('kind, id, data, deleted, updatedAt:updated_at, rev')
-          .gt('rev', after)
-          .order('rev')
-          .limit(limit)
-        throwIfFailed(result)
-        return (result.data ?? []) as RemoteRecord[]
-      },
+    remote(userId) {
+      /** The token of exactly this user. By default the client uses whoever is logged in when it sends. */
+      const authorization = async () => {
+        const { data, error } = await client.auth.getSession()
+        if (data.session?.user.id === userId) return `Bearer ${data.session.access_token}`
+        throw isAuthRetryableFetchError(error) ? unreachable() : new AccountError('expired')
+      }
+      return {
+        async push(changes) {
+          throwIfFailed(await client.rpc('push_records', { changes }).setHeader('Authorization', await authorization()))
+        },
+        async pull(after, limit) {
+          const result = await client
+            .from('records')
+            .select('kind, id, data, deleted, updatedAt:updated_at, rev')
+            .gt('rev', after)
+            .order('rev')
+            .limit(limit)
+            .setHeader('Authorization', await authorization())
+          throwIfFailed(result)
+          return (result.data ?? []) as RemoteRecord[]
+        },
+      }
     },
   }
 }
