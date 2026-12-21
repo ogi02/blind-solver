@@ -4,6 +4,7 @@ import { db, type Database } from '../data/db.ts'
 import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
+import { OROZCO_CORNERS } from './orozco.ts'
 
 export type CaseSet = {
   /** Piece type and method, such as "edge/op". */
@@ -11,8 +12,11 @@ export type CaseSet = {
   type: PieceType
   method: MethodId
   size: CubeSize
-  /** With a swap alg, the cases are setup moves for it, which are undone afterwards. */
-  swap?: { name: string; alg: string }
+  /**
+   * With a swap alg, the cases are setup moves for it, which are undone afterwards. An interchange
+   * is undone too, after them: the cases are inserts, and the second target of a pair is done backwards.
+   */
+  swap?: { name: string; alg: string; isInterchange?: boolean }
   /** The cases that the swap alg cannot do: these are whole algs. */
   special?: string
   /** Letters that change places in the second target of a pair, both ways. */
@@ -26,7 +30,7 @@ export type CaseSet = {
   cases: Readonly<Record<string, string>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
 
@@ -44,7 +48,17 @@ export const letterToSolve = ({ secondTarget }: CaseSet, letter: string, index: 
 
 export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg): Move[] {
   const moves = parseMoves(text, size)
-  return isSetup && swap ? [...moves, ...parseMoves(swap.alg, size), ...invert(moves)] : moves
+  if (!isSetup || !swap) return moves
+  // Without an insert, the interchange and its undoing do nothing.
+  if (swap.isInterchange && moves.length === 0) return []
+  const swapMoves = parseMoves(swap.alg, size)
+  return [...moves, ...swapMoves, ...invert(moves), ...(swap.isInterchange ? invert(swapMoves) : [])]
+}
+
+/** The moves for the target at `index` in the memo, from 0. */
+export function targetMoves(set: CaseSet, letter: string, index: number, alg = defaultAlg(set, letterToSolve(set, letter, index))) {
+  const moves = wholeAlg(set, alg)
+  return index % 2 === 1 && set.swap?.isInterchange ? invert(moves) : moves
 }
 
 export type CheckedAlg = { alg: CaseAlg } | { error: AlgError | 'wrong' }
