@@ -170,6 +170,9 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
           {t('pairs.failed')}
         </p>
       )}
+      {own?.source && (
+        <p className="text-xs text-muted">{own.source.from === 'file' ? t('sheet.fromFile', { name: own.source.name }) : t('sheet.fromPaste')}</p>
+      )}
       {own && (
         <button
           type="button"

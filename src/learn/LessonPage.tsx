@@ -5,7 +5,9 @@ import { Chips, primaryButton, secondaryButton } from '../components/controls.ts
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
+import { download } from '../data/download.ts'
 import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
+import { sheetFileName, toSheetCsv } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -232,6 +234,19 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
         </p>
       </section>
       {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
+      <div className="flex flex-wrap gap-2.5 *:flex-1">
+        <Link to={`/learn/${set.id}/import?chapter=${chapter}`} className={secondaryButton}>
+          {t('sheet.open')}
+        </Link>
+        <button
+          type="button"
+          disabled={!overrides}
+          className={`${secondaryButton} disabled:text-muted`}
+          onClick={() => overrides && download(toSheetCsv(set, overrides, letters), 'text/csv', sheetFileName(set))}
+        >
+          {t('sheet.export')}
+        </button>
+      </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="pair" className="text-[13px] font-semibold text-muted">
           {t('learn.findPair')}
