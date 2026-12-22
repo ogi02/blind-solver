@@ -17,10 +17,10 @@ Spec fixes that need no decision (wrong facts, missing test criteria, missing de
 *Default:* the most common convention. Each wing takes the midge letter of the face it is read from, and the wing to the right (seen from that face) gets the letter. I'll put the full 24-letter wing table in the #3 PR for you to check before anything builds on it.
 
 **C3. Which settings sync across devices (#2, #4).**
-*Default:* methods, buffers, execution order, FSRS settings and generator options sync. UI language and theme stay per device.
+*Default:* methods, execution order, FSRS settings and generator options sync. UI language and theme stay per device.
 
 **C4. Configurable buffers (#2, #8, #9, #10, #11, #12, #15, #16).** OP, M2 and Orozco algorithms only work with their standard buffers.
-*Default:* OP (UR/ULB), M2 (DF) and Orozco (UFR) are fixed and shown read-only. For 3-style edges/corners, x-centers, +-centers and wings, any sticker can be the buffer. The defaults are precomputed; other buffers are generated on demand.
+*Resolved (#48):* every buffer is fixed: OP (UR, UBL sticker E), M2 (DF), Orozco (UFR), r2 (DFr), U2 (Ubl, Ul), 3-style UF and UFR. The user cannot choose a buffer; each lesson states its buffer. Center commutators are in the backlog (#50).
 
 **C5. Which method is "active" vs. "learning" (#2, #13, #14, #18).** You may be learning two methods at once (e.g. OP → M2).
 *Default:* one **active** method per piece type, used by the scrambler's memo reveal. Separately, a multi-select **learning** list filters the Learn and Trainers sections.
@@ -67,7 +67,7 @@ Spec fixes that need no decision (wrong facts, missing test criteria, missing de
 **2.1** Six tabs don't fit a 360px bottom bar, especially with Bulgarian labels. *Default:* 5 tabs (Home, Learn, Letter pairs, Trainers, Scrambler), with Settings as a gear icon in the top bar.
 
 ## #4 Data layer & sync
-**4.1** Logging in on a second device that already has local data. *Default:* merge silently using last-write-wins. Records use natural-key ids (pair "AB", case `method:buffer:pair`), so they never duplicate.
+**4.1** Logging in on a second device that already has local data. *Default:* merge silently using last-write-wins. Records use natural-key ids (pair "AB", case `method:piece:case`), so they never duplicate.
 **4.2** What happens to local data on logout? *Default:* ask "Keep data on this device?", defaulting to No (wipe).
 **4.3** Logging in with a different account on the same device. *Default:* the local data's owner is remembered. If the new account doesn't match, local data is wiped before pulling, and only never-owned local data is uploaded.
 **4.4** Login method. A magic link opens Safari instead of an installed iOS PWA. *Default:* a 6-digit email code typed into the app, with the magic link in the same email as a fallback. No Google or GitHub login in v1.
@@ -114,7 +114,7 @@ Spec fixes that need no decision (wrong facts, missing test criteria, missing de
 
 ## #12 3-style
 **12.1** Generator search space. *Default:* the form `[A: [B, C]]`, with setup ≤ 3 moves (widened to 4 if needed), using U D R L F B M S E and wide moves, no rotations. Rank by STM, then by an ergonomics table (R U D M preferred, B and L penalized). Results are deterministic.
-**12.2** Scope beyond plain 3-cycles. *Default:* v1 generates only different-piece 3-cycles (440 edge and 378 corner cases for UF/UFR). It ships a small hand-checked set of flip/twist algs and one parity alg for the default buffers. Everything else comes through import or override.
+**12.2** Scope beyond plain 3-cycles. *Default:* v1 generates only different-piece 3-cycles (440 edge and 378 corner cases for UF/UFR). It ships a small hand-checked set of flip/twist algs and one parity alg for the buffer (fixed, #48). Everything else comes through import or override.
 **12.3** Import header formats. *Default:* Speffz letters or location names ("UBL"/"BUL"). Other lettering schemes are out of scope.
 **12.4** Import validation. *Default:* an alg counts as valid only if it solves exactly that cell's case. If a sheet looks transposed, there's a one-tap "transpose sheet".
 **12.5** An import hits existing overrides. *Default:* the preview shows how many would change, and you choose "replace all" or "only non-overridden".
@@ -126,7 +126,7 @@ Spec fixes that need no decision (wrong facts, missing test criteria, missing de
 **13.3** Grades. *Default:* the same 4 grades as flashcards, where success = anything but Again. Drill mode only updates stats.
 **13.4** What "weak case" means. *Default:* < 80% success over the last 5 attempts (min 3), or 2+ lapses.
 **13.5** Subsets. *Default:* by first letter, by second letter, and custom saved lists.
-**13.6** What happens to a card when you override its alg? *Default:* it resets to new and keeps its stats. Each buffer gets its own deck.
+**13.6** What happens to a card when you override its alg? *Default:* it resets to new and keeps its stats. One deck per set (buffers are fixed, #48).
 **13.7** Showing a case. The app has no visuals, so beginners may not know where a letter is. *Default:* letters only, with a setting to add positions, e.g. "A (UBL) → B (UBR)".
 
 ## #14 Scrambler

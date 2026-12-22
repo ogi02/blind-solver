@@ -1,9 +1,9 @@
 // The pages behind the rows in Settings. Changes are saved as they are made.
 import { useTranslation } from 'react-i18next'
-import { METHODS, SPEFFZ, type PieceType } from '../cube'
-import { Chips, MultiChips, Row, Section } from '../components/controls.tsx'
+import type { PieceType } from '../cube'
+import { Chips, MultiChips } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { bufferName, methodName, methodOptions } from '../settings/labels.ts'
+import { methodOptions } from '../settings/labels.ts'
 import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, toggleLearning } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -68,49 +68,6 @@ export function LearningPage() {
           />
         </div>
       ))}
-    </Page>
-  )
-}
-
-export function BuffersPage() {
-  const { t } = useTranslation()
-  const [{ buffers, letters }, set] = useUserSettings()
-  const withChoice = ALL_PIECE_TYPES.filter((type) => METHODS[type].some((method) => method.anyBuffer))
-  return (
-    <Page title={t('settings.buffers')} back="/settings">
-      <Intro>{t('buffers.intro')}</Intro>
-      <Section title={t('buffers.choose')}>
-        {withChoice.map((type) => (
-          <Row key={type} label={`${t(`pieces.${type}`)} · ${methodName(type, '3style')}`}>
-            <select
-              aria-label={t('buffers.select', { piece: t(`pieces.${type}`) })}
-              value={buffers[type]}
-              onChange={(event) => {
-                const buffer = event.target.value
-                set((s) => ({ ...s, buffers: { ...s.buffers, [type]: buffer } }))
-              }}
-              className="h-11 rounded-chip border border-border bg-bg px-2.5 font-mono text-base font-medium"
-            >
-              {[...SPEFFZ].map((letter) => (
-                <option key={letter} value={letter}>
-                  {t('buffers.name', bufferName(type, letter, letters))}
-                </option>
-              ))}
-            </select>
-          </Row>
-        ))}
-      </Section>
-      <Section title={t('buffers.fixed')}>
-        {ALL_PIECE_TYPES.flatMap((type) =>
-          METHODS[type]
-            .filter((method) => !method.anyBuffer)
-            .map((method) => (
-              <Row key={type + method.id} label={`${t(`pieces.${type}`)} · ${methodName(type, method.id)}`}>
-                <span className="font-mono text-sm text-muted">{t('buffers.name', bufferName(type, method.buffer, letters))}</span>
-              </Row>
-            )),
-        )}
-      </Section>
     </Page>
   )
 }

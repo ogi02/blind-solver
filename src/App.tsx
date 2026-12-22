@@ -7,7 +7,6 @@ import { HomePage } from './pages/HomePage.tsx'
 import { NotFoundPage, SectionPage } from './pages/placeholders.tsx'
 import {
   ActiveMethodsPage,
-  BuffersPage,
   LearningPage,
   LettersPage,
   OrderPage,
@@ -55,7 +54,6 @@ const router = createBrowserRouter([
           { path: '/settings/letters', element: <LettersPage /> },
           { path: '/settings/methods', element: <ActiveMethodsPage /> },
           { path: '/settings/learning', element: <LearningPage /> },
-          { path: '/settings/buffers', element: <BuffersPage /> },
           { path: '/settings/order', element: <OrderPage /> },
           { path: '/settings/orientation', element: <OrientationPage /> },
           { path: '/settings/cards', element: <CardSettingsPage /> },
