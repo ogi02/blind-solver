@@ -91,9 +91,17 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
   /** Syncs now, or joins the sync that is running. Never rejects: see `state`. */
   function run(): Promise<void> {
     running ??= exchange()
-      .catch(() => update({ status: 'failed' }))
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Sync failed:', error)
+        update({ status: 'failed' })
+      })
+      .finally(async () => {
         running = null
+        // An edit just before the end saw this sync still running, and waits for the next one.
+        if (!owner || state.status !== 'synced') return
+        const unsent = await countUnsent()
+        update({ unsent })
+        if (unsent) runIn(EDIT_DELAY_MS)
       })
     return running
   }

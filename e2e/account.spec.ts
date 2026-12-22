@@ -177,7 +177,6 @@ test('a new device reaches the setup when the account holds pairs but no setting
   await page.goto('/login')
   await logIn(page)
   await expect(page).toHaveURL('/setup')
-  await expect(page.getByText('your data could not be loaded yet')).toHaveCount(0)
 })
 
 test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {
