@@ -1,14 +1,18 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { db } from '../data/db.ts'
+import { downloadBackup, needsBackupReminder } from '../data/protect.ts'
 import { countFilled, PAIRS_TO_FILL, usePairs } from '../pairs/pairs.ts'
 import { formatDays } from '../review/format.ts'
 import { getProgress, getQueue, getStats, nextDay, queueLength } from '../review/schedule.ts'
 import { useNow } from '../review/useNow.ts'
 import { usePairCards } from '../review/usePairCards.ts'
-import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { useAccount } from '../sync/account.ts'
 import { SyncButton } from '../sync/SyncStatus.tsx'
 
 function greeting() {
@@ -39,6 +43,7 @@ export function HomePage() {
       }
     >
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+        <BackupReminder />
         <PairReviews />
         <PairProgress />
       </div>
@@ -131,5 +136,51 @@ function PairProgress() {
         <span className="block h-full rounded-full bg-easy" style={{ width: `${(100 * filled) / PAIRS_TO_FILL}%` }} />
       </span>
     </Link>
+  )
+}
+
+/** Without an account the data is only on this device (#71). */
+function BackupReminder() {
+  const { t } = useTranslation()
+  const [device] = useDeviceSettings()
+  const { email, isKnown } = useAccount()
+  const now = useNow()
+  const [hasFailed, setFailed] = useState(false)
+  // Until then a logged-in user would look like one without an account.
+  if (!isKnown || !needsBackupReminder(device, email, now)) return null
+  return (
+    <section aria-labelledby="backup" className={`${box} flex flex-col gap-3 lg:col-span-2`}>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="backup" className="pt-2.5 font-semibold">
+          {t('backup.title')}
+        </h2>
+        <button
+          type="button"
+          aria-label={t('backup.later')}
+          title={t('backup.later')}
+          className="-mt-1 -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-chip text-muted"
+          onClick={() => deviceStore.set((s) => ({ ...s, backupDismissedAt: Date.now() }))}
+        >
+          <Icon name="close" size={20} />
+        </button>
+      </div>
+      <p className="-mt-2 text-sm text-muted">{t('backup.text')}</p>
+      <button
+        type="button"
+        className={primaryButton}
+        onClick={() => {
+          setFailed(false)
+          downloadBackup(db, deviceStore).catch(() => setFailed(true))
+        }}
+      >
+        {t('backup.download')}
+      </button>
+      <p role="status" className="text-sm text-danger empty:hidden">
+        {hasFailed && t('backup.failed')}
+      </p>
+      <Link to="/login" className="flex min-h-11 items-center justify-center text-sm text-accent-text">
+        {t('backup.logIn')}
+      </Link>
+    </section>
   )
 }

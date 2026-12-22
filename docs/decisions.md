@@ -154,12 +154,14 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 ## Data & sync
 - Offline-first IndexedDB (Dexie) + Supabase (Postgres + auth), last-write-wins per record with natural-key ids.
 - One `records` table for all kinds of data (settings, pairs, algs, review logs): one access rule, one sync path, no migration per feature. The account numbers every accepted change per user; that number, not a server time, is the sync position (#4).
-- Login: 6-digit email code or link, whichever the email has (Supabase's free plan sends only a link until an own email service is set up). After sending, the login page explains the link; the code field is behind "I have a code" (#4, #30). The link works only in the browser that asked for it. No OAuth in v1.
+- Login: 6-digit email code first, in every browser; the link in the same email is a secondary way, and works only in the browser that asked for it (#4, #30, #71). In the home-screen app the page says that the link opens the browser, so use the code. No OAuth in v1.
+- Accounts are invite-only for now: said on the login page before sending, and again when an unknown address is refused (`otp_disabled` or `signup_disabled`). No link to ask for access; the whole app works without an account (#71).
 - On a new device login comes first, and settings from the account skip the setup (#4).
 - Second device: automatic merge. Logout asks "Keep data on this device?" (default No); not keeping also shows the first start again (#4). Local data is tied to its owner account; a different account wipes it first.
 - Settings sync except UI language and theme (per device).
 - Review conflicts: append-only review logs, card state rebuilt by replay.
 - Export everything as one JSON backup; restore offers merge (default) or replace. Replace also deletes on the user's other devices, and needs a connection when logged in (#4).
+- Data without an account (#71). Real data: pairs, own algs and comm sheets, reviews, alg lists (not settings or lesson progress). When real data first appears, the device asks once for persistent storage (no app UI). Without an account (an expired login counts as an account), Home shows a backup reminder 30 days after the later of the first real data and the last full JSON backup; it downloads the backup, links to "Log in to sync" and can be closed for 30 days. CSV exports do not count. On iOS, Safari and the home-screen app keep separate data, so each has its own reminder.
 
 ## Tech stack
 React + TypeScript + Vite, vite-plugin-pwa, Tailwind CSS, react-i18next, Dexie, supabase-js, ts-fsrs, cubing.js (scrambles, 3x3 solver), own TS cube model, Vitest, Playwright, GitHub Actions.

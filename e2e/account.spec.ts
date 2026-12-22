@@ -12,6 +12,8 @@ function fakeService() {
   const service = {
     isDown: false,
     emails: [] as string[],
+    /** Accounts are invite-only: other addresses are refused like Supabase does with sign-ups off. */
+    invited: new Set(['cuber@example.com']),
     records: new Map<string, Change & { rev: number }>(),
     rev: 0,
     async connect(context: BrowserContext) {
@@ -23,7 +25,12 @@ function fakeService() {
         if (request.method() === 'OPTIONS') return json({})
         if (service.isDown) return json({ message: 'down' }, 503)
         if (url.pathname.endsWith('/otp')) {
-          service.emails.push(request.postDataJSON().email)
+          const { email, create_user } = request.postDataJSON()
+          if (create_user !== false) return json({ msg: 'The app must not create accounts' }, 400)
+          if (!service.invited.has(email)) {
+            return json({ code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' }, 422)
+          }
+          service.emails.push(email)
           return json({})
         }
         if (url.pathname.endsWith('/verify')) {
@@ -54,7 +61,6 @@ function fakeService() {
 async function logIn(page: Page, email = 'cuber@example.com') {
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Send me an email' }).click()
-  await page.getByRole('button', { name: 'I have a code' }).click()
   await page.getByLabel(/6-digit code/).fill('123 456')
   await page.getByRole('button', { name: 'Log in' }).click()
 }
@@ -74,11 +80,9 @@ test('two devices share settings through an account', async ({ browser, contextO
   // A mistyped code can be corrected; the address survives a reload.
   await phone.getByLabel('Email').fill('cuber@example.com')
   await phone.getByRole('button', { name: 'Send me an email' }).click()
-  await expect(phone.getByRole('heading', { name: 'We sent an email to cuber@example.com' })).toBeFocused()
+  await expect(phone.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeFocused()
   await phone.reload()
-  await expect(phone.getByRole('heading', { name: 'We sent an email to cuber@example.com' })).toBeVisible()
-  await phone.getByRole('button', { name: 'I have a code' }).click()
-  await expect(phone.getByLabel(/email to cuber@example.com/)).toBeFocused()
+  await expect(phone.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeVisible()
   await phone.getByLabel(/6-digit code/).fill('999999')
   await phone.getByRole('button', { name: 'Log in' }).click()
   await expect(phone.getByRole('alert')).toHaveText('This code is wrong or no longer valid.')
@@ -154,7 +158,6 @@ test('a new device waits for the settings in the account before the setup', asyn
   // Only the data is unavailable; the login itself works.
   let isDataDown = true
   await context.route(/\/rest\/v1\//, (route) => (isDataDown ? route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }) : route.fallback()))
-  await page.getByRole('button', { name: 'I have a code' }).click()
   await page.getByLabel(/6-digit code/).fill('123456')
   await page.getByRole('button', { name: 'Log in' }).click()
   await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
@@ -202,24 +205,25 @@ test('cancelling a restore while it waits for the account changes nothing', asyn
   expect(service.records.get('setting/showPositions')).toMatchObject({ deleted: false })
 })
 
-test('after sending, the page explains the link and asks for a code only on request', async ({ page, context }) => {
+test('after sending, the page asks for the code right away and explains the link', async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)
   await page.clock.install()
   await page.goto('/login')
+  await expect(page.getByText('We email you a 6-digit code. No password needed. Accounts are invite-only for now.')).toBeVisible()
   await page.getByLabel('Email').fill('cuber@example.com')
   await page.getByRole('button', { name: 'Send me an email' }).click()
-  const sent = page.getByRole('heading', { name: 'We sent an email to cuber@example.com' })
-  await expect(sent).toBeFocused()
-  await expect(page.getByText('in this same browser')).toBeVisible()
-  await expect(page.getByText('Copy the link and paste it')).toBeVisible()
-  await expect(page.getByLabel(/6-digit code/)).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
+  const code = page.getByLabel('Enter the 6-digit code we sent to cuber@example.com')
+  await expect(code).toBeFocused()
+  await expect(page.getByText('Or open the link from the email in this same browser.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'I have a code' })).toHaveCount(0)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
   await page.clock.fastForward(61_000)
   await page.getByRole('button', { name: 'Send a new email' }).click()
   await expect(page.getByRole('button', { name: /New email in \d+ s/ })).toBeDisabled()
-  await expect(sent).toBeFocused()
+  await expect(code).toBeFocused()
   expect(service.emails).toEqual(['cuber@example.com', 'cuber@example.com'])
 
   await page.getByRole('button', { name: 'Change email' }).click()
@@ -228,27 +232,53 @@ test('after sending, the page explains the link and asks for a code only on requ
 
   // A link that failed keeps the address, so a new email is one tap away.
   await page.getByRole('button', { name: 'Send me an email' }).click()
-  await expect(sent).toBeVisible()
+  await expect(code).toBeVisible()
   await page.goto('/login?error=access_denied&error_code=otp_expired')
   await expect(page.getByRole('alert')).toContainText('already used, or too old')
-  await expect(sent).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('If you asked from the home-screen app, enter the 6-digit code there')
+  await expect(code).toBeVisible()
 
   // The message is about the old link, so it does not come back after a new email.
   await page.clock.fastForward(61_000)
   await page.getByRole('button', { name: 'Send a new email' }).click()
   await expect(page).toHaveURL('/login')
-  await expect(sent).toBeFocused()
+  await expect(code).toBeFocused()
   await page.reload()
-  await expect(sent).toBeVisible()
+  await expect(code).toBeVisible()
   await expect(page.getByRole('alert')).toBeHidden()
+})
 
-  // Asking for the code field does not submit it.
-  await page.evaluate(() => {
-    document.addEventListener('invalid', () => (document.body.dataset.invalid = 'yes'), true)
-  })
-  await page.getByRole('button', { name: 'I have a code' }).click()
+test('an address without an invite is told so, and nothing waits for a code', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('stranger@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByRole('alert')).toHaveText(
+    'Accounts are invite-only for now, and this address has none. The whole app works without an account: use “Continue without an account” below.',
+  )
+  await expect(page.getByLabel('Email')).toHaveValue('stranger@example.com')
+  await expect(page.getByLabel(/6-digit code/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /New email in/ })).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('blind-learner:login'))).toBeNull()
+  await expect(page.getByRole('button', { name: 'Continue without an account' })).toHaveCount(1)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await page.reload()
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await expect(page.getByLabel(/6-digit code/)).toHaveCount(0)
+  expect(service.emails).toEqual([])
+})
+
+test('in the home-screen app, the page says to use the code', async ({ page, context }) => {
+  await fakeService().connect(context)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
   await expect(page.getByLabel(/6-digit code/)).toBeFocused()
-  await expect(page.locator('body')).not.toHaveAttribute('data-invalid')
+  await expect(page.getByText("The link in the email opens your browser and won't log you in to this app, so use the code.")).toBeVisible()
+  await expect(page.getByRole('main')).not.toContainText('this same browser')
+  await expect(page.getByRole('main')).not.toContainText('address bar')
 })
 
 test('a link that did not work says why and offers a new email', async ({ page, context }) => {
@@ -289,4 +319,128 @@ test('backup: export, then restore by replacing', async ({ page }) => {
   await expect(page.getByText('Backup restored.')).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Show sticker positions' })).toBeChecked()
   await expect(page.getByRole('radio', { name: 'r', exact: true })).toBeChecked()
+})
+
+const DAY = 86_400_000
+const device = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('blind-learner:device') ?? '{}') as Record<string, unknown>)
+const changeDevice = (page: Page, changes: Record<string, unknown>) =>
+  page.evaluate((changes) => {
+    const settings = JSON.parse(localStorage.getItem('blind-learner:device')!)
+    localStorage.setItem('blind-learner:device', JSON.stringify({ ...settings, ...changes }))
+  }, changes)
+
+/** A pair saved 31 days ago, as far as the reminder knows. */
+async function oldData(page: Page) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) {
+      localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
+    }
+  })
+  await page.goto('/pairs/AB')
+  await page.getByLabel('Word', { exact: true }).fill('abbey')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('link', { name: /^AB ?: ?abbey$/ })).toBeVisible()
+  await expect.poll(async () => (await device(page)).dataSince).toBeGreaterThan(Date.now() - DAY)
+  await changeDevice(page, { dataSince: Date.now() - 31 * DAY })
+}
+
+test('without an account, Home reminds to back up after 30 days', async ({ page }) => {
+  await oldData(page)
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Back up your data' })
+  await expect(card).toContainText('Your data is only on this device.')
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  await expect(card.getByRole('link', { name: 'Log in to sync' })).toHaveAttribute('href', '/login')
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    card.getByRole('button', { name: 'Download backup' }).click(),
+  ])
+  expect(download.suggestedFilename()).toMatch(/^blind-learner-\d{4}-\d\d-\d\d\.json$/)
+  await expect(card).toHaveCount(0)
+  expect((await device(page)).lastExportAt).toBeGreaterThan(Date.now() - DAY)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
+  await expect(card).toHaveCount(0)
+
+  // The export was long ago: closing waits another 30 days.
+  await changeDevice(page, { lastExportAt: Date.now() - 40 * DAY })
+  await page.reload()
+  await card.getByRole('button', { name: 'Remind me in 30 days' }).click()
+  await expect(card).toHaveCount(0)
+  expect((await device(page)).backupDismissedAt).toBeGreaterThan(Date.now() - DAY)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
+  await expect(card).toHaveCount(0)
+})
+
+test('the export in Settings also restarts the reminder, a CSV does not count', async ({ page }) => {
+  await oldData(page)
+  await page.goto('/pairs/import')
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download my pairs as CSV' }).click()])
+  expect((await device(page)).lastExportAt).toBeUndefined()
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Back up your data' })).toBeVisible()
+  await page.goto('/settings')
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export backup' }).click()])
+  expect((await device(page)).lastExportAt).toBeGreaterThan(Date.now() - DAY)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Back up your data' })).toHaveCount(0)
+})
+
+test('the first real data asks for persistent storage, once per device', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) {
+      localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
+    }
+    const count = (name: string) => localStorage.setItem(name, String(Number(localStorage.getItem(name) ?? 0) + 1))
+    Object.defineProperty(navigator, 'storage', {
+      value: {
+        persisted: async () => false,
+        persist: async () => {
+          count('test:persist')
+          return false
+        },
+      },
+    })
+  })
+  const persistCalls = () => page.evaluate(() => Number(localStorage.getItem('test:persist') ?? 0))
+  // Settings are not real data.
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Show sticker positions' }).click()
+  await page.waitForTimeout(500)
+  expect(await persistCalls()).toBe(0)
+  expect((await device(page)).dataSince).toBeUndefined()
+
+  const fill = async (pair: string, word: string) => {
+    await page.goto(`/pairs/${pair}`)
+    await page.getByLabel('Word', { exact: true }).fill(word)
+    await page.getByRole('button', { name: 'Save' }).click()
+  }
+  await fill('AB', 'abbey')
+  await expect.poll(persistCalls).toBe(1)
+  expect((await device(page)).persistAsked).toBe(true)
+  const { dataSince } = await device(page)
+  expect(dataSince).toBeGreaterThan(Date.now() - DAY)
+  await page.reload()
+  await fill('AC', 'acid')
+  await page.waitForTimeout(500)
+  expect(await persistCalls()).toBe(1)
+  expect((await device(page)).dataSince).toBe(dataSince)
+})
+
+test('no reminder once the data is gone', async ({ page }) => {
+  await oldData(page)
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Back up your data' })
+  await expect(card).toBeVisible()
+  await page.goto('/pairs/AB')
+  await page.getByRole('button', { name: 'Clear pair' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear pair' }).click()
+  await expect.poll(async () => (await device(page)).dataSince).toBeNull()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
+  await expect(card).toHaveCount(0)
 })

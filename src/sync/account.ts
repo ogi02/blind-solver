@@ -15,6 +15,8 @@ export type AccountState = {
   lastSync: number | null
   /** Changes that are not in the account yet. */
   unsent: number
+  /** False until the device has been asked whether there is an account; `email` is `null` meanwhile. */
+  isKnown: boolean
 }
 
 const EDIT_DELAY_MS = 2_000
@@ -28,7 +30,7 @@ const withLock = <T>(work: () => Promise<T>): Promise<T> =>
   navigator.locks ? (navigator.locks.request('blind-learner:sync', work) as Promise<T>) : work()
 
 export function createAccount(db: Database, load: () => Promise<Backend>) {
-  let state: AccountState = { email: null, status: 'syncing', lastSync: null, unsent: 0 }
+  let state: AccountState = { email: null, status: 'syncing', lastSync: null, unsent: 0, isKnown: false }
   let owner: string | null = null
   let running: Promise<void> | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -124,14 +126,17 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
         next(found) {
           const isNew = found.owner !== owner
           owner = found.owner
-          update({ email: owner ? found.email : null, lastSync: found.lastSync, unsent: found.unsent })
+          update({ email: owner ? found.email : null, lastSync: found.lastSync, unsent: found.unsent, isKnown: true })
           setReady()
           if (!owner) clearTimeout(timer)
           else if (isNew) void run()
           else if (found.unsent && !running && !failures && state.status !== 'expired') runIn(EDIT_DELAY_MS)
         },
         // Without a database there is nothing to sync.
-        error: setReady,
+        error: () => {
+          update({ isKnown: true })
+          setReady()
+        },
       })
       const retryNow = () => {
         failures = 0

@@ -5,9 +5,9 @@ import { useNavigate } from 'react-router'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { LinkRow, primaryButton, secondaryButton, Section } from '../components/controls.tsx'
-import { BackupError, createBackup, parseBackup, restoreBackup, type Backup } from '../data/backup.ts'
+import { BackupError, parseBackup, restoreBackup, type Backup } from '../data/backup.ts'
 import { db } from '../data/db.ts'
-import { download } from '../data/download.ts'
+import { downloadBackup } from '../data/protect.ts'
 import { deviceStore, forgetUnsavedSettings } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { SyncIcon } from '../sync/SyncStatus.tsx'
@@ -182,11 +182,6 @@ function RestoreDialog({ backup, onClose }: { backup: Backup; onClose: (result?:
   )
 }
 
-async function downloadBackup() {
-  const backup = await createBackup(db)
-  download(JSON.stringify(backup, null, 1), 'application/json', `blind-learner-${backup.exportedAt.slice(0, 10)}.json`)
-}
-
 export function DataSection() {
   const { t } = useTranslation()
   const file = useRef<HTMLInputElement>(null)
@@ -210,7 +205,7 @@ export function DataSection() {
           value="JSON"
           onClick={() => {
             setResult(null)
-            downloadBackup().catch(() => setResult('failed'))
+            downloadBackup(db, deviceStore).catch(() => setResult('failed'))
           }}
         />
         <ActionRow
