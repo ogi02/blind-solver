@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Bash
 
 You are the only reviewer of this pull request, so what you miss ships to production.
 
-Read first: the linked issue (`gh issue view <n>`; its "resolved decisions" sections override the text above them), `docs/decisions.md` (it wins over issues), and `docs/design.md` for UI changes. Then read the diff against `main` and enough surrounding code to judge it.
+Read first: the linked issue (`gh issue view <n>`; its `## Decisions` section at the end overrides the text above it), `docs/decisions.md` (it wins over issues), and `docs/design.md` for UI changes. Then read the diff against `main` and enough surrounding code to judge it.
 
 Check, in this order:
 1. **Correctness:** bugs, race conditions, data loss, broken offline behaviour, unhandled errors.
