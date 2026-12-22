@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseMoves, permutesExactly, SPEFFZ, stickerName, type Cycle } from '../cube'
+import { applyMoves, invert, parseMoves, permutesExactly, solvedCube, SPEFFZ, stickerName, type Cycle } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, wholeAlg } from './cases'
 import { M2_PARITY } from './m2'
 import { OP_PARITY } from './op'
@@ -36,6 +36,17 @@ test('without the other letter, a target in the M slice goes wrong in the second
     const moves = ['D', letter].flatMap((target) => wholeAlg(m2, defaultAlg(m2, target)))
     expect(permutesExactly(3, moves, edges(`UD${letter}`)), letter).toBe(false)
   }
+})
+
+test('I and S: the main algs do the same as the old ones, and S is the inverse of I', () => {
+  const effect = (moves: ReturnType<typeof parseMoves>) => [...applyMoves(solvedCube(3), moves).stickers]
+  const i = parseMoves(m2.cases.I, 3)
+  const s = parseMoves(m2.cases.S, 3)
+  expect(m2.cases.I).toBe("U' R' F' R S R' F R S' U M2")
+  expect(m2.cases.S).toBe("M2 U' S R' F' R S' R' F R U")
+  expect(effect(i)).toEqual(effect(parseMoves("D M' U R2 U' M U R2 U' D' M2", 3)))
+  expect(effect(s)).toEqual(effect(invert(i)))
+  expect(effect([...i, ...s])).toEqual(effect([]))
 })
 
 test('parity: turns the M slice back and leaves a swap for the corners', () => {
