@@ -11,12 +11,13 @@ import { startTheme } from './theme.ts'
 
 startTheme()
 startI18n()
-account.start()
 
 // Normally takes milliseconds. If the database is blocked or hangs, the app still opens.
 const giveUp = new Promise((resolve) => setTimeout(resolve, 2_000))
-const cleanUp = removeInvalidOverrides(db, ['corner/op']).catch(() => {})
-await Promise.race([Promise.all([userStore.start().catch(() => {}), account.ready, cleanUp]), giveUp])
+// Before the first sync, so that a pull cannot bring a valid alg between reading and deleting.
+await Promise.race([removeInvalidOverrides(db, ['corner/op']).catch(() => {}), giveUp])
+account.start()
+await Promise.race([Promise.all([userStore.start().catch(() => {}), account.ready]), giveUp])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
