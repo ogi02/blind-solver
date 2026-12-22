@@ -2,7 +2,7 @@
 // lessons' examples and the algs; memo checking for users (#18) is in the backlog.
 import { faceOfIndex } from '../cube/geometry.ts'
 import { letterTable, SPEFFZ } from '../cube/lettering.ts'
-import { METHODS } from '../cube/methods.ts'
+import { methodOf } from '../cube/methods.ts'
 import type { CubeState } from '../cube/state.ts'
 import type { U2CenterType } from './u2Search.ts'
 
@@ -13,7 +13,7 @@ import type { U2CenterType } from './u2Search.ts'
  * the first wrong place (a cycle break). An odd number of targets gets the helper at the end.
  */
 export function traceCenters({ n, stickers }: CubeState, type: U2CenterType): string {
-  const { buffer: bufferLetter, helper } = METHODS[type].find(({ id }) => id === 'u2')!
+  const { buffer: bufferLetter, helper } = methodOf(type, 'u2')
   const buffer = SPEFFZ.indexOf(bufferLetter)
   const places = letterTable(n, type)
   const wanted = places.map((place) => faceOfIndex(n, place))

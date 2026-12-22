@@ -74,12 +74,11 @@ export function CasePage() {
 /** The second target of a pair, which is the whole alg backwards. */
 function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
-  const [{ sliceStyle }] = useUserSettings()
   return (
     <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
       <h2 className="text-[13px] text-muted">{t('learn.secondBackwards')}</h2>
       <p className="font-semibold">
-        <Alg>{formatAlg(invert(wholeAlg(set, alg)), set.size, sliceStyle)}</Alg>
+        <Alg size={set.size}>{formatAlg(invert(wholeAlg(set, alg)), set.size)}</Alg>
       </p>
     </section>
   )
@@ -88,17 +87,17 @@ function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
 /** As it is written, and then every move of it. */
 function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
-  const [{ sliceStyle }] = useUserSettings()
-  const moves = formatAlg(wholeAlg(set, alg), set.size, sliceStyle)
+  // In the stored form, like the alg: `Alg` shows both in the user's slice style.
+  const moves = formatAlg(wholeAlg(set, alg), set.size)
   return (
     <>
-      <p className="text-lg font-semibold">{alg.text ? <Alg>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
+      <p className="text-lg font-semibold">{alg.text ? <Alg size={set.size}>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
       {alg.isSetup && set.swap && alg.text && (
         <p className="text-[13px] text-muted">{t(set.swap.isInterchange ? 'learn.insertHint' : 'learn.setupHint', { name: set.swap.name })}</p>
       )}
       {moves !== alg.text && (
         <p className="text-sm text-muted">
-          <Alg>{moves}</Alg>
+          <Alg size={set.size}>{moves}</Alg>
         </p>
       )}
     </>

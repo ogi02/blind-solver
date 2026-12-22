@@ -412,7 +412,7 @@ function AlgAnswer({ item, data, inverse }: { item: TrainCase; data: DeckData; i
   return (
     <>
       <span className="text-[26px] leading-9 font-bold text-accent-text">
-        {text ? <Alg>{text}</Alg> : t(swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}
+        {text ? <Alg size={set.size}>{text}</Alg> : t(swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}
       </span>
       {item.isBackwards && <span className="text-[13px] text-muted">{t('train.backwards')}</span>}
       {!item.isBackwards && item.alg.isSetup && swap && (
@@ -420,13 +420,13 @@ function AlgAnswer({ item, data, inverse }: { item: TrainCase; data: DeckData; i
       )}
       {!item.isBackwards && item.answer !== item.alg.text && (
         <span className="text-sm text-muted">
-          <Alg>{item.answer}</Alg>
+          <Alg size={set.size}>{item.answer}</Alg>
         </span>
       )}
       {item.isOwn && <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-accent-text">{t('learn.custom')}</span>}
       {inverse && (
         <span className="text-sm">
-          {t('train.inverse')} <Alg className="font-semibold">{inverse}</Alg>
+          {t('train.inverse')} <Alg className="font-semibold" size={set.size}>{inverse}</Alg>
         </span>
       )}
     </>
@@ -457,7 +457,7 @@ function SetupScramble({ item, data }: { item: TrainCase; data: DeckData }) {
       <h2 className="text-[13px] text-muted">{t('train.setup')}</h2>
       <p aria-live="polite" className="min-h-6">
         {state.status === 'done' ? (
-          <Alg className="font-semibold">{state.scramble || t('train.setupNone')}</Alg>
+          <Alg className="font-semibold" size={data.deck.set.size}>{state.scramble || t('train.setupNone')}</Alg>
         ) : (
           <span className="text-sm text-muted">{t(state.status === 'making' ? 'train.setupMaking' : 'train.setupFailed')}</span>
         )}

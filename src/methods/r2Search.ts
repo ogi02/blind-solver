@@ -3,6 +3,7 @@
 import { pieceStickers, turnPermutation, type CubeSize, type Permutation } from '../cube/geometry.ts'
 import { formatAlg, turnOf, type Move } from '../cube/alg.ts'
 import { letterTable, SPEFFZ } from '../cube/lettering.ts'
+import { methodOf } from '../cube/methods.ts'
 
 const SIZES: readonly CubeSize[] = [4, 5]
 /** No r: the setups must not turn the slice of the swap. In this order, which also orders commuting moves. */
@@ -11,8 +12,8 @@ const FAMILIES: readonly string[] = ['U', 'R', 'D', 'L', 'F', 'B', 'u', 'l', 'd'
 const PENALTY: Record<string, number> = { U: 0, R: 0, D: 0, L: 0, F: 1, B: 1, u: 1, l: 1, d: 1, f: 2, b: 2 }
 const AXIS: Record<string, number> = { R: 0, L: 0, l: 0, U: 1, D: 1, u: 1, d: 1, F: 2, B: 2, f: 2, b: 2 }
 
-const BUFFER = 'U'
-const HELPER = 'A'
+const BUFFER = methodOf('wing', 'r2').buffer
+const HELPER = methodOf('wing', 'r2').helper!
 
 /** `a` then `b`: where the sticker at each position goes. */
 const then = (a: Permutation, b: Permutation) => a.map((to) => b[to])

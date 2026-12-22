@@ -2,6 +2,7 @@
 import { turnPermutation, stickersOf, type CubeSize } from '../cube/geometry.ts'
 import { formatAlg, turnOf, type Move } from '../cube/alg.ts'
 import { letterTable, SPEFFZ } from '../cube/lettering.ts'
+import { methodOf } from '../cube/methods.ts'
 
 export type U2CenterType = 'xcenter' | 'tcenter'
 
@@ -22,14 +23,14 @@ const CONFIGS: Record<U2CenterType, SearchConfig> = {
   // x-centers: the same setups on 4x4 and 5x5, so no middle slices.
   xcenter: {
     sizes: [5, 4],
-    helper: 'C',
+    helper: methodOf('xcenter', 'u2').helper!,
     families: ['r', 'u', 'R', 'F', 'D', 'd', 'f', 'l', 'b'],
     penalty: { r: 0, u: 0, R: 0, F: 1, D: 1, d: 1, f: 1, l: 2, b: 2 },
   },
   // +-centers are only on a 5x5, and the middle slices move them: M and E are as hard as f or d, S as l or b.
   tcenter: {
     sizes: [5],
-    helper: 'B',
+    helper: methodOf('tcenter', 'u2').helper!,
     families: ['r', 'u', 'R', 'F', 'D', 'd', 'f', 'M', 'E', 'l', 'b', 'S'],
     penalty: { r: 0, u: 0, R: 0, F: 1, D: 1, d: 1, f: 1, M: 1, E: 1, l: 2, b: 2, S: 2 },
   },
