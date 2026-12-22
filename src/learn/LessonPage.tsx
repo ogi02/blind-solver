@@ -160,7 +160,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
                 to={`/learn/${set.id}/${letter}?chapter=${chapter}`}
                 className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
               >
-                <CaseText type={set.type} letter={letter}>
+                <CaseText type={set.type} size={set.size} letter={letter}>
                   {alg.text ? (
                     <Alg className="font-semibold">{alg.text}</Alg>
                   ) : (
@@ -292,7 +292,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
                   to={`/learn/${set.id}/${pair}?chapter=${chapter}`}
                   className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
                 >
-                  <CaseText type={set.type} letter={pair}>
+                  <CaseText type={set.type} size={set.size} letter={pair}>
                     <Alg className="font-semibold">{alg.text}</Alg>
                     {isSamePiece(set, pair) && (
                       <span className="block text-[13px] text-muted">

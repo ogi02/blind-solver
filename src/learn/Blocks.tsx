@@ -2,10 +2,10 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
-import { stickerName, toDisplay, type PieceType } from '../cube'
+import { stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { solveSteps, type Block, type SolveBlock, type Span } from './lesson.ts'
+import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
 /** Breaks between moves, and inside them only when nothing else fits. */
 export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
@@ -31,13 +31,13 @@ function Spans({ spans }: { spans: Span[] }) {
 }
 
 /** One target, or a pair of them, with its alg, also used by the table of all algs. */
-export function CaseText({ type, letter, children }: { type: PieceType; letter: string; children: ReactNode }) {
+export function CaseText({ type, size = 3, letter, children }: { type: PieceType; size?: CubeSize; letter: string; children: ReactNode }) {
   const [{ letters }] = useUserSettings()
   return (
     <>
       <span className={`flex shrink-0 flex-col ${letter.length > 1 ? 'w-15' : 'w-11'}`}>
         <span className="font-mono text-lg leading-6 font-bold text-accent-text">{toDisplay(letter, letters)}</span>
-        <span className="font-mono text-xs text-muted">{[...letter].map((one) => stickerName(3, type, one)).join(' ')}</span>
+        <span className="font-mono text-xs text-muted">{[...letter].map((one) => stickerName(size, type, one)).join(' ')}</span>
       </span>
       <span className="min-w-0 flex-1 text-[15px]">{children}</span>
     </>
@@ -74,15 +74,17 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
           <Alg>{block.scramble}</Alg>
         </dd>
       </div>
-      {steps.map((step, index) =>
-        step.kind === 'parity' ? (
+      {steps.map((step, index) => {
+        if (step.kind === 'parity') return (
           <div key={index}>
             <dt className="text-sm">{t('learn.parityAlg')}</dt>
             <dd className="text-sm">
               <Alg>{step.alg}</Alg>
             </dd>
           </div>
-        ) : (
+        )
+        const stepSet = findCaseSet(STEP_TYPES[step.kind], step.method)
+        return (
           <Fragment key={index}>
             <div>
               <dt className="text-xs text-muted">{t(`learn.${step.kind}`)}</dt>
@@ -90,17 +92,17 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
                 <Alg className="[word-spacing:0]">{inPairs(memo(step.memo))}</Alg>
               </dd>
             </div>
-            {step.kind === 'edges' && findCaseSet('edge', step.method)?.secondTarget && showAdjustedLetters && (
+            {stepSet?.secondTarget && showAdjustedLetters && (
               <div>
-                <dt className="text-xs text-muted">{t('learn.adjusted')}</dt>
+                <dt className="text-xs text-muted">{t(step.kind === 'xcenters' ? 'learn.adjustedXcenters' : 'learn.adjusted')}</dt>
                 <dd lang="en" translate="no" className="font-mono text-lg font-bold">
-                  <AdjustedMemo memo={step.memo.replaceAll(' ', '')} set={findCaseSet('edge', step.method)!} />
+                  <AdjustedMemo memo={step.memo.replaceAll(' ', '')} set={stepSet} />
                 </dd>
               </div>
             )}
           </Fragment>
-        ),
-      )}
+        )
+      })}
     </dl>
   )
 }
@@ -157,7 +159,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
       case 'case':
         return (
           <div key={index} className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
-            <CaseText type={type} letter={block.letter}>
+            <CaseText type={type} size={set?.size} letter={block.letter}>
               <Alg className="font-semibold">{block.setup ? `[${block.setup}: ${block.alg}]` : block.alg}</Alg>
             </CaseText>
           </div>

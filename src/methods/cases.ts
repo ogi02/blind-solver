@@ -7,6 +7,7 @@ import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 import { OROZCO_CORNERS } from './orozco.ts'
 import { THREE_STYLE_CORNERS, THREE_STYLE_EDGES } from './threeStyle.ts'
+import { U2_XCENTERS } from './u2.ts'
 
 export type CaseSet = {
   /** Piece type and method, such as "edge/op". */
@@ -14,6 +15,8 @@ export type CaseSet = {
   type: PieceType
   method: MethodId
   size: CubeSize
+  /** Other cubes that the algs must work on too: checked there as well. */
+  alsoSizes?: readonly CubeSize[]
   /**
    * With a swap alg, the cases are setup moves for it, which are undone afterwards. An interchange
    * is undone too, after them: the cases are inserts, and the second target of a pair is done backwards.
@@ -38,7 +41,7 @@ export type CaseSet = {
   load?: () => Promise<Readonly<Record<string, string>>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS, U2_XCENTERS]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
 
@@ -107,18 +110,18 @@ export const defaultAlg = (set: CaseSet, letters: string): CaseAlg => ({
 export const letterToSolve = ({ secondTarget }: CaseSet, letter: string, index: number) =>
   (index % 2 === 1 && secondTarget?.[letter]) || letter
 
-export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg): Move[] {
-  const moves = parseMoves(text, size)
+export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg, n = size): Move[] {
+  const moves = parseMoves(text, n)
   if (!isSetup || !swap) return moves
   // Without an insert, the interchange and its undoing do nothing.
   if (swap.isInterchange && moves.length === 0) return []
-  const swapMoves = parseMoves(swap.alg, size)
+  const swapMoves = parseMoves(swap.alg, n)
   return [...moves, ...swapMoves, ...invert(moves), ...(swap.isInterchange ? invert(swapMoves) : [])]
 }
 
-/** The moves for the target at `index` in the memo, from 0. */
-export function targetMoves(set: CaseSet, letter: string, index: number, alg = defaultAlg(set, letterToSolve(set, letter, index))) {
-  const moves = wholeAlg(set, alg)
+/** The moves for the target at `index` in the memo, from 0, on the cube of the set or on one of `alsoSizes`. */
+export function targetMoves(set: CaseSet, letter: string, index: number, alg = defaultAlg(set, letterToSolve(set, letter, index)), n = set.size) {
+  const moves = wholeAlg(set, alg, n)
   return index % 2 === 1 && set.swap?.isInterchange ? invert(moves) : moves
 }
 
@@ -126,15 +129,15 @@ export function targetMoves(set: CaseSet, letter: string, index: number, alg = d
  * The moves for a whole memo, such as "DPSH". With pairs, the last of an odd number goes with `lastTarget`, and a pair of
  * that target with itself needs nothing.
  */
-export function memoMoves(set: CaseSet, memo: string, algOf = (letters: string) => defaultAlg(set, letters)): Move[] {
+export function memoMoves(set: CaseSet, memo: string, algOf = (letters: string) => defaultAlg(set, letters), n = set.size): Move[] {
   const letters = memo.replaceAll(' ', '')
-  if (!set.byPair) return [...letters].flatMap((letter, index) => targetMoves(set, letter, index, algOf(letterToSolve(set, letter, index))))
+  if (!set.byPair) return [...letters].flatMap((letter, index) => targetMoves(set, letter, index, algOf(letterToSolve(set, letter, index)), n))
   const pairs = letters.match(/..?/g) ?? []
   return pairs.flatMap((pair) => {
     const whole = pair.length === 1 ? pair + set.lastTarget : pair
     if (whole[0] === whole[1]) return []
     if (!Object.hasOwn(set.cases, whole)) throw new RangeError(`No alg for ${whole} in ${set.id}`)
-    return wholeAlg(set, algOf(whole))
+    return wholeAlg(set, algOf(whole), n)
   })
 }
 
@@ -145,11 +148,13 @@ export function checkAlg(set: CaseSet, letters: string, input: string): CheckedA
   try {
     // With spaces between the moves, however it was typed. Brackets stay.
     const text = formatAlg(parseAlg(input, set.size), set.size)
-    const rest = invert(parseMoves(set.leaves ?? '', set.size))
+    const sizes = [set.size, ...(set.alsoSizes ?? [])]
     // The whole alg first: the swap alg itself would also work as its own setup.
     for (const isSetup of set.swap ? [false, true] : [false]) {
       const alg = { text, isSetup }
-      if (permutesExactly(set.size, [...wholeAlg(set, alg), ...rest], set.effect(letters))) return { alg }
+      const works = (n: CubeSize) =>
+        permutesExactly(n, [...wholeAlg(set, alg, n), ...invert(parseMoves(set.leaves ?? '', n))], set.effect(letters))
+      if (sizes.every(works)) return { alg }
     }
     return { error: 'wrong' }
   } catch (error) {
