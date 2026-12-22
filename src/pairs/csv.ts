@@ -2,14 +2,14 @@
 import { SPEFFZ, toDisplay } from '../cube'
 import { cleanWord, MAX_NOTE, MAX_WORD, type Pair, type Pairs } from './pairs.ts'
 
-export type Problem =
+type Problem =
   | { reason: 'not-a-pair' | 'no-word' | 'too-long' | 'cyrillic' | 'unreadable' }
   | { reason: 'unknown-letter' | 'not-speffz'; letter: string }
   /** The letter exists in Speffz, but the user has replaced it. */
   | { reason: 'replaced-letter'; letter: string; instead: string }
   | { reason: 'repeated'; pair: string }
 
-export type ImportRow = { pair: string; word: string; note: string }
+type ImportRow = { pair: string; word: string; note: string }
 export type Preview = {
   added: ImportRow[]
   changed: (ImportRow & { before: Pair })[]

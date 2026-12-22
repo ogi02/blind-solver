@@ -24,20 +24,13 @@
   },
   "pages": {
     "learn": { "title": "Learn" },
-    "pairs": { "title": "Letter pairs", "text": "Your words for every letter pair, with flashcards." },
+    "pairs": { "title": "Letter pairs" },
     "train": { "title": "Alg trainer", "text": "Practice the algs of the methods you are learning." },
     "scramble": { "title": "Scramble" }
   },
   "pieces": {
     "edge": "3x3 edges",
     "corner": "3x3 corners",
-    "xcenter": "x-centers",
-    "tcenter": "+-centers",
-    "wing": "Wings"
-  },
-  "bigCubePieces": {
-    "edge": "Midges",
-    "corner": "Corners",
     "xcenter": "x-centers",
     "tcenter": "+-centers",
     "wing": "Wings"
@@ -65,7 +58,6 @@
     "learningCount_one": "{{count}} method",
     "learningCount_other": "{{count}} methods",
     "bigCubes": "Big cubes",
-    "order": "Execution order",
     "orientation": "Reference orientation",
     "orientationValue": "Top: {{top}} · Front: {{front}}",
     "algs": "Algs",
@@ -109,11 +101,6 @@
   },
   "learning": {
     "intro": "Learn and the trainers show these methods. The active one is always included."
-  },
-  "order": {
-    "intro": "The order you execute the pieces of a 4x4 or 5x5 in. A 4x4 skips the types it does not have.",
-    "up": "Move {{piece}} up",
-    "down": "Move {{piece}} down"
   },
   "orientation": {
     "intro": "How you hold the cube when you memorize.",

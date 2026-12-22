@@ -4,7 +4,7 @@ import { letterOfSticker, stickerOfLetter, type Cycle } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
 import type { CaseSet } from './cases.ts'
 
-export const THREE_STYLE_BUFFER = 'C'
+const THREE_STYLE_BUFFER = 'C'
 /** Swaps UF and UR, and UFR and UBR. */
 export const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
 

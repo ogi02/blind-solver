@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Chips, primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { METHODS, stickerName, toDisplay } from '../cube'
+import { METHODS, pieceName, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { download } from '../data/download.ts'
 import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
@@ -12,6 +12,7 @@ import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { getLesson, type Chapter } from './lesson.ts'
 import { chapterId, finishChapter, useFinishedChapters } from './progress.ts'
@@ -187,11 +188,6 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   )
 }
 
-/** UB, UFR: the faces of the piece, as positions are usually written. */
-const pieceName = (set: CaseSet, letter: string) =>
-  [...stickerName(set.size, set.type, letter)].sort((a, b) => 'UDFBRL'.indexOf(a) - 'UDFBRL'.indexOf(b)).join('')
-const isSamePiece = (set: CaseSet, pair: string) => pieceName(set, pair[0]) === pieceName(set, pair[1])
-
 /** The algs of a pair set come in a file of their own: nothing until it is there. */
 function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const loaded = useCaseSet(set.type, set.method)
@@ -301,7 +297,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
                     <Alg className="font-semibold">{alg.text}</Alg>
                     {isSamePiece(set, pair) && (
                       <span className="block text-[13px] text-muted">
-                        {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set, buffer), piece: pieceName(set, pair[0]) })}
+                        {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set.size, set.type, buffer), piece: pieceName(set.size, set.type, pair[0]) })}
                       </span>
                     )}
                   </CaseText>

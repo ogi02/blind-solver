@@ -28,5 +28,3 @@ export function traceCenters({ n, stickers }: CubeState, type: U2CenterType): st
   }
   return memo.length % 2 === 1 ? `${memo}${helper}` : memo
 }
-
-export const traceXCenters = (state: CubeState) => traceCenters(state, 'xcenter')

@@ -17,3 +17,6 @@ labels: feature, needs-critique
 ## Dependencies
 
 ## Open questions
+
+## Decisions
+<!-- Added after the critique: final outcomes only, one short bullet each. No critique or Q&A on GitHub. -->
