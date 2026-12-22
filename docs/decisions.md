@@ -157,6 +157,7 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - Login: 6-digit email code first, in every browser; the link in the same email is a secondary way, and works only in the browser that asked for it (#4, #30, #71). In the home-screen app the page says that the link opens the browser, so use the code. No OAuth in v1.
 - Accounts are invite-only for now: said on the login page before sending, and again when an unknown address is refused (`otp_disabled` or `signup_disabled`). No link to ask for access; the whole app works without an account (#71).
 - On a new device login comes first, and settings from the account skip the setup (#4).
+- After a sync the account state reads `lastSync` and unsent changes itself, not only through the `liveQuery`, which can miss the last write; sync failures are logged to the console (#73) (agent).
 - Second device: automatic merge. Logout asks "Keep data on this device?" (default No); not keeping also shows the first start again (#4). Local data is tied to its owner account; a different account wipes it first.
 - Settings sync except UI language and theme (per device).
 - Review conflicts: append-only review logs, card state rebuilt by replay.
