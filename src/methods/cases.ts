@@ -1,10 +1,12 @@
 // The algs of a method, one per target, and the user's own versions of them.
 import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
+import { useEffect, useSyncExternalStore } from 'react'
 import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 import { OROZCO_CORNERS } from './orozco.ts'
+import { THREE_STYLE_CORNERS, THREE_STYLE_EDGES } from './threeStyle.ts'
 
 export type CaseSet = {
   /** Piece type and method, such as "edge/op". */
@@ -22,17 +24,64 @@ export type CaseSet = {
   /** Letters that change places in the second target of a pair, both ways. */
   secondTarget?: Readonly<Record<string, string>>
   parity?: string
+  /** The cases are pairs of targets, such as "AB", each solved by one alg. */
+  byPair?: boolean
+  /** With pairs: the target that the last one of an odd number is paired with. */
+  lastTarget?: string
   /** What every alg of the method leaves behind, and the next one undoes. */
   leaves?: string
   /** What the whole alg of a case has to do, once `leaves` is undone. Speffz letters. */
   effect: (letters: string) => readonly Cycle[]
-  /** Setups or algs by Speffz letters. */
+  /** Setups or algs by Speffz letters. Empty until `loadCaseSet` if the set has `load`. */
   cases: Readonly<Record<string, string>>
+  /** For big sets: the cases come in a file of their own, loaded when needed. */
+  load?: () => Promise<Readonly<Record<string, string>>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
+
+const loading = new Map<string, Promise<CaseSet>>()
+const loaded = new Set<string>()
+const loadListeners = new Set<() => void>()
+export const isLoaded = (set: CaseSet) => !set.load || loaded.has(set.id)
+
+/** Fills in the cases of a set that has them in a file of its own. The same set object, so that every user sees them. */
+export function loadCaseSet(set: CaseSet): Promise<CaseSet> {
+  if (isLoaded(set)) return Promise.resolve(set)
+  let promise = loading.get(set.id)
+  if (!promise) {
+    promise = set.load!().then((cases) => {
+      set.cases = cases
+      loaded.add(set.id)
+      loadListeners.forEach((notify) => notify())
+      return set
+    })
+    // Another try next time, such as after going offline before the file was cached.
+    promise.catch(() => loading.delete(set.id))
+    loading.set(set.id, promise)
+  }
+  return promise
+}
+
+export const loadAllCaseSets = () => Promise.all(CASE_SETS.map(loadCaseSet))
+
+const subscribeToLoads = (listener: () => void) => {
+  loadListeners.add(listener)
+  return () => void loadListeners.delete(listener)
+}
+
+/** The set, `null` if there is none, and `undefined` while its cases are loading. */
+export function useCaseSet(type: string, method: string): CaseSet | null | undefined {
+  const set = findCaseSet(type, method)
+  const isReady = useSyncExternalStore(subscribeToLoads, () => !set || isLoaded(set))
+  useEffect(() => {
+    if (set && !isLoaded(set)) void loadCaseSet(set)
+  }, [set])
+  if (!set) return null
+  return isReady ? set : undefined
+}
 
 /** `isSetup`: only the moves before the swap alg. */
 export type CaseAlg = { text: string; isSetup: boolean }
@@ -61,6 +110,22 @@ export function targetMoves(set: CaseSet, letter: string, index: number, alg = d
   return index % 2 === 1 && set.swap?.isInterchange ? invert(moves) : moves
 }
 
+/**
+ * The moves for a whole memo, such as "DPSH". With pairs, the last of an odd number goes with `lastTarget`, and a pair of
+ * that target with itself needs nothing.
+ */
+export function memoMoves(set: CaseSet, memo: string, algOf = (letters: string) => defaultAlg(set, letters)): Move[] {
+  const letters = memo.replaceAll(' ', '')
+  if (!set.byPair) return [...letters].flatMap((letter, index) => targetMoves(set, letter, index, algOf(letterToSolve(set, letter, index))))
+  const pairs = letters.match(/..?/g) ?? []
+  return pairs.flatMap((pair) => {
+    const whole = pair.length === 1 ? pair + set.lastTarget : pair
+    if (whole[0] === whole[1]) return []
+    if (!Object.hasOwn(set.cases, whole)) throw new RangeError(`No alg for ${whole} in ${set.id}`)
+    return wholeAlg(set, algOf(whole))
+  })
+}
+
 export type CheckedAlg = { alg: CaseAlg } | { error: AlgError | 'wrong' }
 
 /** Reads an alg for a case: setup moves if the method has them, or an alg that does everything itself. */
@@ -86,7 +151,11 @@ export type Overrides = ReadonlyMap<string, CaseAlg>
 
 export async function readOverrides(database: Database): Promise<Overrides> {
   const overrides = new Map<string, CaseAlg>()
-  for (const { id, data } of await database.list('alg')) {
+  const records = await database.list('alg')
+  // After the last read from the database: a live query must not wait for anything else before one.
+  const used = new Set(records.map(({ id }) => id.slice(0, id.lastIndexOf('/'))))
+  await Promise.all(CASE_SETS.filter((set) => used.has(set.id)).map(loadCaseSet))
+  for (const { id, data } of records) {
     const cut = id.lastIndexOf('/')
     const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
     const letters = id.slice(cut + 1)

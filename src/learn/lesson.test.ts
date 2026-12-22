@@ -1,9 +1,12 @@
 // @vitest-environment node
-import { describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from 'vitest'
 import { applyMoves, invert, isSolved, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
-import { checkAlg, defaultAlg, findCaseSet, letterToSolve, targetMoves, wholeAlg } from '../methods/cases'
+import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
 import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
+
+// The 3-style algs are in files of their own.
+beforeAll(loadAllCaseSets)
 
 const files = Object.keys(import.meta.glob('./content/*.md'))
 const names = [...new Set(files.map((file) => file.replace(/^.*\/|\.(en|bg)\.md$/g, '').replace('-', '/')))]
@@ -36,10 +39,7 @@ const skeleton = (chapters: Chapter[]) =>
     })),
   }))
 
-const solveMemo = (type: PieceType, memo: string, method = 'op') => {
-  const set = findCaseSet(type, method)!
-  return [...memo.replaceAll(' ', '')].flatMap((letter, index) => targetMoves(set, letter, index))
-}
+const solveMemo = (type: PieceType, memo: string, method = 'op') => memoMoves(findCaseSet(type, method)!, memo)
 
 /** As the example shows it, step by step. */
 const solveExample = (block: SolveBlock, lesson: string) => {

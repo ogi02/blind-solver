@@ -30,14 +30,14 @@ function Spans({ spans }: { spans: Span[] }) {
   })
 }
 
-/** One target with its alg, also used by the table of all algs. */
+/** One target, or a pair of them, with its alg, also used by the table of all algs. */
 export function CaseText({ type, letter, children }: { type: PieceType; letter: string; children: ReactNode }) {
   const [{ letters }] = useUserSettings()
   return (
     <>
-      <span className="flex w-11 shrink-0 flex-col">
+      <span className={`flex shrink-0 flex-col ${letter.length > 1 ? 'w-15' : 'w-11'}`}>
         <span className="font-mono text-lg leading-6 font-bold text-accent-text">{toDisplay(letter, letters)}</span>
-        <span className="font-mono text-xs text-muted">{stickerName(3, type, letter)}</span>
+        <span className="font-mono text-xs text-muted">{[...letter].map((one) => stickerName(3, type, one)).join(' ')}</span>
       </span>
       <span className="min-w-0 flex-1 text-[15px]">{children}</span>
     </>

@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { Chips, primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { toDisplay } from '../cube'
+import { METHODS, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
-import { defaultAlg, findCaseSet, overrideId, useOverrides, type CaseSet } from '../methods/cases.ts'
+import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -49,7 +49,7 @@ export function LessonPage() {
         ))}
       </nav>
       {view === 'lesson' && <Lesson set={set} chapters={lesson.chapters} index={index} />}
-      {view === 'algs' && <Algs set={set} chapter={chapter} />}
+      {view === 'algs' && (set.byPair ? <PairAlgs set={set} chapter={chapter} /> : <Algs set={set} chapter={chapter} />)}
       {view === 'tips' &&
         lesson.tips.map(({ id, title, blocks }) => (
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
@@ -176,6 +176,123 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
           )
         })}
       </ul>
+    </>
+  )
+}
+
+/** UB, UFR: the faces of the piece, as positions are usually written. */
+const pieceName = (set: CaseSet, letter: string) =>
+  [...stickerName(set.size, set.type, letter)].sort((a, b) => 'UDFBRL'.indexOf(a) - 'UDFBRL'.indexOf(b)).join('')
+const isSamePiece = (set: CaseSet, pair: string) => pieceName(set, pair[0]) === pieceName(set, pair[1])
+
+/** The algs of a pair set come in a file of their own: nothing until it is there. */
+function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
+  const loaded = useCaseSet(set.type, set.method)
+  return loaded ? <PairList set={loaded} chapter={chapter} /> : null
+}
+
+/** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
+function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
+  const { t } = useTranslation()
+  const [{ letters }] = useUserSettings()
+  const overrides = useOverrides()
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState('')
+  const display = (pair: string) => toDisplay(pair, letters)
+  const byDisplay = (a: string, b: string) => (display(a) < display(b) ? -1 : 1)
+  const pairs = Object.keys(set.cases).sort(byDisplay)
+  const firsts = [...new Set(pairs.map((pair) => pair[0]))]
+  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+
+  // Back from one of them: its first letter, and the same place in the list.
+  const { state } = useLocation() as { state: { opened?: string } | null }
+  const opened = state?.opened
+  const asked = params.get('first') ?? ''
+  const first = opened?.[0] ?? (firsts.includes(asked) ? asked : firsts[0])
+  useEffect(() => {
+    if (!opened) return
+    const link = document.getElementById(`case-${opened}`)
+    link?.scrollIntoView({ block: 'center' })
+    link?.focus({ preventScroll: true })
+  }, [opened])
+
+  const typed = query.toUpperCase().replace(/[^A-Z]/g, '')
+  const shown = typed ? pairs.filter((pair) => display(pair).startsWith(typed)) : pairs.filter((pair) => pair[0] === first)
+  const choose = (letter: string) =>
+    setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true } })
+  // Typed in the user's letters; one that is not in the scheme matches nothing.
+  const isKnown = [...typed].every((letter) => letters.includes(letter))
+
+  return (
+    <>
+      <section className="rounded-card border border-border bg-surface px-4 py-3.5">
+        <h2 className="text-[13px] text-muted">{t('learn.buffer')}</h2>
+        <p className="font-semibold">
+          {stickerName(set.size, set.type, buffer)} <span className="font-mono text-accent-text">{display(buffer)}</span>
+        </p>
+      </section>
+      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="pair" className="text-[13px] font-semibold text-muted">
+          {t('learn.findPair')}
+        </label>
+        <input
+          id="pair"
+          type="search"
+          value={query}
+          maxLength={2}
+          onChange={(event) => setQuery(event.target.value)}
+          lang="en"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          className="h-11 w-32 rounded-button border-[1.5px] border-border bg-surface px-3.5 font-mono text-base uppercase"
+        />
+      </div>
+      {!typed && (
+        <Chips
+          label={t('learn.firstLetter')}
+          options={firsts.map((letter) => ({ value: letter, label: display(letter) }))}
+          value={first}
+          onChange={choose}
+        />
+      )}
+      {/* Always there, so that screen readers hear every change while typing. */}
+      <p role="status" className="text-sm text-muted empty:hidden">
+        {typed &&
+          (shown.length > 0
+            ? t('learn.pairCount', { count: shown.length })
+            : `${t('learn.noPair', { letters: typed })}${isKnown ? '' : ` ${t('learn.noPairLetters')}`}`)}
+      </p>
+      {shown.length > 0 && (
+        <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+          {shown.map((pair) => {
+            const own = overrides?.get(overrideId(set, pair))
+            const alg = own ?? defaultAlg(set, pair)
+            return (
+              <li key={pair}>
+                <Link
+                  id={`case-${pair}`}
+                  to={`/learn/${set.id}/${pair}?chapter=${chapter}`}
+                  className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
+                >
+                  <CaseText type={set.type} letter={pair}>
+                    <Alg className="font-semibold">{alg.text}</Alg>
+                    {isSamePiece(set, pair) && (
+                      <span className="block text-[13px] text-muted">
+                        {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set, buffer), piece: pieceName(set, pair[0]) })}
+                      </span>
+                    )}
+                  </CaseText>
+                  {own && <CustomBadge />}
+                  <Icon name="forward" size={16} />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </>
   )
 }
