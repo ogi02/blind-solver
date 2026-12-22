@@ -5,9 +5,8 @@ export type MethodId = 'op' | 'm2' | 'orozco' | 'r2' | 'u2' | '3style'
 
 export type MethodDefinition = {
   id: MethodId
-  /** Speffz letter of the buffer sticker; only the default one if `anyBuffer`. */
+  /** Speffz letter of the buffer sticker. Every method has one fixed buffer. */
   buffer: string
-  anyBuffer: boolean
   /** Speffz letter of the position that the method swaps the buffer with. */
   helper?: string
 }
@@ -15,22 +14,22 @@ export type MethodDefinition = {
 /** The first method of each list is the default. */
 export const METHODS: Record<PieceType, readonly MethodDefinition[]> = {
   edge: [
-    { id: 'op', buffer: 'B', anyBuffer: false, helper: 'D' },
-    { id: 'm2', buffer: 'U', anyBuffer: false, helper: 'A' },
-    { id: '3style', buffer: 'C', anyBuffer: true },
+    { id: 'op', buffer: 'B', helper: 'D' },
+    { id: 'm2', buffer: 'U', helper: 'A' },
+    { id: '3style', buffer: 'C' },
   ],
   corner: [
-    { id: 'op', buffer: 'E', anyBuffer: false, helper: 'V' },
-    { id: 'orozco', buffer: 'C', anyBuffer: false, helper: 'B' },
-    { id: '3style', buffer: 'C', anyBuffer: true },
+    { id: 'op', buffer: 'E', helper: 'V' },
+    { id: 'orozco', buffer: 'C', helper: 'B' },
+    { id: '3style', buffer: 'C' },
   ],
-  wing: [{ id: 'r2', buffer: 'U', anyBuffer: false, helper: 'A' }],
+  wing: [{ id: 'r2', buffer: 'U', helper: 'A' }],
   xcenter: [
-    { id: 'u2', buffer: 'A', anyBuffer: false, helper: 'C' },
-    { id: '3style', buffer: 'A', anyBuffer: true },
+    { id: 'u2', buffer: 'A', helper: 'C' },
+    { id: '3style', buffer: 'A' },
   ],
   tcenter: [
-    { id: 'u2', buffer: 'D', anyBuffer: false, helper: 'B' },
-    { id: '3style', buffer: 'D', anyBuffer: true },
+    { id: 'u2', buffer: 'D', helper: 'B' },
+    { id: '3style', buffer: 'D' },
   ],
 }

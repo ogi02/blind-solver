@@ -64,7 +64,6 @@
     "learning": "Learning",
     "learningCount_one": "{{count}} method",
     "learningCount_other": "{{count}} methods",
-    "buffers": "Buffers",
     "bigCubes": "Big cubes",
     "order": "Execution order",
     "orientation": "Reference orientation",

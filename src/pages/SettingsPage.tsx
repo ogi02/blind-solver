@@ -61,7 +61,6 @@ export function SettingsPage() {
           label={t('settings.learning')}
           value={t('settings.learningCount', { count: Object.values(user.learning).flat().length })}
         />
-        <LinkRow to="/settings/buffers" label={t('settings.buffers')} />
       </Section>
 
       <Section title={t('settings.bigCubes')}>

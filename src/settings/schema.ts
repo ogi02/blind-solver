@@ -63,8 +63,6 @@ export type UserSettings = {
   active: Record<PieceType, MethodId>
   /** Methods shown in Learn and the trainers; always includes the active one. */
   learning: Record<PieceType, MethodId[]>
-  /** 3-style buffers as Speffz letters. The other methods have fixed buffers. */
-  buffers: Record<PieceType, string>
   bigCubeOrder: PieceType[]
   orientation: Orientation
   sliceStyle: SliceStyle
@@ -87,7 +85,6 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   letters: SPEFFZ,
   active: perPieceType((type) => METHODS[type][0].id),
   learning: perPieceType((type) => [METHODS[type][0].id]),
-  buffers: perPieceType((type) => (METHODS[type].find((m) => m.anyBuffer) ?? METHODS[type][0]).buffer),
   bigCubeOrder: ['tcenter', 'xcenter', 'wing', 'edge', 'corner'],
   orientation: { top: 'white', front: 'green' },
   sliceStyle: 'r',
@@ -121,7 +118,10 @@ export function parseDeviceSettings(stored: unknown): DeviceSettings {
   }
 }
 
-/** Replaces every missing or invalid value with its default, and keeps the rest. */
+/**
+ * Replaces every missing or invalid value with its default, and keeps the rest.
+ * Drops keys it does not know, such as `buffers` from clients before buffers were fixed (#48).
+ */
 export function parseUserSettings(stored: unknown): UserSettings {
   const input = asRecord(stored)
   const defaults = DEFAULT_USER_SETTINGS
@@ -134,7 +134,6 @@ export function parseUserSettings(stored: unknown): UserSettings {
     const list = storedLearning[type]
     return methodIds(type).filter((id) => id === active[type] || (Array.isArray(list) && list.includes(id)))
   })
-  const storedBuffers = asRecord(input.buffers)
   const order = input.bigCubeOrder
   const isOrder =
     Array.isArray(order) && order.length === ALL_PIECE_TYPES.length && ALL_PIECE_TYPES.every((t) => order.includes(t))
@@ -151,9 +150,6 @@ export function parseUserSettings(stored: unknown): UserSettings {
     letters: typeof input.letters === 'string' && isLetterScheme(input.letters) ? input.letters : defaults.letters,
     active,
     learning,
-    buffers: perPieceType((type) =>
-      METHODS[type].some((m) => m.anyBuffer) ? oneOf([...SPEFFZ], storedBuffers[type], defaults.buffers[type]) : defaults.buffers[type],
-    ),
     bigCubeOrder: isOrder ? (order as PieceType[]) : defaults.bigCubeOrder,
     orientation: front ? { top, front } : defaults.orientation,
     sliceStyle: oneOf(['r', '2R'], input.sliceStyle, defaults.sliceStyle),
