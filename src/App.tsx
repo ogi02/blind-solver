@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { CasePage } from './learn/CasePage.tsx'
+import { CommImportPage } from './learn/CommImportPage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
 import { CardSettingsPage } from './pages/CardSettingsPage.tsx'
@@ -45,6 +46,7 @@ const router = createBrowserRouter([
           { path: '/learn', element: <LearnPage /> },
           { path: '/learn/notation', element: <NotationPage /> },
           { path: '/learn/:type/:method', element: <LessonPage /> },
+          { path: '/learn/:type/:method/import', element: <CommImportPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <SectionPage name="train" /> },
           { path: '/scramble', element: <ScramblePage /> },
