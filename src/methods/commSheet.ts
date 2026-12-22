@@ -56,7 +56,8 @@ const isBlank = (cell: string) => !/[A-Za-z]/.test(cell) || /^\s*x\s*$/i.test(ce
 
 /**
  * Splits CSV or pasted spreadsheet cells. Separators inside quotes or brackets do not split, so that
- * `AB, [R, U]` is two fields without any quotes.
+ * `AB, [R, U]` is two fields without any quotes. Tabs always split, and a line with a bracket that is
+ * not closed is split again without brackets, so that one broken cell cannot take the next ones with it.
  */
 export function splitRows(text: string, separator: string): string[][] {
   const rows: string[][] = []
@@ -64,7 +65,10 @@ export function splitRows(text: string, separator: string): string[][] {
   let field = ''
   let depth = 0
   let isQuoted = false
-  const input = text.replace(/^\uFEFF/, '')
+  let rowStart = 0
+  let ignoresBrackets = false
+  // Ends with a line break, so that the last line is checked like the others.
+  const input = `${text.replace(/^\uFEFF/, '')}\n`
   for (let i = 0; i < input.length; i++) {
     const char = input[i]
     if (isQuoted) {
@@ -76,9 +80,16 @@ export function splitRows(text: string, separator: string): string[][] {
     } else if (char === '"' && !field.trim()) {
       isQuoted = true
       field = ''
-    } else if (char === separator && depth === 0) {
+    } else if (char === separator && (depth === 0 || ignoresBrackets || separator === '\t')) {
       row.push(field.trim())
       field = ''
+    } else if ((char === '\r' || char === '\n') && depth > 0 && !ignoresBrackets) {
+      // Again from the start of the line.
+      i = rowStart - 1
+      row = []
+      field = ''
+      depth = 0
+      ignoresBrackets = true
     } else if (char === '\r' || char === '\n') {
       if (char === '\r' && input[i + 1] === '\n') i++
       row.push(field.trim())
@@ -86,20 +97,22 @@ export function splitRows(text: string, separator: string): string[][] {
       row = []
       field = ''
       depth = 0
+      rowStart = i + 1
+      ignoresBrackets = false
     } else {
       if (char === '[' || char === '(') depth++
       if ((char === ']' || char === ')') && depth > 0) depth--
       field += char
     }
   }
-  row.push(field.trim())
-  rows.push(row)
+  if (field.trim() || row.length > 0) rows.push([...row, field.trim()])
   return rows.filter((fields) => fields.some(Boolean))
 }
 
-/** Tabs from a spreadsheet, else what separates the first line outside brackets. */
+/** Tabs from a spreadsheet, else what separates the first line of several cells outside brackets. A title may come first. */
 function findSeparator(text: string): string {
-  const first = text.replace(/^\uFEFF/, '').split(/\r?\n/).find((line) => line.trim()) ?? ''
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.trim()).slice(0, 5)
+  const first = lines.find((line) => /[\t,;]/.test(line)) ?? ''
   if (first.includes('\t')) return '\t'
   const outside = first.replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]|\([^)]*\)/g, '')
   return outside.includes(';') ? ';' : ','
@@ -151,16 +164,26 @@ type RawCell = { first: string; second: string; alg: string; line: string }
 function readCells(type: PieceType, text: string): { layout: 'grid' | 'list'; cells: RawCell[]; issues: SheetIssue[] } {
   const rows = splitRows(text, findSeparator(text))
   const issues: SheetIssue[] = []
-  const [header = []] = rows
-  const columns = header.slice(1)
-  const isGrid = columns.filter(Boolean).length >= 2 && columns.every((token) => !token || isTarget(type, token))
-  if (isGrid) {
-    const cells = rows.slice(1).flatMap(([first = '', ...algs]) => {
+  const isHeader = ([, ...columns]: string[]) => columns.filter(Boolean).length >= 2 && columns.every((token) => !token || isTarget(type, token))
+  // Below a title such as "Edge comms UF", in rows of one cell.
+  const start = rows.findIndex((fields) => fields.filter(Boolean).length > 1)
+  const header = start >= 0 && isHeader(rows[start]) ? start : -1
+  if (header >= 0) {
+    const columns = rows[header].slice(1)
+    const cells = rows.slice(header + 1).flatMap(([first = '', ...algs]) => {
       if (!first) {
         if (algs.some((alg) => !isBlank(alg))) issues.push({ at: algs.filter(Boolean).join(' ').slice(0, 60), reason: 'not-a-pair' })
         return []
       }
-      return algs.flatMap((alg, column) => (isBlank(alg) || !columns[column] ? [] : [{ first, second: columns[column], alg, line: `${first} ${columns[column]}` }]))
+      return algs.flatMap((alg, column) => {
+        if (isBlank(alg)) return []
+        // A cell without a column: listed, not left out without a word.
+        if (!columns[column]) {
+          issues.push({ at: first, alg, reason: 'not-a-pair' })
+          return []
+        }
+        return [{ first, second: columns[column], alg, line: `${first} ${columns[column]}` }]
+      })
     })
     return { layout: 'grid', cells, issues }
   }

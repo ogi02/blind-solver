@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
@@ -39,9 +39,11 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   const [replaceAll, setReplaceAll] = useState<'all' | 'kept'>('all')
   const [hasFailed, setFailed] = useState(false)
   const file = useRef<HTMLInputElement>(null)
+  // Checking hundreds of algs takes a moment on a phone: typing does not wait for it.
+  const checkedText = useDeferredValue(text)
   const preview = useMemo(
-    () => (text.trim() ? previewSheet(set, text, { uses, own: letters, transposed, overrides }) : null),
-    [set, text, uses, letters, transposed, overrides],
+    () => (checkedText.trim() ? previewSheet(set, checkedText, { uses, own: letters, transposed, overrides }) : null),
+    [set, checkedText, uses, letters, transposed, overrides],
   )
   const changes = preview ? [...preview.added, ...(replaceAll === 'all' ? preview.changed : [])] : []
   const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer

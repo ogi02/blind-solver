@@ -24,6 +24,31 @@ test('splits cells, without splitting quotes or brackets', () => {
   ])
 })
 
+test('a bracket that is not closed does not take the next cells with it', () => {
+  expect(splitRows("A\t[R U R'\tB\nC, [R U R', D\nE, [R, U]", ',')).toEqual([
+    ['A\t[R U R\'\tB'],
+    ['C', "[R U R'", 'D'],
+    ['E', '[R, U]'],
+  ])
+  expect(splitRows("A\t[R U R'\tB, [R, U]", '\t')).toEqual([['A', "[R U R'", 'B, [R, U]']])
+  const text = grid([
+    ['UF', 'A', 'B', 'D'],
+    ['A', '-', "[R U R'", edges.cases.AD],
+    ['B', edges.cases.BA, '', '', "R U R'"],
+  ])
+  const preview = previewSheet(edges, text, options)
+  expect(preview.unchanged).toBe(2)
+  expect(reasons(preview)).toEqual(['B not-a-pair', 'AB syntax'])
+})
+
+test('a title above the grid is skipped', () => {
+  const text = grid([['Edge comms UF'], [''], ['', 'A', 'B'], ['A', '', edges.cases.AB], ['B', edges.cases.BA, '']])
+  const preview = previewSheet(edges, text, options)
+  expect(preview).toMatchObject({ layout: 'grid', unchanged: 2, issues: [], isOtherBuffer: false })
+  const csv = `Edge comms UF\n,A,B\nA,,"${edges.cases.AB}"\nB,"${edges.cases.BA}",`
+  expect(previewSheet(edges, csv, options)).toMatchObject({ layout: 'grid', unchanged: 2, issues: [] })
+})
+
 test('a grid: rows are the first target, columns the second', () => {
   const text = grid([
     ['UF', 'A', 'B', 'D'],
