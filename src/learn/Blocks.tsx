@@ -7,6 +7,8 @@ import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
+const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters' } as const
+
 /** Breaks between moves, and inside them only when nothing else fits. */
 export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
   <span lang="en" translate="no" className={`font-mono wrap-anywhere [word-spacing:-0.15em] ${className}`}>
@@ -94,7 +96,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
             </div>
             {stepSet?.secondTarget && showAdjustedLetters && (
               <div>
-                <dt className="text-xs text-muted">{t(step.kind === 'xcenters' ? 'learn.adjustedXcenters' : 'learn.adjusted')}</dt>
+                <dt className="text-xs text-muted">{t(ADJUSTED_LABELS[step.kind])}</dt>
                 <dd lang="en" translate="no" className="font-mono text-lg font-bold">
                   <AdjustedMemo memo={step.memo.replaceAll(' ', '')} set={stepSet} />
                 </dd>

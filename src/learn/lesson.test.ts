@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
 import { faceOfIndex } from '../cube/geometry'
-import { applyMoves, invert, isSolved, letterTable, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
-import { traceXCenters } from '../methods/u2Trace'
+import { traceCenters, traceXCenters } from '../methods/u2Trace'
 import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 // The 3-style algs are in files of their own.
@@ -74,13 +74,15 @@ describe.each(names)('%s', (name) => {
   test('every example ends with a solved cube', () => {
     for (const block of blocks) {
       if (block.kind !== 'solve') continue
-      if (block.xcenters !== undefined) {
-        // Only the x-centers are solved, on 4x4 and on 5x5, and nothing else moves.
-        for (const n of [4, 5] as const) {
+      if (block.centers) {
+        // Only these centers are solved, on every cube of the set, and nothing else moves.
+        const set = findCaseSet(block.centers.type, 'u2')!
+        for (const n of [set.size, ...(set.alsoSizes ?? [])]) {
           const scrambled = applyMoves(solvedCube(n), parseMoves(block.scramble, n))
-          const solved = applyMoves(scrambled, memoMoves(findCaseSet('xcenter', 'u2')!, block.xcenters, undefined, n))
-          expect(isSolved(solved, 'xcenter'), `${n} ${block.scramble}`).toBe(true)
-          for (const type of ['corner', 'wing'] as const) expect(isSolved(applyMoves(solved, invert(parseMoves(block.scramble, n))), type)).toBe(true)
+          const solved = applyMoves(scrambled, memoMoves(set, block.centers.memo, undefined, n))
+          expect(isSolved(solved, block.centers.type), `${n} ${block.scramble}`).toBe(true)
+          const others = PIECE_TYPES[n].filter((type) => type !== block.centers!.type)
+          for (const type of others) expect(isSolved(applyMoves(solved, invert(parseMoves(block.scramble, n))), type), type).toBe(true)
         }
         continue
       }
@@ -335,10 +337,10 @@ describe('the Orozco lesson', () => {
   })
 })
 
-describe('the U2 lesson', () => {
+describe('the x-center U2 lesson', () => {
   const u2 = findCaseSet('xcenter', 'u2')!
   const blocks = chaptersOf('xcenter/u2', 'en').flatMap((chapter) => flatten(chapter.blocks))
-  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, xcenters: block.xcenters ?? '' }] : []))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, xcenters: block.centers?.memo ?? '' }] : []))
   const scrambled = (n: 4 | 5, scramble: string) => applyMoves(solvedCube(n), parseMoves(scramble, n))
 
   test('the examples are traced as it explains, on 4x4 and 5x5', () => {
@@ -380,6 +382,66 @@ describe('the U2 lesson', () => {
         const moves = [...xcenters].flatMap((other, index) => wholeAlg(u2, defaultAlg(u2, index === forgotten ? other : letterToSolve(u2, other, index))))
         const state = applyMoves(scrambled(4, scramble), moves)
         return [letterTable(4, 'xcenter').filter((place) => faceOfIndex(4, state.stickers[place]) !== faceOfIndex(4, place)).length]
+      }),
+    )
+    expect(wrong.length).toBeGreaterThan(0)
+    expect(wrong.every((count) => count === 2 || count === 3), `${wrong}`).toBe(true)
+  })
+})
+
+describe('the +-center U2 lesson', () => {
+  const u2 = findCaseSet('tcenter', 'u2')!
+  const chapters = chaptersOf('tcenter/u2', 'en')
+  const blocks = chapters.flatMap((chapter) => flatten(chapter.blocks))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.centers?.memo ?? '' }] : []))
+  const scrambled = (scramble: string) => applyMoves(solvedCube(5), parseMoves(scramble, 5))
+  const adjusted = (memo: string) => [...memo].map((letter, index) => letterToSolve(u2, letter, index)).join('')
+
+  test('the examples are 5x5 +-center memos, traced as it explains', () => {
+    for (const block of blocks) if (block.kind === 'solve') expect(block.centers?.type).toBe('tcenter')
+    for (const { scramble, memo } of solves) expect(traceCenters(scrambled(scramble), 'tcenter'), scramble).toBe(memo)
+    expect(solves.map(({ memo }) => memo)).toEqual(['AMVCXFOH', 'AHVTBJWN', 'VAHWNJTJ', 'MVEBOXGB', 'ARIUSJVCMWKEGNGHPXHB'])
+    // The adjusted letters that the text names.
+    expect(adjusted('AMVCXFOH')).toBe('AMVAXFOH')
+    expect(adjusted('VAHWNJTJ')).toBe('VCHWNJTJ')
+    expect(adjusted('ARIUSJVCMWKEGNGHPXHB')).toBe('ARIUSJVAMWKEGNGHPXHB')
+  })
+
+  test('the setups and specials are the ones that the text names', () => {
+    const named = { P: "r E r'", I: "S' u S", K: "S d S'", E: "S r S' r'", V: "S' u2 S", U: "D S' u2 S" }
+    for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(u2, letter).text, letter).toBe(setup)
+    const cases = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
+    for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(u2.cases[letter])
+    expect(invert(parseMoves(u2.cases.A, 5))).toEqual(parseMoves(u2.cases.C, 5))
+    // The D face: V, and one D turn before it for the others.
+    for (const letter of 'UWX') expect(u2.cases[letter]).toMatch(/^D2? |^D' /)
+  })
+
+  test('the commutators solve the pairs that stand before them', () => {
+    const tip = chapters.find(({ id }) => id === 'tip-comms')!
+    const items = tip.blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
+    expect(items).toHaveLength(2)
+    for (const [pair, , alg] of items) {
+      if (pair.kind !== 'letters' || alg.kind !== 'alg') throw new Error('Not a pair and an alg')
+      const cycle: Cycle[] = [{ type: 'tcenter', letters: [...`D${pair.letters}`] }]
+      expect(permutesExactly(5, parseMoves(alg.text, 5), cycle), alg.text).toBe(true)
+      expect(permutesExactly(5, memoMoves(u2, pair.letters), cycle), pair.letters).toBe(true)
+    }
+  })
+
+  test('the slices that the parity chapter names move those +-centers', () => {
+    const moved = (move: string) => SPEFFZ.split('').filter((letter) => letterAt(applyMoves(solvedCube(5), parseMoves(move, 5)), 'tcenter', letter) !== letter)
+    expect(moved('r2').map((letter) => stickerName(5, 'tcenter', letter)).sort()).toEqual(['Br', 'Dr', 'Fr', 'Ur'])
+    expect(moved('M2').map((letter) => stickerName(5, 'tcenter', letter)).sort()).toEqual(['Bd', 'Bu', 'Db', 'Df', 'Fd', 'Fu', 'Ub', 'Uf'])
+  })
+
+  test('one forgotten swap of A or C leaves two or three wrong +-centers', () => {
+    const wrong = solves.flatMap(({ scramble, memo }) =>
+      [...memo].flatMap((letter, forgotten) => {
+        if (letterToSolve(u2, letter, forgotten) === letter) return []
+        const moves = [...memo].flatMap((other, index) => wholeAlg(u2, defaultAlg(u2, index === forgotten ? other : letterToSolve(u2, other, index))))
+        const state = applyMoves(scrambled(scramble), moves)
+        return [letterTable(5, 'tcenter').filter((place) => faceOfIndex(5, state.stickers[place]) !== faceOfIndex(5, place)).length]
       }),
     )
     expect(wrong.length).toBeGreaterThan(0)
