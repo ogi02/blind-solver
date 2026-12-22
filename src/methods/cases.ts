@@ -27,6 +27,8 @@ export type CaseSet = {
   /** Letters that change places in the second target of a pair, both ways. */
   secondTarget?: Readonly<Record<string, string>>
   parity?: string
+  /** Without pairs: the target added when their number is odd, whose alg `parity` is. Named so, not "parity". */
+  closingTarget?: string
   /** The cases are pairs of targets, such as "AB", each solved by one alg. */
   byPair?: boolean
   /** With pairs: the target that the last one of an odd number is paired with. */

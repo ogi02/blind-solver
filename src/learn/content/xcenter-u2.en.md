@@ -31,7 +31,7 @@ Then undo with `r u' r'`. The other places work in the same way:
 All setups are in the Algs tab. Try to find them on a solved cube before you look.
 > Say what happens while you practice: out, in, back, U2. In the undoing it is the same backwards.
 ## special: B and D
-{B} and {D} cannot be brought to Ufr without moving the buffer or the helper. They have algs of their own, with no `U2` after them:
+{B} and {D} cannot be brought to Ufr without moving other pieces of the U layer. They have algs of their own, with no `U2` after them:
 @case B | | U2 [r: [f u f', U']]
 @case D | | U2 [f': [r' u' r, U]]
 Both start with `U2`. Then a commutator, which moves three x-centers and nothing else, brings the target piece to the buffer. Like every other target, each of them leaves the U layer half turned.
@@ -62,7 +62,7 @@ That works because the x-centers of a colour are interchangeable. At the end the
 @solve b2 F' b' | NWEBOXHC
 The memo is {NWEBOXH}, seven letters, and {C} is added. In {EB} the {B} comes second, so do the alg of {D}.
 ## solve: A whole solve
-On a 4x4 or a 5x5 the x-centers come after the +-centers and before the wings, as set in Settings. Their algs move nothing but x-centers, after each pair.
+On a 5x5 the x-centers come after the +-centers; on both cubes, before the wings, as set in Settings. Their algs move nothing but x-centers, after each pair.
 @solve D R F2 R2 D Fw2 D' Rw2 Fw R' F' Rw' D F2 D' F D' B' U Rw2 B U2 Fw2 Uw2 F' R2 Fw L2 B2 L | RMINCEOFTKVHDWLXPC
 - Memorize the x-centers. Count the letters, and add {C} if their number is odd.
 - Go through the pairs once more, and notice where {B} or {D} comes second. Then put on the blindfold.

@@ -15,6 +15,7 @@ export const U2_XCENTERS: CaseSet = {
   secondTarget: { B: 'D', D: 'B' },
   // With an odd number of targets, the last one goes with C: a bare U2.
   parity: 'U2',
+  closingTarget: 'C',
   leaves: 'U2',
   effect: (letter) => (letter === 'C' ? [] : [{ type: 'xcenter', letters: ['A', letter, 'C'] }]),
   // Found by scripts/u2-centers.ts: the shortest clean setups, by move count and then ease (r u R first, l b last).

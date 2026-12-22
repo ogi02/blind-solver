@@ -59,7 +59,7 @@ export function DrillPage() {
   const [params, setParams] = useSearchParams()
   const filter = readFilter(params)
   const change = (changes: Partial<Filter>) =>
-    setParams(writeFilter({ ...filter, ...changes }), { replace: true, preventScrollReset: true })
+    setParams(writeFilter({ ...filter, ...changes }), { replace: true, preventScrollReset: true, flushSync: true })
   if (!data) return <Page title={t('drill.title')} back="/">{null}</Page>
 
   const count = filterCards(data, filter).length

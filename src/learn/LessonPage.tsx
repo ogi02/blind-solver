@@ -147,7 +147,12 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
           note={set.swap.isInterchange ? t('learn.backwards') : undefined}
         />
       )}
-      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} />}
+      {set.parity && (
+        <AlgCard
+          title={set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, letters) }) : t('learn.parity')}
+          alg={set.parity}
+        />
+      )}
       <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
         {cases.map((letter) => {
           const own = overrides?.get(overrideId(set, letter))
