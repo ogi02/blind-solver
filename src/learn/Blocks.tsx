@@ -178,7 +178,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
             {block.rows.map(({ term, spans }) => (
               <div key={term} className="flex gap-3.5 px-3.5 py-3">
                 <dt className="w-26 shrink-0">
-                  <Alg className="font-bold text-accent-text">{term}</Alg>
+                  <Alg className="font-bold text-accent-text" size={set?.size}>{term}</Alg>
                 </dt>
                 <dd className="min-w-0 flex-1 text-[15px]">
                   <Spans spans={spans} size={set?.size} />

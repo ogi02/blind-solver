@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import { AlgError, formatAlg, invert, stickerName, toDisplay } from '../cube'
+import { AlgError, displayAlg, formatAlg, invert, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import {
   checkAlg,
@@ -109,7 +109,9 @@ type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg |
 function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [text, setText] = useState(own?.text ?? '')
+  const [{ sliceStyle }] = useUserSettings()
+  // In the user's slice style; checkAlg stores it in r style again.
+  const [text, setText] = useState(own ? displayAlg(own.text, set.size, sliceStyle) : '')
   const [hasFailed, setFailed] = useState(false)
   const checked = checkAlg(set, letters, text)
   const isDefault = 'alg' in checked && checked.alg.text === defaultAlg(set, letters).text
