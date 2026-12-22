@@ -26,8 +26,8 @@ All setups are in the Algs tab. Try to find them on a solved cube before you loo
 UF and DB are in the M slice themselves. A setup would take them out of it, and `M2` would then swap the wrong pieces. So they have algs of their own, with no `M2` after them:
 @case C | | U2 M' U2 M'
 @case W | | M U2 M U2
-@case I | | D M' U R2 U' M U R2 U' D' M2
-@case S | | M2 D U R2 U' M' U R2 U' M D'
+@case I | | U' R' F' R S R' F R S' U M2
+@case S | | M2 U' S R' F' R S' R' F R U
 Like every other target, each of them leaves the M slice half turned.
 Now the one new rule of this method. After the first target of a pair the M slice is half turned: the place UF is at DB, and DB is at UF. So if one of these four is the **second** target of a pair, use the alg of the other place:
 - {C} and {W} change places.
@@ -105,7 +105,7 @@ Many people like to turn the cube a little and use only U, L and R. These setups
 @case G | x' U L U' | M2
 @case N | l U' R' U | M2
 @case H | r' U L U' | M2
-For {I} and {S} some people prefer these:
-@case I | | F E R U R' E' R U' R' F' M2
-@case S | | M2 D R' U R' U' M' U R U' M R D'
+For {I} and {S} the main algs use only U, R, F and S turns, with no D. As always, if {I} is the second target of a pair, do the alg of {S}, and the other way round. These older algs, with D, M and R2, do the same:
+@case I | | D M' U R2 U' M U R2 U' D' M2
+@case S | | M2 D U R2 U' M' U R2 U' M D'
 To use one of them all the time, save it as your own alg in the Algs tab.
