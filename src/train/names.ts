@@ -10,7 +10,7 @@ export function useCaseName() {
   const { t } = useTranslation()
   const [{ letters: scheme, showPositions }] = useUserSettings()
   return (item: TrainCase, { set }: { set: CaseSet }, withPositions = showPositions) => {
-    if (item.kind === 'parity') return t('train.parity')
+    if (item.kind === 'parity') return set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, scheme) }) : t('train.parity')
     const parts = [...item.letters].map((letter) => {
       const shown = toDisplay(letter, scheme)
       return withPositions ? `${shown} (${stickerName(set.size, set.type, letter)})` : shown

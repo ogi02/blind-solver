@@ -46,6 +46,18 @@ describe('decks', () => {
     expect(orozcoCases.find(({ key }) => key === 'G2')).toMatchObject({ isBackwards: true, algCase: 'G' })
   })
 
+  test('U2 x-centers: 22 targets without C, B and D as second targets, and the closing U2 in the specials', () => {
+    const u2 = findCaseSet('xcenter', 'u2')!
+    const cases = deckCases(algs(u2), none, SPEFFZ)
+    expect(cases).toHaveLength(24)
+    expect(cases.some(({ key }) => key === 'C')).toBe(false)
+    expect(cases.find(({ key }) => key === 'B2')).toMatchObject({ kind: 'second', letters: 'B', algCase: 'D', alg: { text: u2.cases.D } })
+    expect(cases.find(({ key }) => key === 'D2')).toMatchObject({ kind: 'second', letters: 'D', algCase: 'B', alg: { text: u2.cases.B } })
+    const specials = deckCases({ set: u2, part: 'specials' }, none, SPEFFZ)
+    expect(specials).toHaveLength(1)
+    expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: 'U2' } })
+  })
+
   test('every case does what its alg is for', () => {
     for (const set of [op, m2, orozco, findCaseSet('corner', 'op')!])
       for (const item of deckCases(algs(set), none, SPEFFZ)) {

@@ -376,7 +376,7 @@ function CaseTurn({ data, item, reviews, isRevealed, onReveal, onGrade, hints }:
           <div className="flex flex-col items-center gap-2">
             {kind && <span className="text-sm font-semibold text-muted">{kind}</span>}
             {item.kind === 'parity' ? (
-              <span className="text-5xl leading-14 font-semibold">{t('train.parity')}</span>
+              <span className={`${set.closingTarget ? 'text-2xl' : 'text-5xl leading-14'} text-center font-semibold`}>{caseName(item, deck, false)}</span>
             ) : (
               <PairText>{caseName(item, deck, false)}</PairText>
             )}

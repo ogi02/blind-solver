@@ -1,4 +1,5 @@
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
 import { CasePage } from './learn/CasePage.tsx'
 import { CommImportPage } from './learn/CommImportPage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'

@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
-import { applyMoves, invert, isSolved, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { faceOfIndex } from '../cube/geometry'
+import { applyMoves, invert, isSolved, letterTable, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
+import { traceXCenters } from '../methods/u2Trace'
 import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 // The 3-style algs are in files of their own.
@@ -55,8 +57,9 @@ describe.each(names)('%s', (name) => {
   })
 
   const blocks = chaptersOf(name, 'en').flatMap((chapter) => flatten(chapter.blocks))
+  const size = name === 'notation' ? 5 : findCaseSet(...(name.split('/') as [string, string]))!.size
   test('every alg can be read', () => {
-    for (const span of blocks.flatMap(spansOf)) if (span.kind === 'alg') expect(() => parseMoves(span.text, 3), span.text).not.toThrow()
+    for (const span of blocks.flatMap(spansOf)) if (span.kind === 'alg') expect(() => parseMoves(span.text, size), span.text).not.toThrow()
   })
 
   test('every alg for a target works', () => {
@@ -71,6 +74,16 @@ describe.each(names)('%s', (name) => {
   test('every example ends with a solved cube', () => {
     for (const block of blocks) {
       if (block.kind !== 'solve') continue
+      if (block.xcenters !== undefined) {
+        // Only the x-centers are solved, on 4x4 and on 5x5, and nothing else moves.
+        for (const n of [4, 5] as const) {
+          const scrambled = applyMoves(solvedCube(n), parseMoves(block.scramble, n))
+          const solved = applyMoves(scrambled, memoMoves(findCaseSet('xcenter', 'u2')!, block.xcenters, undefined, n))
+          expect(isSolved(solved, 'xcenter'), `${n} ${block.scramble}`).toBe(true)
+          for (const type of ['corner', 'wing'] as const) expect(isSolved(applyMoves(solved, invert(parseMoves(block.scramble, n))), type)).toBe(true)
+        }
+        continue
+      }
       const moves = [...parseMoves(block.scramble, 3), ...solveExample(block, name)]
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
@@ -319,5 +332,57 @@ describe('the Orozco lesson', () => {
     const twisted = applyMoves(solvedCube(3), twist)
     expect(['C', 'D'].map((letter) => pieceStatus(twisted, 'corner', letter))).toEqual(['twisted-cw', 'twisted-ccw'])
     expect(permutesExactly(3, twist, [corner('CJM'), corner('DIF')]) || permutesExactly(3, twist, [corner('CMJ'), corner('DFI')])).toBe(true)
+  })
+})
+
+describe('the U2 lesson', () => {
+  const u2 = findCaseSet('xcenter', 'u2')!
+  const blocks = chaptersOf('xcenter/u2', 'en').flatMap((chapter) => flatten(chapter.blocks))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, xcenters: block.xcenters ?? '' }] : []))
+  const scrambled = (n: 4 | 5, scramble: string) => applyMoves(solvedCube(n), parseMoves(scramble, n))
+
+  test('the examples are traced as it explains, on 4x4 and 5x5', () => {
+    for (const { scramble, xcenters } of solves)
+      for (const n of [4, 5] as const) expect(traceXCenters(scrambled(n, scramble)), `${n} ${scramble}`).toBe(xcenters)
+    expect(solves.map(({ xcenters }) => xcenters)).toEqual(['WBXDENHO', 'JVQCKWTM', 'EXNHKOTH', 'NWEBOXHC', 'RMINCEOFTKVHDWLXPC'])
+    // The adjusted letters that the text names.
+    expect([...'WBXD'].map((letter, index) => letterToSolve(u2, letter, index)).join('')).toBe('WDXB')
+    expect([...'NWEB'].map((letter, index) => letterToSolve(u2, letter, index)).join('')).toBe('NWED')
+  })
+
+  test('the setups are the ones that the text names', () => {
+    const named = { E: "r u r'", J: "f' u f", G: "r' d r", F: "f r f' r'", U: "f R2 u2 R2 f'" }
+    for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(u2, letter).text, letter).toBe(setup)
+    const length = (letter: string) => parseMoves(u2.cases[letter], 4).length
+    const sides = [...'EFGHIJKLMNOPQRST']
+    expect(sides.filter((letter) => length(letter) === 4).join('')).toBe('FKPQ')
+    expect(sides.filter((letter) => length(letter) === 3)).toHaveLength(12)
+    expect([...'UVWX'].every((letter) => [5, 6].includes(length(letter)))).toBe(true)
+  })
+
+  test('the commutators solve the pairs that stand before them', () => {
+    const tip = chaptersOf('xcenter/u2', 'en').find(({ id }) => id === 'tip-comms')!
+    const items = tip.blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
+    expect(items).toHaveLength(2)
+    for (const [pair, , alg] of items) {
+      if (pair.kind !== 'letters' || alg.kind !== 'alg') throw new Error('Not a pair and an alg')
+      for (const n of [4, 5] as const) {
+        const cycle: Cycle[] = [{ type: 'xcenter', letters: [...`A${pair.letters}`] }]
+        expect(permutesExactly(n, parseMoves(alg.text, n), cycle), alg.text).toBe(true)
+      }
+    }
+  })
+
+  test('one forgotten swap of B or D leaves two or three wrong x-centers', () => {
+    const wrong = solves.flatMap(({ scramble, xcenters }) =>
+      [...xcenters].flatMap((letter, forgotten) => {
+        if (letterToSolve(u2, letter, forgotten) === letter) return []
+        const moves = [...xcenters].flatMap((other, index) => wholeAlg(u2, defaultAlg(u2, index === forgotten ? other : letterToSolve(u2, other, index))))
+        const state = applyMoves(scrambled(4, scramble), moves)
+        return [letterTable(4, 'xcenter').filter((place) => faceOfIndex(4, state.stickers[place]) !== faceOfIndex(4, place)).length]
+      }),
+    )
+    expect(wrong.length).toBeGreaterThan(0)
+    expect(wrong.every((count) => count === 2 || count === 3), `${wrong}`).toBe(true)
   })
 })
