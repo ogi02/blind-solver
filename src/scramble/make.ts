@@ -75,6 +75,18 @@ async function scrambleOnly(type: 'corners' | 'edges') {
   return solution.invert()
 }
 
+/**
+ * A scramble that leads to the same state as `moves` on a solved 3x3, found by the solver, so that it does not show
+ * the moves themselves (#13). The centers must end up solved.
+ */
+export async function makeSetupScramble(moves: string): Promise<string> {
+  const kpuzzle = await cube3x3x3.kpuzzle()
+  const state = kpuzzle.defaultPattern().applyAlg(moves)
+  if (state.isIdentical(kpuzzle.defaultPattern())) return ''
+  const solution = await experimentalSolve3x3x3IgnoringCenters(state)
+  return solution.invert().toString().replaceAll("2'", '2')
+}
+
 export async function makeScramble(event: SingleEvent): Promise<string> {
   if (event === '5bld') return random5x5Moves()
   const alg =

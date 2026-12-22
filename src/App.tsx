@@ -4,7 +4,7 @@ import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
 import { CardSettingsPage } from './pages/CardSettingsPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
-import { NotFoundPage, SectionPage } from './pages/placeholders.tsx'
+import { NotFoundPage } from './pages/placeholders.tsx'
 import {
   ActiveMethodsPage,
   LearningPage,
@@ -25,6 +25,8 @@ import { MbldPage } from './scramble/MbldPage.tsx'
 import { ScramblePage } from './scramble/ScramblePage.tsx'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
+import { DeckPage, ListPage, TrainPage } from './train/TrainPage.tsx'
+import { TrainSessionPage } from './train/TrainSession.tsx'
 
 const router = createBrowserRouter([
   {
@@ -34,6 +36,8 @@ const router = createBrowserRouter([
       { path: '/setup/:step?', element: <SetupPage /> },
       { path: '/review', element: <ReviewPage /> },
       { path: '/drill/cards', element: <DrillSessionPage /> },
+      { path: '/train/:type/:method/session', element: <TrainSessionPage part="algs" /> },
+      { path: '/train/:type/:method/specials/session', element: <TrainSessionPage part="specials" /> },
       {
         element: <Shell />,
         children: [
@@ -46,7 +50,11 @@ const router = createBrowserRouter([
           { path: '/learn/notation', element: <NotationPage /> },
           { path: '/learn/:type/:method', element: <LessonPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
-          { path: '/train', element: <SectionPage name="train" /> },
+          { path: '/train', element: <TrainPage /> },
+          { path: '/train/:type/:method', element: <DeckPage part="algs" /> },
+          { path: '/train/:type/:method/specials', element: <DeckPage part="specials" /> },
+          { path: '/train/:type/:method/lists/:list', element: <ListPage part="algs" /> },
+          { path: '/train/:type/:method/specials/lists/:list', element: <ListPage part="specials" /> },
           { path: '/scramble', element: <ScramblePage /> },
           { path: '/scramble/mbld', element: <MbldPage /> },
           { path: '/scramble/history', element: <HistoryPage /> },
