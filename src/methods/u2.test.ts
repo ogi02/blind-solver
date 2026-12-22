@@ -18,11 +18,11 @@ import {
 import { stickersOf } from '../cube/geometry'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, memoMoves, wholeAlg } from './cases'
 import { M2_PARITY } from './m2'
+import { R2_PARITY } from './r2'
 import { searchU2Setups } from './u2Search'
 import { traceCenters } from './u2Trace'
 
 const uLayer = (n: CubeSize) => stickersOf(n).filter(({ piece }) => piece[1] === n - 1).map(({ index }) => index)
-const R2_PARITY = "r' U2 r U2 r' U2 x r U2 r U2 r U2 r2 U2 x' r' U2"
 
 /** Random moves on every layer, the same on every run. */
 function scramble(n: CubeSize, seed: number) {
@@ -178,6 +178,22 @@ describe('U2 for +-centers', () => {
     for (const type of ['tcenter', 'xcenter'] as const) expect(isSolved(state, type), type).toBe(true)
     // Half turned alone, it would not be.
     expect(isSolved(applyMoves(solvedCube(5), parseMoves('M2', 5)), 'tcenter')).toBe(false)
+  })
+
+  test('every pair of M2 midge targets leaves the +-centers and x-centers solved by colour', () => {
+    // On a 5x5, the M of the M2 algs is the middle slice, as the +-center lesson says.
+    const m2 = findCaseSet('edge', 'm2')!
+    const targets = Object.keys(m2.cases)
+    let pairs = 0
+    for (const first of targets)
+      for (const second of targets) {
+        if (first === second) continue
+        const moves = [first, second].flatMap((letter, index) => wholeAlg(m2, defaultAlg(m2, letterToSolve(m2, letter, index)), 5))
+        const state = applyMoves(solvedCube(5), moves)
+        expect(isSolved(state, 'tcenter') && isSolved(state, 'xcenter'), `${first}${second}`).toBe(true)
+        pairs++
+      }
+    expect(pairs).toBe(22 * 21)
   })
 
   test('the r2 parity alg also leaves the x-centers solved by colour, after +-centers and wings on a 5x5', () => {

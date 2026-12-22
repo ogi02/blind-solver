@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { applyMoves, isSolved, parseMoves, solvedCube, SPEFFZ } from '../cube'
+import { applyMoves, isSolved, parseMoves, permutesExactly, solvedCube, SPEFFZ } from '../cube'
 import { checkAlg, findCaseSet, loadCaseSet, overrideId, type CaseAlg, type Overrides } from '../methods/cases'
 import type { Grade, Review } from '../review/logs'
 import { getProgress } from '../review/schedule'
@@ -70,6 +70,26 @@ describe('decks', () => {
     expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: 'U2' } })
     // A 5x5 set: no 3x3 setup scramble.
     expect(setupRequest(u2, cases[0].moves)).toBeNull()
+  })
+
+  test('r2 wings: 23 targets with I and S as second targets, and the parity alg in the specials', () => {
+    const r2 = findCaseSet('wing', 'r2')!
+    const cases = deckCases(algs(r2), none, SPEFFZ)
+    // A is the helper, which needs nothing.
+    expect(cases).toHaveLength(22 + 2)
+    expect(cases.some(({ key }) => key === 'A' || key === 'U')).toBe(false)
+    expect(cases.find(({ key }) => key === 'I2')).toMatchObject({ kind: 'second', letters: 'I', algCase: 'S', alg: { text: r2.cases.S } })
+    expect(cases.find(({ key }) => key === 'S2')).toMatchObject({ kind: 'second', letters: 'S', algCase: 'I', alg: { text: r2.cases.I } })
+    const specials = deckCases({ set: r2, part: 'specials' }, none, SPEFFZ)
+    expect(specials).toHaveLength(1)
+    expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: r2.parity } })
+    // Every case is exactly the 3-cycle of buffer, its alg's target and helper once the r slice is turned back.
+    for (const item of cases) {
+      const cycle = [{ type: 'wing' as const, letters: ['U', item.algCase ?? item.letters, 'A'] }]
+      expect(permutesExactly(4, [...item.moves, ...parseMoves('r2', 4)], cycle), item.key).toBe(true)
+    }
+    // There is no 3x3 setup scramble.
+    expect(setupRequest(r2, cases[0].moves)).toBeNull()
   })
 
   test('every case does what its alg is for', () => {
