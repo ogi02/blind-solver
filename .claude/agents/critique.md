@@ -31,4 +31,6 @@ Output format, and nothing else:
 - <obvious correction or missing criterion you'd add>
 ```
 
+Return the critique to the agent that started you only. Never post it to GitHub (no issue comments, no edits to the issue). After the owner answers, the coordinator adds only the final outcomes to the issue body, as short bullets in one `## Decisions` section at the end.
+
 Only ask questions whose answer would change what gets built. Always give a suggested default so the owner can just accept it. Keep it short: at most 8 questions per issue. If the issue is already clear, say so and list no questions.
