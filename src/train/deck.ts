@@ -34,7 +34,7 @@ export const decksOf = (set: CaseSet): Deck[] => [
   ...(hasSpecials(set) ? [{ set, part: 'specials' as const }] : []),
 ]
 
-export type CaseKind = 'target' | 'second' | 'pair' | 'flip' | 'parity'
+type CaseKind = 'target' | 'second' | 'pair' | 'flip' | 'parity'
 
 export type TrainCase = Card & {
   /** Within the set: "L", "C2" for C as the second target of a pair, "AB", or "parity". */
@@ -54,7 +54,7 @@ export type TrainCase = Card & {
 }
 
 /** In the review logs. Only spaced repetition uses these; a drill has its own (see `drillCardId`). */
-export const caseCardId = (set: CaseSet, key: string) => `alg/${set.method}:${set.type}:${key}`
+const caseCardId = (set: CaseSet, key: string) => `alg/${set.method}:${set.type}:${key}`
 export const drillCardId = (cardId: string) => `drill/${cardId}`
 
 /** Algs are compared move for move: `r` is not `R`. */

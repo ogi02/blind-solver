@@ -23,8 +23,6 @@
 }
 
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
 :root, [data-theme="light"] {
   --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #E9EDF2; --border: #D3DAE3;
   --text: #12161C; --muted: #566173;

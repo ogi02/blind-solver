@@ -1,8 +1,6 @@
 // The pages behind the rows in Settings. Changes are saved as they are made.
 import { useTranslation } from 'react-i18next'
-import type { PieceType } from '../cube'
 import { Chips, MultiChips } from '../components/controls.tsx'
-import { Icon } from '../components/Icon.tsx'
 import { methodOptions } from '../settings/labels.ts'
 import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, toggleLearning } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -68,47 +66,6 @@ export function LearningPage() {
           />
         </div>
       ))}
-    </Page>
-  )
-}
-
-export function OrderPage() {
-  const { t } = useTranslation()
-  const [{ bigCubeOrder }, set] = useUserSettings()
-  const move = (from: number, by: 1 | -1) =>
-    set((s) => {
-      const order = [...s.bigCubeOrder]
-      ;[order[from], order[from + by]] = [order[from + by], order[from]]
-      return { ...s, bigCubeOrder: order }
-    })
-  const button = (type: PieceType, index: number, by: 1 | -1) => {
-    const direction = by < 0 ? 'up' : 'down'
-    return (
-      <button
-        type="button"
-        aria-label={t(`order.${direction}`, { piece: t(`bigCubePieces.${type}`) })}
-        // Not `disabled`, which would drop the keyboard focus at the end of the list.
-        aria-disabled={bigCubeOrder[index + by] === undefined}
-        onClick={() => bigCubeOrder[index + by] !== undefined && move(index, by)}
-        className="flex size-11 items-center justify-center rounded-chip bg-surface-2 aria-disabled:cursor-default aria-disabled:opacity-40"
-      >
-        <Icon name={direction} size={18} />
-      </button>
-    )
-  }
-  return (
-    <Page title={t('settings.order')} back="/settings">
-      <Intro>{t('order.intro')}</Intro>
-      <ol className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-        {bigCubeOrder.map((type, index) => (
-          <li key={type} className="flex min-h-15 items-center gap-2 px-3.5 py-2">
-            <span className="w-6 font-mono text-muted">{index + 1}</span>
-            <span className="flex-1">{t(`bigCubePieces.${type}`)}</span>
-            {button(type, index, -1)}
-            {button(type, index, 1)}
-          </li>
-        ))}
-      </ol>
     </Page>
   )
 }

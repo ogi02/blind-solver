@@ -24,20 +24,13 @@
   },
   "pages": {
     "learn": { "title": "Уроци" },
-    "pairs": { "title": "Буквени двойки", "text": "Твоите думи за всяка буквена двойка, с флашкарти." },
+    "pairs": { "title": "Буквени двойки" },
     "train": { "title": "Тренировка", "text": "Упражнявай алгоритмите на методите, които учиш." },
     "scramble": { "title": "Scramble" }
   },
   "pieces": {
     "edge": "3x3 ръбове",
     "corner": "3x3 ъгли",
-    "xcenter": "x-centers",
-    "tcenter": "+-centers",
-    "wing": "Wings"
-  },
-  "bigCubePieces": {
-    "edge": "Midges",
-    "corner": "Ъгли",
     "xcenter": "x-centers",
     "tcenter": "+-centers",
     "wing": "Wings"
@@ -65,7 +58,6 @@
     "learningCount_one": "{{count}} метод",
     "learningCount_other": "{{count}} метода",
     "bigCubes": "Големи кубове",
-    "order": "Ред на изпълнение",
     "orientation": "Референтна ориентация",
     "orientationValue": "Горе: {{top}} · Отпред: {{front}}",
     "algs": "Алгоритми",
@@ -109,11 +101,6 @@
   },
   "learning": {
     "intro": "Уроците и тренировката показват тези методи. Активният винаги е включен."
-  },
-  "order": {
-    "intro": "Редът, в който изпълняваш парчетата на 4x4 или 5x5. При 4x4 липсващите типове се пропускат.",
-    "up": "Премести {{piece}} нагоре",
-    "down": "Премести {{piece}} надолу"
   },
   "orientation": {
     "intro": "Как държиш куба, докато мемоизираш.",

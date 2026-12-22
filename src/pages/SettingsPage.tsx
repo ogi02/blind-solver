@@ -65,11 +65,6 @@ export function SettingsPage() {
 
       <Section title={t('settings.bigCubes')}>
         <LinkRow
-          to="/settings/order"
-          label={t('settings.order')}
-          hint={user.bigCubeOrder.map((type) => t(`bigCubePieces.${type}`)).join(' → ')}
-        />
-        <LinkRow
           to="/settings/orientation"
           label={t('settings.orientation')}
           hint={t('settings.orientationValue', { top: t(`colours.${top}`), front: t(`colours.${front}`) })}

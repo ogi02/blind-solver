@@ -3,7 +3,7 @@ import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Icon } from './Icon.tsx'
 
-export type Option<T extends string> = { value: T; label: string }
+type Option<T extends string> = { value: T; label: string }
 
 type ChoiceProps<T extends string> = {
   label: string

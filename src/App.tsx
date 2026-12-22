@@ -11,7 +11,6 @@ import {
   ActiveMethodsPage,
   LearningPage,
   LettersPage,
-  OrderPage,
   OrientationPage,
 } from './pages/settingsDetails.tsx'
 import { AboutPage } from './pages/AboutPage.tsx'
@@ -65,7 +64,6 @@ const router = createBrowserRouter([
           { path: '/settings/letters', element: <LettersPage /> },
           { path: '/settings/methods', element: <ActiveMethodsPage /> },
           { path: '/settings/learning', element: <LearningPage /> },
-          { path: '/settings/order', element: <OrderPage /> },
           { path: '/settings/orientation', element: <OrientationPage /> },
           { path: '/settings/cards', element: <CardSettingsPage /> },
           { path: '/about', element: <AboutPage /> },

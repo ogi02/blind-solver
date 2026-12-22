@@ -33,7 +33,6 @@ const ROUTES = [
   '/settings/cards',
   '/drill',
   '/about',
-  '/settings/order',
   '/settings/orientation',
   '/login',
   '/setup',
@@ -128,10 +127,6 @@ test('settings details are saved', async ({ page }) => {
   await letter('B').fill('5')
   await expect(letter('B')).toHaveValue('B')
 
-  await page.goto('/settings/order')
-  await page.getByRole('button', { name: 'Move Corners up' }).press('Enter')
-  await expect(page.getByRole('button', { name: 'Move Corners up' })).toBeFocused()
-
   await page.goto('/settings/learning')
   await expect(page.getByRole('group', { name: '3x3 edges' }).getByRole('checkbox', { name: 'OP' })).toBeDisabled()
   await page.getByRole('group', { name: '3x3 edges' }).getByRole('checkbox', { name: 'M2' }).check()
@@ -145,7 +140,6 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Show sticker positions' })).toBeChecked()
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 2 letters changed')
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('6 methods')
-  await expect(page.getByRole('link', { name: 'Execution order' })).toContainText('Wings → Corners → Midges')
   await expect(page.getByRole('link', { name: 'Reference orientation' })).toContainText('Top: Green · Front: White')
   // Buffers are fixed: there is no row or page to choose one.
   await page.goto('/settings')

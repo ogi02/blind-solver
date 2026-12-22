@@ -6,7 +6,7 @@ import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memo
 import { OP_PARITY } from '../methods/op'
 import { R2_PARITY } from '../methods/r2'
 import { traceWings } from '../methods/r2Trace'
-import { traceCenters, traceXCenters } from '../methods/u2Trace'
+import { traceCenters } from '../methods/u2Trace'
 import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 // The 3-style algs are in files of their own.
@@ -350,7 +350,7 @@ describe('the x-center U2 lesson', () => {
 
   test('the examples are traced as it explains, on 4x4 and 5x5', () => {
     for (const { scramble, xcenters } of solves)
-      for (const n of [4, 5] as const) expect(traceXCenters(scrambled(n, scramble)), `${n} ${scramble}`).toBe(xcenters)
+      for (const n of [4, 5] as const) expect(traceCenters(scrambled(n, scramble), 'xcenter'), `${n} ${scramble}`).toBe(xcenters)
     expect(solves.map(({ xcenters }) => xcenters)).toEqual(['WBXDENHO', 'JVQCKWTM', 'EXNHKOTH', 'NWEBOXHC', 'RMINCEOFTKVHDWLXPC'])
     // The adjusted letters that the text names.
     expect([...'WBXD'].map((letter, index) => letterToSolve(u2, letter, index)).join('')).toBe('WDXB')

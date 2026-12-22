@@ -22,7 +22,7 @@ import { checkAlg, defaultAlg, overrideId, type AlgSource, type CaseSet, type Ov
 /** How single letters in a sheet are read. Sticker names such as UBL are always read as such. */
 export type SheetLetters = 'speffz' | 'own'
 
-export type SheetProblem =
+type SheetProblem =
   | { reason: 'unknown-letter' | 'not-speffz' | 'buffer'; token: string }
   /** The letter exists in Speffz, but the user has replaced it. */
   | { reason: 'replaced-letter'; token: string; instead: string }
@@ -50,7 +50,7 @@ export type SheetPreview = {
 }
 
 /** As long as an own alg can be. */
-export const MAX_SHEET_ALG = 300
+const MAX_SHEET_ALG = 300
 /** A cell without any move in it, such as "-" on the diagonal. */
 const isBlank = (cell: string) => !/[A-Za-z]/.test(cell) || /^\s*x\s*$/i.test(cell)
 

@@ -31,7 +31,6 @@ describe('reading stored settings', () => {
       letters: Z_FOR_X,
       active: { edge: 'm2', corner: 'm2' },
       learning: { edge: ['3style', 'nonsense'] },
-      bigCubeOrder: ['edge', 'edge', 'edge', 'edge', 'edge'],
       orientation: { top: 'yellow', front: 'white' },
       sliceStyle: '2R',
       showPositions: 'yes',
@@ -58,6 +57,12 @@ describe('reading stored settings', () => {
     // Center commutators are in the backlog (#50), so an old choice falls back to U2.
     expect(parsed.active.xcenter).toBe('u2')
     expect(parsed.learning.tcenter).toEqual(['u2'])
+  })
+
+  test('ignores the execution order that older clients and backups stored', () => {
+    const parsed = parseUserSettings({ sliceStyle: '2R', bigCubeOrder: ['corner', 'edge', 'wing', 'xcenter', 'tcenter'] })
+    expect(parsed).not.toHaveProperty('bigCubeOrder')
+    expect(parsed).toEqual({ ...DEFAULT_USER_SETTINGS, sliceStyle: '2R' })
   })
 
   test('survives a round trip', () => {
