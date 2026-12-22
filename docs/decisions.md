@@ -87,6 +87,7 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - `[setup: [A, B]]`, setup ≤ 3 moves; rank by move count then ergonomics (R U D M preferred, B/L penalized); cross-checked against community lists, established comms win; deterministic.
 - v1 covers different-piece 3-cycles; a hand-checked set of flip/twist and parity algs ships for default buffers.
 - Import: Speffz letters, user letters, or sticker names; strict validation, transposed-sheet detection; preview with "replace all" / "only non-overridden"; CSV export.
+- Buffers are fixed (#48): edges UF (C), corners UFR (C). Only these two sets are bundled; the app never searches.
 
 ## Scrambler
 - 3BLD, 4BLD, 5BLD, MBLD (N cubes), corners-only, edges-only; no orientation moves.
@@ -188,3 +189,12 @@ Made without the owner, as agreed above. Listed in the final report.
 | #40 | A changed letter has a coloured border and its Speffz letter small in the corner, and a list below the grid names every changed letter with its own Reset | Not by colour alone, and resetting one letter needs a button that screen readers can reach |
 | #40 | Settings and the setup summary say "Speffz" or "Speffz, N letters changed", in place of the preset names | The presets are gone; the count tells the owner's X → Z apart from Speffz |
 | #40 | In the first setup, "Change letters" opens and closes the grid; it is open from the start if the letters already differ from Speffz, such as after going back a step | The grid is the same one as in Settings, so the choice is never hidden |
+| #12 | The search uses the outer layers and M, E, S, no wide moves or rotations. A commutator is an insert of up to three moves and an interchange of one, either way round, with a setup of up to three moves; every pair was found within three | Wide moves and longer inserts made the search much slower and were not needed for any pair. The interchange may not be on the axis of the first or last move of the insert, so that no commutator is written with moves that merge inside it |
+| #12 | Ranking: moves after cancelling (STM, M counts one), then ergonomics (R U D M 0, F E S 1, L B 2 per move), then the shorter setup, then the text | As the decisions say; regrips are not modelled. The text as the last step keeps the result the same on every run |
+| #12 | Not cross-checked against community comm sheets | No sheet for UF/UFR could be read automatically. Every alg is verified on the cube model, and the owner can replace any of them with an own alg |
+| #12 | A pair backwards is generated once and written as the inverse: `[S: [A, B]]` becomes `[S: [B, A]]` | The issue asks for alg(BA) = inverse(alg(AB)), and the lessons teach it |
+| #12 | Two targets on one piece (a flip or a twist with the buffer) are pairs of the set too: 22 for edges, 42 for corners, each `[S: [X, U]]` where X turns only the buffer within the U layer (edges `F E F2 E2 F`, found by search; corners the twist from the OP lesson). Pairs that do the same share one alg | That is what such a pair does when it comes up in a memo, so a solve can use every pair as one alg |
+| #12 | Parity: the last edge target goes with UR and the last corner target with UBR, and the J-perm comes at the end | The same as tracing the edges with UF and UR swapped, without changing the memo. With OP corners the edges are traced with UB and UL swapped; with OP edges the corners come first, as in Orozco |
+| #12 | The algs are precomputed by `scripts/three-style.ts` (about a minute) into two JSON files in `src/methods`; the tests verify every alg and run the corner twist search again | The app has nothing to compute; the edge search is too slow to repeat in CI |
+| #12 | The Algs tab of a pair set shows one first letter at a time, chosen with chips and kept in the address, or the pairs that start with what is typed, in the user's letters | 462 or 420 rows are too many for one list on a phone |
+| #12 | Import and CSV export of comm sheets come in a second PR | The generator, the sets, the Algs tab and the lessons are a coherent first step, and own algs per pair already work |

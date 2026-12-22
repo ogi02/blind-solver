@@ -168,8 +168,8 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
 })
 
 test('unknown lessons and letters are not found', async ({ page }) => {
-  // B is the buffer, 3-style has no lesson yet, and the last ones are names that every object has.
-  for (const address of ['/learn/edge/op/B', '/learn/edge/3style', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
+  // B is the buffer, 3-style has pairs and no x-center lesson, and the last ones are names that every object has.
+  for (const address of ['/learn/edge/op/B', '/learn/edge/3style/CA', '/learn/edge/3style/A', '/learn/xcenter/3style', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
     await page.goto(address)
     await expect(page.getByRole('heading', { name: 'Page not found' }), address).toBeVisible()
   }

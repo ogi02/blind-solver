@@ -5,6 +5,7 @@ import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 import { OROZCO_CORNERS } from './orozco.ts'
+import { THREE_STYLE_CORNERS, THREE_STYLE_EDGES } from './threeStyle.ts'
 
 export type CaseSet = {
   /** Piece type and method, such as "edge/op". */
@@ -22,6 +23,10 @@ export type CaseSet = {
   /** Letters that change places in the second target of a pair, both ways. */
   secondTarget?: Readonly<Record<string, string>>
   parity?: string
+  /** The cases are pairs of targets, such as "AB", each solved by one alg. */
+  byPair?: boolean
+  /** With pairs: the target that the last one of an odd number is paired with. */
+  lastTarget?: string
   /** What every alg of the method leaves behind, and the next one undoes. */
   leaves?: string
   /** What the whole alg of a case has to do, once `leaves` is undone. Speffz letters. */
@@ -30,7 +35,7 @@ export type CaseSet = {
   cases: Readonly<Record<string, string>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
 
@@ -59,6 +64,22 @@ export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg): M
 export function targetMoves(set: CaseSet, letter: string, index: number, alg = defaultAlg(set, letterToSolve(set, letter, index))) {
   const moves = wholeAlg(set, alg)
   return index % 2 === 1 && set.swap?.isInterchange ? invert(moves) : moves
+}
+
+/**
+ * The moves for a whole memo, such as "DPSH". With pairs, the last of an odd number goes with `lastTarget`, and a pair of
+ * that target with itself needs nothing.
+ */
+export function memoMoves(set: CaseSet, memo: string, algOf = (letters: string) => defaultAlg(set, letters)): Move[] {
+  const letters = memo.replaceAll(' ', '')
+  if (!set.byPair) return [...letters].flatMap((letter, index) => targetMoves(set, letter, index, algOf(letterToSolve(set, letter, index))))
+  const pairs = letters.match(/..?/g) ?? []
+  return pairs.flatMap((pair) => {
+    const whole = pair.length === 1 ? pair + set.lastTarget : pair
+    if (whole[0] === whole[1]) return []
+    if (!Object.hasOwn(set.cases, whole)) throw new RangeError(`No alg for ${whole} in ${set.id}`)
+    return wholeAlg(set, algOf(whole))
+  })
 }
 
 export type CheckedAlg = { alg: CaseAlg } | { error: AlgError | 'wrong' }
