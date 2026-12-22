@@ -1,4 +1,5 @@
 // Makes scrambles with cubing.js. Runs in the scramble worker, never in the page.
+import { Alg } from 'cubing/alg'
 import { KPattern, type KPatternData } from 'cubing/kpuzzle'
 import { cube3x3x3 } from 'cubing/puzzles'
 import { randomScrambleForEvent } from 'cubing/scramble'
@@ -75,16 +76,32 @@ async function scrambleOnly(type: 'corners' | 'edges') {
   return solution.invert()
 }
 
+/** Shorter solutions are too close to the alg: for short commutators the solver finds the alg itself. */
+export const MIN_SETUP_MOVES = 12
+
+const countMoves = (text: string) => text.split(' ').filter(Boolean).length
+
 /**
  * A scramble that leads to the same state as `moves` on a solved 3x3, found by the solver, so that it does not show
- * the moves themselves (#13). The centers must end up solved.
+ * the moves themselves (#13). The centers must end up solved. When the solver's way is short, it would be the alg
+ * backwards, so the scramble goes through a random state first: P, then the solver's way from P to the state.
  */
 export async function makeSetupScramble(moves: string): Promise<string> {
   const kpuzzle = await cube3x3x3.kpuzzle()
-  const state = kpuzzle.defaultPattern().applyAlg(moves)
-  if (state.isIdentical(kpuzzle.defaultPattern())) return ''
-  const solution = await experimentalSolve3x3x3IgnoringCenters(state)
-  return solution.invert().toString().replaceAll("2'", '2')
+  const solved = kpuzzle.defaultPattern()
+  const state = solved.applyAlg(moves)
+  if (state.isIdentical(solved)) return ''
+  const isHidden = (scramble: string) => countMoves(scramble) >= MIN_SETUP_MOVES && !scramble.includes(moves)
+  const direct = (await experimentalSolve3x3x3IgnoringCenters(state)).invert().toString().replaceAll("2'", '2')
+  if (isHidden(direct)) return direct
+  for (;;) {
+    const random = new KPattern(kpuzzle, { ...solved.patternData, CORNERS: randomPieces(8, 3), EDGES: randomPieces(12, 2) })
+    const detour = (await experimentalSolve3x3x3IgnoringCenters(random)).invert()
+    // From the random state to the case: the solver solves (the case backwards, then the detour).
+    const rest = await experimentalSolve3x3x3IgnoringCenters(solved.applyAlg(new Alg(moves).invert()).applyAlg(detour))
+    const scramble = `${detour.toString()} ${rest.toString()}`.trim().replaceAll("2'", '2')
+    if (isHidden(scramble)) return scramble
+  }
 }
 
 export async function makeScramble(event: SingleEvent): Promise<string> {

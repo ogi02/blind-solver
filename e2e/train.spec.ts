@@ -55,9 +55,7 @@ test('spaced repetition: a setup scramble, reveal, grade and undo', async ({ pag
 
 test('drill with filters, Again brings the case back, and the missed cases become a list', async ({ page }) => {
   await page.goto('/train/edge/op')
-  // The address changes first, then the control: a click, not check().
-  await page.getByRole('radio', { name: 'Drill' }).click()
-  await expect(page.getByRole('radio', { name: 'Drill' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Drill' }).check()
   await expect(page).toHaveURL(/mode=drill/)
   await page.getByLabel('First letter').selectOption('L')
   await page.getByRole('link', { name: 'Drill 1 case' }).click()
@@ -83,7 +81,7 @@ test('drill with filters, Again brings the case back, and the missed cases becom
   await page.getByLabel('Cases').fill('L X')
   await isAccessible(page)
   await button(page, 'Save list').click()
-  await expect(page).toHaveURL(/\/train\/edge\/op\?list=/)
+  await expect(page).toHaveURL(/\/train\/edge\/op\?mode=drill&list=/)
   await expect(page.getByLabel('List')).toHaveValue(/.+/)
   await expect(page.getByRole('heading', { name: '2 cases' })).toBeVisible()
 
@@ -91,7 +89,7 @@ test('drill with filters, Again brings the case back, and the missed cases becom
   await page.getByRole('switch', { name: 'Weak only' }).click()
   await expect(page.getByRole('heading', { name: '1 case' })).toBeVisible()
   await expect(page.getByRole('link', { name: /^L Seen/ })).toContainText('Seen 2× · 50% success')
-  await expect(page.getByRole('link', { name: 'Start: 0 due, 1 new' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Drill 1 case' })).toBeVisible()
 
   // Drilling did not schedule anything: the trainer still has 22 new cases.
   await page.goto('/train')

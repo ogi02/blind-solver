@@ -278,7 +278,7 @@ function DrillSession({ data, filter }: { data: DeckData; filter: TrainFilter })
   )
 
   if (!card) {
-    const missedList = `${deckPath(deck)}/lists/new?${new URLSearchParams({ cases: missed.map((item) => caseToken(item, letters)).join(' ') })}`
+    const missedList = `${deckPath(deck)}/lists/new?${new URLSearchParams({ mode: 'drill', cases: missed.map((item) => caseToken(item, letters)).join(' ') })}`
     return (
       <Finished title={t(total ? 'drill.finished' : 'train.none')}>
         {failure}

@@ -14,7 +14,7 @@ import { queueLength } from '../review/schedule.ts'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { caseToken, chosenQueue, deckId, decksOf, filterCases, isWeakCase, type DeckPart, type TrainCase } from './deck.ts'
+import { caseToken, chosenQueue, deckId, decksOf, filterCases, isWeakCase, NO_FILTER, type DeckPart, type TrainCase } from './deck.ts'
 import { MAX_LIST_NAME, newListId, removeList, saveList, type CaseList } from './lists.ts'
 import { useNow } from '../review/useNow.ts'
 import { parseCaseList, useCaseName } from './names.ts'
@@ -122,7 +122,7 @@ function DeckChoice({ data, type, method, part }: { data: DeckData | undefined; 
   const filter = list ? choice.filter : { ...choice.filter, list: '' }
   const change = (changes: Partial<{ mode: Mode } & typeof filter>) => {
     const { mode = choice.mode, ...rest } = changes
-    setParams(writeChoice({ mode, filter: { ...filter, ...rest } }), { replace: true, preventScrollReset: true })
+    setParams(writeChoice({ mode, filter: { ...filter, ...rest } }), { replace: true, preventScrollReset: true, flushSync: true })
   }
   const chosen = filterCases(cases, filter, stats, list && new Set(list.cases))
   const queue = chosenQueue(cases, chosen, progress, now, cards.newPerDay)
@@ -317,7 +317,7 @@ function ListEditor({ data, existing }: { data: DeckData; existing: CaseList | n
   const save = () => {
     const id = existing?.id ?? `${newListId()}`
     saveList(db, { id, deck: existing?.deck ?? deckId(deck), name: name.trim(), cases: keys }).then(
-      () => void navigate(`${back}?list=${id}`),
+      () => void navigate(`${back}?${writeChoice({ mode: params.get('mode') === 'drill' ? 'drill' : 'srs', filter: { ...NO_FILTER, list: id } })}`),
       () => setFailed(true),
     )
   }
