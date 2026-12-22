@@ -63,8 +63,16 @@ function replay(reviews: readonly Review[], retention: number): Progress {
 /** Reviews hardly ever change, so replays are kept. */
 const replays = new Map<string, { key: string; progress: Progress }>()
 
-/** The progress of every card that was reviewed with its present answer. */
-export function getProgress(cards: readonly Card[], reviews: readonly Review[], retention: number): Map<string, Progress> {
+/**
+ * The progress of every card that was reviewed with its present answer. `same` says whether a review's answer is
+ * the card's: algs need capitals, since `r` and `R` are different moves.
+ */
+export function getProgress(
+  cards: readonly Card[],
+  reviews: readonly Review[],
+  retention: number,
+  same: (a: string, b: string) => boolean = sameAnswer,
+): Map<string, Progress> {
   const byCard = new Map<string, Review[]>()
   for (const review of reviews) {
     const list = byCard.get(review.card)
@@ -73,7 +81,7 @@ export function getProgress(cards: readonly Card[], reviews: readonly Review[], 
   }
   const result = new Map<string, Progress>()
   for (const { id, answer } of cards) {
-    const own = byCard.get(id)?.filter((review) => sameAnswer(review.answer, answer))
+    const own = byCard.get(id)?.filter((review) => same(review.answer, answer))
     if (!own?.length) continue
     const key = `${retention} ${own.map((review) => review.id).join(' ')}`
     let kept = replays.get(id)

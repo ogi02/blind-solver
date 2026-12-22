@@ -21,6 +21,8 @@ const ROUTES = [
   '/pairs/BK',
   '/pairs/import',
   '/train',
+  '/train/edge/m2',
+  '/train/edge/op/lists/new',
   '/scramble',
   '/scramble/mbld',
   '/scramble/history',

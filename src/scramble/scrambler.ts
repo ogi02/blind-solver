@@ -1,6 +1,6 @@
 // Asks the workers for scrambles, one ahead, so that the next one is usually ready.
 import type { SingleEvent } from './events.ts'
-import type { ScrambleReply } from './scramble.worker.ts'
+import type { ScrambleReply, ScrambleRequest } from './scramble.worker.ts'
 
 /** Slow phones need several seconds for the first 4x4 scramble. */
 const TIMEOUT = 60_000
@@ -34,12 +34,12 @@ function createClient() {
     return started
   }
 
-  return (event: SingleEvent) =>
+  return (request: ScrambleRequest) =>
     new Promise<string>((resolve, reject) => {
       const id = ++lastId
       waiting.set(id, { resolve, reject })
       worker ??= start()
-      worker.postMessage({ id, event })
+      worker.postMessage({ id, ...request })
       setTimeout(() => {
         if (waiting.has(id)) fail()
       }, TIMEOUT)
@@ -56,7 +56,7 @@ const prepared = new Map<SingleEvent, Promise<string>>()
 export function prepareScramble(event: SingleEvent): Promise<string> {
   const existing = prepared.get(event)
   if (existing) return existing
-  const scramble = (event === '4bld' ? for4x4 : small)(event)
+  const scramble = (event === '4bld' ? for4x4 : small)({ event })
   prepared.set(event, scramble)
   scramble.catch(() => {
     if (prepared.get(event) === scramble) prepared.delete(event)
@@ -67,5 +67,18 @@ export function prepareScramble(event: SingleEvent): Promise<string> {
 export function nextScramble(event: SingleEvent): Promise<string> {
   const scramble = prepareScramble(event)
   prepared.delete(event)
+  return scramble
+}
+
+const setups = new Map<string, Promise<string>>()
+
+/** A 3x3 scramble that leads to the state of these moves, without showing them. Kept, since a case comes back. */
+export function setupScramble(moves: string): Promise<string> {
+  let scramble = setups.get(moves)
+  if (!scramble) {
+    scramble = small({ setup: moves })
+    setups.set(moves, scramble)
+    scramble.catch(() => setups.delete(moves))
+  }
   return scramble
 }
