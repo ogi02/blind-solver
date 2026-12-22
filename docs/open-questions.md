@@ -17,7 +17,7 @@ Spec fixes that need no decision (wrong facts, missing test criteria, missing de
 *Default:* the most common convention. Each wing takes the midge letter of the face it is read from, and the wing to the right (seen from that face) gets the letter. I'll put the full 24-letter wing table in the #3 PR for you to check before anything builds on it.
 
 **C3. Which settings sync across devices (#2, #4).**
-*Default:* methods, buffers, execution order, FSRS settings and generator options sync. UI language and theme stay per device.
+*Default:* methods, execution order, FSRS settings and generator options sync. UI language and theme stay per device.
 
 **C4. Configurable buffers (#2, #8, #9, #10, #11, #12, #15, #16).** OP, M2 and Orozco algorithms only work with their standard buffers.
 *Resolved (#48):* every buffer is fixed: OP (UR, UBL sticker E), M2 (DF), Orozco (UFR), r2 (DFr), U2 (Ubl, Ul), 3-style UF and UFR. The user cannot choose a buffer; each lesson states its buffer. Center commutators are in the backlog (#50).

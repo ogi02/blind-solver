@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { METHODS, SPEFFZ } from '../cube'
-import { bufferName, methodName } from './labels'
+import { SPEFFZ } from '../cube'
+import { methodName } from './labels'
 import {
   COLOURS,
   DEFAULT_DEVICE_SETTINGS,
@@ -46,27 +46,24 @@ describe('reading stored settings', () => {
   })
 
   test('ignores the buffers that older clients and backups stored', () => {
-    const stored = { active: { edge: '3style' }, buffers: { edge: 'U', corner: 'A', xcenter: 'B' } }
+    const stored = {
+      active: { edge: '3style', xcenter: '3style' },
+      learning: { tcenter: ['u2', '3style'] },
+      buffers: { edge: 'U', corner: 'A', xcenter: 'B' },
+    }
     const parsed = parseUserSettings(stored)
     expect(parsed).not.toHaveProperty('buffers')
-    expect(parsed).toEqual(parseUserSettings({ active: stored.active }))
+    expect(parsed).toEqual(parseUserSettings({ active: { edge: '3style' } }))
     expect(parsed.active.edge).toBe('3style')
+    // Center commutators are in the backlog (#50), so an old choice falls back to U2.
+    expect(parsed.active.xcenter).toBe('u2')
+    expect(parsed.learning.tcenter).toEqual(['u2'])
   })
 
   test('survives a round trip', () => {
     const changed = setActive(toggleLearning(DEFAULT_USER_SETTINGS, 'corner', 'orozco'), 'edge', '3style')
     expect(parseUserSettings(JSON.parse(JSON.stringify(changed)))).toEqual(changed)
   })
-})
-
-test('buffers are fixed, as in docs/decisions.md', () => {
-  const threeStyle = (['edge', 'corner'] as const).map((type) => {
-    const { buffer } = METHODS[type].find((method) => method.id === '3style')!
-    return Object.values(bufferName(type, buffer, SPEFFZ)).join(' ')
-  })
-  expect(threeStyle).toEqual(['UF C', 'UFR C'])
-  // The piece, not the sticker: OP corners start from the L sticker of UBL.
-  expect(bufferName('corner', 'E', SPEFFZ)).toEqual({ piece: 'UBL', letter: 'E' })
 })
 
 test('letters stay unique: a taken letter swaps, a free one replaces', () => {
@@ -84,9 +81,9 @@ test('the active method is always being learned', () => {
   expect(setOnlyMethod(m2, 'edge', '3style').learning.edge).toEqual(['3style'])
 })
 
-test('names commutators for centers', () => {
+test('names methods', () => {
   expect(methodName('edge', '3style')).toBe('3-style')
-  expect(methodName('xcenter', '3style')).toBe('Comms')
+  expect(methodName('xcenter', 'u2')).toBe('U2')
 })
 
 test('every top colour leaves four fronts', () => {

@@ -24,12 +24,6 @@ export const METHODS: Record<PieceType, readonly MethodDefinition[]> = {
     { id: '3style', buffer: 'C' },
   ],
   wing: [{ id: 'r2', buffer: 'U', helper: 'A' }],
-  xcenter: [
-    { id: 'u2', buffer: 'A', helper: 'C' },
-    { id: '3style', buffer: 'A' },
-  ],
-  tcenter: [
-    { id: 'u2', buffer: 'D', helper: 'B' },
-    { id: '3style', buffer: 'D' },
-  ],
+  xcenter: [{ id: 'u2', buffer: 'A', helper: 'C' }],
+  tcenter: [{ id: 'u2', buffer: 'D', helper: 'B' }],
 }
