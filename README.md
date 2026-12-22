@@ -28,6 +28,7 @@ npm run dev
 | `npm run build` | production build in `dist` |
 | `npm run e2e` | Playwright against the build; run `npm run build` first, and `npx playwright install chromium` once |
 | `npm run icons` | regenerate the app icons in `public` from `scripts/assets/logo-source.jpg` and `src/shell/logo-mark.json` |
+| `node --experimental-strip-types scripts/{three-style,u2-centers,r2-wings}.ts` | `three-style` rewrites the bundled 3-style comms in `src/methods` (about a minute); `u2-centers [xcenter\|tcenter]` and `r2-wings` print the setup tables of `src/methods/u2.ts` and `r2.ts` |
 
 Interface texts live in `src/i18n`, in English and Bulgarian; see the [glossary](docs/glossary.md).
 

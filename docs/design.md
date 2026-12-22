@@ -115,65 +115,6 @@ Prototype boards (page **Prototype**), in canvas order:
 
 ## Tailwind theme
 
-Tailwind v4, CSS-first. Theme switching by a `data-theme` attribute on `<html>` (`dark`, `light`; "Auto" follows `prefers-color-scheme`).
-
-```css
-@import "tailwindcss";
-
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-:root, [data-theme="light"] {
-  --bg: #F4F6F9; --surface: #FFFFFF; --surface-2: #E9EDF2; --border: #D3DAE3;
-  --text: #12161C; --muted: #566173;
-  --accent: #99F6E4; --on-accent: #12161C; --accent-strong: #14B8A6; --accent-text: #115E59;
-  --again: #F2836B; --hard: #F6A35B; --good: #F5DC5A; --easy: #5FD39A;
-  --danger: #B3261E; --info: #1D5FA8;
-}
-[data-theme="dark"] {
-  --bg: #0E1116; --surface: #171B22; --surface-2: #1F2530; --border: #2A313D;
-  --text: #E8ECF2; --muted: #9AA4B2;
-  --accent: #99F6E4; --on-accent: #0E1116; --accent-strong: #99F6E4; --accent-text: #99F6E4;
-  --again: #F2836B; --hard: #F6A35B; --good: #F5DC5A; --easy: #5FD39A;
-  --danger: #F2836B; --info: #7CC4FF;
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-text: var(--text);
-  --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-text: var(--accent-text);
-  --color-again: var(--again);
-  --color-hard: var(--hard);
-  --color-good: var(--good);
-  --color-easy: var(--easy);
-  --color-danger: var(--danger);
-  --color-info: var(--info);
-  --color-on-grade: #0E1116;
-
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  --radius-chip: 10px;
-  --radius-button: 14px;
-  --radius-card: 16px;
-  --radius-hero: 24px;
-
-  --breakpoint-sm: 360px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1280px;
-}
-```
+Tailwind v4, CSS-first. Theme switching by a `data-theme` attribute on `<html>` (`dark`, `light`; "Auto" follows `prefers-color-scheme`). The tokens above, fonts, radii and breakpoints are defined in [`src/index.css`](../src/index.css).
 
 Usage: `bg-surface border border-border rounded-card`, `bg-accent text-on-accent`, `text-accent-text`, `bg-good text-on-grade`, `font-mono`.
-
-## Not covered by the prototype (moved to #1)
-
-- App icon (#61): the large icons (192, 512, maskable, apple-touch) use the owner's illustration as is — a learner peeking under a blindfold at a cube — from `scripts/assets/logo-source.jpg`, the one exception to "one accent, no decoration". 192/512 are cut out on transparent; maskable and apple-touch sit on white, the maskable inside the 40% safe circle. The favicon, the sidebar logo and the monochrome icon use the "masked grid" mark (`src/shell/logo-mark.json`): `accent` tile, `on-accent` ink. `npm run icons` regenerates them all.
-- "New version — Reload" toast (uses the Toast component).
-- PNG screenshots: export from the prototype (Share › Export › PNG, both pages) into `docs/design/` when needed; until then the approved artifact version above is the reference.
