@@ -2,21 +2,27 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
-import { stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
+import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
 const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
-/** Breaks between moves, and inside them only when nothing else fits. */
-export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (
-  <span lang="en" translate="no" className={`font-mono wrap-anywhere [word-spacing:-0.15em] ${className}`}>
-    {children}
-  </span>
-)
+/**
+ * Breaks between moves, and inside them only when nothing else fits. With the `size` of a big cube, the inner slices
+ * are in the user's slice style.
+ */
+export function Alg({ children, className = '', size = 3 }: { children: string; className?: string; size?: CubeSize }) {
+  const [{ sliceStyle }] = useUserSettings()
+  return (
+    <span lang="en" translate="no" className={`font-mono wrap-anywhere [word-spacing:-0.15em] ${className}`}>
+      {displayAlg(children, size, sliceStyle)}
+    </span>
+  )
+}
 
-function Spans({ spans }: { spans: Span[] }) {
+function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
   const [{ letters }] = useUserSettings()
   return spans.map((span, index) => {
     if (span.kind === 'letters') {
@@ -27,7 +33,7 @@ function Spans({ spans }: { spans: Span[] }) {
       )
     }
     if (span.kind === 'bold') return <strong key={index}>{span.text}</strong>
-    if (span.kind === 'alg') return <Alg key={index} className="font-semibold">{span.text}</Alg>
+    if (span.kind === 'alg') return <Alg key={index} className="font-semibold" size={size}>{span.text}</Alg>
     return <Fragment key={index}>{span.text}</Fragment>
   })
 }
@@ -73,7 +79,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
       <div>
         <dt className="text-xs text-muted">{t('learn.scramble')}</dt>
         <dd className="font-semibold">
-          <Alg>{block.scramble}</Alg>
+          <Alg size={set?.size}>{block.scramble}</Alg>
         </dd>
       </div>
       {steps.map((step, index) => {
@@ -81,7 +87,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
           <div key={index}>
             <dt className="text-sm">{t('learn.parityAlg')}</dt>
             <dd className="text-sm">
-              <Alg>{step.alg}</Alg>
+              <Alg size={set?.size}>{step.alg}</Alg>
             </dd>
           </div>
         )
@@ -138,14 +144,14 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
         const isAlgAlone = block.spans.length === 1 && block.spans[0].kind === 'alg'
         return (
           <p key={index} className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
-            <Spans spans={block.spans} />
+            <Spans spans={block.spans} size={set?.size} />
           </p>
         )
       }
       case 'remark':
         return (
           <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
-            <Spans spans={block.spans} />
+            <Spans spans={block.spans} size={set?.size} />
           </p>
         )
       case 'list':
@@ -153,7 +159,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
           <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">
             {block.items.map((spans, item) => (
               <li key={item}>
-                <Spans spans={spans} />
+                <Spans spans={spans} size={set?.size} />
               </li>
             ))}
           </ul>
@@ -162,7 +168,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
         return (
           <div key={index} className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
             <CaseText type={type} size={set?.size} letter={block.letter}>
-              <Alg className="font-semibold">{block.setup ? `[${block.setup}: ${block.alg}]` : block.alg}</Alg>
+              <Alg className="font-semibold" size={set?.size}>{block.setup ? `[${block.setup}: ${block.alg}]` : block.alg}</Alg>
             </CaseText>
           </div>
         )
@@ -172,10 +178,10 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
             {block.rows.map(({ term, spans }) => (
               <div key={term} className="flex gap-3.5 px-3.5 py-3">
                 <dt className="w-26 shrink-0">
-                  <Alg className="font-bold text-accent-text">{term}</Alg>
+                  <Alg className="font-bold text-accent-text" size={set?.size}>{term}</Alg>
                 </dt>
                 <dd className="min-w-0 flex-1 text-[15px]">
-                  <Spans spans={spans} />
+                  <Spans spans={spans} size={set?.size} />
                 </dd>
               </div>
             ))}

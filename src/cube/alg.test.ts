@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { AlgError, countMoves, formatAlg, invert, invertNodes, mirror, parseAlg, parseMoves, simplify } from './alg'
+import { AlgError, countMoves, displayAlg, formatAlg, invert, invertNodes, mirror, parseAlg, parseMoves, simplify } from './alg'
 import type { CubeSize } from './geometry'
 
 const expanded = (text: string, n: CubeSize = 3) => formatAlg(parseMoves(text, n), n)
@@ -112,4 +112,22 @@ test('counts moves', () => {
   expect(countMoves(parseMoves("x M' U2 M U2", 3), 3, 'HTM')).toBe(6)
   expect(countMoves(parseMoves('2R r', 3), 3, 'HTM')).toBe(3)
   expect(countMoves(parseMoves('r Rw M', 5), 5, 'HTM')).toBe(3)
+})
+
+describe('displayAlg', () => {
+  test('writes the inner slices of big cubes in the chosen style', () => {
+    expect(displayAlg("[U' r U, r2]", 4, '2R')).toBe("[U' 2R U, 2R2]")
+    expect(displayAlg("l' U2 (r U')2 r2", 5, '2R')).toBe("2L' U2 (2R U')2 2R2")
+    expect(displayAlg("[d': [r2, U' l2 U]]", 5, '2R')).toBe("[2D': [2R2, U' 2L2 U]]")
+    expect(displayAlg("2R U 2L'", 4, 'r')).toBe("r U l'")
+  })
+
+  test('leaves wide moves, middle slices, the third layer and the 3x3 alone', () => {
+    expect(displayAlg("Rw U 3R M' E S2", 5, '2R')).toBe("Rw U 3R M' E S2")
+    expect(displayAlg("r U R' U' r' F R F'", 3, '2R')).toBe("r U R' U' r' F R F'")
+  })
+
+  test('leaves text that is not an alg as it is', () => {
+    expect(displayAlg('r2 ...', 4, '2R')).toBe('r2 ...')
+  })
 })

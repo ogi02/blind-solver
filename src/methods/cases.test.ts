@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { AlgError, SPEFFZ } from '../cube'
+import { AlgError, displayAlg, SPEFFZ } from '../cube'
 import { Database } from '../data/db'
 import { checkAlg, defaultAlg, findCaseSet, readOverrides, removeInvalidOverrides, revertOverride, saveOverride } from './cases'
 
@@ -64,4 +64,12 @@ test('own OP corner algs from the old buffer are deleted, valid ones stay', asyn
   await removeInvalidOverrides(database, ['corner/op'])
   expect((await database.list('alg')).map(({ id }) => id).sort()).toEqual(['corner/op/K', 'edge/op/L'])
   expect((await database.records.get(['alg', 'corner/op/C']))?.deleted).toBe(true)
+})
+
+test('in r style, the algs of the big cubes look just as they are stored', () => {
+  for (const set of [findCaseSet('xcenter', 'u2')!, findCaseSet('tcenter', 'u2')!, findCaseSet('wing', 'r2')!]) {
+    const texts = [...Object.values(set.cases), set.swap?.alg ?? '', set.parity ?? '']
+    for (const text of texts) expect(displayAlg(text, set.size, 'r'), set.id).toBe(text)
+    expect(texts.some((text) => displayAlg(text, set.size, '2R') !== text), set.id).toBe(true)
+  }
 })

@@ -1,5 +1,5 @@
 // Tracing wings, as the r2 lesson teaches it (#17). The tests use it to check the lesson's examples and the algs.
-import { letterAt, SPEFFZ, type CubeState } from '../cube'
+import { letterAt, methodOf, SPEFFZ, type CubeState } from '../cube'
 
 /**
  * The r2 memo from the buffer DFr (U). Every wing is a piece of its own, so the piece in the buffer names the next
@@ -8,7 +8,7 @@ import { letterAt, SPEFFZ, type CubeState } from '../cube'
  */
 export function traceWings(state: CubeState): string {
   const homes = [...SPEFFZ].map((letter) => letterAt(state, 'wing', letter))
-  const buffer = SPEFFZ.indexOf('U')
+  const buffer = SPEFFZ.indexOf(methodOf('wing', 'r2').buffer)
   let memo = ''
   for (;;) {
     let next = SPEFFZ.indexOf(homes[buffer])
