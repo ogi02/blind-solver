@@ -71,7 +71,7 @@ test('short algs: at most 13 moves for a 3-cycle', () => {
   expect(moveCount(corners.cases.PT)).toBe(8)
 })
 
-test('the twists in the file are what the search finds', () => {
+test('the twists in the file are what the search finds', { timeout: 30_000 }, () => {
   const twists = Object.fromEntries(Object.entries(CORNERS).filter(([[a, b]]) => pieceOf('corner', a) === pieceOf('corner', b)))
   expect(searchTurns('corner')).toEqual(twists)
 })

@@ -2,9 +2,9 @@
 // The algs come from the search in threeStyleSearch.ts, written to the JSON files by scripts/three-style.ts.
 import { letterOfSticker, stickerOfLetter, type Cycle } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
+import { methodOf } from '../cube/methods.ts'
 import type { CaseSet } from './cases.ts'
 
-const THREE_STYLE_BUFFER = 'C'
 /** Swaps UF and UR, and UFR and UBR. */
 export const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
 
@@ -14,7 +14,7 @@ export const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
  */
 export function pairEffect(type: 'edge' | 'corner', letters: string): Cycle[] {
   const stickers = (letter: string) => pieceStickers(3, stickerOfLetter(3, type, letter))
-  const buffer = stickers(THREE_STYLE_BUFFER)
+  const buffer = stickers(methodOf(type, '3style').buffer)
   const goes = new Map<number, number>()
   const where = (sticker: number) => goes.get(sticker) ?? sticker
   for (const letter of letters) {

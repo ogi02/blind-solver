@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Chips, primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { METHODS, pieceName, stickerName, toDisplay } from '../cube'
+import { METHODS, pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
 import { db } from '../data/db.ts'
 import { download } from '../data/download.ts'
 import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
@@ -145,6 +145,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
         <AlgCard
           title={t(set.swap.isInterchange ? 'learn.interchange' : 'learn.swap', { name: set.swap.name })}
           alg={set.swap.alg}
+          size={set.size}
           note={set.swap.isInterchange ? t('learn.backwards') : undefined}
         />
       )}
@@ -152,6 +153,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
         <AlgCard
           title={set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, letters) }) : t('learn.parity')}
           alg={set.parity}
+          size={set.size}
         />
       )}
       <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
@@ -168,7 +170,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
               >
                 <CaseText type={set.type} size={set.size} letter={letter}>
                   {alg.text ? (
-                    <Alg className="font-semibold">{alg.text}</Alg>
+                    <Alg className="font-semibold" size={set.size}>{alg.text}</Alg>
                   ) : (
                     <span className="text-muted">{t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</span>
                   )}
@@ -234,7 +236,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
           {stickerName(set.size, set.type, buffer)} <span className="font-mono text-accent-text">{display(buffer)}</span>
         </p>
       </section>
-      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
+      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} size={set.size} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
       <div className="flex flex-wrap gap-2.5 *:flex-1">
         <Link to={`/learn/${set.id}/import?chapter=${chapter}`} className={secondaryButton}>
           {t('sheet.open')}
@@ -294,7 +296,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
                   className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
                 >
                   <CaseText type={set.type} size={set.size} letter={pair}>
-                    <Alg className="font-semibold">{alg.text}</Alg>
+                    <Alg className="font-semibold" size={set.size}>{alg.text}</Alg>
                     {isSamePiece(set, pair) && (
                       <span className="block text-[13px] text-muted">
                         {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set.size, set.type, buffer), piece: pieceName(set.size, set.type, pair[0]) })}
@@ -318,12 +320,12 @@ function CustomBadge() {
   return <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-accent-text">{t('learn.custom')}</span>
 }
 
-function AlgCard({ title, alg, note }: { title: string; alg: string; note?: string }) {
+function AlgCard({ title, alg, size, note }: { title: string; alg: string; size: CubeSize; note?: string }) {
   return (
     <section className="rounded-card border border-border bg-surface px-4 py-3.5">
       <h2 className="text-[13px] text-muted">{title}</h2>
       <p>
-        <Alg className="font-semibold">{alg}</Alg>
+        <Alg className="font-semibold" size={size}>{alg}</Alg>
       </p>
       {note && <p className="text-[13px] text-muted">{note}</p>}
     </section>

@@ -284,3 +284,17 @@ export function formatAlg(nodes: readonly AlgNode[], n: CubeSize, slices: SliceS
     })
     .join(' ')
 }
+
+/**
+ * An alg as the user sees it: the inner slices of big cubes in the chosen style. Display only: stored algs keep their
+ * form. On 3x3, where `r` is a wide move, and for text that is not an alg, the text stays as it is.
+ */
+export function displayAlg(text: string, n: CubeSize, slices: SliceStyle): string {
+  if (n === 3) return text
+  try {
+    return formatAlg(parseAlg(text, n), n, slices)
+  } catch (error) {
+    if (error instanceof AlgError) return text
+    throw error
+  }
+}

@@ -3,6 +3,7 @@
 import { formatAlg, parseMoves, turnOf, type Move } from '../cube/alg.ts'
 import { pieceStickers, turnPermutation, type Amount } from '../cube/geometry.ts'
 import { letterTable, SPEFFZ, stickerOfLetter } from '../cube/lettering.ts'
+import { methodOf } from '../cube/methods.ts'
 
 export type SearchType = 'edge' | 'corner'
 
@@ -177,11 +178,11 @@ function pureCommutators(type: SearchType): Map<string, Pure[]> {
   return byCycle
 }
 
-const BUFFER = 'C'
+const bufferOf = (type: SearchType) => methodOf(type, '3style').buffer
 const pieceOf = (type: SearchType, letter: string) => [...pieceStickers(3, stickerOfLetter(3, type, letter))].sort().join()
 
 /** The targets of a buffer: every letter but those of the buffer piece. */
-const targetsOf = (type: SearchType) => [...SPEFFZ].filter((letter) => pieceOf(type, letter) !== pieceOf(type, BUFFER))
+const targetsOf = (type: SearchType) => [...SPEFFZ].filter((letter) => pieceOf(type, letter) !== pieceOf(type, bufferOf(type)))
 
 /** Pairs of targets on different pieces, the first before the second in Speffz order. */
 const pairsOf = (type: SearchType) => {
@@ -208,7 +209,7 @@ export function searchCommutators(type: SearchType, maxSetup = 3): Record<string
   const best = new Map<string, Candidate>()
   for (const setup of setups) {
     const perm = permOf(setup)
-    const buffer = perm[position(BUFFER)]
+    const buffer = perm[position(bufferOf(type))]
     for (const pair of pairs) {
       // [S: P] cycles the stickers that S brings to the cycle of P.
       const key = [buffer, perm[position(pair[0])], perm[position(pair[1])]].join()
@@ -235,7 +236,7 @@ export function searchCommutators(type: SearchType, maxSetup = 3): Record<string
 /** Where each sticker goes when the buffer piece is swapped with the piece of `first`, and then with that of `second`. */
 function twoSwaps(type: SearchType, first: string, second: string): Perm {
   const perm = identity()
-  const buffer = pieceStickers(3, stickerOfLetter(3, type, BUFFER))
+  const buffer = pieceStickers(3, stickerOfLetter(3, type, bufferOf(type)))
   for (const letter of [first, second]) {
     const target = pieceStickers(3, stickerOfLetter(3, type, letter))
     const swap = identity()
@@ -255,7 +256,7 @@ function twoSwaps(type: SearchType, first: string, second: string): Perm {
 function turnersOfBuffer(type: SearchType): Code[][] {
   if (type === 'corner') return ["R' D R D' R' D R", "R' D' R D R' D' R"].map((text) => codesOf(text))
   const uLayer = [...Array(SIZE).keys()].filter((i) => permOf([0])[i] !== i || i < 9)
-  const buffer = pieceStickers(3, stickerOfLetter(3, type, BUFFER))
+  const buffer = pieceStickers(3, stickerOfLetter(3, type, bufferOf(type)))
   const found: Code[][] = []
   const noU = ALL_CODES.filter((code) => familyOf(code) !== 'U')
   for (const sequence of sequences(5, noU)) {

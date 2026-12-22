@@ -27,3 +27,10 @@ export const METHODS: Record<PieceType, readonly MethodDefinition[]> = {
   xcenter: [{ id: 'u2', buffer: 'A', helper: 'C' }],
   tcenter: [{ id: 'u2', buffer: 'D', helper: 'B' }],
 }
+
+/** The definition of one method of a piece type. Throws if the type has no such method. */
+export function methodOf(type: PieceType, id: MethodId): MethodDefinition {
+  const method = METHODS[type].find((candidate) => candidate.id === id)
+  if (!method) throw new Error(`No method ${id} for ${type}`)
+  return method
+}

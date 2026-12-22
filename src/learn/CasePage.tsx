@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import { AlgError, formatAlg, invert, stickerName, toDisplay } from '../cube'
+import { AlgError, displayAlg, formatAlg, invert, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import {
   checkAlg,
@@ -74,12 +74,11 @@ export function CasePage() {
 /** The second target of a pair, which is the whole alg backwards. */
 function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
-  const [{ sliceStyle }] = useUserSettings()
   return (
     <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
       <h2 className="text-[13px] text-muted">{t('learn.secondBackwards')}</h2>
       <p className="font-semibold">
-        <Alg>{formatAlg(invert(wholeAlg(set, alg)), set.size, sliceStyle)}</Alg>
+        <Alg size={set.size}>{formatAlg(invert(wholeAlg(set, alg)), set.size)}</Alg>
       </p>
     </section>
   )
@@ -88,17 +87,17 @@ function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
 /** As it is written, and then every move of it. */
 function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
-  const [{ sliceStyle }] = useUserSettings()
-  const moves = formatAlg(wholeAlg(set, alg), set.size, sliceStyle)
+  // In the stored form, like the alg: `Alg` shows both in the user's slice style.
+  const moves = formatAlg(wholeAlg(set, alg), set.size)
   return (
     <>
-      <p className="text-lg font-semibold">{alg.text ? <Alg>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
+      <p className="text-lg font-semibold">{alg.text ? <Alg size={set.size}>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
       {alg.isSetup && set.swap && alg.text && (
         <p className="text-[13px] text-muted">{t(set.swap.isInterchange ? 'learn.insertHint' : 'learn.setupHint', { name: set.swap.name })}</p>
       )}
       {moves !== alg.text && (
         <p className="text-sm text-muted">
-          <Alg>{moves}</Alg>
+          <Alg size={set.size}>{moves}</Alg>
         </p>
       )}
     </>
@@ -110,7 +109,9 @@ type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg |
 function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [text, setText] = useState(own?.text ?? '')
+  const [{ sliceStyle }] = useUserSettings()
+  // In the user's slice style; checkAlg stores it in r style again.
+  const [text, setText] = useState(own ? displayAlg(own.text, set.size, sliceStyle) : '')
   const [hasFailed, setFailed] = useState(false)
   const checked = checkAlg(set, letters, text)
   const isDefault = 'alg' in checked && checked.alg.text === defaultAlg(set, letters).text

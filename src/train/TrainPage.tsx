@@ -272,7 +272,7 @@ function CaseTable({ data, chosen }: { data: DeckData; chosen: TrainCase[] }) {
               ) : (
                 <div className="flex min-h-15 items-center gap-3 px-3.5 py-2">
                   {content}
-                  <Alg className="text-sm text-muted">{item.alg.text}</Alg>
+                  <Alg className="text-sm text-muted" size={deck.set.size}>{item.alg.text}</Alg>
                 </div>
               )}
             </li>
