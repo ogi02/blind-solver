@@ -1,8 +1,7 @@
 // The search behind the 3-style algs. `scripts/three-style.ts` runs it and writes the JSON files that the app
 // bundles; the app itself never searches. Only the 3x3 and its outer layers and middle slices: no wide moves or rotations.
-import { formatAlg, parseMoves, type Move } from '../cube/alg.ts'
+import { formatAlg, parseMoves, turnOf, type Move } from '../cube/alg.ts'
 import { pieceStickers, turnPermutation, type Amount } from '../cube/geometry.ts'
-import { turnOf } from '../cube/alg.ts'
 import { letterTable, SPEFFZ, stickerOfLetter } from '../cube/lettering.ts'
 
 export type SearchType = 'edge' | 'corner'
@@ -17,9 +16,9 @@ const AXIS: Record<string, number> = { U: 1, D: 1, E: 1, R: 0, L: 0, M: 0, F: 2,
 const PENALTY: Record<string, number> = { R: 0, U: 0, D: 0, M: 0, F: 1, E: 1, S: 1, L: 2, B: 2 }
 const HALF_TURN_PENALTY: Record<string, number> = { F: 1, L: 1, B: 1 }
 /** How much one point of penalty weighs against one move: two L or B moves cost as much as two more R, U, D or M moves. */
-export const PENALTY_WEIGHT = 0.5
+const PENALTY_WEIGHT = 0.5
 /** For a setup whose last move merges into the commutator or turns on its axis: the commutator is then harder to see. */
-export const MERGE_COST = 1
+const MERGE_COST = 1
 const penaltyOf = (code: Code) => PENALTY[familyOf(code)] + (amountOf(code) === 2 ? (HALF_TURN_PENALTY[familyOf(code)] ?? 0) : 0)
 
 /** A move as a number: family * 3 + amount - 1. */
@@ -182,7 +181,7 @@ const BUFFER = 'C'
 const pieceOf = (type: SearchType, letter: string) => [...pieceStickers(3, stickerOfLetter(3, type, letter))].sort().join()
 
 /** The targets of a buffer: every letter but those of the buffer piece. */
-export const targetsOf = (type: SearchType) => [...SPEFFZ].filter((letter) => pieceOf(type, letter) !== pieceOf(type, BUFFER))
+const targetsOf = (type: SearchType) => [...SPEFFZ].filter((letter) => pieceOf(type, letter) !== pieceOf(type, BUFFER))
 
 /** Pairs of targets on different pieces, the first before the second in Speffz order. */
 const pairsOf = (type: SearchType) => {
@@ -234,7 +233,7 @@ export function searchCommutators(type: SearchType, maxSetup = 3): Record<string
 }
 
 /** Where each sticker goes when the buffer piece is swapped with the piece of `first`, and then with that of `second`. */
-export function twoSwaps(type: SearchType, first: string, second: string): Perm {
+function twoSwaps(type: SearchType, first: string, second: string): Perm {
   const perm = identity()
   const buffer = pieceStickers(3, stickerOfLetter(3, type, BUFFER))
   for (const letter of [first, second]) {

@@ -9,7 +9,7 @@ export type Amount = 1 | 2 | 3
 /** Speffz order: the letters A-D are on U, E-H on L, and so on. */
 export const FACES: readonly Face[] = ['U', 'L', 'F', 'R', 'B', 'D']
 
-export type Vector = readonly [number, number, number]
+type Vector = readonly [number, number, number]
 
 /** Each face as drawn in the Speffz net, seen from outside. */
 const FACE_FRAME: Record<Face, { normal: Vector; up: Vector; right: Vector }> = {
@@ -28,7 +28,7 @@ const QUARTER_TURN: readonly ((v: Vector) => Vector)[] = [
   ([x, y, z]) => [y, -x, z],
 ]
 
-export type Sticker = {
+type Sticker = {
   index: number
   face: Face
   /** Coordinates of the piece, in steps of 2 around 0. Stickers of one piece share them. */

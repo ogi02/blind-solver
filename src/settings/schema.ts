@@ -4,12 +4,12 @@ import { isLetterScheme, METHODS, SPEFFZ, type MethodId, type PieceType, type Sl
 
 export const ALL_PIECE_TYPES = ['edge', 'corner', 'xcenter', 'tcenter', 'wing'] as const satisfies PieceType[]
 
-export const LANGUAGES = ['en', 'bg'] as const
+const LANGUAGES = ['en', 'bg'] as const
 export type Language = (typeof LANGUAGES)[number]
 export const THEMES = ['dark', 'light', 'auto'] as const
 export type ThemeSetting = (typeof THEMES)[number]
 
-export type ScrambleSettings = {
+type ScrambleSettings = {
   /** The one used last, apart from MBLD. */
   event: SingleEvent
   /** MBLD was open last. */
@@ -37,7 +37,7 @@ const OPPOSITE: Record<Colour, Colour> = {
   red: 'orange',
   orange: 'red',
 }
-export type Orientation = { top: Colour; front: Colour }
+type Orientation = { top: Colour; front: Colour }
 /** The colours that can be in front when `top` is up. */
 export const frontColours = (top: Colour) => COLOURS.filter((c) => c !== top && c !== OPPOSITE[top])
 
@@ -63,7 +63,6 @@ export type UserSettings = {
   active: Record<PieceType, MethodId>
   /** Methods shown in Learn and the trainers; always includes the active one. */
   learning: Record<PieceType, MethodId[]>
-  bigCubeOrder: PieceType[]
   orientation: Orientation
   sliceStyle: SliceStyle
   showAdjustedLetters: boolean
@@ -85,7 +84,6 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   letters: SPEFFZ,
   active: perPieceType((type) => METHODS[type][0].id),
   learning: perPieceType((type) => [METHODS[type][0].id]),
-  bigCubeOrder: ['tcenter', 'xcenter', 'wing', 'edge', 'corner'],
   orientation: { top: 'white', front: 'green' },
   sliceStyle: 'r',
   showAdjustedLetters: true,
@@ -120,7 +118,8 @@ export function parseDeviceSettings(stored: unknown): DeviceSettings {
 
 /**
  * Replaces every missing or invalid value with its default, and keeps the rest.
- * Drops keys it does not know, such as `buffers` from clients before buffers were fixed (#48).
+ * Drops keys it does not know, such as `buffers` from clients before buffers were fixed (#48)
+ * and `bigCubeOrder` from before the Execution order setting was removed (#62).
  */
 export function parseUserSettings(stored: unknown): UserSettings {
   const input = asRecord(stored)
@@ -134,9 +133,6 @@ export function parseUserSettings(stored: unknown): UserSettings {
     const list = storedLearning[type]
     return methodIds(type).filter((id) => id === active[type] || (Array.isArray(list) && list.includes(id)))
   })
-  const order = input.bigCubeOrder
-  const isOrder =
-    Array.isArray(order) && order.length === ALL_PIECE_TYPES.length && ALL_PIECE_TYPES.every((t) => order.includes(t))
   const storedOrientation = asRecord(input.orientation)
   const top = oneOf(COLOURS, storedOrientation.top, defaults.orientation.top)
   const storedCards = asRecord(input.cards)
@@ -150,7 +146,6 @@ export function parseUserSettings(stored: unknown): UserSettings {
     letters: typeof input.letters === 'string' && isLetterScheme(input.letters) ? input.letters : defaults.letters,
     active,
     learning,
-    bigCubeOrder: isOrder ? (order as PieceType[]) : defaults.bigCubeOrder,
     orientation: front ? { top, front } : defaults.orientation,
     sliceStyle: oneOf(['r', '2R'], input.sliceStyle, defaults.sliceStyle),
     showAdjustedLetters: asBoolean(input.showAdjustedLetters, defaults.showAdjustedLetters),
