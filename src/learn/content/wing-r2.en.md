@@ -26,11 +26,11 @@ Then do `r2`, and undo with `U R' U'`. Many places work in the same way:
 - {E}, {F}, {G}, {J}, {L}, {M}, {O}, {P}, {R}, {T}, {V} and {X} need three moves, the same as in M2. {L} (FLu) needs `U' L' U`, and {M} (RUb) needs `B' R B`.
 - {B}, {D}, {H} and {N} need four, such as `R U R' U'` for {B}.
 - {C}, {Q} and {W}, at UFl, UBl and DBl, are in the l slice and need five, such as `U b2 R2 b2 U'` for {C}.
-- {K} (DFl) needs six: `l'` brings it to UFl, and then it is the setup of {C}: `l' U b2 R2 b2 U'`.
+- {K} (DFl) needs six: `l2` brings it to UBl, and then it is the setup of {Q}: `l2 B U' L B' U`.
 All setups are in the Algs tab. Try to find them on a solved cube before you look.
 > Say what happens while you practice: out, in, back, r2. In the undoing it is the same backwards.
 ## special: I and S
-UFr and DBr are in the r slice themselves. A setup would take them out of it, and `r2` would then swap the wrong pieces. So they have algs of their own, with no `r2` after them:
+UFr and DBr are in the r slice themselves. A setup would take them out of it, and `r2` would then swap the wrong pieces. So they have algs of their own, with no extra `r2` after them: it is already part of the alg.
 @case I | | [U': [R' F' R, b']] r2
 @case S | | r2 [U': [b', R' F' R]]
 The alg of {I} is a commutator, which moves three wings and nothing else, and then an `r2`. The alg of {S} is the same backwards. Like every other target, each of them leaves the r slice half turned.
@@ -43,6 +43,7 @@ In this example, {MI} needs the alg of {S} for its {I}.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front. Every wing is a piece of its own, with its two colours in a fixed order, so the piece in a place always tells you where it belongs. Scramble a 4x4 like this, and follow along:
 @solve U B' R2 B r2 B' R2 B r2 U' D L2 D' r' D L2 D' r F L' D2 L d' L' D2 L d L' F' r' F L F' r | GIRVSEDP
+> The example scrambles start from a solved cube and move only the wings, as if the centers were already solved. That is why they are long.
 - Look at the D sticker of the buffer DFr. It is orange, and the other side is yellow. Of the two yellow and orange places, only LDb has its letter on the orange L face: {G}.
 - At {G} is a green sticker, with white on the other side. Of the two white and green places, only FUr has its letter on the green F face: {I}.
 - Go on in the same way until you find the yellow and green piece of the buffer.

@@ -496,7 +496,7 @@ describe('the r2 wing lesson', () => {
   })
 
   test('the setups are the ones that the text names', () => {
-    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", C: "U b2 R2 b2 U'", K: "l' U b2 R2 b2 U'" }
+    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", C: "U b2 R2 b2 U'", K: "l2 B U' L B' U" }
     for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(r2, letter).text, letter).toBe(setup)
     const length = (letter: string) => parseMoves(r2.cases[letter], 4).length
     const setups = Object.keys(r2.cases).filter((letter) => !'AIS'.includes(letter))

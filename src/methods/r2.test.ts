@@ -68,9 +68,9 @@ test('the setups up to four moves are the shortest that the search finds', () =>
   // A few seconds alone, more next to the other test files.
 }, 60_000)
 
-test('K is l\' and the setup of C', () => {
-  expect(r2.cases.K).toBe(`l' ${r2.cases.C}`)
-  for (const n of SIZES) expect(letterAt(applyMoves(solvedCube(n), parseMoves("l'", n)), 'wing', 'C')).toBe('K')
+test('K is l2 and the setup of Q', () => {
+  expect(r2.cases.K).toBe(`l2 ${r2.cases.Q}`)
+  for (const n of SIZES) expect(letterAt(applyMoves(solvedCube(n), parseMoves('l2', n)), 'wing', 'Q')).toBe('K')
 })
 
 test('all 23 x 22 ordered pairs make exactly their cycle on 4x4 and 5x5, with I and S swapped as second targets', () => {

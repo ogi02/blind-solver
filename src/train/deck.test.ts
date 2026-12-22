@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { applyMoves, isSolved, parseMoves, solvedCube, SPEFFZ } from '../cube'
+import { applyMoves, isSolved, parseMoves, permutesExactly, solvedCube, SPEFFZ } from '../cube'
 import { checkAlg, findCaseSet, loadCaseSet, overrideId, type CaseAlg, type Overrides } from '../methods/cases'
 import type { Grade, Review } from '../review/logs'
 import { getProgress } from '../review/schedule'
@@ -83,11 +83,12 @@ describe('decks', () => {
     const specials = deckCases({ set: r2, part: 'specials' }, none, SPEFFZ)
     expect(specials).toHaveLength(1)
     expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: r2.parity } })
-    // Every case does its target on 4x4 once the r slice is turned back, and there is no 3x3 setup scramble.
+    // Every case is exactly the 3-cycle of buffer, its alg's target and helper once the r slice is turned back.
     for (const item of cases) {
-      const after = applyMoves(solvedCube(4), [...item.moves, ...parseMoves('r2', 4)])
-      expect(isSolved(after), item.key).toBe(false)
+      const cycle = [{ type: 'wing' as const, letters: ['U', item.algCase ?? item.letters, 'A'] }]
+      expect(permutesExactly(4, [...item.moves, ...parseMoves('r2', 4)], cycle), item.key).toBe(true)
     }
+    // There is no 3x3 setup scramble.
     expect(setupRequest(r2, cases[0].moves)).toBeNull()
   })
 

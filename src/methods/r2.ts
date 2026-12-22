@@ -23,7 +23,7 @@ export const R2_WINGS: CaseSet = {
   leaves: 'r2',
   effect: (letter) => (letter === 'A' ? [] : [{ type: 'wing', letters: ['U', letter, 'A'] }]),
   // Found by `scripts/r2-wings.ts`: the shortest setups (up to five moves) that leave every other piece and every
-  // center exactly as it was on 4x4 and 5x5, by move count and then ease. K, which needs six, is l' and the setup of C.
+  // center exactly as it was on 4x4 and 5x5, by move count and then ease. K, which needs six, is l2 and the setup of Q.
   cases: {
     A: '',
     B: "R U R' U'",
@@ -36,7 +36,7 @@ export const R2_WINGS: CaseSet = {
     // A commutator that cycles DFr, UFr and UBr, and the r2.
     I: "[U': [R' F' R, b']] r2",
     J: "U R U'",
-    K: "l' U b2 R2 b2 U'",
+    K: "l2 B U' L B' U",
     L: "U' L' U",
     M: "B' R B",
     N: "B U B' U'",
