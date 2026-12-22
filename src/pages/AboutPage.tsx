@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { version } from '../../package.json'
 import { Section } from '../components/controls.tsx'
+import { Illustration } from '../shell/Logo.tsx'
 import { Page } from '../shell/Page.tsx'
 
 const REPOSITORY = 'https://github.com/ogi02/blind-solver'
@@ -25,9 +26,7 @@ export function AboutPage() {
   return (
     <Page title={t('about.title')} back="/settings">
       <div className="flex items-center gap-3.5">
-        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-card bg-accent font-mono text-[22px] font-bold text-on-accent">
-          BL
-        </span>
+        <Illustration size={56} />
         <div>
           <p className="text-xl font-bold">Blind Learner</p>
           <p className="text-[13px] text-muted">{t('about.version', { version })}</p>
@@ -51,7 +50,9 @@ export function AboutPage() {
       <a href="/licenses.txt" className={`${link} flex min-h-11 items-center self-start`}>
         {t('about.licenses')}
       </a>
-      <p className="text-[13px] text-muted">{t('about.license')}</p>
+      <p className="text-[13px] text-muted">
+        {t('about.license')} {t('about.illustration')}
+      </p>
     </Page>
   )
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
+import { Illustration } from '../shell/Logo.tsx'
 import { deviceStore } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { errorCode, type AccountErrorCode } from '../sync/errors.ts'
@@ -175,12 +176,7 @@ export function LoginPage() {
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <title>{`${t('login.title')} · Blind Learner`}</title>
       <div className="flex flex-col items-center text-center">
-        <span
-          aria-hidden="true"
-          className="flex size-16 items-center justify-center rounded-[18px] bg-accent font-mono text-[26px] font-bold text-on-accent"
-        >
-          BL
-        </span>
+        <Illustration size={96} />
         <h1 tabIndex={-1} className="mt-5 text-[28px] leading-9 font-bold outline-none">
           Blind Learner
         </h1>

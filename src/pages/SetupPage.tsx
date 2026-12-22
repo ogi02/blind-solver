@@ -7,6 +7,7 @@ import { methodName } from '../settings/labels.ts'
 import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { Illustration } from '../shell/Logo.tsx'
 import { useAccount } from '../sync/account.ts'
 import { LetterGrid } from './LetterGrid.tsx'
 import { ActiveMethodChips } from './settingsDetails.tsx'
@@ -94,6 +95,7 @@ export function SetupPage() {
           <span key={other} className={`h-1 flex-1 rounded-full ${index <= step ? 'bg-accent-strong' : 'bg-surface-2'}`} />
         ))}
       </div>
+      {step === 0 && <Illustration size={64} className="mt-6" />}
       <p className="mt-4 text-[13px] text-muted">{t('setup.step', { step: step + 1, total: STEPS.length })}</p>
       <h1 tabIndex={-1} className="mt-1.5 text-[26px] leading-8 font-bold outline-none">
         {t(`setup.${name}Title`)}
