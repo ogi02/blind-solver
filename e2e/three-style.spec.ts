@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -75,4 +76,64 @@ test('the algs, which load separately, also work offline', async ({ page, contex
   await expect(pair(page, 'UBR LDF')).toContainText("[R' D R, U]")
   await page.goto('/learn/edge/3style/BF')
   await expect(page.getByRole('heading', { name: 'Alg for BF' })).toBeVisible()
+})
+
+test('3-style: a comm sheet is checked, previewed and imported, and the set exports as CSV', async ({ page }) => {
+  await page.goto('/learn/edge/3style?view=algs')
+  await page.getByRole('link', { name: 'Import a comm sheet' }).click()
+  await expect(page.getByRole('heading', { name: 'Import comms: 3-style 3x3 edges', level: 1 })).toBeVisible()
+  const sheet = page.getByRole('textbox', { name: 'Paste your sheet' })
+  const status = page.getByRole('main').getByRole('status')
+  // Rows written as the second target.
+  const transposed = [
+    ['UF', 'A', 'B', 'D'],
+    ['A', '-', '[M2 D: [D2, S]]', "[M2 D': [D2, S']]"],
+    ['B', '[M2 D: [S, D2]]', '-', '[M2 U: [U2, M]]'],
+    ['D', "[M2 D': [S', D2]]", '[M2 U: [M, U2]]', '-'],
+  ]
+  await sheet.fill(transposed.map((row) => row.join('\t')).join('\n'))
+  await expect(status).toContainText('this sheet is probably transposed')
+  await expect(page.getByRole('main').getByText('This does not solve AB, or it moves something else.')).toBeVisible()
+  await isAccessible(page)
+  const transpose = page.getByRole('button', { name: 'Swap first and second target' })
+  await transpose.click()
+  await expect(transpose).toHaveAttribute('aria-pressed', 'true')
+  await expect(status).toContainText('6 algs are already the same.')
+  await expect(page.getByRole('button', { name: 'Import 0 algs' })).toBeDisabled()
+
+  // Emptied, it starts again without the swap.
+  await sheet.fill('')
+  // A list: one new alg, one that is wrong, and one with a target on the buffer.
+  await sheet.fill("AB, M2 D S D2 S' D2 D' M2\nAD: R U R'\nCA, R")
+  await expect(status).toContainText('may be for another buffer')
+  await expect(page.getByRole('main').getByText('C is on the buffer piece')).toBeVisible()
+  await isAccessible(page)
+  await page.getByRole('button', { name: 'Import 1 alg' }).click()
+  await expect(pair(page, 'UB UR')).toContainText('yours')
+  await pair(page, 'UB UR').click()
+  await expect(page.getByText('Imported from a pasted sheet')).toBeVisible()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as CSV' }).click()])
+  expect(download.suggestedFilename()).toBe('3-style-edges.csv')
+  const csv = (await readFile(await download.path())).toString('utf8')
+  const rows = csv.split('\r\n')
+  expect(rows[0]).toBe('\uFEFFUF,A,B,D,E,F,G,H,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,Z')
+  expect(rows[1]).toMatch(/^A,,M2 D S D2 S' D2 D' M2,"\[M2 D': \[S', D2\]\]",/)
+
+  // The exported file again, with the app's alg for AB: it replaces the own one, unless that is kept.
+  await page.getByRole('link', { name: 'Import a comm sheet' }).click()
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'comms.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv.replace("M2 D S D2 S' D2 D' M2", '"[M2 D: [S, D2]]"')),
+  })
+  await expect(status).toContainText('461 algs are already the same.')
+  await page.getByRole('radio', { name: 'Keep mine' }).check()
+  await expect(page.getByRole('button', { name: 'Import 0 algs' })).toBeDisabled()
+  await page.getByRole('radio', { name: 'Replace all' }).check()
+  await isAccessible(page)
+  await page.getByRole('button', { name: 'Import 1 alg' }).click()
+  await expect(pair(page, 'UB UR')).toContainText('[M2 D: [S, D2]]')
+  await expect(pair(page, 'UB UR')).not.toContainText('yours')
 })

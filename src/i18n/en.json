@@ -481,5 +481,45 @@
       "replaced-letter": "You use {{instead}} instead of {{letter}}",
       "repeated": "{{pair}} comes again later. The last row counts."
     }
+  },
+  "sheet": {
+    "title": "Import comms: {{pieces}}",
+    "open": "Import a comm sheet",
+    "export": "Export as CSV",
+    "intro": "For the buffer {{buffer}}. A grid, with the first target in the rows and the second in the columns, or one pair per line, such as “AB, [R' D R, U]”. Every alg is checked on the cube.",
+    "paste": "Paste your sheet",
+    "hint": "Cells from a spreadsheet, or CSV. Targets as letters or as sticker names such as UBL.",
+    "names": "Sticker names such as UBL are read as well.",
+    "new": "New",
+    "replaces": "Replace yours",
+    "invalid": "Invalid",
+    "unchanged_one": "{{count}} alg is already the same.",
+    "unchanged_other": "{{count}} algs are already the same.",
+    "transpose": "Swap first and second target",
+    "transposed": "Read with first and second target swapped.",
+    "looksTransposed": "More algs fit with first and second target swapped: this sheet is probably transposed.",
+    "otherBuffer": "Some targets or algs are for a different buffer. This sheet may be for another buffer; here 3-style uses {{buffer}}.",
+    "yours_one": "{{count}} of your own algs would change",
+    "yours_other": "{{count}} of your own algs would change",
+    "import": "Import",
+    "all": "Replace all",
+    "kept": "Keep mine",
+    "allHint": "The sheet replaces your own algs too.",
+    "keptHint": "Your own algs stay. Only pairs without one are imported.",
+    "apply_one": "Import {{count}} alg",
+    "apply_other": "Import {{count}} algs",
+    "fromFile": "Imported from {{name}}",
+    "fromPaste": "Imported from a pasted sheet",
+    "reasons": {
+      "unknown-letter": "{{token}} is neither one of your letters nor a sticker name",
+      "not-speffz": "{{token}} is not a Speffz letter. Choose “My letters” if this sheet uses yours.",
+      "replaced-letter": "You use {{instead}} instead of {{token}}. Choose “Speffz” if this sheet uses Speffz.",
+      "buffer": "{{token}} is on the buffer piece",
+      "not-a-pair": "Not a pair of two targets",
+      "wrong": "This does not solve {{letters}}, or it moves something else.",
+      "other-buffer": "This cycles three pieces without the buffer: an alg for another buffer.",
+      "too-long": "This alg is too long.",
+      "repeated": "{{letters}} comes again later. The last one counts."
+    }
   }
 }

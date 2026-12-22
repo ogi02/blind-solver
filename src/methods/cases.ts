@@ -83,8 +83,20 @@ export function useCaseSet(type: string, method: string): CaseSet | null | undef
   return isReady ? set : undefined
 }
 
+/** Where an own alg was imported from (#12). Algs typed in by the user have none. */
+export type AlgSource = { from: 'file'; name: string } | { from: 'paste' }
+
 /** `isSetup`: only the moves before the swap alg. */
-export type CaseAlg = { text: string; isSetup: boolean }
+export type CaseAlg = { text: string; isSetup: boolean; source?: AlgSource }
+
+/** A stored source, which a backup or another version of the app may have written. */
+function readSource(value: unknown): AlgSource | undefined {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { from, name } = value as Record<string, unknown>
+  if (from === 'paste') return { from }
+  if (from === 'file' && typeof name === 'string') return { from, name }
+  return undefined
+}
 
 export const defaultAlg = (set: CaseSet, letters: string): CaseAlg => ({
   text: set.cases[letters],
@@ -159,11 +171,12 @@ export async function readOverrides(database: Database): Promise<Overrides> {
     const cut = id.lastIndexOf('/')
     const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
     const letters = id.slice(cut + 1)
-    const text = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).text : null
+    const { text, source } = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {}
     if (!set || !Object.hasOwn(set.cases, letters) || typeof text !== 'string') continue
     // Checked again: a backup or another version of the app can hold anything.
     const checked = checkAlg(set, letters, text)
-    if ('alg' in checked) overrides.set(id, checked.alg)
+    const from = readSource(source)
+    if ('alg' in checked) overrides.set(id, from ? { ...checked.alg, source: from } : checked.alg)
   }
   return overrides
 }
@@ -192,5 +205,18 @@ export const overrideId = (set: CaseSet, letters: string) => `${set.id}/${letter
 
 export const saveOverride = (database: Database, set: CaseSet, letters: string, { text }: CaseAlg) =>
   database.save('alg', [{ id: overrideId(set, letters), data: { text } }])
+/** Own algs from a comm sheet, with where they come from. An alg that is the app's own removes the override instead. */
+export async function saveImported(
+  database: Database,
+  set: CaseSet,
+  algs: readonly { pair: string; text: string; isDefault: boolean }[],
+  source: AlgSource,
+) {
+  const reverted = algs.filter(({ isDefault }) => isDefault).map(({ pair }) => overrideId(set, pair))
+  const saved = algs.filter(({ isDefault }) => !isDefault).map(({ pair, text }) => ({ id: overrideId(set, pair), data: { text, source } }))
+  if (saved.length > 0) await database.save('alg', saved)
+  if (reverted.length > 0) await database.remove('alg', reverted)
+}
+
 export const revertOverride = (database: Database, set: CaseSet, letters: string) =>
   database.remove('alg', [overrideId(set, letters)])
