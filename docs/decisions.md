@@ -113,7 +113,7 @@ React + TypeScript + Vite, vite-plugin-pwa, Tailwind CSS, react-i18next, Dexie, 
 - Alg tables are verified by community sources + cube-model tests. The owner overrides individual algs in the app if they differ.
 - Questions that come up during development: pick the most sensible option, record it here with the reason, keep going, and list it in the final report.
 - Milestones M1–M5 run without stopping; a short summary after each.
-- App icon (Glacier tile, mono "BL") is chosen without owner approval.
+- App icon (#61): the owner's illustration (made with Google Gemini, Nano Banana; Google claims no ownership; not under MIT) for the large icons, the "masked grid" mark for favicon, sidebar and monochrome. Approved by the owner.
 
 ## Decided during development
 Made without the owner, as agreed above. Listed in the final report.
