@@ -25,6 +25,8 @@ function toAccountError(error: unknown): AccountError {
   if (isAuthApiError(error)) {
     if (error.status === 429) return new AccountError('too-many')
     if (error.status >= 500) return new AccountError('unavailable')
+    // Sign-ups are off: `otp_disabled` for an unknown address, `signup_disabled` from the general check.
+    if (error.code === 'otp_disabled' || error.code === 'signup_disabled') return new AccountError('invite-only')
     if (error.code === 'otp_expired') return new AccountError('wrong-code')
     if (error.code === 'validation_failed' || error.code === 'email_address_invalid') return new AccountError('bad-email')
   }
@@ -66,7 +68,8 @@ export function createBackend(url: string, key: string): Backend {
     async sendCode(email) {
       const { error } = await client.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: `${location.origin}/login` },
+        // Accounts are invite-only: an unknown address gets an error, not a new account.
+        options: { emailRedirectTo: `${location.origin}/login`, shouldCreateUser: false },
       })
       if (error) throw toAccountError(error)
     },

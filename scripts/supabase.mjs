@@ -75,6 +75,8 @@ const AUTH = {
     : 'https://*.blind-learner.pages.dev/**,http://localhost:*/**',
   mailer_otp_length: 6,
   mailer_otp_exp: 3600,
+  // Invite-only: people are added in the dashboard (docs/deploy.md), and the app never creates accounts.
+  disable_signup: true,
 }
 const EMAILS = {
   // The first login of an address sends the confirmation email, later ones the magic link email.

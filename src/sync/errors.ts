@@ -9,6 +9,8 @@ export type AccountErrorCode =
   | 'wrong-code'
   | 'bad-email'
   | 'too-many'
+  /** No account for this address, and new ones cannot be made. */
+  | 'invite-only'
   | 'failed'
 
 export class AccountError extends Error {

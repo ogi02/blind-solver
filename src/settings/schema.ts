@@ -25,6 +25,14 @@ export type DeviceSettings = {
   theme: ThemeSetting
   setupDone: boolean
   scramble: ScrambleSettings
+  /** When this device first had real data: see src/data/protect.ts. */
+  dataSince: number | null
+  /** When a full backup was last downloaded here. */
+  lastExportAt: number | null
+  /** When the backup reminder was last closed. */
+  backupDismissedAt: number | null
+  /** Persistent storage was asked for once. */
+  persistAsked: boolean
 }
 
 export const COLOURS = ['white', 'yellow', 'green', 'blue', 'red', 'orange'] as const
@@ -78,6 +86,10 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   theme: 'auto',
   setupDone: false,
   scramble: { event: '3bld', mbld: false, cubes: 8, keepAwake: true },
+  dataSince: null,
+  lastExportAt: null,
+  backupDismissedAt: null,
+  persistAsked: false,
 }
 
 export const DEFAULT_USER_SETTINGS: UserSettings = {
@@ -96,6 +108,7 @@ const asRecord = (value: unknown) =>
 const oneOf = <T>(options: readonly T[], value: unknown, fallback: T) =>
   options.includes(value as T) ? (value as T) : fallback
 const asBoolean = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback)
+const asTime = (value: unknown) => (Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : null)
 export const isCubeCount = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= MAX_CUBES
 
@@ -113,6 +126,10 @@ export function parseDeviceSettings(stored: unknown): DeviceSettings {
       cubes: isCubeCount(scramble.cubes) ? scramble.cubes : defaults.scramble.cubes,
       keepAwake: asBoolean(scramble.keepAwake, defaults.scramble.keepAwake),
     },
+    dataSince: asTime(input.dataSince),
+    lastExportAt: asTime(input.lastExportAt),
+    backupDismissedAt: asTime(input.backupDismissedAt),
+    persistAsked: asBoolean(input.persistAsked, defaults.persistAsked),
   }
 }
 

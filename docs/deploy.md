@@ -44,7 +44,11 @@ A migration that was already applied somewhere never runs again, so add a new fi
 
 Supabase's built-in email service has limits on the free plan: it sends only to members of the Supabase organization, only a few emails per hour, and its text cannot be changed. That text has a login link but **no code**. The link works only in the browser that asked for it, so it cannot log in the app installed on an iPhone home screen.
 
-To get codes, and to let other people log in, add an SMTP service in both projects under Authentication › Emails › SMTP Settings. The next deploy then sets the email text with the code by itself.
+To get codes, and to let other people log in, add an SMTP service in both projects under Authentication › Emails › SMTP Settings. The next deploy then sets the email text with the code (`{{ .Token }}`), a 6-digit code valid for one hour, by itself.
+
+### Invite-only accounts
+
+The deploy turns off "Allow new users to sign up", and the app asks for a code with `shouldCreateUser: false`, so an unknown address gets "accounts are invite-only for now" instead of an email. To let someone in, add them in the project under Authentication › Users › **Add user › Create new user**, with **Auto confirm user** on. Do not use "Send invitation": its email has only a link that the app does not handle.
 
 ## Rolling back
 
