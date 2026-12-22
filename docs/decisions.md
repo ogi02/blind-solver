@@ -32,7 +32,7 @@ Everything agreed with the product owner. The critique agent reads this file and
 | Piece type | Methods | Buffer (fixed?) |
 |---|---|---|
 | 3x3 edges / midges | OP (T-perm, helper UL), M2 (helper UB), 3-style | OP UR fixed · M2 DF fixed · 3-style UF default, any sticker |
-| 3x3 corners | OP (modified Y-perm, swap RDF), Orozco (interchange slot UBR), 3-style | OP ULB fixed · Orozco UFR fixed · 3-style UFR default, any sticker |
+| 3x3 corners | OP (modified Y-perm, swaps buffer E with V, on DFR), Orozco (interchange slot UBR), 3-style | OP UBL, sticker E (L face), fixed · Orozco UFR fixed · 3-style UFR default, any sticker |
 | x-centers | **U2** (main), commutators (advanced, selectable) | U2: Ubl (A) fixed, helper Ufr (C), specials Urb (B)/Ulf (D) · comms: Ubl default, any |
 | +-centers | **U2** (main), commutators (advanced, selectable) | U2: **Ul (D)** fixed, helper **Ur (B)**, specials Ub (A)/Uf (C) · comms: Ul default, any |
 | Wings | r2 only (wing comms mentioned in tips) | DFr (U) fixed, helper **UBr (A)**, r-slice specials UFr (I)/DBr (S) |
@@ -198,3 +198,7 @@ Made without the owner, as agreed above. Listed in the final report.
 | #12 | The algs are precomputed by `scripts/three-style.ts` (about a minute) into two JSON files in `src/methods`; the tests verify every alg and run the corner twist search again | The app has nothing to compute; the edge search is too slow to repeat in CI |
 | #12 | The Algs tab of a pair set shows one first letter at a time, chosen with chips and kept in the address, or the pairs that start with what is typed, in the user's letters | 462 or 420 rows are too many for one list on a phone |
 | #12 | Import and CSV export of comm sheets come in a second PR | The generator, the sets, the Algs tab and the lessons are a coherent first step, and own algs per pair already work |
+| #47 | Own OP corner algs that no longer do what the set needs are deleted at every start, not only once with a flag | The A/P algs can never pass for E/V, so an alg saved after the update is never touched; and old ones that come back later, from a backup or the account, go too |
+| #47 | The lesson's setup examples are {C} `F2 D`, {T} `R`, {H} `D' R` and {V}; the save-moves tip is {W} then {H}, whose `D` and `D'` cancel out completely | One example of each length, as before; the critique named {W} and {H} |
+| #47 | Settings writes every buffer as the piece in writing order and the sticker's letter, such as "UBL, sticker E" and "UF, sticker C" (bg "стикер") | The same form for all buffers; UBL, not ULB, because the lessons and the rest of the app write it so |
+| #47 | Orozco: "In OP you started from {E}. Now you start from {C}, and {E} is a target like the others" | Both letters name the old buffer sticker |

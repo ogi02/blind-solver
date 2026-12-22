@@ -115,7 +115,8 @@
     "intro": "3-style and commutators work with any buffer. The other methods have a fixed one.",
     "choose": "Any buffer",
     "fixed": "Fixed buffers",
-    "select": "Buffer for {{piece}}"
+    "select": "Buffer for {{piece}}",
+    "name": "{{piece}}, sticker {{letter}}"
   },
   "order": {
     "intro": "The order you execute the pieces of a 4x4 or 5x5 in. A 4x4 skips the types it does not have.",

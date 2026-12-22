@@ -20,7 +20,7 @@ export const METHODS: Record<PieceType, readonly MethodDefinition[]> = {
     { id: '3style', buffer: 'C', anyBuffer: true },
   ],
   corner: [
-    { id: 'op', buffer: 'A', anyBuffer: false, helper: 'P' },
+    { id: 'op', buffer: 'E', anyBuffer: false, helper: 'V' },
     { id: 'orozco', buffer: 'C', anyBuffer: false, helper: 'B' },
     { id: '3style', buffer: 'C', anyBuffer: true },
   ],

@@ -26,8 +26,8 @@ All setups are in the Algs tab. Try to find them on a solved cube before you loo
 UF and DB are in the M slice themselves. A setup would take them out of it, and `M2` would then swap the wrong pieces. So they have algs of their own, with no `M2` after them:
 @case C | | U2 M' U2 M'
 @case W | | M U2 M U2
-@case I | | D M' U R2 U' M U R2 U' D' M2
-@case S | | M2 D U R2 U' M' U R2 U' M D'
+@case I | | U' R' F' R S R' F R S' U M2
+@case S | | M2 U' S R' F' R S' R' F R U
 Like every other target, each of them leaves the M slice half turned.
 Now the one new rule of this method. After the first target of a pair the M slice is half turned: the place UF is at DB, and DB is at UF. So if one of these four is the **second** target of a pair, use the alg of the other place:
 - {C} and {W} change places.
@@ -36,7 +36,7 @@ For {JC}, solve {J} and then do the alg of {W}. For {CJ}, do the alg of {C} as u
 > "Second" means the second letter of a pair in your memo, also when a new cycle has started in between.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front, scramble it like this, and follow along:
-@solve D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | IUJVBS
+@solve D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
 - Look at the D sticker of the buffer DF. It is white, and the other side of the piece is red. That belongs to UR, with white on the U face: {B}.
 - At {B} is a red sticker, with green on the other side. It belongs to the R face, next to F: {P}.
 - At {P} is an orange sticker with yellow. It belongs to the L face, next to D: {G}.
@@ -46,7 +46,7 @@ Memorize the letters as you see them. When you solve, look out for {C}, {W}, {I}
 Check with open eyes first, and always look after two targets. Then the M slice is as before, and two more edges are solved. In between the cube looks wrong, and that is fine.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved place, and trace on until you come back to it. If UB is not solved, take {A}. It costs only one move.
-@solve D' U B R F D U F R U' L' D2 U2 F2 L' R F2 U | GIRVN ASMLEJA | HDTGBC KP
+@solve D' U B R F D U F R U' L' D2 U2 F2 L' R F2 U | GIRVN ASMLEJA | XIWLQM KP
 The first cycle is {GIRVN}. At {N} is the buffer piece. Go on with {A}, and trace until a piece belongs at {A} again. Pairs do not care about cycles: the third pair is {NA}, and {S} is the first letter of the fourth.
 A **flipped edge** has two letters again. For a flipped UF write {CI}. If it falls into one pair, do the alg of {C} and then the one of {S}.
 The **buffer** can also be flipped in its place. It needs no letters of its own. Go to any unsolved place, as in a cycle break. Another edge is flipped too, or a cycle ends at the other sticker of the place where it started, and that turns the buffer as well.
@@ -56,14 +56,14 @@ If the number of targets is odd, the last one has no partner, and the M slice st
 Solve the edges, and do this alg before the corners:
 `D' L2 D M2 D' L2 D`
 It turns the M slice back, and leaves UB and UL swapped. **With OP corners** that is all you need, because an odd number of Y-perms swaps UB and UL back.
-@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHINB | IGCHQWV | parity
+@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHINB | FLMXNOK | parity
 **With Orozco or 3-style corners** and the buffer UFR, do the same alg after the edges. Solve the corners, and take {corner:B} as the partner of the last target. This leaves UBR and UFR swapped, together with UB and UL. The parity alg that you know from OP swaps both back:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 > If the last target is {corner:B} itself, leave it out and do the parity alg right away. With {corner:N} or {corner:Q} do the same, but then two twisted corners are left, for a twist alg.
 @advanced
 This way is for OP corners. Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
 The number of edge targets is even now, so the M slice ends as it should. Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity alg.
-@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOEJSLHINB | IGCHQWV
+@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOEJSLHINB | FLMXNOK
 This is the same scramble. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
 @end
 ## solve: A whole solve
@@ -105,7 +105,7 @@ Many people like to turn the cube a little and use only U, L and R. These setups
 @case G | x' U L U' | M2
 @case N | l U' R' U | M2
 @case H | r' U L U' | M2
-For {I} and {S} some people prefer these:
-@case I | | F E R U R' E' R U' R' F' M2
-@case S | | M2 D R' U R' U' M' U R U' M R D'
+For {I} and {S} the main algs use only U, R, F and S turns, with no D. As always, if {I} is the second target of a pair, do the alg of {S}, and the other way round. These older algs, with D, M and R2, do the same:
+@case I | | D M' U R2 U' M U R2 U' D' M2
+@case S | | M2 D U R2 U' M' U R2 U' M D'
 To use one of them all the time, save it as your own alg in the Algs tab.

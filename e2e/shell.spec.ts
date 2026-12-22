@@ -128,9 +128,9 @@ test('settings details are saved', async ({ page }) => {
   await expect(letter('B')).toHaveValue('B')
 
   await page.goto('/settings/buffers')
-  await page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).selectOption({ label: 'DF (U)' })
+  await page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).selectOption({ label: 'DF, sticker U' })
   // The new letters are used everywhere: UFR is Speffz C, now shown as A.
-  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 corners' }).locator(':checked')).toHaveText('UFR (A)')
+  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 corners' }).locator(':checked')).toHaveText('UFR, sticker A')
 
   await page.goto('/settings/order')
   await page.getByRole('button', { name: 'Move Corners up' }).press('Enter')
@@ -152,7 +152,7 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Execution order' })).toContainText('Wings → Corners → Midges')
   await expect(page.getByRole('link', { name: 'Reference orientation' })).toContainText('Top: Green · Front: White')
   await page.goto('/settings/buffers')
-  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).locator(':checked')).toHaveText('DF (U)')
+  await expect(page.getByRole('combobox', { name: 'Buffer for 3x3 edges' }).locator(':checked')).toHaveText('DF, sticker U')
 })
 
 test('the About page has the credits, and links all licenses', async ({ page }) => {

@@ -38,8 +38,8 @@ describe('the lesson on 3-style edges', () => {
     const swapped = { A: 'D', D: 'A', Q: 'E', E: 'Q' }
     expect(solves.map((block) => block.edges)).toEqual(['FTGAMEJWRU', 'PMSAKHLTVG DE', 'KQFEVHMNG', 'KEVHMNG ALA'])
     expect(solves.map((block, index) => wrongLetters(block, 'edge', 'C', index === 3 ? swapped : {}))).toEqual([[], [], [], []])
-    // The corners: OP from UBL, 3-style from UFR, and OP again.
-    expect(solves.map((block, index) => wrongLetters(block, 'corner', index === 2 ? 'C' : 'A'))).toEqual([[], [], [], []])
+    // The corners: OP from E (UBL), 3-style from UFR, and OP again.
+    expect(solves.map((block, index) => wrongLetters(block, 'corner', index === 2 ? 'C' : 'E'))).toEqual([[], [], [], []])
     // The letters that the text names.
     expect(letterAt(state(solves[1].scramble), 'edge', 'D')).toBe('E')
   })
