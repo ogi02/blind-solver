@@ -221,3 +221,28 @@ test('U2 x-centers: setups, B and D, and own algs that work on 4x4 and 5x5', asy
   await page.goto('/learn/notation')
   await expect(page.getByText('On a 5x5, the third layer from R alone: the middle slice')).toBeVisible()
 })
+
+test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) => {
+  await page.goto('/learn/tcenter/u2?chapter=special')
+  await expect(page.getByText('AM VC ZF OH')).toBeVisible()
+  await expect(page.getByText('AM VA ZF OH')).toBeVisible()
+  await expect(page.locator('mark')).toHaveText(['A'])
+  await isAccessible(page)
+  await page.goto('/learn/tcenter/u2?view=algs')
+  await expect(page.getByText('U2, after every setup')).toBeVisible()
+  await expect(page.getByText('Odd number of targets: add B')).toBeVisible()
+  await expect(setup(page, 'Rf')).toContainText("r E r'")
+  await expect(setup(page, 'Ub')).toContainText('A whole alg, without another U2')
+  await expect(setup(page, 'Ub')).toContainText('Second in a pair: the alg for C')
+  await expect(setup(page, 'Ur')).toContainText('No setup')
+  await isAccessible(page)
+  await setup(page, 'Rf').click()
+  // Moves the U layer too.
+  await field(page).fill("U r E r'")
+  await expect(page.getByText(/^This does not solve P/)).toBeVisible()
+  await field(page).fill("r E r' U2 r E' r'")
+  await expect(page.getByText('Solves P exactly.')).toBeVisible()
+  await field(page).fill("2R E 2R'")
+  // The same as the app's, in 2R notation.
+  await expect(page.getByText('This is the alg from the app.')).toBeVisible()
+})

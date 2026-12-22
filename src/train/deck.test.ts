@@ -58,6 +58,20 @@ describe('decks', () => {
     expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: 'U2' } })
   })
 
+  test('U2 +-centers: 22 targets without B, A and C as second targets, and the closing U2 in the specials', () => {
+    const u2 = findCaseSet('tcenter', 'u2')!
+    const cases = deckCases(algs(u2), none, SPEFFZ)
+    expect(cases).toHaveLength(24)
+    expect(cases.some(({ key }) => key === 'B' || key === 'D')).toBe(false)
+    expect(cases.find(({ key }) => key === 'A2')).toMatchObject({ kind: 'second', letters: 'A', algCase: 'C', alg: { text: u2.cases.C } })
+    expect(cases.find(({ key }) => key === 'C2')).toMatchObject({ kind: 'second', letters: 'C', algCase: 'A', alg: { text: u2.cases.A } })
+    const specials = deckCases({ set: u2, part: 'specials' }, none, SPEFFZ)
+    expect(specials).toHaveLength(1)
+    expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: 'U2' } })
+    // A 5x5 set: no 3x3 setup scramble.
+    expect(setupRequest(u2, cases[0].moves)).toBeNull()
+  })
+
   test('every case does what its alg is for', () => {
     for (const set of [op, m2, orozco, findCaseSet('corner', 'op')!])
       for (const item of deckCases(algs(set), none, SPEFFZ)) {

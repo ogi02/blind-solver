@@ -1,6 +1,11 @@
-// U2 for x-centers (#15): every target is brought to Ufr (C), swapped with the buffer Ubl (A) by a U2,
-// and brought back. The same algs work on 4x4 and 5x5.
+// U2 for centers: every target is brought to the helper, swapped with the buffer by a U2, and brought back.
+// x-centers (#15): buffer Ubl (A), helper Ufr (C), on 4x4 and 5x5. +-centers (#16): buffer Ul (D), helper Ur (B), on 5x5 only.
 import type { CaseSet } from './cases.ts'
+import type { PieceType } from '../cube'
+
+/** What a U2 target does once the U2 it leaves is undone: buffer, target and helper cycle; the helper itself does nothing. */
+const u2Effect = (type: PieceType, buffer: string, helper: string) => (letter: string) =>
+  letter === helper ? [] : [{ type, letters: [buffer, letter, helper] }]
 
 export const U2_XCENTERS: CaseSet = {
   id: 'xcenter/u2',
@@ -17,7 +22,7 @@ export const U2_XCENTERS: CaseSet = {
   parity: 'U2',
   closingTarget: 'C',
   leaves: 'U2',
-  effect: (letter) => (letter === 'C' ? [] : [{ type: 'xcenter', letters: ['A', letter, 'C'] }]),
+  effect: u2Effect('xcenter', 'A', 'C'),
   // Found by scripts/u2-centers.ts: the shortest clean setups, by move count and then ease (r u R first, l b last).
   cases: {
     // U2 first: the buffer piece is then at C and the piece from B at D. The commutator cycles C, D and A.
@@ -45,5 +50,52 @@ export const U2_XCENTERS: CaseSet = {
     V: "f' R u2 R' f",
     W: "r F2 u2 F2 r'",
     X: "D f R2 u2 R2 f'",
+  },
+}
+
+export const U2_TCENTERS: CaseSet = {
+  id: 'tcenter/u2',
+  type: 'tcenter',
+  method: 'u2',
+  // A 4x4 has no +-centers.
+  size: 5,
+  swap: { name: 'U2', alg: 'U2' },
+  // Ub and Uf are on the M slice and are swapped by the U2 itself: no setup reaches them cleanly.
+  special: 'AC',
+  // After the first target of a pair the U layer is half turned, so A is where C was.
+  secondTarget: { A: 'C', C: 'A' },
+  // With an odd number of targets, the last one goes with B: a bare U2.
+  parity: 'U2',
+  closingTarget: 'B',
+  leaves: 'U2',
+  effect: u2Effect('tcenter', 'D', 'B'),
+  // Found by `scripts/u2-centers.ts tcenter`: the shortest clean setups, by move count and then ease
+  // (r u R first, then F D d f M E, l b S last). None needs more than four moves.
+  cases: {
+    // U2 first: the buffer piece is then at B and the piece from A at C. The commutator cycles B, C and D.
+    A: "U2 [r: [f E' f', U']]",
+    B: '',
+    // The alg of A backwards: the commutator first, then the U2.
+    C: "[r: [U', f E' f']] U2",
+    E: "S r S' r'",
+    F: "r' E r",
+    G: "d S d S'",
+    H: "r E' r'",
+    I: "S' u S",
+    J: "E r' E' r",
+    K: "S d S'",
+    L: "r E2 r'",
+    M: "u S' u S",
+    N: "r' E' r",
+    O: "S' r S r'",
+    P: "r E r'",
+    Q: "S' u' S",
+    R: "r' E2 r",
+    S: "S d' S'",
+    T: "E r E' r'",
+    U: "D S' u2 S",
+    V: "S' u2 S",
+    W: "D' S' u2 S",
+    X: "D2 S' u2 S",
   },
 }
