@@ -67,7 +67,7 @@ const router = createBrowserRouter([
           { path: '/settings/orientation', element: <OrientationPage /> },
           { path: '/settings/cards', element: <CardSettingsPage /> },
           { path: '/about', element: <AboutPage /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: '*', element: <NotFoundPage withLogo /> },
         ],
       },
     ],

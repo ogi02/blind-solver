@@ -43,6 +43,9 @@ test('works offline after the first visit, deep links and fonts included', async
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', setup)).toBeVisible()
+  // The illustration on the login comes from the service worker too.
+  const illustration = page.locator('img[src="/icon-192.png"]')
+  await expect.poll(() => illustration.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await page.goto('/some/deep/link')
   await expect(page.getByRole('heading', notFound)).toBeVisible()
   const loaded = await page.evaluate(async () => {
