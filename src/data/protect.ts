@@ -25,14 +25,20 @@ export async function persistStorage(storage: StorageManager | undefined) {
 }
 
 /**
- * Notes when real data first appears, saved here or from the account, and then asks for persistent
- * storage, once per device. Returns a cleanup function.
+ * Notes when real data first appears, saved here or from the account, and forgets it when there is none
+ * any more. The first time, also asks for persistent storage, once per device. Returns a cleanup function.
  */
 export function watchRealData(db: Database, device: Store<DeviceSettings>, storage: StorageManager | undefined) {
   const subscription = liveQuery(() => hasRealData(db)).subscribe({
     next(found) {
       const { dataSince, persistAsked } = device.get()
-      if (!found || (dataSince !== null && persistAsked)) return
+      // All of it was deleted, wiped at logout or replaced by a backup: nothing to remind about.
+      // The attempt at persistent storage still counts.
+      if (!found) {
+        if (dataSince !== null) device.set((s) => ({ ...s, dataSince: null }))
+        return
+      }
+      if (dataSince !== null && persistAsked) return
       device.set((s) => ({ ...s, dataSince: s.dataSince ?? Date.now(), persistAsked: true }))
       if (!persistAsked) void persistStorage(storage)
     },

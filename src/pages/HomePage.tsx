@@ -143,10 +143,11 @@ function PairProgress() {
 function BackupReminder() {
   const { t } = useTranslation()
   const [device] = useDeviceSettings()
-  const { email } = useAccount()
+  const { email, isKnown } = useAccount()
   const now = useNow()
   const [hasFailed, setFailed] = useState(false)
-  if (!needsBackupReminder(device, email, now)) return null
+  // Until then a logged-in user would look like one without an account.
+  if (!isKnown || !needsBackupReminder(device, email, now)) return null
   return (
     <section aria-labelledby="backup" className={`${box} flex flex-col gap-3 lg:col-span-2`}>
       <div className="flex items-start justify-between gap-3">

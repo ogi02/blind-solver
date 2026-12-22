@@ -98,6 +98,31 @@ describe('real data', () => {
   })
 })
 
+test('no real data any more: no date, so no reminder; persistent storage is not asked again', async () => {
+  const db = database()
+  const device = createLocalStore('protect-device', parseDeviceSettings)
+  const storage = fakeStorage(async () => false)
+  cleanups.push(watchRealData(db, device, storage))
+  await db.save('pair', [{ id: 'AB', data: { word: 'abbey' } }])
+  await vi.waitFor(() => expect(device.get().dataSince).not.toBeNull())
+  device.set((s) => ({ ...s, dataSince: Date.now() - 40 * 86_400_000 }))
+  await db.remove('pair', ['AB'])
+  await vi.waitFor(() => expect(device.get().dataSince).toBeNull())
+  expect(device.get().persistAsked).toBe(true)
+  expect(needsBackupReminder(device.get(), null, Date.now())).toBe(false)
+  await db.save('alg', [{ id: 'x', data: {} }])
+  await vi.waitFor(() => expect(device.get().dataSince).not.toBeNull())
+  expect(storage.persist).toHaveBeenCalledOnce()
+})
+
+test('a device with an old date but no data, such as after a wipe, forgets the date', async () => {
+  const db = database()
+  const device = createLocalStore('protect-device', parseDeviceSettings)
+  device.set((s) => ({ ...s, dataSince: 1000, persistAsked: true }))
+  cleanups.push(watchRealData(db, device, undefined))
+  await vi.waitFor(() => expect(device.get().dataSince).toBeNull())
+})
+
 describe('backup reminder', () => {
   const day = 86_400_000
   const settings = (changes: Partial<typeof DEFAULT_DEVICE_SETTINGS>) => ({ ...DEFAULT_DEVICE_SETTINGS, ...changes })

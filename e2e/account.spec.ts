@@ -324,12 +324,29 @@ test('backup: export, then restore by replacing', async ({ page }) => {
 const DAY = 86_400_000
 const device = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('blind-learner:device') ?? '{}') as Record<string, unknown>)
+const changeDevice = (page: Page, changes: Record<string, unknown>) =>
+  page.evaluate((changes) => {
+    const settings = JSON.parse(localStorage.getItem('blind-learner:device')!)
+    localStorage.setItem('blind-learner:device', JSON.stringify({ ...settings, ...changes }))
+  }, changes)
+
+/** A pair saved 31 days ago, as far as the reminder knows. */
+async function oldData(page: Page) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) {
+      localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
+    }
+  })
+  await page.goto('/pairs/AB')
+  await page.getByLabel('Word', { exact: true }).fill('abbey')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('link', { name: /^AB ?: ?abbey$/ })).toBeVisible()
+  await expect.poll(async () => (await device(page)).dataSince).toBeGreaterThan(Date.now() - DAY)
+  await changeDevice(page, { dataSince: Date.now() - 31 * DAY })
+}
 
 test('without an account, Home reminds to back up after 30 days', async ({ page }) => {
-  await page.addInitScript((since) => {
-    if (localStorage.getItem('blind-learner:device')) return
-    localStorage.setItem('blind-learner:device', JSON.stringify({ language: 'en', setupDone: true, dataSince: since }))
-  }, Date.now() - 31 * DAY)
+  await oldData(page)
   await page.goto('/')
   const card = page.getByRole('region', { name: 'Back up your data' })
   await expect(card).toContainText('Your data is only on this device.')
@@ -348,10 +365,7 @@ test('without an account, Home reminds to back up after 30 days', async ({ page 
   await expect(card).toHaveCount(0)
 
   // The export was long ago: closing waits another 30 days.
-  await page.evaluate((old) => {
-    const settings = JSON.parse(localStorage.getItem('blind-learner:device')!)
-    localStorage.setItem('blind-learner:device', JSON.stringify({ ...settings, lastExportAt: old }))
-  }, Date.now() - 40 * DAY)
+  await changeDevice(page, { lastExportAt: Date.now() - 40 * DAY })
   await page.reload()
   await card.getByRole('button', { name: 'Remind me in 30 days' }).click()
   await expect(card).toHaveCount(0)
@@ -362,17 +376,12 @@ test('without an account, Home reminds to back up after 30 days', async ({ page 
 })
 
 test('the export in Settings also restarts the reminder, a CSV does not count', async ({ page }) => {
-  await page.addInitScript((since) => {
-    if (localStorage.getItem('blind-learner:device')) return
-    localStorage.setItem('blind-learner:device', JSON.stringify({ language: 'en', setupDone: true, dataSince: since }))
-  }, Date.now() - 31 * DAY)
-  await page.goto('/pairs/AB')
-  await page.getByLabel('Word', { exact: true }).fill('abbey')
-  await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('link', { name: /^AB ?: ?abbey$/ })).toBeVisible()
+  await oldData(page)
   await page.goto('/pairs/import')
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download my pairs as CSV' }).click()])
   expect((await device(page)).lastExportAt).toBeUndefined()
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Back up your data' })).toBeVisible()
   await page.goto('/settings')
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export backup' }).click()])
   expect((await device(page)).lastExportAt).toBeGreaterThan(Date.now() - DAY)
@@ -420,4 +429,18 @@ test('the first real data asks for persistent storage, once per device', async (
   await page.waitForTimeout(500)
   expect(await persistCalls()).toBe(1)
   expect((await device(page)).dataSince).toBe(dataSince)
+})
+
+test('no reminder once the data is gone', async ({ page }) => {
+  await oldData(page)
+  await page.goto('/')
+  const card = page.getByRole('region', { name: 'Back up your data' })
+  await expect(card).toBeVisible()
+  await page.goto('/pairs/AB')
+  await page.getByRole('button', { name: 'Clear pair' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear pair' }).click()
+  await expect.poll(async () => (await device(page)).dataSince).toBeNull()
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
+  await expect(card).toHaveCount(0)
 })
