@@ -10,7 +10,8 @@
 //   @row R2 | text             a term and what it means
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
-//   @solve scramble | memo     in a lesson for centers: the scramble (4x4 for x-centers, 5x5 for +-centers) and their memo
+//   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
+//                              and their memo; for wings, an odd memo is followed by the parity alg
 import type { MethodId, PieceType } from '../cube'
 import { findCaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
@@ -34,8 +35,8 @@ export type SolveBlock = {
   parity: string
   edgeMethod?: MethodId
   cornerMethod?: MethodId
-  /** In a lesson for centers, which has only them. */
-  centers?: { type: CenterType; memo: string }
+  /** In a lesson for centers or wings, which has only them. */
+  pieces?: { type: BigCubeType; memo: string }
 }
 export type Chapter = { id: string; title: string; blocks: Block[] }
 
@@ -81,8 +82,8 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
         const row = { term: parts[0], spans: readSpans(parts[1], type) }
         if (last?.kind === 'table') last.rows.push(row)
         else blocks.push({ kind: 'table', rows: [row] })
-      } else if (name === 'solve' && (type === 'xcenter' || type === 'tcenter')) {
-        blocks.push({ kind: 'solve', scramble: parts[0], edges: '', corners: '', parity: '', centers: { type, memo: parts[1] } })
+      } else if (name === 'solve' && (type === 'xcenter' || type === 'tcenter' || type === 'wing')) {
+        blocks.push({ kind: 'solve', scramble: parts[0], edges: '', corners: '', parity: '', pieces: { type, memo: parts[1] } })
       } else if (name === 'solve') {
         const [scramble, edges, corners, parity = '', edgeMethod, cornerMethod] = parts
         blocks.push({
@@ -106,16 +107,24 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
   return chapters
 }
 
-export type SolveStep = { kind: 'edges' | 'corners' | 'xcenters' | 'tcenters'; memo: string; method: MethodId } | { kind: 'parity'; alg: string }
+export type SolveStep = { kind: 'edges' | 'corners' | 'xcenters' | 'tcenters' | 'wings'; memo: string; method: MethodId } | { kind: 'parity'; alg: string }
 
 /** The piece type of a step with a memo. */
-export const STEP_TYPES = { edges: 'edge', corners: 'corner', xcenters: 'xcenter', tcenters: 'tcenter' } as const satisfies Record<string, PieceType>
-type CenterType = 'xcenter' | 'tcenter'
+export const STEP_TYPES = { edges: 'edge', corners: 'corner', xcenters: 'xcenter', tcenters: 'tcenter', wings: 'wing' } as const satisfies Record<string, PieceType>
+type BigCubeType = 'xcenter' | 'tcenter' | 'wing'
+/** The only method of each big-cube piece type. */
+const BIG_CUBE_METHODS = { xcenter: 'u2', tcenter: 'u2', wing: 'r2' } as const satisfies Record<BigCubeType, MethodId>
 
 /** The order in which an example is solved. Without a method of their own, its pieces are solved by that of the lesson, or OP. */
 export function solveSteps(block: SolveBlock, lesson: { type: PieceType; method: MethodId }): SolveStep[] {
   const { edges, corners, parity } = block
-  if (block.centers) return [{ kind: `${block.centers.type}s`, memo: block.centers.memo, method: lesson.type === block.centers.type ? lesson.method : 'u2' }]
+  if (block.pieces) {
+    const { type, memo } = block.pieces
+    const method = BIG_CUBE_METHODS[type]
+    // Centers add their closing target to the memo; wings end an odd memo with the parity alg.
+    const isOdd = type === 'wing' && memo.replaceAll(' ', '').length % 2 === 1
+    return [{ kind: `${type}s`, memo, method }, ...(isOdd ? [{ kind: 'parity' as const, alg: findCaseSet(type, method)!.parity! }] : [])]
+  }
   const edgeMethod = block.edgeMethod ?? (lesson.type === 'edge' ? lesson.method : 'op')
   const cornerMethod = block.cornerMethod ?? (lesson.type === 'corner' ? lesson.method : 'op')
   const edgeStep: SolveStep = { kind: 'edges', memo: edges, method: edgeMethod }

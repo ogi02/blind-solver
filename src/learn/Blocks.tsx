@@ -7,7 +7,7 @@ import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
-const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters' } as const
+const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
 /** Breaks between moves, and inside them only when nothing else fits. */
 export const Alg = ({ children, className = '' }: { children: string; className?: string }) => (

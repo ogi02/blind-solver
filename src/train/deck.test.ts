@@ -72,6 +72,25 @@ describe('decks', () => {
     expect(setupRequest(u2, cases[0].moves)).toBeNull()
   })
 
+  test('r2 wings: 23 targets with I and S as second targets, and the parity alg in the specials', () => {
+    const r2 = findCaseSet('wing', 'r2')!
+    const cases = deckCases(algs(r2), none, SPEFFZ)
+    // A is the helper, which needs nothing.
+    expect(cases).toHaveLength(22 + 2)
+    expect(cases.some(({ key }) => key === 'A' || key === 'U')).toBe(false)
+    expect(cases.find(({ key }) => key === 'I2')).toMatchObject({ kind: 'second', letters: 'I', algCase: 'S', alg: { text: r2.cases.S } })
+    expect(cases.find(({ key }) => key === 'S2')).toMatchObject({ kind: 'second', letters: 'S', algCase: 'I', alg: { text: r2.cases.I } })
+    const specials = deckCases({ set: r2, part: 'specials' }, none, SPEFFZ)
+    expect(specials).toHaveLength(1)
+    expect(specials[0]).toMatchObject({ kind: 'parity', alg: { text: r2.parity } })
+    // Every case does its target on 4x4 once the r slice is turned back, and there is no 3x3 setup scramble.
+    for (const item of cases) {
+      const after = applyMoves(solvedCube(4), [...item.moves, ...parseMoves('r2', 4)])
+      expect(isSolved(after), item.key).toBe(false)
+    }
+    expect(setupRequest(r2, cases[0].moves)).toBeNull()
+  })
+
   test('every case does what its alg is for', () => {
     for (const set of [op, m2, orozco, findCaseSet('corner', 'op')!])
       for (const item of deckCases(algs(set), none, SPEFFZ)) {

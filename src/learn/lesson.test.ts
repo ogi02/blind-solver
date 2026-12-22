@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
-import { faceOfIndex } from '../cube/geometry'
-import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { faceOfIndex, pieceStickers } from '../cube/geometry'
+import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
+import { R2_PARITY } from '../methods/r2'
+import { traceWings } from '../methods/r2Trace'
 import { traceCenters, traceXCenters } from '../methods/u2Trace'
 import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
@@ -74,14 +76,17 @@ describe.each(names)('%s', (name) => {
   test('every example ends with a solved cube', () => {
     for (const block of blocks) {
       if (block.kind !== 'solve') continue
-      if (block.centers) {
-        // Only these centers are solved, on every cube of the set, and nothing else moves.
-        const set = findCaseSet(block.centers.type, 'u2')!
+      if (block.pieces) {
+        // Only these pieces are solved, on every cube of the set, and nothing else moves. Wings may end with the parity alg.
+        const [step, ...rest] = solveSteps(block, { type: block.pieces.type, method: 'u2' })
+        if (step.kind === 'parity') throw new Error('No memo')
+        const set = findCaseSet(block.pieces.type, step.method)!
         for (const n of [set.size, ...(set.alsoSizes ?? [])]) {
           const scrambled = applyMoves(solvedCube(n), parseMoves(block.scramble, n))
-          const solved = applyMoves(scrambled, memoMoves(set, block.centers.memo, undefined, n))
-          expect(isSolved(solved, block.centers.type), `${n} ${block.scramble}`).toBe(true)
-          const others = PIECE_TYPES[n].filter((type) => type !== block.centers!.type)
+          const parity = rest.flatMap((other) => (other.kind === 'parity' ? parseMoves(other.alg, n) : []))
+          const solved = applyMoves(scrambled, [...memoMoves(set, block.pieces.memo, undefined, n), ...parity])
+          expect(isSolved(solved, block.pieces.type), `${n} ${block.scramble}`).toBe(true)
+          const others = PIECE_TYPES[n].filter((type) => type !== block.pieces!.type)
           for (const type of others) expect(isSolved(applyMoves(solved, invert(parseMoves(block.scramble, n))), type), type).toBe(true)
         }
         continue
@@ -340,7 +345,7 @@ describe('the Orozco lesson', () => {
 describe('the x-center U2 lesson', () => {
   const u2 = findCaseSet('xcenter', 'u2')!
   const blocks = chaptersOf('xcenter/u2', 'en').flatMap((chapter) => flatten(chapter.blocks))
-  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, xcenters: block.centers?.memo ?? '' }] : []))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, xcenters: block.pieces?.memo ?? '' }] : []))
   const scrambled = (n: 4 | 5, scramble: string) => applyMoves(solvedCube(n), parseMoves(scramble, n))
 
   test('the examples are traced as it explains, on 4x4 and 5x5', () => {
@@ -393,12 +398,12 @@ describe('the +-center U2 lesson', () => {
   const u2 = findCaseSet('tcenter', 'u2')!
   const chapters = chaptersOf('tcenter/u2', 'en')
   const blocks = chapters.flatMap((chapter) => flatten(chapter.blocks))
-  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.centers?.memo ?? '' }] : []))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.pieces?.memo ?? '' }] : []))
   const scrambled = (scramble: string) => applyMoves(solvedCube(5), parseMoves(scramble, 5))
   const adjusted = (memo: string) => [...memo].map((letter, index) => letterToSolve(u2, letter, index)).join('')
 
   test('the examples are 5x5 +-center memos, traced as it explains', () => {
-    for (const block of blocks) if (block.kind === 'solve') expect(block.centers?.type).toBe('tcenter')
+    for (const block of blocks) if (block.kind === 'solve') expect(block.pieces?.type).toBe('tcenter')
     for (const { scramble, memo } of solves) expect(traceCenters(scrambled(scramble), 'tcenter'), scramble).toBe(memo)
     expect(solves.map(({ memo }) => memo)).toEqual(['AMVCXFOH', 'AHVTBJWN', 'VAHWNJTJ', 'MVEBOXGB', 'ARIUSJVCMWKEGNGHPXHB'])
     // The adjusted letters that the text names.
@@ -446,5 +451,104 @@ describe('the +-center U2 lesson', () => {
     )
     expect(wrong.length).toBeGreaterThan(0)
     expect(wrong.every((count) => count === 2 || count === 3), `${wrong}`).toBe(true)
+  })
+})
+
+describe('the r2 wing lesson', () => {
+  const r2 = findCaseSet('wing', 'r2')!
+  const m2 = findCaseSet('edge', 'm2')!
+  const chapters = chaptersOf('wing/r2', 'en')
+  const blocks = chapters.flatMap((chapter) => flatten(chapter.blocks))
+  const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.pieces?.memo ?? '' }] : []))
+  const scrambled = (n: 4 | 5, scramble: string) => applyMoves(solvedCube(n), parseMoves(scramble, n))
+  const adjusted = (memo: string) => [...memo].map((letter, index) => letterToSolve(r2, letter, index)).join('')
+  const algTexts = (chapter: string) =>
+    flatten(chapters.find(({ id }) => id === chapter)!.blocks)
+      .flatMap(spansOf)
+      .flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+
+  test('the examples are wing memos, traced as it explains on 4x4 and 5x5, with the centers solved', () => {
+    for (const block of blocks) if (block.kind === 'solve') expect(block.pieces?.type).toBe('wing')
+    for (const { scramble, memo } of solves)
+      for (const n of [4, 5] as const) {
+        const state = scrambled(n, scramble)
+        expect(traceWings(state), `${n} ${scramble}`).toBe(memo)
+        // Only the wings are scrambled: they come after the centers.
+        for (const type of PIECE_TYPES[n]) if (type !== 'wing') expect(isSolved(state, type), `${n} ${type}`).toBe(true)
+      }
+    expect(solves.map(({ memo }) => memo)).toEqual(['JBMI', 'GIRVSEDP', 'GPAOJA', 'JXN', 'QEOLBPGTVMHJW'])
+    // The adjusted letters that the text names.
+    expect(adjusted('JBMI')).toBe('JBMS')
+    expect(adjusted('GIRVSEDP')).toBe('GSRVSEDP')
+    // The odd ones end with the parity alg.
+    expect(solves.filter(({ memo }) => memo.length % 2 === 1).map(({ memo }) => memo)).toEqual(['JXN', 'QEOLBPGTVMHJW'])
+  })
+
+  test('the colours that the tracing chapter names', () => {
+    const { scramble } = solves[1]
+    const state = scrambled(4, scramble)
+    const colours = (letter: string) => pieceStickers(4, stickerOfLetter(4, 'wing', letter)).map((position) => faceOfIndex(4, state.stickers[position]))
+    // The buffer's D sticker first, then the other side.
+    expect(colours('U')).toEqual(['L', 'D'])
+    expect(colours('G')).toEqual(['F', 'U'])
+    expect(stickerName(4, 'wing', 'G')).toBe('LDb')
+    expect(stickerName(4, 'wing', 'I')).toBe('FUr')
+  })
+
+  test('the setups are the ones that the text names', () => {
+    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", C: "U b2 R2 b2 U'", K: "l' U b2 R2 b2 U'" }
+    for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(r2, letter).text, letter).toBe(setup)
+    const length = (letter: string) => parseMoves(r2.cases[letter], 4).length
+    const setups = Object.keys(r2.cases).filter((letter) => !'AIS'.includes(letter))
+    expect(setups.filter((letter) => length(letter) === 3).join('')).toBe('EFGJLMOPRTVX')
+    expect(setups.filter((letter) => length(letter) === 4).join('')).toBe('BDHN')
+    expect(setups.filter((letter) => length(letter) === 5).join('')).toBe('CQW')
+    expect(setups.filter((letter) => length(letter) === 6).join('')).toBe('K')
+    // The three-move ones are those of M2.
+    for (const letter of 'EFGJLMOPRTVX') expect(r2.cases[letter], letter).toBe(m2.cases[letter])
+    for (const letter of 'CQWK') expect(stickerName(4, 'wing', letter).endsWith('l'), letter).toBe(true)
+    const cases = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
+    for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(r2.cases[letter])
+  })
+
+  test('the commutators solve the pairs that stand before them', () => {
+    const tip = chapters.find(({ id }) => id === 'tip-comms')!
+    const items = tip.blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
+    expect(items).toHaveLength(2)
+    for (const [pair, , alg] of items) {
+      if (pair.kind !== 'letters' || alg.kind !== 'alg') throw new Error('Not a pair and an alg')
+      for (const n of [4, 5] as const) {
+        const cycle: Cycle[] = [{ type: 'wing', letters: [...`U${pair.letters}`] }]
+        expect(permutesExactly(n, parseMoves(alg.text, n), cycle), alg.text).toBe(true)
+        expect(permutesExactly(n, memoMoves(r2, pair.letters, undefined, n), cycle), pair.letters).toBe(true)
+      }
+    }
+  })
+
+  test('parity: r2 alone would leave DFr and UBr swapped, the parity alg solves them, and its other form is the same', () => {
+    const { scramble, memo } = solves[3]
+    for (const n of [4, 5] as const) {
+      const done = applyMoves(scrambled(n, scramble), [...memoMoves(r2, memo, undefined, n), ...parseMoves('r2', n)])
+      expect([...SPEFFZ].filter((letter) => letterAt(done, 'wing', letter) !== letter)).toEqual(['A', 'U'])
+      expect(isSolved(done, 'xcenter')).toBe(true)
+      const other = algTexts('tip-algs').at(-1)!
+      expect(other).not.toContain('x')
+      expect(applyMoves(solvedCube(n), parseMoves(R2_PARITY, n)).stickers).toEqual(applyMoves(solvedCube(n), parseMoves(other, n)).stickers)
+    }
+    expect(algTexts('parity')).toEqual(['r2', R2_PARITY, 'r2'])
+  })
+
+  test('one forgotten swap of I or S leaves exactly three wrong wings', () => {
+    const wrong = solves.flatMap(({ scramble, memo }) =>
+      [...memo].flatMap((letter, forgotten) => {
+        if (letterToSolve(r2, letter, forgotten) === letter) return []
+        const moves = [...memo].flatMap((other, index) => wholeAlg(r2, defaultAlg(r2, index === forgotten ? other : letterToSolve(r2, other, index))))
+        const parity = memo.length % 2 === 1 ? parseMoves(R2_PARITY, 4) : []
+        const state = applyMoves(scrambled(4, scramble), [...moves, ...parity])
+        return [[...SPEFFZ].filter((place) => letterAt(state, 'wing', place) !== place).length]
+      }),
+    )
+    expect(wrong.length).toBeGreaterThan(0)
+    expect(wrong.every((count) => count === 3), `${wrong}`).toBe(true)
   })
 })

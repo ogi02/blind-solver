@@ -6,6 +6,7 @@ import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 import { OROZCO_CORNERS } from './orozco.ts'
+import { R2_WINGS } from './r2.ts'
 import { THREE_STYLE_CORNERS, THREE_STYLE_EDGES } from './threeStyle.ts'
 import { U2_TCENTERS, U2_XCENTERS } from './u2.ts'
 
@@ -43,7 +44,7 @@ export type CaseSet = {
   load?: () => Promise<Readonly<Record<string, string>>>
 }
 
-const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS, U2_XCENTERS, U2_TCENTERS]
+const CASE_SETS: readonly CaseSet[] = [OP_EDGES, OP_CORNERS, M2_EDGES, OROZCO_CORNERS, THREE_STYLE_EDGES, THREE_STYLE_CORNERS, U2_XCENTERS, U2_TCENTERS, R2_WINGS]
 export const findCaseSet = (type: string, method: string) =>
   CASE_SETS.find((set) => set.id === `${type}/${method}`) ?? null
 
