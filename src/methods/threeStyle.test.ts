@@ -1,14 +1,21 @@
 // @vitest-environment node
-import { expect, test } from 'vitest'
+import { beforeAll, expect, test } from 'vitest'
 import { applyMoves, expand, formatAlg, invert, isSolved, parseAlg, parseMoves, permutesExactly, pieceStatus, solvedCube, SPEFFZ, stickerName } from '../cube'
 import { Database } from '../data/db'
-import { checkAlg, defaultAlg, findCaseSet, memoMoves, readOverrides, revertOverride, saveOverride } from './cases'
+import { checkAlg, defaultAlg, findCaseSet, isLoaded, loadAllCaseSets, memoMoves, readOverrides, revertOverride, saveOverride } from './cases'
 import { J_PERM, pairEffect } from './threeStyle'
 import { invertCommutator, moveCount, searchTurns } from './threeStyleSearch'
 import CORNERS from './three-style-corners.json'
 
 const edges = findCaseSet('edge', '3style')!
 const corners = findCaseSet('corner', '3style')!
+beforeAll(loadAllCaseSets)
+
+test('the cases come in a file of their own, loaded when needed', () => {
+  expect(isLoaded(edges) && isLoaded(corners)).toBe(true)
+  expect(Object.keys(edges.cases)).toHaveLength(462)
+})
+
 const pieceOf = (type: 'edge' | 'corner', letter: string) => [...stickerName(3, type, letter)].sort().join('')
 
 test.each([

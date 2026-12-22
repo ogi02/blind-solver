@@ -7,7 +7,7 @@ import { db } from '../data/db.ts'
 import {
   checkAlg,
   defaultAlg,
-  findCaseSet,
+  useCaseSet,
   overrideId,
   revertOverride,
   saveOverride,
@@ -34,7 +34,9 @@ export function CasePage() {
   const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
   const [params] = useSearchParams()
-  const set = findCaseSet(type, method)
+  const set = useCaseSet(type, method)
+  // A big set is still loading: a moment without anything.
+  if (set === undefined) return null
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
   const name = toDisplay(letters, scheme)
   const list = algsAddress(set, params.get('chapter') ?? '')

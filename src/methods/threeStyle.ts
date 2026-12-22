@@ -3,8 +3,6 @@
 import { letterOfSticker, stickerOfLetter, type Cycle } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
 import type { CaseSet } from './cases.ts'
-import CORNERS from './three-style-corners.json'
-import EDGES from './three-style-edges.json'
 
 export const THREE_STYLE_BUFFER = 'C'
 /** Swaps UF and UR, and UFR and UBR. */
@@ -37,7 +35,7 @@ export function pairEffect(type: 'edge' | 'corner', letters: string): Cycle[] {
   return cycles
 }
 
-const threeStyle = (type: 'edge' | 'corner', cases: Readonly<Record<string, string>>): CaseSet => ({
+const threeStyle = (type: 'edge' | 'corner', load: CaseSet['load']): CaseSet => ({
   id: `${type}/3style`,
   type,
   method: '3style',
@@ -47,8 +45,10 @@ const threeStyle = (type: 'edge' | 'corner', cases: Readonly<Record<string, stri
   lastTarget: 'B',
   parity: J_PERM,
   effect: (letters) => pairEffect(type, letters),
-  cases,
+  // About 30 kB together: a file of their own, so that the app starts without them.
+  cases: {},
+  load,
 })
 
-export const THREE_STYLE_EDGES = threeStyle('edge', EDGES)
-export const THREE_STYLE_CORNERS = threeStyle('corner', CORNERS)
+export const THREE_STYLE_EDGES = threeStyle('edge', () => import('./three-style-edges.json').then((file) => file.default))
+export const THREE_STYLE_CORNERS = threeStyle('corner', () => import('./three-style-corners.json').then((file) => file.default))

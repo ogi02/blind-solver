@@ -11,10 +11,16 @@ const FAMILIES = 'UDRLFBMES'
 /** Same axis, different layers: they commute. */
 const AXIS: Record<string, number> = { U: 1, D: 1, E: 1, R: 0, L: 0, M: 0, F: 2, B: 2, S: 2 }
 /**
- * Ergonomics, after the move count: R, U, D and M are the easiest, then F, E and S, then L and B, which need a regrip.
- * The decisions name R U D M as preferred and B/L as penalized.
+ * Ergonomics: R, U, D and M are the easiest, then F, E and S, then L and B, which need a regrip. A half turn of F, L or B
+ * is one more. The decisions name R U D M as preferred and B/L as penalized.
  */
 const PENALTY: Record<string, number> = { R: 0, U: 0, D: 0, M: 0, F: 1, E: 1, S: 1, L: 2, B: 2 }
+const HALF_TURN_PENALTY: Record<string, number> = { F: 1, L: 1, B: 1 }
+/** How much one point of penalty weighs against one move: two L or B moves cost as much as two more R, U, D or M moves. */
+export const PENALTY_WEIGHT = 0.5
+/** For a setup whose last move merges into the commutator or turns on its axis: the commutator is then harder to see. */
+export const MERGE_COST = 1
+const penaltyOf = (code: Code) => PENALTY[familyOf(code)] + (amountOf(code) === 2 ? (HALF_TURN_PENALTY[familyOf(code)] ?? 0) : 0)
 
 /** A move as a number: family * 3 + amount - 1. */
 type Code = number
@@ -110,7 +116,7 @@ function pureCycles(perm: Perm, type: SearchType): number[][] | null {
 }
 
 type Pure = { a: Code[]; b: Code[] }
-type Candidate = { setup: Code[]; pure: Pure; moves: number; penalty: number; text: string }
+type Candidate = { setup: Code[]; pure: Pure; moves: number; penalty: number; cost: number; text: string }
 
 const textOf = (codes: readonly Code[]) => formatAlg(codes.map(toMove), 3)
 const commutatorText = ({ a, b }: Pure) => `[${textOf(a)}, ${textOf(b)}]`
@@ -119,17 +125,23 @@ const candidateText = (setup: readonly Code[], pure: Pure) =>
 const expandCandidate = (setup: readonly Code[], { a, b }: Pure) =>
   simplifyCodes([...setup, ...a, ...b, ...invertCodes(a), ...invertCodes(b), ...invertCodes(setup)])
 
-/** Fewer moves first, then easier moves, then a shorter setup, then the text, so that the result never changes. */
+/**
+ * The lowest cost first: moves, plus the weighed penalty, plus the cost of a merging setup. Then fewer moves, a shorter setup
+ * and the text, so that the result never changes.
+ */
 const isBetter = (x: Candidate, y: Candidate) =>
-  x.moves - y.moves || x.penalty - y.penalty || x.setup.length - y.setup.length || (x.text < y.text ? -1 : x.text > y.text ? 1 : 0)
+  x.cost - y.cost || x.moves - y.moves || x.setup.length - y.setup.length || (x.text < y.text ? -1 : x.text > y.text ? 1 : 0)
 
 function score(setup: Code[], pure: Pure): Candidate {
   const moves = expandCandidate(setup, pure)
+  const penalty = moves.reduce((sum, code) => sum + penaltyOf(code), 0)
+  const merges = setup.length > 0 && AXIS[familyOf(setup.at(-1)!)] === AXIS[familyOf(pure.a[0])]
   return {
     setup,
     pure,
     moves: moves.length,
-    penalty: moves.reduce((sum, code) => sum + PENALTY[familyOf(code)], 0),
+    penalty,
+    cost: moves.length + PENALTY_WEIGHT * penalty + (merges ? MERGE_COST : 0),
     text: candidateText(setup, pure),
   }
 }
@@ -160,7 +172,7 @@ function pureCommutators(type: SearchType): Map<string, Pure[]> {
   }
   // Only the best few for each cycle: the setup decides the rest.
   for (const [key, list] of byCycle) {
-    const best = list.map((pure) => score([], pure)).sort(isBetter).slice(0, 4).map(({ pure }) => pure)
+    const best = list.map((pure) => score([], pure)).sort(isBetter).slice(0, 8).map(({ pure }) => pure)
     byCycle.set(key, best)
   }
   return byCycle

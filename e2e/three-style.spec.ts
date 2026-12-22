@@ -28,6 +28,7 @@ test('3-style edges: pairs by first letter, found by typing, with an own alg', a
   await expect(pair(page, 'DL UB')).toHaveText(/^ZA/)
   await page.getByRole('searchbox', { name: 'Find a pair' }).fill('bf')
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('1 pair')
   await pair(page, 'UR LF').click()
   await expect(page.getByRole('heading', { name: 'Alg for BF', level: 1 })).toBeFocused()
   await expect(page.getByText("U' R' E R U R' E' R")).toBeVisible()
@@ -64,4 +65,14 @@ test('3-style corners: the lesson, the twists and the parity alg', async ({ page
   await expect(page.getByRole('radio', { name: 'D', exact: true })).toBeChecked()
   await expect(pair(page, 'UFL FUL')).toContainText('Twists UFR and UFL in place')
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(20)
+})
+
+test('the algs, which load separately, also work offline', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.goto('/learn/corner/3style?view=algs&first=B')
+  await expect(pair(page, 'UBR LDF')).toContainText("[R' D R, U]")
+  await page.goto('/learn/edge/3style/BF')
+  await expect(page.getByRole('heading', { name: 'Alg for BF' })).toBeVisible()
 })

@@ -5,7 +5,7 @@ import { Chips, primaryButton, secondaryButton } from '../components/controls.ts
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
-import { defaultAlg, findCaseSet, overrideId, useOverrides, type CaseSet } from '../methods/cases.ts'
+import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -185,8 +185,14 @@ const pieceName = (set: CaseSet, letter: string) =>
   [...stickerName(set.size, set.type, letter)].sort((a, b) => 'UDFBRL'.indexOf(a) - 'UDFBRL'.indexOf(b)).join('')
 const isSamePiece = (set: CaseSet, pair: string) => pieceName(set, pair[0]) === pieceName(set, pair[1])
 
-/** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
+/** The algs of a pair set come in a file of their own: nothing until it is there. */
 function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
+  const loaded = useCaseSet(set.type, set.method)
+  return loaded ? <PairList set={loaded} chapter={chapter} /> : null
+}
+
+/** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
+function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const overrides = useOverrides()
@@ -252,12 +258,14 @@ function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
           onChange={choose}
         />
       )}
-      {shown.length === 0 ? (
-        <p role="status" className="text-sm text-muted">
-          {t('learn.noPair', { letters: typed })}
-          {!isKnown && typed && ` ${t('learn.noPairLetters')}`}
-        </p>
-      ) : (
+      {/* Always there, so that screen readers hear every change while typing. */}
+      <p role="status" className="text-sm text-muted empty:hidden">
+        {typed &&
+          (shown.length > 0
+            ? t('learn.pairCount', { count: shown.length })
+            : `${t('learn.noPair', { letters: typed })}${isKnown ? '' : ` ${t('learn.noPairLetters')}`}`)}
+      </p>
+      {shown.length > 0 && (
         <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
           {shown.map((pair) => {
             const own = overrides?.get(overrideId(set, pair))

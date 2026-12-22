@@ -14,8 +14,8 @@ This is the alg for the pair {BF}. The buffer piece goes to {B} (UR), the piece 
 Try it slowly on a solved cube, and watch the three edges.
 ## setups: Setup moves
 Often the three pieces are not in places that one insert and one interchange can reach. Then a few **setup moves** bring them there first, and are undone at the end. That is written **[S: [A, B]]**: S, then the commutator, then S backwards. The algs of the app have at most three setup moves.
-@case BD | | [M2 U': [U2, M]]
-Here `M2 U'` is the setup, and `[U2, M]` is a commutator with an insert of one move. Moves next to each other often merge: `U'` and `U2` make `U`. So you do this alg as `M2 U M U2 M' U M2`.
+@case BD | | [M2 U: [M, U2]]
+Here `M2 U` is the setup, and `[M, U2]` is a commutator with an insert of one move. Moves next to each other often merge: at the end, `U2` and the `U'` that undoes the setup make `U`. So you do this alg as `M2 U M U2 M' U M2`.
 Many algs use the M slice, because it moves UF, the buffer, together with UB, DF and DB.
 ## letters: Buffer and targets
 The **buffer** is UF, with its sticker on the U face: {C}. Its other side is {I}. You never go to these two, so there are 22 targets.

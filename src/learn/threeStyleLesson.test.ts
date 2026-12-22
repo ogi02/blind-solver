@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from 'vitest'
 import { applyMoves, formatAlg, letterAt, parseMoves, permutesExactly, pieceStatus, simplify, solvedCube, SPEFFZ, type PieceType } from '../cube'
-import { findCaseSet } from '../methods/cases'
+import { findCaseSet, loadAllCaseSets } from '../methods/cases'
+
+beforeAll(loadAllCaseSets)
 import { getLesson, type Block, type SolveBlock } from './lesson'
 
 const flatten = (blocks: Block[]): Block[] =>
@@ -56,7 +58,7 @@ describe('the lesson on 3-style edges', () => {
   })
 
   test('setups, merged moves and pairs backwards', () => {
-    expect(edges.cases.BD).toBe("[M2 U': [U2, M]]")
+    expect(edges.cases.BD).toBe("[M2 U: [M, U2]]")
     expect(formatAlg(simplify(parseMoves(edges.cases.BD, 3), 3), 3)).toBe("M2 U M U2 M' U M2")
     expect(edges.cases.FB).toBe("[R' E R, U']")
   })

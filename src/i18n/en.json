@@ -424,6 +424,8 @@
     "parityPairs": "With an odd number of targets, the last one goes as a pair with {{letter}}. Then this J-perm, at the end.",
     "findPair": "Find a pair",
     "firstLetter": "First letter",
+    "pairCount_one": "{{count}} pair",
+    "pairCount_other": "{{count}} pairs",
     "noPair": "No pair starts with {{letters}}.",
     "noPairLetters": "Type the letters of your scheme.",
     "flips": "Flips {{buffer}} and {{piece}} in place",
