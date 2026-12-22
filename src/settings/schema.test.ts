@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { SPEFFZ } from '../cube'
-import { bufferName, methodName } from './labels'
+import { methodName } from './labels'
 import {
-  ALL_PIECE_TYPES,
   COLOURS,
   DEFAULT_DEVICE_SETTINGS,
   DEFAULT_USER_SETTINGS,
@@ -19,7 +18,7 @@ import { createLocalStore } from './store'
 const Z_FOR_X = SPEFFZ.replace('X', 'Z')
 
 describe('reading stored settings', () => {
-  test.each([[null], ['text'], [[]], [{ active: 'x', learning: 3, buffers: null, orientation: [] }]])(
+  test.each([[null], ['text'], [[]], [{ active: 'x', learning: 3, orientation: [] }]])(
     'falls back to the defaults for %j',
     (stored) => {
       expect(parseUserSettings(stored)).toEqual(DEFAULT_USER_SETTINGS)
@@ -32,7 +31,6 @@ describe('reading stored settings', () => {
       letters: Z_FOR_X,
       active: { edge: 'm2', corner: 'm2' },
       learning: { edge: ['3style', 'nonsense'] },
-      buffers: { edge: 'U', corner: 'Z', wing: 'B' },
       bigCubeOrder: ['edge', 'edge', 'edge', 'edge', 'edge'],
       orientation: { top: 'yellow', front: 'white' },
       sliceStyle: '2R',
@@ -43,23 +41,29 @@ describe('reading stored settings', () => {
       letters: Z_FOR_X,
       active: { ...DEFAULT_USER_SETTINGS.active, edge: 'm2' },
       learning: { ...DEFAULT_USER_SETTINGS.learning, edge: ['m2', '3style'] },
-      // r2 has a fixed buffer, so the stored wing buffer is ignored.
-      buffers: { ...DEFAULT_USER_SETTINGS.buffers, edge: 'U' },
       sliceStyle: '2R',
     })
+  })
+
+  test('ignores the buffers that older clients and backups stored', () => {
+    const stored = {
+      active: { edge: '3style', xcenter: '3style' },
+      learning: { tcenter: ['u2', '3style'] },
+      buffers: { edge: 'U', corner: 'A', xcenter: 'B' },
+    }
+    const parsed = parseUserSettings(stored)
+    expect(parsed).not.toHaveProperty('buffers')
+    expect(parsed).toEqual(parseUserSettings({ active: { edge: '3style' } }))
+    expect(parsed.active.edge).toBe('3style')
+    // Center commutators are in the backlog (#50), so an old choice falls back to U2.
+    expect(parsed.active.xcenter).toBe('u2')
+    expect(parsed.learning.tcenter).toEqual(['u2'])
   })
 
   test('survives a round trip', () => {
     const changed = setActive(toggleLearning(DEFAULT_USER_SETTINGS, 'corner', 'orozco'), 'edge', '3style')
     expect(parseUserSettings(JSON.parse(JSON.stringify(changed)))).toEqual(changed)
   })
-})
-
-test('default buffers are those in docs/decisions.md', () => {
-  const names = ALL_PIECE_TYPES.map((type) => Object.values(bufferName(type, DEFAULT_USER_SETTINGS.buffers[type], SPEFFZ)).join(' '))
-  expect(names).toEqual(['UF C', 'UFR C', 'Ubl A', 'Ul D', 'DFr U'])
-  // The piece, not the sticker: OP corners start from the L sticker of UBL.
-  expect(bufferName('corner', 'E', SPEFFZ)).toEqual({ piece: 'UBL', letter: 'E' })
 })
 
 test('letters stay unique: a taken letter swaps, a free one replaces', () => {
@@ -77,9 +81,9 @@ test('the active method is always being learned', () => {
   expect(setOnlyMethod(m2, 'edge', '3style').learning.edge).toEqual(['3style'])
 })
 
-test('names commutators for centers', () => {
+test('names methods', () => {
   expect(methodName('edge', '3style')).toBe('3-style')
-  expect(methodName('xcenter', '3style')).toBe('Comms')
+  expect(methodName('xcenter', 'u2')).toBe('U2')
 })
 
 test('every top colour leaves four fronts', () => {

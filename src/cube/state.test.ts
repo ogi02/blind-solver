@@ -251,8 +251,8 @@ describe('method definitions', () => {
     expect(nameOf(3, 'edge')).toEqual(['op UR UL', 'm2 DF UB', '3style UF'])
     expect(nameOf(3, 'corner')).toEqual(['op LUB DFR', 'orozco UFR UBR', '3style UFR'])
     expect(nameOf(5, 'wing')).toEqual(['r2 DFr UBr'])
-    expect(nameOf(5, 'xcenter')).toEqual(['u2 Ubl Ufr', '3style Ubl'])
-    expect(nameOf(5, 'tcenter')).toEqual(['u2 Ul Ur', '3style Ul'])
+    expect(nameOf(5, 'xcenter')).toEqual(['u2 Ubl Ufr'])
+    expect(nameOf(5, 'tcenter')).toEqual(['u2 Ul Ur'])
   })
 
   test('M2, r2 and U2 swap the buffer with the helper', () => {

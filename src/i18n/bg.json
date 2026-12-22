@@ -64,7 +64,6 @@
     "learning": "Уча",
     "learningCount_one": "{{count}} метод",
     "learningCount_other": "{{count}} метода",
-    "buffers": "Buffers",
     "bigCubes": "Големи кубове",
     "order": "Ред на изпълнение",
     "orientation": "Референтна ориентация",
@@ -110,13 +109,6 @@
   },
   "learning": {
     "intro": "Уроците и тренировката показват тези методи. Активният винаги е включен."
-  },
-  "buffers": {
-    "intro": "3-style и комутаторите работят с всеки buffer. Останалите методи имат фиксиран.",
-    "choose": "Избираем buffer",
-    "fixed": "Фиксирани buffers",
-    "select": "Buffer за {{piece}}",
-    "name": "{{piece}}, стикер {{letter}}"
   },
   "order": {
     "intro": "Редът, в който изпълняваш парчетата на 4x4 или 5x5. При 4x4 липсващите типове се пропускат.",

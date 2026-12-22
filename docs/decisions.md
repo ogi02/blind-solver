@@ -29,14 +29,15 @@ Everything agreed with the product owner. The critique agent reads this file and
 | Notation page | Built by #9 (3x3 + comm brackets); big-cube notation added by the center/wing issues. |
 
 ## Methods
-| Piece type | Methods | Buffer (fixed?) |
+| Piece type | Methods | Buffer (all fixed) |
 |---|---|---|
-| 3x3 edges / midges | OP (T-perm, helper UL), M2 (helper UB), 3-style | OP UR fixed · M2 DF fixed · 3-style UF default, any sticker |
-| 3x3 corners | OP (modified Y-perm, swaps buffer E with V, on DFR), Orozco (interchange slot UBR), 3-style | OP UBL, sticker E (L face), fixed · Orozco UFR fixed · 3-style UFR default, any sticker |
-| x-centers | **U2** (main), commutators (advanced, selectable) | U2: Ubl (A) fixed, helper Ufr (C), specials Urb (B)/Ulf (D) · comms: Ubl default, any |
-| +-centers | **U2** (main), commutators (advanced, selectable) | U2: **Ul (D)** fixed, helper **Ur (B)**, specials Ub (A)/Uf (C) · comms: Ul default, any |
-| Wings | r2 only (wing comms mentioned in tips) | DFr (U) fixed, helper **UBr (A)**, r-slice specials UFr (I)/DBr (S) |
+| 3x3 edges / midges | OP (T-perm, helper UL), M2 (helper UB), 3-style | OP UR · M2 DF · 3-style UF (C) |
+| 3x3 corners | OP (modified Y-perm, swaps buffer E with V, on DFR), Orozco (interchange slot UBR), 3-style | OP UBL, sticker E (L face) · Orozco UFR · 3-style UFR (C) |
+| x-centers | **U2** (commutators: backlog, #50) | U2: Ubl (A), helper Ufr (C), specials Urb (B)/Ulf (D) |
+| +-centers | **U2** (commutators: backlog, #50) | U2: **Ul (D)**, helper **Ur (B)**, specials Ub (A)/Uf (C) |
+| Wings | r2 only (wing comms mentioned in tips) | DFr (U), helper **UBr (A)**, r-slice specials UFr (I)/DBr (S) |
 
+- **Fixed buffers (#48):** no screen, setting, import option or URL lets the user choose a buffer; each lesson states its buffer. 3-style uses UF and UFR because they are the most used 3-style buffers and the ones most comm sheets are written for. OP, M2, Orozco, r2 and U2 only work with their own buffer. Center commutators are in the backlog (#50).
 - **Active vs learning:** one *active* method per piece type (used by memo checking); a multi-select *learning* list filters Learn and Trainers.
 - **Flips/twists in place:** always memoed as **two targets**; tutorials also teach dedicated flip/twist algs.
 - **M2 / r2 / U2 letter adjustments** (2nd target of a pair): shown as raw letters with a toggle for adjusted letters (highlighted). Trainers treat "2nd target" variants as separate cases.
@@ -80,13 +81,13 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - 3x3: solver-generated setup scramble that doesn't reveal the alg; 4x4/5x5: inverse shown after reveal.
 - 4 grades, success = not Again; drill mode updates stats only.
 - Weak = last grade Again or Hard. Filters: first letter, second letter, saved custom lists.
-- Overriding an alg resets that card (history kept); each buffer is its own deck.
+- Overriding an alg resets that card (history kept); one deck per set, case ids `method:piece:case`.
 - Cases shown as letters; setting to add sticker positions.
 
 ## 3-style generator
 - `[setup: [A, B]]`, setup ≤ 3 moves; rank by move count then ergonomics (R U D M preferred, B/L penalized); cross-checked against community lists, established comms win; deterministic.
-- v1 covers different-piece 3-cycles; a hand-checked set of flip/twist and parity algs ships for default buffers.
-- Import: Speffz letters, user letters, or sticker names; strict validation, transposed-sheet detection; preview with "replace all" / "only non-overridden"; CSV export.
+- v1 covers different-piece 3-cycles; a hand-checked set of flip/twist and parity algs ships for the buffer. Only the UF and UFR sets are bundled; there is no generation for other buffers.
+- Import: Speffz letters, user letters, or sticker names; no buffer field; strict validation (a sheet for another buffer is rejected, and the message says it may be for a different buffer), transposed-sheet detection; preview with "replace all" / "only non-overridden"; CSV export.
 
 ## Scrambler
 - 3BLD, 4BLD, 5BLD, MBLD (N cubes), corners-only, edges-only; no orientation moves.
@@ -190,5 +191,6 @@ Made without the owner, as agreed above. Listed in the final report.
 | #40 | In the first setup, "Change letters" opens and closes the grid; it is open from the start if the letters already differ from Speffz, such as after going back a step | The grid is the same one as in Settings, so the choice is never hidden |
 | #47 | Own OP corner algs that no longer do what the set needs are deleted at every start, not only once with a flag | The A/P algs can never pass for E/V, so an alg saved after the update is never touched; and old ones that come back later, from a backup or the account, go too |
 | #47 | The lesson's setup examples are {C} `F2 D`, {T} `R`, {H} `D' R` and {V}; the save-moves tip is {W} then {H}, whose `D` and `D'` cancel out completely | One example of each length, as before; the critique named {W} and {H} |
-| #47 | Settings writes every buffer as the piece in writing order and the sticker's letter, such as "UBL, sticker E" and "UF, sticker C" (bg "стикер") | The same form for all buffers; UBL, not ULB, because the lessons and the rest of the app write it so |
+| #47 | Lessons write a buffer as the piece in writing order and the sticker's letter, such as "UBL, sticker E" and "UF, sticker C" (bg "стикер"); Settings no longer lists buffers (#48) | The same form for all buffers; UBL, not ULB, because the lessons and the rest of the app write it so |
 | #47 | Orozco: "In OP you started from {E}. Now you start from {C}, and {E} is a target like the others" | Both letters name the old buffer sticker |
+| #48 | Buffers are fixed: 3-style UF (C) and UFR (C); Settings → Buffers, its route and the synced `buffers` setting are removed, and a `buffers` value from an older client or backup is ignored | The defaults were the most used buffers; a choice no one changes is a screen and a setting to keep right. Center commutators, the only other comm method, moved to the backlog (#50) and are no longer a method in the app |
