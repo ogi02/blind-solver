@@ -3,7 +3,7 @@
 Approved by the owner on 2026-12-21 (issue #20). Every UI issue follows this document and the prototype.
 
 - **Prototype (source of truth for layout):** https://claude.ai/artifact/3vDdVwxAiEMdVGK7WB6qBX — approved version `1797808578-9908`, page **Prototype**. Every screen has tweaks for theme (dark / light) and language (en / bg); Play mode clicks through the links between screens.
-- **Direction:** Night Focus — dark-first, calm, for long memo sessions. One accent, no gradients, no decoration.
+- **Direction:** Night Focus — dark-first, calm, for long memo sessions. One accent, no gradients, no decoration. The one exception is the owner's illustration on the large app icons (#61).
 
 ## Colour tokens
 
