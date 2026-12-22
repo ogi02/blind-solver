@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 import { AlgError, SPEFFZ } from '../cube'
 import { Database } from '../data/db'
-import { checkAlg, defaultAlg, findCaseSet, readOverrides, revertOverride, saveOverride } from './cases'
+import { checkAlg, defaultAlg, findCaseSet, readOverrides, removeInvalidOverrides, revertOverride, saveOverride } from './cases'
 
 const edges = findCaseSet('edge', 'op')!
 const corners = findCaseSet('corner', 'op')!
@@ -44,4 +44,24 @@ test('own algs are saved, checked when read, and reverted', async () => {
   expect([...(await readOverrides(database))]).toEqual([['edge/op/L', { text: 'L Lw2', isSetup: true }]])
   await revertOverride(database, edges, 'L')
   expect((await readOverrides(database)).size).toBe(0)
+})
+
+test('OP corners: the buffer is E, swapped with V, and the setups are the chosen ones (#47)', () => {
+  expect(corners.effect('V')[0]).toEqual({ type: 'corner', letters: ['E', 'V'] })
+  expect(defaultAlg(corners, 'V').text).toBe('')
+  const chosen = { C: 'F2 D', K: "F' R'", L: "F2 R'", O: 'R2 F', P: 'R F' }
+  for (const [letter, setup] of Object.entries(chosen)) expect(defaultAlg(corners, letter).text, letter).toBe(setup)
+})
+
+test('own OP corner algs from the old buffer are deleted, valid ones stay', async () => {
+  await database.save('alg', [
+    // Brought C to P, for the buffer A.
+    { id: 'corner/op/C', data: { text: 'F' } },
+    { id: 'corner/op/K', data: { text: "R' D'" } },
+    { id: 'corner/op/V', data: { text: "D' F'" } },
+    { id: 'edge/op/L', data: { text: 'L Lw2' } },
+  ])
+  await removeInvalidOverrides(database, ['corner/op'])
+  expect((await database.list('alg')).map(({ id }) => id).sort()).toEqual(['corner/op/K', 'edge/op/L'])
+  expect((await database.records.get(['alg', 'corner/op/C']))?.deleted).toBe(true)
 })

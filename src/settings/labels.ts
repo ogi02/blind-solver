@@ -1,5 +1,5 @@
 // Names that are the same in every language.
-import { METHODS, stickerName, toDisplay, type MethodId, type PieceType } from '../cube'
+import { METHODS, pieceName, toDisplay, type MethodId, type PieceType } from '../cube'
 
 const METHOD_NAMES: Record<MethodId, string> = {
   op: 'OP',
@@ -19,6 +19,8 @@ export const longMethodName = (type: PieceType, id: MethodId) => (id === 'op' ? 
 export const methodOptions = (type: PieceType) =>
   METHODS[type].map(({ id }) => ({ value: id, label: methodName(type, id) }))
 
-/** Position and the user's letter, such as `UF (C)`. A 5x5 has every piece type. */
-export const bufferName = (type: PieceType, letter: string, scheme: string) =>
-  `${stickerName(5, type, letter)} (${toDisplay(letter, scheme)})`
+/** The piece and the user's letter of the sticker, shown as `UBL, sticker E`. A 5x5 has every piece type. */
+export const bufferName = (type: PieceType, letter: string, scheme: string) => ({
+  piece: pieceName(5, type, letter),
+  letter: toDisplay(letter, scheme),
+})

@@ -93,7 +93,7 @@ export function BuffersPage() {
             >
               {[...SPEFFZ].map((letter) => (
                 <option key={letter} value={letter}>
-                  {bufferName(type, letter, letters)}
+                  {t('buffers.name', bufferName(type, letter, letters))}
                 </option>
               ))}
             </select>
@@ -106,7 +106,7 @@ export function BuffersPage() {
             .filter((method) => !method.anyBuffer)
             .map((method) => (
               <Row key={type + method.id} label={`${t(`pieces.${type}`)} · ${methodName(type, method.id)}`}>
-                <span className="font-mono text-sm text-muted">{bufferName(type, method.buffer, letters)}</span>
+                <span className="font-mono text-sm text-muted">{t('buffers.name', bufferName(type, method.buffer, letters))}</span>
               </Row>
             )),
         )}

@@ -32,7 +32,7 @@ Everything agreed with the product owner. The critique agent reads this file and
 | Piece type | Methods | Buffer (fixed?) |
 |---|---|---|
 | 3x3 edges / midges | OP (T-perm, helper UL), M2 (helper UB), 3-style | OP UR fixed · M2 DF fixed · 3-style UF default, any sticker |
-| 3x3 corners | OP (modified Y-perm, swap RDF), Orozco (interchange slot UBR), 3-style | OP ULB fixed · Orozco UFR fixed · 3-style UFR default, any sticker |
+| 3x3 corners | OP (modified Y-perm, swaps buffer E with V, on DFR), Orozco (interchange slot UBR), 3-style | OP UBL, sticker E (L face), fixed · Orozco UFR fixed · 3-style UFR default, any sticker |
 | x-centers | **U2** (main), commutators (advanced, selectable) | U2: Ubl (A) fixed, helper Ufr (C), specials Urb (B)/Ulf (D) · comms: Ubl default, any |
 | +-centers | **U2** (main), commutators (advanced, selectable) | U2: **Ul (D)** fixed, helper **Ur (B)**, specials Ub (A)/Uf (C) · comms: Ul default, any |
 | Wings | r2 only (wing comms mentioned in tips) | DFr (U) fixed, helper **UBr (A)**, r-slice specials UFr (I)/DBr (S) |
@@ -188,3 +188,7 @@ Made without the owner, as agreed above. Listed in the final report.
 | #40 | A changed letter has a coloured border and its Speffz letter small in the corner, and a list below the grid names every changed letter with its own Reset | Not by colour alone, and resetting one letter needs a button that screen readers can reach |
 | #40 | Settings and the setup summary say "Speffz" or "Speffz, N letters changed", in place of the preset names | The presets are gone; the count tells the owner's X → Z apart from Speffz |
 | #40 | In the first setup, "Change letters" opens and closes the grid; it is open from the start if the letters already differ from Speffz, such as after going back a step | The grid is the same one as in Settings, so the choice is never hidden |
+| #47 | Own OP corner algs that no longer do what the set needs are deleted at every start, not only once with a flag | The A/P algs can never pass for E/V, so an alg saved after the update is never touched; and old ones that come back later, from a backup or the account, go too |
+| #47 | The lesson's setup examples are {C} `F2 D`, {T} `R`, {H} `D' R` and {V}; the save-moves tip is {W} then {H}, whose `D` and `D'` cancel out completely | One example of each length, as before; the critique named {W} and {H} |
+| #47 | Settings writes every buffer as the piece in writing order and the sticker's letter, such as "UBL, sticker E" and "UF, sticker C" (bg "стикер") | The same form for all buffers; UBL, not ULB, because the lessons and the rest of the app write it so |
+| #47 | Orozco: "In OP you started from {E}. Now you start from {C}, and {E} is a target like the others" | Both letters name the old buffer sticker |

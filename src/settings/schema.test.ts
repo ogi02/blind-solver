@@ -56,8 +56,10 @@ describe('reading stored settings', () => {
 })
 
 test('default buffers are those in docs/decisions.md', () => {
-  const names = ALL_PIECE_TYPES.map((type) => bufferName(type, DEFAULT_USER_SETTINGS.buffers[type], SPEFFZ))
-  expect(names).toEqual(['UF (C)', 'UFR (C)', 'Ubl (A)', 'Ul (D)', 'DFr (U)'])
+  const names = ALL_PIECE_TYPES.map((type) => Object.values(bufferName(type, DEFAULT_USER_SETTINGS.buffers[type], SPEFFZ)).join(' '))
+  expect(names).toEqual(['UF C', 'UFR C', 'Ubl A', 'Ul D', 'DFr U'])
+  // The piece, not the sticker: OP corners start from the L sticker of UBL.
+  expect(bufferName('corner', 'E', SPEFFZ)).toEqual({ piece: 'UBL', letter: 'E' })
 })
 
 test('letters stay unique: a taken letter swaps, a free one replaces', () => {
