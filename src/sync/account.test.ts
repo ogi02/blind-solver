@@ -13,7 +13,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup()
 })
 
-function setUp() {
+function setUp({ watch = true } = {}) {
   const db = new Database(`account-${++count}`)
   const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, next: USER }
   const answer = async (userId: string) => {
@@ -38,7 +38,7 @@ function setUp() {
     }),
   }
   const account = createAccount(db, async () => backend)
-  const stop = account.start()
+  const stop = watch ? account.start() : () => {}
   cleanups.push(() => {
     stop()
     db.close()
@@ -67,6 +67,15 @@ describe('account', () => {
     await put(db, 'CD')
     await vi.waitFor(() => expect(server.saved.map(({ id }) => id)).toEqual(['AB', 'CD']), wait)
     await vi.waitFor(() => expect(account.get().unsent).toBe(0))
+  })
+
+  test('knows the time of its own sync without the database watch (#73)', async () => {
+    const { db, account } = setUp({ watch: false })
+    await put(db, 'AB')
+    await account.verify(USER.email, '123456')
+    expect(account.get().status).toBe('synced')
+    expect(account.get().lastSync).not.toBeNull()
+    expect(account.get().unsent).toBe(0)
   })
 
   test('keeps changes while the service is down, and sends them once the network returns', async () => {

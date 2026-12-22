@@ -69,15 +69,19 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       }
       await withLock(() => sync(db, backend.remote(userId), userId))
       failures = 0
-      update({ status: 'synced' })
+      // Read here too: the liveQuery may not see the last write of the sync (#73).
+      const lastSync = (await db.getMeta<number>('lastSync')) ?? null
+      const unsent = await countUnsent()
+      update({ status: 'synced', lastSync, unsent })
       // Edited during the upload.
-      if (await countUnsent()) runIn(EDIT_DELAY_MS)
+      if (unsent) runIn(EDIT_DELAY_MS)
     } catch (error) {
       if (error instanceof OwnerChangedError) {
         // Someone else logged in, perhaps in another tab: start again for them.
         if (await readOwner()) runIn(0)
         return
       }
+      console.error('Sync failed:', error)
       const code = navigator.onLine ? errorCode(error) : 'offline'
       update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
       if (code !== 'expired') runIn(Math.min(FIRST_RETRY_MS * 2 ** failures++, LAST_RETRY_MS))
@@ -87,9 +91,17 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
   /** Syncs now, or joins the sync that is running. Never rejects: see `state`. */
   function run(): Promise<void> {
     running ??= exchange()
-      .catch(() => update({ status: 'failed' }))
-      .finally(() => {
+      .catch((error: unknown) => {
+        console.error('Sync failed:', error)
+        update({ status: 'failed' })
+      })
+      .finally(async () => {
         running = null
+        // An edit just before the end saw this sync still running, and waits for the next one.
+        if (!owner || state.status !== 'synced') return
+        const unsent = await countUnsent()
+        update({ unsent })
+        if (unsent) runIn(EDIT_DELAY_MS)
       })
     return running
   }

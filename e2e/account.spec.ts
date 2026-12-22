@@ -170,6 +170,15 @@ test('a new device waits for the settings in the account before the setup', asyn
   expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
 })
 
+test('a new device reaches the setup when the account holds pairs but no settings', async ({ page, context }) => {
+  const service = fakeService()
+  service.records.set('pair/AB', { kind: 'pair', id: 'AB', data: { word: 'abbey' }, deleted: false, updatedAt: 1, rev: ++service.rev })
+  await service.connect(context)
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page).toHaveURL('/setup')
+})
+
 test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)
