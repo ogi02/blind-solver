@@ -83,6 +83,13 @@ export function stickerName(n: CubeSize, type: PieceType, letter: string): strin
   return face + inWritingOrder(outer) + inWritingOrder(inner).toLowerCase()
 }
 
+/** The piece of a sticker, with its faces in writing order: `E` is on `UBL`. */
+export function pieceName(n: CubeSize, type: PieceType, letter: string): string {
+  const name = stickerName(n, type, letter)
+  const outer = name.replace(/[a-z]/g, '')
+  return inWritingOrder([...outer] as Face[]) + name.slice(outer.length)
+}
+
 /** Reads a position name. The order after the first letter does not matter: `UFR` is `URF`. */
 export function letterOfName(n: CubeSize, type: PieceType, name: string): string | null {
   const sorted = (value: string) => value.slice(0, 1) + [...value.slice(1)].sort().join('')

@@ -123,7 +123,7 @@ test('the examples are traced as the lessons explain', () => {
     return memo
   }
   expect(trace('edge', 'B')).toBe('DPSHKILNXQ')
-  expect(trace('corner', 'A')).toBe('DPHGMB')
+  expect(trace('corner', 'E')).toBe('IVXLJQ')
 })
 
 describe('the M2 lesson', () => {

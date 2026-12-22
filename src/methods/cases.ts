@@ -99,6 +99,23 @@ export async function readOverrides(database: Database): Promise<Overrides> {
   return overrides
 }
 
+/**
+ * Deletes the user's algs for these case sets that no longer do what the set needs, such as OP corner
+ * algs from when the buffer was A (#47). Deleted, not only ignored, so that the account loses them too.
+ */
+export async function removeInvalidOverrides(database: Database, setIds: readonly string[]) {
+  const invalid = (await database.list('alg')).flatMap(({ id, data }) => {
+    const cut = id.lastIndexOf('/')
+    const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
+    if (!set || !setIds.includes(set.id)) return []
+    const letters = id.slice(cut + 1)
+    const text = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).text : null
+    const valid = Object.hasOwn(set.cases, letters) && typeof text === 'string' && 'alg' in checkAlg(set, letters, text)
+    return valid ? [] : [id]
+  })
+  if (invalid.length > 0) await database.remove('alg', invalid)
+}
+
 /** `null` until they are loaded. */
 export const useOverrides = createLive(() => readOverrides(db))
 

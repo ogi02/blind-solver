@@ -87,7 +87,7 @@ test('save an own alg, and go back to the one from the app', async ({ page }) =>
 })
 
 test('a setup is enough, and brackets work', async ({ page }) => {
-  await page.goto('/learn/corner/op/P')
+  await page.goto('/learn/corner/op/V')
   await expect(page.getByText('No setup')).toBeVisible()
   await page.goto('/learn/edge/op/L')
   await field(page).fill("[U2: L']")
