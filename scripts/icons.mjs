@@ -132,9 +132,9 @@ async function cutout(span, size) {
 }
 
 const transparent = async (padding, size, name) =>
-  (await cutout(side * (1 + 2 * padding), size)).png({ compressionLevel: 9 }).toFile(out(name))
+  (await cutout(side * (1 + 2 * padding), size)).png({ compressionLevel: 9, palette: true, colours: 256, dither: 1, effort: 10 }).toFile(out(name))
 const onWhite = async (span, size, name) =>
-  (await cutout(span, size)).flatten({ background: '#FFFFFF' }).png({ compressionLevel: 9 }).toFile(out(name))
+  (await cutout(span, size)).flatten({ background: '#FFFFFF' }).png({ compressionLevel: 9, palette: true, colours: 256, dither: 1, effort: 10 }).toFile(out(name))
 
 await Promise.all([
   writeFile(out('favicon.svg'), `${favicon}\n`),
