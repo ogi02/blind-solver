@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { SyncButton } from '../sync/SyncStatus.tsx'
+import mark from './logo-mark.json'
 
 const TABS = [
   { to: '/', name: 'home' },
@@ -11,14 +12,24 @@ const TABS = [
   { to: '/scramble', name: 'scramble' },
 ] as const
 
+/** The "masked grid" mark; scripts/icons.mjs draws the favicon from the same shapes. */
 function Logo() {
+  const { size, tileRadius, rects, path } = mark
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className="flex size-8 items-center justify-center rounded-[9px] bg-accent font-mono text-sm font-bold text-on-accent"
+      focusable="false"
+      viewBox={`0 0 ${size} ${size}`}
+      className="size-8 shrink-0"
     >
-      BL
-    </span>
+      <rect width={size} height={size} rx={tileRadius} className="fill-accent" />
+      <g className="fill-on-accent">
+        {rects.map(([x, y, width, height, rx]) => (
+          <rect key={`${x},${y}`} x={x} y={y} width={width} height={height} rx={rx} />
+        ))}
+        <path d={path} />
+      </g>
+    </svg>
   )
 }
 
