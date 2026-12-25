@@ -97,6 +97,33 @@ test('drill with filters, Again brings the case back, and the missed cases becom
   await expect(page.getByRole('link', { name: /^OP · 3x3 edges/ })).toContainText('20 to do')
 })
 
+test('cases in their learning steps wait: the set, the badge and the session', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 2, 10, 12) })
+  await page.goto('/train/edge/op?first=L')
+  await page.getByRole('link', { name: 'Start: 0 due, 1 new' }).click()
+  await expect(card(page)).toContainText('L')
+  await expect(button(page, 'Show alg')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('1')
+  await expect(page.getByRole('heading', { name: 'Done for now' })).toBeFocused()
+  await expect(page.getByText(/^Next case in (1 min|\d+ s)$/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Drill' })).toHaveAttribute('href', '/train/edge/op/session?mode=drill&first=L')
+  await isAccessible(page)
+
+  await page.goto('/train')
+  await expect(page.getByRole('link', { name: /^OP · 3x3 edges/ })).toContainText('19 to do')
+  await page.goto('/train/edge/op?first=L')
+  await expect(page.getByText(/^Next case in \d+ s$/)).toBeVisible()
+  await expect(page.getByText('Nothing to do')).toHaveCount(0)
+  await page.goto('/train/edge/op/session?first=L')
+  await expect(page.getByRole('heading', { name: 'Done for now' })).toBeVisible()
+  await page.clock.fastForward('01:00')
+  await button(page, 'Continue').click()
+  await expect(card(page)).toContainText('L')
+  await page.goto('/train/edge/op?first=L')
+  await expect(page.getByRole('link', { name: 'Start: 1 due, 0 new' })).toBeVisible()
+})
+
 test('specials: parity, and a 3-style set with flips', async ({ page }) => {
   await page.goto('/train/edge/3style/specials?mode=drill')
   await expect(page.getByRole('heading', { name: 'Specials · 3-style · 3x3 edges', level: 1 })).toBeVisible()
