@@ -423,6 +423,26 @@
     "missedAgain": "Упражни пропуснатите случаи",
     "missedList": "Запази пропуснатите като списък"
   },
+  "cube": {
+    "letters": "Буквите на куба",
+    "showBack": "Покажи отзад",
+    "showFront": "Покажи отпред",
+    "asText": "Буквите на всяка страна като текст",
+    "sticker": "{{letter}} на {{colour}} стикер",
+    "corner": "Ъгъл {{name}}: {{stickers}}.",
+    "edge": "Ръб {{name}}: {{stickers}}.",
+    "wing": "Wing {{name}}: {{stickers}}. На {{other}} стикер няма буква.",
+    "xcenter": "x-center {{name}}: {{stickers}}, единствения на това парче.",
+    "tcenter": "+-center {{name}}: {{stickers}}, единствения на това парче.",
+    "colours": {
+      "white": "белия",
+      "yellow": "жълтия",
+      "green": "зеления",
+      "blue": "синия",
+      "red": "червения",
+      "orange": "оранжевия"
+    }
+  },
   "learn": {
     "show": "Кои методи",
     "learning": "Уча",

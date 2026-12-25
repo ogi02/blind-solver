@@ -1,0 +1,116 @@
+import { useId, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { secondaryButton } from '../components/controls.tsx'
+import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerName, stickerOfLetter, toDisplay, type CubeSize, type PieceType } from '../cube'
+import { faceOfIndex, FACES, pieceStickers, type Face } from '../cube/geometry.ts'
+import { useUserSettings } from '../settings/store.ts'
+import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
+import { flatPlaceAt, nearestPlace, viewOfFace, type Point, type View } from './projection.ts'
+
+const COLOURS = { U: 'white', L: 'orange', F: 'green', R: 'red', B: 'blue', D: 'yellow' } as const satisfies Record<Face, string>
+
+/** The letters of one kind of piece. Tapping one marks its piece; the flat cube below also turns the large one. */
+export function LetterPicture({ size, type }: { size: CubeSize; type: PieceType }) {
+  const { t } = useTranslation()
+  const [{ letters }] = useUserSettings()
+  const [selected, setSelected] = useState(SPEFFZ[0])
+  const [view, setView] = useState<View>('front')
+  const name = useId()
+  const radios = useRef<HTMLDivElement>(null)
+
+  const places = letterTable(size, type)
+  const pieces = new Set(places.flatMap((place) => pieceStickers(size, place)))
+  const marked = pieceStickers(size, stickerOfLetter(size, type, selected))
+  const letterAtPlace = (place: number) => {
+    const found = letterOfSticker(size, place)
+    return found?.type === type ? found.letter : null
+  }
+  const display = (letter: string) => toDisplay(letter, letters)
+  const look = (place: number): StickerLook => {
+    const letter = letterAtPlace(place)
+    return { grey: !pieces.has(place), letter: letter ? display(letter) : undefined, outline: marked.includes(place) }
+  }
+
+  const describe = (letter: string) => {
+    const colour = (place: number) => t(`cube.colours.${COLOURS[faceOfIndex(size, place)]}`)
+    const stickers = pieceStickers(size, stickerOfLetter(size, type, letter))
+    const lettered = stickers.flatMap((place) => {
+      const own = letterAtPlace(place)
+      return own ? [t('cube.sticker', { letter: display(own), colour: colour(place) })] : []
+    })
+    return t(`cube.${type}`, {
+      name: type === 'corner' || type === 'edge' ? pieceName(size, type, letter) : stickerName(size, type, letter),
+      stickers: lettered.join(', '),
+      other: colour(stickers.at(-1)!),
+    })
+  }
+
+  const showFace = (place: number) => setView(viewOfFace(faceOfIndex(size, place)))
+  const select = (letter: string) => {
+    setSelected(letter)
+    showFace(stickerOfLetter(size, type, letter))
+  }
+  /** Moves the focus too, so that the arrow keys go on from there and the piece is announced. */
+  const tap = (letter: string) => {
+    select(letter)
+    radios.current?.querySelector<HTMLInputElement>(`[value=${letter}]`)?.focus({ preventScroll: true })
+  }
+  const tapCube = (point: Point) => {
+    const shown = places.filter((place) => viewOfFace(faceOfIndex(size, place)) === view)
+    tap(letterAtPlace(nearestPlace(size, view, shown, point))!)
+  }
+  const tapFlat = (point: Point) => {
+    const place = flatPlaceAt(size, point)
+    if (place === null) return
+    const letter = letterAtPlace(place)
+    if (letter) tap(letter)
+    else showFace(place)
+  }
+
+  const state = solvedCube(size)
+  return (
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+      <div
+        ref={radios}
+        role="radiogroup"
+        aria-label={t('cube.letters')}
+        className="relative rounded-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-strong"
+      >
+        <Cube3D state={state} view={view} look={look} onTap={tapCube} />
+        {/* Radio inputs underneath, so arrow keys and screen readers work as usual. */}
+        {[...SPEFFZ].map((letter) => (
+          <input
+            key={letter}
+            type="radio"
+            name={name}
+            value={letter}
+            aria-label={describe(letter)}
+            checked={letter === selected}
+            onChange={() => select(letter)}
+            className="pointer-events-none absolute inset-0 appearance-none opacity-0"
+          />
+        ))}
+      </div>
+      <p className="min-h-[3lh] text-center text-[15px]">{describe(selected)}</p>
+      <button type="button" className={secondaryButton} onClick={() => setView(view === 'front' ? 'back' : 'front')}>
+        {t(view === 'front' ? 'cube.showBack' : 'cube.showFront')}
+      </button>
+      <FlatCube state={state} look={look} onTap={tapFlat} />
+      <details className="rounded-card border border-border bg-surface px-3.5">
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t('cube.asText')}</summary>
+        <dl className="flex flex-col gap-1.5 pb-3">
+          {FACES.map((face, index) => (
+            <div key={face} className="flex gap-3.5">
+              <dt className="w-26 shrink-0 text-muted">
+                <span className="font-mono">{face}</span> · {t(`colours.${COLOURS[face]}`)}
+              </dt>
+              <dd lang="en" translate="no" className="font-mono font-bold text-accent-text">
+                {[...display(SPEFFZ.slice(index * 4, index * 4 + 4))].join(' ')}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </div>
+  )
+}

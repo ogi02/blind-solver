@@ -423,6 +423,26 @@
     "missedAgain": "Drill the missed cases",
     "missedList": "Save the missed cases as a list"
   },
+  "cube": {
+    "letters": "Letters on the cube",
+    "showBack": "Show the back",
+    "showFront": "Show the front",
+    "asText": "Letters of every face as text",
+    "sticker": "{{letter}} on the {{colour}} sticker",
+    "corner": "Corner {{name}}: {{stickers}}.",
+    "edge": "Edge {{name}}: {{stickers}}.",
+    "wing": "Wing {{name}}: {{stickers}}. The {{other}} sticker has no letter.",
+    "xcenter": "x-center {{name}}: {{stickers}}, the only one on this piece.",
+    "tcenter": "+-center {{name}}: {{stickers}}, the only one on this piece.",
+    "colours": {
+      "white": "white",
+      "yellow": "yellow",
+      "green": "green",
+      "blue": "blue",
+      "red": "red",
+      "orange": "orange"
+    }
+  },
   "learn": {
     "show": "Which methods",
     "learning": "Learning",
