@@ -110,7 +110,10 @@ Memo checking, tracing and example memos (#8, #18) are moved to the backlog (not
 - Day starts 04:00 local; new-card limit (default 20) per account.
 - New cards in fill order (setting: alphabetical / random); fill order = when a pair was last saved (#7).
 - Weak = last grade Again or Hard.
-- "Again" cards return in the same session (1 min, 10 min); desired retention 0.90. No fuzz, so two devices reach the same dates (#7).
+- Waits in the learning steps (1 min, 10 min) are real: a card is never shown before it is due. Due and new cards fill the time; when only waiting cards are left, the session ends with "Done for now" and a countdown, however short the wait. Nothing starts by itself on an end screen, a Continue button appears; no "Show now", no notifications (#75).
+- Home, the trainer's "to do" badge and its Start button count only what can be started now. "Done for now" offers a drill of all cards, or of the session's filter in the trainer; if "Weak only" no longer matches any case, that part of the filter is dropped (agent, #75).
+- A card in its learning steps whose last review is in the future (a device with a wrong clock) counts as ready, after due and new cards (#75). A learned card with such a review keeps its date, since it would otherwise come back for ever (agent, #75).
+- Desired retention 0.90. No fuzz, so two devices reach the same dates (#7).
 - Each review stores the word; a card uses only the reviews of its current word, so devices agree without comparing clocks, and going back to an earlier word brings its progress back (#5, #7).
 - "Learned" = past its first learning steps; "retention" = share of learned cards remembered in the last 30 days, as Anki users expect (#7).
 

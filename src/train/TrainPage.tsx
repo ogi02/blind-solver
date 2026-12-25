@@ -10,13 +10,14 @@ import { db } from '../data/db.ts'
 import { Alg } from '../learn/Blocks.tsx'
 import { findCaseSet } from '../methods/cases.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
-import { queueLength } from '../review/schedule.ts'
+import { readyCards } from '../review/schedule.ts'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { caseToken, chosenQueue, deckId, decksOf, filterCases, isWeakCase, NO_FILTER, type DeckPart, type TrainCase } from './deck.ts'
 import { MAX_LIST_NAME, newListId, removeList, saveList, type CaseList } from './lists.ts'
-import { useNow } from '../review/useNow.ts'
+import { useClock, useNow } from '../review/useNow.ts'
+import { Countdown } from '../review/Waiting.tsx'
 import { parseCaseList, useCaseName } from './names.ts'
 import { deckPath, readChoice, useDeck, useDeckName, writeChoice, type DeckData, type Mode } from './useDeck.ts'
 
@@ -75,7 +76,7 @@ function DeckRow({ type, method, part }: { type: PieceType; method: MethodId; pa
   const { t } = useTranslation()
   const data = useDeck(type, method, part)
   const name = useDeckName()
-  const now = useNow()
+  const now = useNow(data)
   const set = findCaseSet(type, method)!
   const deck = { set, part }
   const meta = () => {
@@ -85,7 +86,7 @@ function DeckRow({ type, method, part }: { type: PieceType; method: MethodId; pa
     if (weak) parts.push(t('train.weakCount', { count: weak }))
     return parts.join(' · ')
   }
-  const due = data ? queueLength(chosenQueue(data.cases, data.cases, data.progress, now, data.cards.newPerDay)) : 0
+  const due = data ? readyCards(chosenQueue(data.cases, data.cases, data.progress, now, data.cards.newPerDay)).length : 0
   return (
     <Link to={deckPath(deck)} className="flex min-h-15 items-center gap-3 px-4 py-2.5 -outline-offset-2">
       <span className="flex flex-1 flex-col">
@@ -110,7 +111,7 @@ export function DeckPage({ part }: { part: DeckPart }) {
 function DeckChoice({ data, type, method, part }: { data: DeckData | undefined; type: string; method: string; part: DeckPart }) {
   const { t } = useTranslation()
   const name = useDeckName()
-  const now = useNow()
+  const [now, tick] = useClock(data)
   const [params, setParams] = useSearchParams()
   const choice = readChoice(params)
   const set = findCaseSet(type, method)!
@@ -126,7 +127,8 @@ function DeckChoice({ data, type, method, part }: { data: DeckData | undefined; 
   }
   const chosen = filterCases(cases, filter, stats, list && new Set(list.cases))
   const queue = chosenQueue(cases, chosen, progress, now, cards.newPerDay)
-  const count = choice.mode === 'drill' ? chosen.length : queueLength(queue)
+  const isWaiting = choice.mode === 'srs' && queue.waiting.length > 0
+  const count = choice.mode === 'drill' ? chosen.length : readyCards(queue).length
   const query = writeChoice({ mode: choice.mode, filter })
   const firsts = [...new Set(cases.map((item) => item.letters[0]).filter(Boolean))]
   const seconds = [...new Set(cases.map((item) => item.letters[1]).filter(Boolean))]
@@ -199,14 +201,22 @@ function DeckChoice({ data, type, method, part }: { data: DeckData | undefined; 
           <Link to={`${deckPath(deck)}/session${query ? `?${query}` : ''}`} className={primaryButton}>
             {choice.mode === 'drill'
               ? t('train.startDrill', { count })
-              : t('train.startSrs', { count, due: queue.due.length + queue.learning.length, fresh: queue.fresh.length })}
+              : t('train.startSrs', { count, due: count - queue.fresh.length, fresh: queue.fresh.length })}
           </Link>
         ) : (
-          <p role="status" className="py-3 text-center text-muted">
-            {chosen.length === 0 ? t('train.none') : t('train.nothingDue')}
-          </p>
+          !isWaiting && (
+            <p role="status" className="py-3 text-center text-muted">
+              {chosen.length === 0 ? t('train.none') : t('train.nothingDue')}
+            </p>
+          )
         )}
       </div>
+      {/* Outside the live region: a screen reader must not read every change. */}
+      {isWaiting && (
+        <p className="-mt-3 text-center text-sm text-muted">
+          <Countdown what="case" queue={queue} progress={progress} now={now} onTick={tick} isRest={count > 0} />
+        </p>
+      )}
       <Section title={t('train.lists')} note={t('train.listsHint')}>
         {lists.map((item) => (
           <Link

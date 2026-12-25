@@ -7,9 +7,10 @@ import { db } from '../data/db.ts'
 import { downloadBackup, needsBackupReminder } from '../data/protect.ts'
 import { countFilled, PAIRS_TO_FILL, usePairs } from '../pairs/pairs.ts'
 import { formatDays } from '../review/format.ts'
-import { getProgress, getQueue, getStats, nextDay, queueLength } from '../review/schedule.ts'
-import { useNow } from '../review/useNow.ts'
+import { getProgress, getQueue, getStats, nextDay, readyCards } from '../review/schedule.ts'
+import { useClock, useNow } from '../review/useNow.ts'
 import { usePairCards } from '../review/usePairCards.ts'
+import { Countdown } from '../review/Waiting.tsx'
 import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { useAccount } from '../sync/account.ts'
@@ -54,7 +55,7 @@ export function HomePage() {
 function PairReviews() {
   const { t, i18n } = useTranslation()
   const data = usePairCards()
-  const now = useNow()
+  const [now, tick] = useClock(data)
   if (!data) return null
   const { cards, reviews, settings } = data
   if (!cards.length) {
@@ -72,6 +73,8 @@ function PairReviews() {
   }
   const progress = getProgress(cards, reviews, settings.retention)
   const queue = getQueue(cards, progress, now, settings.newPerDay)
+  const ready = readyCards(queue).length
+  const countdown = { what: 'card', queue, progress, now, onTick: tick } as const
   const stats = getStats(progress, now)
   const upcoming = nextDay(cards, progress, now, settings.newPerDay)
   return (
@@ -82,11 +85,11 @@ function PairReviews() {
         </h2>
         <span className="text-[13px] text-muted">{t('home.today')}</span>
       </div>
-      {queueLength(queue) > 0 ? (
+      {ready > 0 ? (
         <>
           <dl className="flex gap-6">
             {[
-              { name: t('home.due'), value: queue.due.length + queue.learning.length, colour: 'text-accent-text' },
+              { name: t('home.due'), value: ready - queue.fresh.length, colour: 'text-accent-text' },
               { name: t('home.new'), value: queue.fresh.length, colour: '' },
             ].map(({ name, value, colour }) => (
               <div key={name} className="flex flex-col-reverse">
@@ -95,10 +98,22 @@ function PairReviews() {
               </div>
             ))}
           </dl>
+          {queue.waiting.length > 0 && (
+            <p className="-mt-2 text-sm text-muted">
+              <Countdown {...countdown} isRest />
+            </p>
+          )}
           <Link to="/review" className={primaryButton}>
             {t('home.start')}
           </Link>
         </>
+      ) : queue.waiting.length > 0 ? (
+        <div>
+          <p className="text-xl font-bold">{t('wait.done')}</p>
+          <p className="text-sm text-muted">
+            <Countdown {...countdown} />
+          </p>
+        </div>
       ) : (
         <div>
           <p className="text-xl font-bold">{t('review.done')}</p>
