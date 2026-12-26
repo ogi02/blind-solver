@@ -2,7 +2,18 @@
 import { MAX_CUBES, SINGLE_EVENTS, type SingleEvent } from '../scramble/events.ts'
 import { isLetterScheme, METHODS, SPEFFZ, type MethodId, type PieceType, type SliceStyle } from '../cube'
 
-export const ALL_PIECE_TYPES = ['edge', 'corner', 'xcenter', 'tcenter', 'wing'] as const satisfies PieceType[]
+/** In the order they are shown in. */
+export const PIECE_GROUPS = [
+  { id: 'small', types: ['edge', 'corner'] },
+  { id: 'big', types: ['wing', 'xcenter', 'tcenter'] },
+] as const satisfies { id: string; types: PieceType[] }[]
+export const ALL_PIECE_TYPES: readonly PieceType[] = PIECE_GROUPS.flatMap(({ types }) => types)
+const BIG_CUBE_TYPES: readonly PieceType[] = PIECE_GROUPS[1].types
+export const isBigCubeType = (type: PieceType) => BIG_CUBE_TYPES.includes(type)
+
+/** No method, for people who do not solve big cubes. Clients from before #96 read it as the default method. */
+export const NONE = 'none'
+export type ActiveMethod = MethodId | typeof NONE
 
 const LANGUAGES = ['en', 'bg'] as const
 export type Language = (typeof LANGUAGES)[number]
@@ -67,9 +78,9 @@ export type CardSettings = {
 export type UserSettings = {
   /** Display letter for each Speffz position. */
   letters: string
-  /** The one method used for each piece type. */
-  active: Record<PieceType, MethodId>
-  /** Methods shown in Learn and the trainers; always includes the active one. */
+  /** The one method used for each piece type. Only the types for big cubes can have none. */
+  active: Record<PieceType, ActiveMethod>
+  /** Methods shown in Learn and the trainers; always includes the active one. Empty if that is "none". */
   learning: Record<PieceType, MethodId[]>
   orientation: Orientation
   sliceStyle: SliceStyle
@@ -92,6 +103,10 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   persistAsked: false,
 }
 
+/**
+ * What a missing value means. Many people accepted these and have nothing stored, so they must not
+ * change: "none" for big cubes is only the choice at the start of the first setup, which stores it.
+ */
 export const DEFAULT_USER_SETTINGS: UserSettings = {
   letters: SPEFFZ,
   active: perPieceType((type) => METHODS[type][0].id),
@@ -144,9 +159,12 @@ export function parseUserSettings(stored: unknown): UserSettings {
   const methodIds = (type: PieceType) => METHODS[type].map((method) => method.id)
 
   const storedActive = asRecord(input.active)
-  const active = perPieceType((type) => oneOf(methodIds(type), storedActive[type], defaults.active[type]))
+  const active = perPieceType((type) =>
+    oneOf<ActiveMethod>(isBigCubeType(type) ? [...methodIds(type), NONE] : methodIds(type), storedActive[type], defaults.active[type]),
+  )
   const storedLearning = asRecord(input.learning)
   const learning = perPieceType((type) => {
+    if (active[type] === NONE) return []
     const list = storedLearning[type]
     return methodIds(type).filter((id) => id === active[type] || (Array.isArray(list) && list.includes(id)))
   })
@@ -185,17 +203,23 @@ export function setLetter(letters: string, index: number, letter: string): strin
   return result.join('')
 }
 
-/** Makes a method active, which also adds it to the ones being learned. */
-export function setActive(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+/** Makes a method active, which also adds it to the ones being learned. "None" clears those. */
+export function setActive(settings: UserSettings, type: PieceType, id: ActiveMethod): UserSettings {
   return parseUserSettings({ ...settings, active: { ...settings.active, [type]: id } })
 }
 
 /** For the first setup: whatever was tried before settling on this method does not count. */
-export function setOnlyMethod(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+export function setOnlyMethod(settings: UserSettings, type: PieceType, id: ActiveMethod): UserSettings {
   return setActive({ ...settings, learning: { ...settings.learning, [type]: [] } }, type, id)
 }
 
+/** What the first setup starts with: no methods for big cubes. */
+export const withoutBigCubes = (settings: UserSettings): UserSettings =>
+  BIG_CUBE_TYPES.reduce((result, type) => setActive(result, type, NONE), settings)
+
+/** Without an active method, the first one to learn becomes active. */
 export function toggleLearning(settings: UserSettings, type: PieceType, id: MethodId): UserSettings {
+  if (settings.active[type] === NONE) return setActive(settings, type, id)
   const current = settings.learning[type]
   const next = current.includes(id) ? current.filter((other) => other !== id) : [...current, id]
   return parseUserSettings({ ...settings, learning: { ...settings.learning, [type]: next } })

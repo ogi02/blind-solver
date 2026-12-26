@@ -177,6 +177,53 @@ test('a new device reaches the setup when the account holds pairs but no setting
   await page.goto('/login')
   await logIn(page)
   await expect(page).toHaveURL('/setup')
+  // They used the app before and accepted the default methods, so those stay.
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'r2' })).toBeChecked()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('main')).not.toContainText('None')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await page.goto('/settings')
+  await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('Wings: r2')
+  await expect.poll(() => service.records.get('setting/active')?.data).toMatchObject({ wing: 'r2', xcenter: 'u2', tcenter: 'u2' })
+})
+
+test('a device used before keeps its methods when a newly set up device was in the account first', async ({ page, context }) => {
+  const none = { edge: 'op', corner: 'op', wing: 'none', xcenter: 'none', tcenter: 'none' }
+  const service = fakeService()
+  const setUpElsewhere = () =>
+    service.records.set('setting/active', { kind: 'setting', id: 'active', data: none, deleted: false, updatedAt: 1, rev: ++service.rev })
+  setUpElsewhere()
+  await service.connect(context)
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
+  })
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
+  await expect.poll(() => service.records.get('setting/active')?.data).toMatchObject({ wing: 'r2', xcenter: 'u2', tcenter: 'u2' })
+
+  // The same for a device that was already logged in when it got this version: nothing stored, and "none" waits in the account.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open('blind-learner')
+        opening.onerror = () => reject(opening.error)
+        opening.onsuccess = () => {
+          const change = opening.result.transaction('records', 'readwrite')
+          change.objectStore('records').delete(['setting', 'active'])
+          change.oncomplete = () => {
+            opening.result.close()
+            resolve()
+          }
+        }
+      }),
+  )
+  setUpElsewhere()
+  await page.goto('/settings')
+  await expect(status(page)).toContainText('Synced ·')
+  await expect.poll(() => service.records.get('setting/active')?.data).toMatchObject({ wing: 'r2', xcenter: 'u2', tcenter: 'u2' })
+  await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('Wings: r2')
 })
 
 test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {

@@ -1,5 +1,6 @@
 // Exchanges the local records with the account. Knows nothing about Supabase or the UI.
 import type { Database, StoredRecord } from '../data/db.ts'
+import { yieldToAccount } from '../settings/firstMethods.ts'
 
 export type Change = Omit<StoredRecord, 'dirty'>
 export type RemoteRecord = Change & { rev: number }
@@ -51,6 +52,8 @@ export async function sync(db: Database, remote: Remote, userId: string): Promis
     cursor: (await db.getMeta<number>('cursor')) ?? 0,
     lastSync: await db.getMeta<number>('lastSync'),
   }))
+
+  await yieldToAccount(db, remote, { asOwner, cursor, isFirst: lastSync === undefined })
 
   for (;;) {
     const batch = await asOwner(() => db.records.where('dirty').equals(1).limit(PUSH_SIZE).toArray())

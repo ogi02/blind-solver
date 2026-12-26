@@ -35,6 +35,11 @@
     "tcenter": "+-centers",
     "wing": "Wings"
   },
+  "pieceGroups": {
+    "small": "3x3",
+    "big": "Big cubes (4x4 and 5x5)",
+    "only5": "{{pieces}} (5x5 only)"
+  },
   "colours": {
     "white": "White",
     "yellow": "Yellow",
@@ -98,10 +103,11 @@
     "padDone": "Done"
   },
   "active": {
-    "intro": "The method you solve with, for each piece type."
+    "intro": "The method you solve with, for each piece type. Choose “None” for big cube pieces you do not solve.",
+    "none": "None"
   },
   "learning": {
-    "intro": "Learn and the trainers show these methods. The active one is always included."
+    "intro": "Learn and the trainers show these methods. The active one is always included. If a type has no active method, the first one you choose here becomes active."
   },
   "orientation": {
     "intro": "How you hold the cube when you memorize.",
@@ -114,6 +120,7 @@
     "lettersText": "Every sticker gets a letter. The app starts with Speffz, the standard. If you memo with other letters, change any of them here or later in Settings.",
     "methodsTitle": "What do you solve with?",
     "methodsText": "Choose your active method per piece type. Trainers and tutorials can still show the others.",
+    "bigCubesNote": "Not solving big cubes yet? Leave these on “None”. You can choose later in Settings.",
     "doneTitle": "All set",
     "doneText": "You can change all of this later in Settings.",
     "continue": "Continue",

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { LinkRow, Row, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
-import { methodName } from '../settings/labels.ts'
+import { activeName } from '../settings/labels.ts'
 import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, THEMES } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
@@ -54,7 +54,7 @@ export function SettingsPage() {
         <LinkRow
           to="/settings/methods"
           label={t('settings.active')}
-          hint={ALL_PIECE_TYPES.map((type) => `${t(`pieces.${type}`)}: ${methodName(type, user.active[type])}`).join(' · ')}
+          hint={ALL_PIECE_TYPES.map((type) => `${t(`pieces.${type}`)}: ${activeName(t, type, user.active[type])}`).join(' · ')}
         />
         <LinkRow
           to="/settings/learning"

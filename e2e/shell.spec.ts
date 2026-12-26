@@ -70,14 +70,73 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
   await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'M2' }).check()
+  for (const type of ['3x3 edges', '3x3 corners']) {
+    await expect(page.getByRole('radiogroup', { name: type }).getByRole('radio', { name: 'None' })).toHaveCount(0)
+  }
+  await expect(page.getByRole('heading', { name: 'Big cubes (4x4 and 5x5)' })).toBeVisible()
+  for (const type of ['Wings', 'x-centers', '+-centers (5x5 only)']) {
+    await expect(page.getByRole('radiogroup', { name: type }).getByRole('radio', { name: 'None' })).toBeChecked()
+  }
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('main')).toContainText('Speffz, 1 letter changed')
+  await expect(page.getByRole('definition').filter({ hasText: 'None' })).toHaveCount(3)
   await page.getByRole('button', { name: 'Start learning' }).click()
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
 
   await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 1 letter changed')
   await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('3x3 edges: M2')
+  await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('Wings: None')
+  await expect(page.getByRole('link', { name: 'Learning' })).toContainText('2 methods')
+})
+
+test('without methods for big cubes, Learn and Train show them only under "All methods"', async ({ page }) => {
+  await page.goto('/setup')
+  // Nothing is tapped except "Continue": "None" is stored all the same.
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
+  const bigCubes = page.getByRole('heading', { name: 'Big cubes (4x4 and 5x5)' })
+  const wings = page.getByRole('heading', { name: 'Wings' })
+  for (const path of ['/learn', '/train']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { name: '3x3 edges' })).toBeVisible()
+    await expect(bigCubes).toHaveCount(0)
+    await expect(wings).toHaveCount(0)
+    await page.getByRole('radio', { name: 'All methods' }).check()
+    await expect(bigCubes).toBeVisible()
+    await expect(wings).toBeVisible()
+  }
+
+  // A method chosen under "Learning" becomes the active one, and "None" takes it away again.
+  await page.goto('/settings/learning')
+  await page.getByRole('group', { name: 'Wings' }).getByRole('checkbox', { name: 'r2' }).check()
+  await expect(page.getByRole('group', { name: 'Wings' }).getByRole('checkbox', { name: 'r2' })).toBeDisabled()
+  await page.goto('/settings/methods')
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'r2' })).toBeChecked()
+  await page.goto('/learn')
+  await expect(bigCubes).toBeVisible()
+  await expect(wings).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'x-centers' })).toHaveCount(0)
+  await page.goto('/settings/methods')
+  await page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'None' }).check()
+  await page.goto('/settings/learning')
+  await expect(page.getByRole('group', { name: 'Wings' }).getByRole('checkbox', { name: 'r2' })).not.toBeChecked()
+})
+
+test('people who finished the setup before keep r2 and U2 without stored settings', async ({ page }) => {
+  await startWith(page, {})
+  await page.goto('/learn')
+  for (const name of ['Big cubes (4x4 and 5x5)', 'Wings', 'x-centers', '+-centers (5x5 only)']) {
+    await expect(page.getByRole('heading', { name })).toBeVisible()
+  }
+  // Also when they open the setup again.
+  await page.goto('/setup/methods')
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'r2' })).toBeChecked()
+  await page.goto('/setup/done')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('5 methods')
 })
 

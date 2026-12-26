@@ -6,12 +6,14 @@ import {
   DEFAULT_DEVICE_SETTINGS,
   DEFAULT_USER_SETTINGS,
   frontColours,
+  NONE,
   parseDeviceSettings,
   parseUserSettings,
   setActive,
   setLetter,
   setOnlyMethod,
   toggleLearning,
+  withoutBigCubes,
 } from './schema'
 import { createLocalStore } from './store'
 
@@ -84,6 +86,21 @@ test('the active method is always being learned', () => {
   expect(toggleLearning(m2, 'edge', 'op').learning.edge).toEqual(['m2'])
   expect(toggleLearning(m2, 'edge', 'm2').learning.edge).toEqual(['op', 'm2'])
   expect(setOnlyMethod(m2, 'edge', '3style').learning.edge).toEqual(['3style'])
+})
+
+test('"none" is only for big cubes, and also clears what is being learned', () => {
+  const parsed = parseUserSettings({ active: { edge: 'none', corner: 'none', wing: 'none' }, learning: { wing: ['r2'] } })
+  expect(parsed.active).toEqual({ ...DEFAULT_USER_SETTINGS.active, wing: NONE })
+  expect(parsed.learning).toEqual({ ...DEFAULT_USER_SETTINGS.learning, wing: [] })
+  expect(setActive(DEFAULT_USER_SETTINGS, 'xcenter', NONE).learning.xcenter).toEqual([])
+  expect(setActive(DEFAULT_USER_SETTINGS, 'edge', NONE)).toEqual(DEFAULT_USER_SETTINGS)
+  expect(parseUserSettings(JSON.parse(JSON.stringify(parsed)))).toEqual(parsed)
+})
+
+test('choosing a method to learn for a type without one makes it active', () => {
+  const chosen = toggleLearning(withoutBigCubes(DEFAULT_USER_SETTINGS), 'wing', 'r2')
+  expect(chosen.active).toEqual({ ...withoutBigCubes(DEFAULT_USER_SETTINGS).active, wing: 'r2' })
+  expect(chosen.learning.wing).toEqual(['r2'])
 })
 
 test('names methods', () => {
