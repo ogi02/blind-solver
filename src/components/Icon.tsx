@@ -75,6 +75,7 @@ const PATHS = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   back: <path d="M15 6l-6 6 6 6" />,
   forward: <path d="M9 6l6 6-6 6" />,
+  external: <path d="M7 17L17 7M9 7h8v8" />,
   synced: <CloudWith path="M9.5 13.5l2 2 3.5-3.5" />,
   syncing: <CloudWith path="M12 16v-5M9.5 13.5L12 11l2.5 2.5" />,
   offline: <CloudWith path="M4 4l16 16" />,

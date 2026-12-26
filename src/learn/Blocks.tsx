@@ -3,6 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
@@ -195,14 +196,23 @@ function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
 }
 
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
+  const { t } = useTranslation()
   const { pathname, search } = useLocation()
   return (
     <ul className="flex flex-wrap gap-x-5">
       {links.map(({ to, text }) => (
         <li key={to}>
-          <Link to={to} state={{ from: pathname + search }} className={textLink}>
-            {text}
-          </Link>
+          {to.startsWith('https:') ? (
+            <a href={to} className={`${textLink} gap-1`}>
+              {text}
+              <Icon name="external" size={16} />
+              <span className="sr-only">{t('learn.external')}</span>
+            </a>
+          ) : (
+            <Link to={to} state={{ from: pathname + search }} className={textLink}>
+              {text}
+            </Link>
+          )}
         </li>
       ))}
     </ul>
@@ -288,7 +298,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'links':
         return <Links key={index} {...block} />
       case 'words':
-        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} />
+        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} isScene={block.isScene} />
       case 'stages':
       case 'failures': {
         const List = block.kind === 'stages' ? Checklist : Failures

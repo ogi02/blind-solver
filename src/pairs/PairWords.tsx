@@ -10,12 +10,14 @@ type PairWordsProps = {
   memo: string
   /** Of the example words, so only shown with all of them. */
   story?: string
+  /** The story is one scene in a memory palace. */
+  isScene?: boolean
   /** In an example solve: closer together, and for edges only the sounds, next to words of the user. */
   isSolve?: boolean
 }
 
 /** What to remember for each pair of a memo: the user's own word or an example, and for edges a sound. */
-export function PairWords({ type, memo, story, isSolve }: PairWordsProps) {
+export function PairWords({ type, memo, story, isScene, isSolve }: PairWordsProps) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const saved = usePairs()
@@ -52,7 +54,7 @@ export function PairWords({ type, memo, story, isSolve }: PairWordsProps) {
           </div>
         ))}
       </dl>
-      {story && (hasOnlyExamples ? <p lang="en" className="rounded-card bg-surface-2 px-4 py-3 italic">{story}</p> : <p>{t('start.ownStory')}</p>)}
+      {story && (hasOnlyExamples ? <p lang="en" className="rounded-card bg-surface-2 px-4 py-3 italic">{story}</p> : <p>{t(isScene ? 'multiblind.ownScene' : 'start.ownStory')}</p>)}
     </>
   )
 }
