@@ -34,7 +34,7 @@ export function LettersPage() {
             { value: 'corner', label: t('learn.corners') },
           ]}
           value={type}
-          onChange={(value) => setParams({ type: value }, { replace: true, state, preventScrollReset: true })}
+          onChange={(value) => setParams({ type: value }, { replace: true, state, preventScrollReset: true, flushSync: true })}
         />
       </div>
       {/* UF and UFR, the examples in the text. */}
