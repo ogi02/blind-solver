@@ -8,6 +8,7 @@ The four x-centers of one colour look the same. A piece can go to any place of i
 > This lesson assumes that you know M2 or OP for the edges of a 3x3: setups, memorizing and cycle breaks work the same way here. The algs also work on a 5x5.
 ## letters: Letters, buffer and helper
 The x-centers have their letters as the corners: on every face clockwise, from the top left as you look at the face, which is the back left on the U face. On the U face that is {A} at Ubl, {B} at Ubr, {C} at Ufr and {D} at Ufl.
+@letters 5
 The buffer is {A}. You never go to it, so there are 23 targets.
 The helper is {C}. It needs no setup: just do `U2`.
 {B} and {D} are special, because they share a slice with the buffer or the helper. The chapter about them comes after the setups.

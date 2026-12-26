@@ -129,6 +129,51 @@ test('the chapter stays open while looking at algs and tips', async ({ page }) =
   await expect(page.getByText('Chapter 5 of 7')).toBeVisible()
 })
 
+test('the letter picture: tap, turn and use the arrow keys', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/learn/wing/r2?chapter=letters')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.reload()
+  const cube = page.getByRole('radiogroup', { name: 'Letters on the cube' })
+  const large = cube.locator('svg')
+  const flat = page.getByRole('main').locator('svg[viewBox^="-3 "]')
+  const chosen = (text: string) => expect(cube.getByRole('radio', { name: text })).toBeChecked()
+  const letter = (picture: typeof large, text: string) => picture.locator('g', { hasText: text })
+  await chosen('Wing UBr: A on the white sticker. The blue sticker has no letter.')
+
+  await letter(large, 'J').click()
+  await chosen('Wing FRd: J on the green sticker. The red sticker has no letter.')
+  await expect(large.locator('.stroke-accent')).toHaveCount(2)
+  await expect(flat.locator('.stroke-accent')).toHaveCount(2)
+  // A grey sticker: the nearest letter, here the one to its left.
+  await large.locator('[data-place="56"]').click()
+  await chosen('Wing FLu: L on')
+
+  // The side of V without a letter, on R: the cube does not turn away from it.
+  await large.locator('[data-place="98"]').click()
+  await chosen('Wing DRb: V on')
+  await expect(large.locator('[data-place="98"] .stroke-accent')).toBeVisible()
+  await letter(large, 'L').click()
+
+  await page.keyboard.press('ArrowRight')
+  await chosen('Wing RUb: M on')
+  await page.getByRole('button', { name: 'Show the back' }).click()
+  await expect(letter(large, 'Z')).toBeVisible()
+  // Another face on the map turns the cube; a sticker with a letter is chosen too.
+  await flat.locator('[data-place="12"]').click()
+  await expect(letter(large, 'A')).toBeVisible()
+  await chosen('Wing RUb: M on')
+  await letter(flat, 'Z').click()
+  await expect(letter(large, 'Z')).toBeVisible()
+  await chosen('Wing DLf: Z on the yellow sticker')
+
+  await page.getByText('Letters of every face as text').click()
+  await expect(page.getByText('U V W Z', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await isAccessible(page)
+})
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))

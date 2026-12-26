@@ -8,6 +8,7 @@ The four +-centers of one colour look the same. A piece can go to any place of i
 > This lesson assumes that you know U2 for x-centers, or M2 or OP for the edges of a 3x3: setups, memorizing and cycle breaks work the same way here.
 ## letters: Letters, buffer and helper
 The +-centers have their letters as the edges: on every face clockwise, from the top as you look at the face, which is the back on the U face. On the U face that is {A} at Ub, {B} at Ur, {C} at Uf and {D} at Ul.
+@letters 5
 The buffer is {D}. You never go to it, so there are 23 targets.
 The helper is {B}. It needs no setup: just do `U2`.
 {A} and {C} are special, because they are on the M slice and `U2` swaps them. The chapter about them comes after the setups.
