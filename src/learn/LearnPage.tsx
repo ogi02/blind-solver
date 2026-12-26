@@ -5,6 +5,7 @@ import { SegmentedControl } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, type MethodId, type PieceType } from '../cube'
 import { longMethodName } from '../settings/labels.ts'
+import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -23,6 +24,7 @@ export function LearnPage() {
   const records = useSolveRecords() ?? []
   const solved = SOLVES.filter((_, index) => progressOf(records, index + 1).isFinished).length
   const [show, setShow] = useState<'learning' | 'all'>('learning')
+  const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => show === 'all' || learning[type].includes(id))
   return (
     <Page
       title={t('pages.learn.title')}
@@ -44,20 +46,17 @@ export function LearnPage() {
         <PageCard to="/learn/letters" sign="A" title={t('learn.letters')} meta={t('learn.lettersMeta')} />
         <PageCard to="/learn/notation" sign="R'" title={t('learn.notation')} meta={t('learn.notationMeta')} />
       </div>
-      {ALL_PIECE_TYPES.map((type) => (
-        <section key={type}>
-          <h2 className="mb-2 text-[13px] font-semibold text-muted">{t(`pieces.${type}`)}</h2>
+      <PieceGroups types={ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)}>
+        {(type) => (
           <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-            {METHODS[type]
-              .filter(({ id }) => show === 'all' || learning[type].includes(id))
-              .map(({ id }) => (
-                <li key={id}>
-                  <MethodRow type={type} method={id} />
-                </li>
-              ))}
+            {methodsOf(type).map(({ id }) => (
+              <li key={id}>
+                <MethodRow type={type} method={id} />
+              </li>
+            ))}
           </ul>
-        </section>
-      ))}
+        )}
+      </PieceGroups>
       <PageCard to="/learn/multiblind" sign="×3" title={t('multiblind.title')} meta={multiblindStatus ?? t('multiblind.meta')} />
     </Page>
   )

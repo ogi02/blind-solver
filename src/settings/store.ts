@@ -69,7 +69,7 @@ const OLD_SETTINGS_KEY = 'blind-learner:settings'
  * would lose them, so they are noted here first, which is instant.
  */
 const UNSAVED_KEY = 'blind-learner:unsaved-settings'
-type Unsaved = Record<string, { data: unknown; at: number }>
+type Unsaved = Record<string, { data: unknown; at: number; isFirst?: boolean }>
 
 function changeUnsaved(update: (unsaved: Unsaved) => Unsaved) {
   try {
@@ -94,8 +94,14 @@ const forgetSaved = (saved: Unsaved) =>
 /** For logging out. */
 export const forgetUnsavedSettings = () => changeUnsaved(() => ({}))
 
+type UserStore = Store<UserSettings> & {
+  /** For the methods chosen in the first setup, which lose against earlier choices in an account or a backup. */
+  setFirst: Store<UserSettings>['set']
+  start: () => Promise<void>
+}
+
 /** One record per setting, so that two devices can change different settings. */
-export function createUserStore(db: Database): Store<UserSettings> & { start: () => Promise<void> } {
+export function createUserStore(db: Database): UserStore {
   let current = parseUserSettings(null)
   let pendingWrites = 0
   const listeners = new Set<() => void>()
@@ -119,36 +125,39 @@ export function createUserStore(db: Database): Store<UserSettings> & { start: ()
   /** Changes that the app was closed on. */
   async function saveUnsaved() {
     const unsaved = readUnsaved()
-    for (const [id, { data, at }] of Object.entries(unsaved)) {
+    for (const [id, { data, at, isFirst }] of Object.entries(unsaved)) {
       const stored = await db.records.get(['setting', id])
-      if (!stored || stored.updatedAt < at) await db.save('setting', [{ id, data }])
+      if (!stored || stored.updatedAt < at) await (isFirst ? db.saveFirst('setting', [{ id, data }]) : db.save('setting', [{ id, data }]))
     }
     forgetSaved(unsaved)
   }
 
+  function write(update: (current: UserSettings) => UserSettings, isFirst: boolean) {
+    const previous = current
+    current = update(previous)
+    const changed = changedEntries(previous, current)
+    listeners.forEach((listener) => listener())
+    if (!changed.length) return
+    const at = Date.now()
+    const unsaved: Unsaved = Object.fromEntries(changed.map(([id, data]) => [id, { data, at, ...(isFirst && { isFirst }) }]))
+    changeUnsaved((others) => ({ ...others, ...unsaved }))
+    pendingWrites++
+    const entries = changed.map(([id, data]) => ({ id, data }))
+    void (isFirst ? db.saveFirst('setting', entries) : db.save('setting', entries))
+      .then(() => forgetSaved(unsaved))
+      // Storage blocked or full: the change still applies until the app closes.
+      .catch(() => {})
+      .then(async () => {
+        pendingWrites--
+        if (!pendingWrites) show(await read())
+      })
+      .catch(() => {})
+  }
+
   return {
     get: () => current,
-    set(update) {
-      const previous = current
-      current = update(previous)
-      const changed = changedEntries(previous, current)
-      listeners.forEach((listener) => listener())
-      if (!changed.length) return
-      const at = Date.now()
-      const unsaved: Unsaved = Object.fromEntries(changed.map(([id, data]) => [id, { data, at }]))
-      changeUnsaved((others) => ({ ...others, ...unsaved }))
-      pendingWrites++
-      void db
-        .save('setting', changed.map(([id, data]) => ({ id, data })))
-        .then(() => forgetSaved(unsaved))
-        // Storage blocked or full: the change still applies until the app closes.
-        .catch(() => {})
-        .then(async () => {
-          pendingWrites--
-          if (!pendingWrites) show(await read())
-        })
-        .catch(() => {})
-    },
+    set: (update) => write(update, false),
+    setFirst: (update) => write(update, true),
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)

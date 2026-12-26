@@ -11,6 +11,7 @@ import { Alg } from '../learn/Blocks.tsx'
 import { findCaseSet } from '../methods/cases.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { readyCards } from '../review/schedule.ts'
+import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -25,10 +26,9 @@ export function TrainPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
   const [show, setShow] = useState<'learning' | 'all'>('learning')
-  const groups = ALL_PIECE_TYPES.map((type) => ({
-    type,
-    methods: METHODS[type].map(({ id }) => id).filter((id) => (show === 'all' || learning[type].includes(id)) && findCaseSet(type, id)),
-  })).filter(({ methods }) => methods.length > 0)
+  const methodsOf = (type: PieceType) =>
+    METHODS[type].map(({ id }) => id).filter((id) => (show === 'all' || learning[type].includes(id)) && findCaseSet(type, id))
+  const types = ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)
   return (
     <Page
       title={t('pages.train.title')}
@@ -45,7 +45,7 @@ export function TrainPage() {
       }
     >
       <p className="text-muted">{t('pages.train.text')}</p>
-      {groups.length === 0 && (
+      {types.length === 0 && (
         <div className="rounded-card border border-dashed border-border px-4 py-8 text-center">
           <p className="font-semibold">{t('train.noSets')}</p>
           <p className="mt-1 text-[13px] text-muted">{t('train.noSetsText')}</p>
@@ -54,11 +54,10 @@ export function TrainPage() {
           </Link>
         </div>
       )}
-      {groups.map(({ type, methods }) => (
-        <section key={type}>
-          <h2 className="mb-2 text-[13px] font-semibold text-muted">{t(`pieces.${type}`)}</h2>
+      <PieceGroups types={types}>
+        {(type) => (
           <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-            {methods.flatMap((method) =>
+            {methodsOf(type).flatMap((method) =>
               decksOf(findCaseSet(type, method)!).map(({ part }) => (
                 <li key={`${method}/${part}`}>
                   <DeckRow type={type} method={method} part={part} />
@@ -66,8 +65,8 @@ export function TrainPage() {
               )),
             )}
           </ul>
-        </section>
-      ))}
+        )}
+      </PieceGroups>
     </Page>
   )
 }

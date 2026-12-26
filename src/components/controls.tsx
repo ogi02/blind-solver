@@ -67,7 +67,7 @@ type MultiChipsProps<T extends string> = {
   options: readonly Option<T>[]
   selected: readonly T[]
   /** Stays selected and cannot be switched off. */
-  locked: T
+  locked: T | null
   onToggle: (value: T) => void
 }
 

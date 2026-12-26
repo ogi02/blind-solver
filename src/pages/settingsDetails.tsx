@@ -1,9 +1,11 @@
 // The pages behind the rows in Settings. Changes are saved as they are made.
 import { useTranslation } from 'react-i18next'
+import type { PieceType } from '../cube'
 import { Chips, MultiChips } from '../components/controls.tsx'
 import { LettersLink } from '../learn/LettersLink.tsx'
-import { methodOptions } from '../settings/labels.ts'
-import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, toggleLearning } from '../settings/schema.ts'
+import { activeOptions, methodOptions, pieceHeading } from '../settings/labels.ts'
+import { PieceGroups } from '../settings/PieceGroups.tsx'
+import { COLOURS, frontColours, NONE, setActive, toggleLearning, type ActiveMethod, type UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { LetterGrid } from './LetterGrid.tsx'
@@ -24,28 +26,36 @@ export function LetterSchemePage() {
   )
 }
 
-export function ActiveMethodChips({ choose = setActive }: { choose?: typeof setActive }) {
+type ActiveMethodChipsProps = {
+  active: UserSettings['active']
+  /** Below the heading of the big cubes. */
+  bigCubesNote?: string
+  onChoose: (type: PieceType, id: ActiveMethod) => void
+}
+
+export function ActiveMethodChips({ active, bigCubesNote, onChoose }: ActiveMethodChipsProps) {
   const { t } = useTranslation()
-  const [{ active }, set] = useUserSettings()
-  return ALL_PIECE_TYPES.map((type) => (
-    <div key={type}>
-      <Heading>{t(`pieces.${type}`)}</Heading>
-      <Chips
-        label={t(`pieces.${type}`)}
-        options={methodOptions(type)}
-        value={active[type]}
-        onChange={(id) => set((s) => choose(s, type, id))}
-      />
-    </div>
-  ))
+  return (
+    <PieceGroups bigCubesNote={bigCubesNote}>
+      {(type) => (
+        <Chips
+          label={pieceHeading(t, type)}
+          options={activeOptions(t, type)}
+          value={active[type]}
+          onChange={(id) => onChoose(type, id)}
+        />
+      )}
+    </PieceGroups>
+  )
 }
 
 export function ActiveMethodsPage() {
   const { t } = useTranslation()
+  const [{ active }, set] = useUserSettings()
   return (
     <Page title={t('settings.active')} back="/settings">
       <Intro>{t('active.intro')}</Intro>
-      <ActiveMethodChips />
+      <ActiveMethodChips active={active} onChoose={(type, id) => set((s) => setActive(s, type, id))} />
     </Page>
   )
 }
@@ -56,18 +66,17 @@ export function LearningPage() {
   return (
     <Page title={t('settings.learning')} back="/settings">
       <Intro>{t('learning.intro')}</Intro>
-      {ALL_PIECE_TYPES.map((type) => (
-        <div key={type}>
-          <Heading>{t(`pieces.${type}`)}</Heading>
+      <PieceGroups>
+        {(type) => (
           <MultiChips
-            label={t(`pieces.${type}`)}
+            label={pieceHeading(t, type)}
             options={methodOptions(type)}
             selected={learning[type]}
-            locked={active[type]}
+            locked={active[type] === NONE ? null : active[type]}
             onToggle={(id) => set((s) => toggleLearning(s, type, id))}
           />
-        </div>
-      ))}
+        )}
+      </PieceGroups>
     </Page>
   )
 }

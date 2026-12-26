@@ -58,6 +58,14 @@ export class Database extends Dexie {
     return this.change(kind, entries.map((entry) => ({ ...entry, deleted: false })))
   }
 
+  /**
+   * Like `save`, but only just newer than what it replaces instead of dated now, so that it loses
+   * against a choice made earlier elsewhere: see src/settings/firstMethods.ts.
+   */
+  saveFirst(kind: RecordKind, entries: readonly { id: string; data: unknown }[]) {
+    return this.change(kind, entries.map((entry) => ({ ...entry, deleted: false })), 0)
+  }
+
   /** Creates records that lose against any other version, such as the one in the account. */
   async fill(kind: RecordKind, entries: readonly { id: string; data: unknown }[]) {
     const valid = entries.filter(({ id, data }) => isStorable(kind, id, data))
@@ -73,7 +81,7 @@ export class Database extends Dexie {
     return this.change(kind, ids.map((id) => ({ id, data: null, deleted: true })))
   }
 
-  private async change(kind: RecordKind, entries: readonly { id: string; data: unknown; deleted: boolean }[]) {
+  private async change(kind: RecordKind, entries: readonly { id: string; data: unknown; deleted: boolean }[], now = Date.now()) {
     const refused = entries.find(({ id, data }) => !isStorable(kind, id, data))
     if (refused) throw new RangeError(`Cannot store ${kind} ${refused.id}`)
     return this.transaction('rw', this.records, async () => {
@@ -83,7 +91,7 @@ export class Database extends Dexie {
           ...entry,
           kind,
           // Later than what it replaces, even if this device's clock is behind.
-          updatedAt: Math.max(Date.now(), (existing[i]?.updatedAt ?? 0) + 1),
+          updatedAt: Math.max(now, (existing[i]?.updatedAt ?? 0) + 1),
           dirty: 1,
         })),
       )

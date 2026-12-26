@@ -1,13 +1,15 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { SPEFFZ } from '../cube'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { db } from '../data/db.ts'
 import { LettersLink } from '../learn/LettersLink.tsx'
-import { methodName } from '../settings/labels.ts'
+import { isNewUser } from '../settings/firstMethods.ts'
+import { activeName } from '../settings/labels.ts'
 import { lettersSummary } from '../settings/letters.ts'
-import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
-import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { ALL_PIECE_TYPES, setOnlyMethod, withoutBigCubes, type UserSettings } from '../settings/schema.ts'
+import { useDeviceSettings, userStore, useUserSettings } from '../settings/store.ts'
 import { Illustration } from '../shell/Logo.tsx'
 import { useAccount } from '../sync/account.ts'
 import { LetterGrid } from './LetterGrid.tsx'
@@ -49,12 +51,11 @@ function LettersStep() {
   )
 }
 
-function Summary() {
+function Summary({ letters, active }: UserSettings) {
   const { t } = useTranslation()
-  const [{ letters, active }] = useUserSettings()
   const rows = [
     [t('settings.letters'), lettersSummary(t, letters)],
-    ...ALL_PIECE_TYPES.map((type) => [t(`pieces.${type}`), methodName(type, active[type])]),
+    ...ALL_PIECE_TYPES.map((type) => [t(`pieces.${type}`), activeName(t, type, active[type])]),
   ]
   return (
     <dl className="divide-y divide-surface-2 rounded-card border border-border bg-surface px-4 py-1.5 text-sm">
@@ -68,11 +69,34 @@ function Summary() {
   )
 }
 
+/**
+ * Whether to start without methods for big cubes: not for someone whose account has data, nor once a
+ * method has been chosen here. `null` until that is known.
+ */
+function useStartsWithoutBigCubes(setupDone: boolean) {
+  const [isNew, setNew] = useState<boolean | null>(setupDone ? false : null)
+  useEffect(() => {
+    if (isNew !== null) return
+    let isGone = false
+    // Without an answer, nobody's methods may be removed.
+    const giveUp = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2_000))
+    void Promise.race([isNewUser(db).catch(() => false), giveUp]).then((found) => {
+      if (!isGone) setNew(found)
+    })
+    return () => {
+      isGone = true
+    }
+  }, [isNew])
+  return [isNew, () => setNew(false)] as const
+}
+
 /** Shown once, on the first start. */
 export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [, setDevice] = useDeviceSettings()
+  const [{ setupDone }, setDevice] = useDeviceSettings()
+  const [stored] = useUserSettings()
+  const [isNew, setChosen] = useStartsWithoutBigCubes(setupDone)
   const { email, lastSync } = useAccount()
   const params = useParams()
   const step = params.step ? STEPS.findIndex((name) => name === params.step) : 0
@@ -81,9 +105,13 @@ export function SetupPage() {
   if (step < 0) return <Navigate to="/setup" replace />
   const name = STEPS[step]
   const isLast = step === STEPS.length - 1
+  const start = (settings: UserSettings) => (isNew ? withoutBigCubes(settings) : settings)
+  const settings = start(stored)
 
   const next = () => {
     if (!isLast) return void navigate(pathOf(step + 1))
+    if (isNew === null) return
+    userStore.setFirst(start)
     setDevice((s) => ({ ...s, setupDone: true }))
     // Asks the browser not to clear the data when space runs low.
     void navigator.storage?.persist?.()
@@ -106,8 +134,17 @@ export function SetupPage() {
       <p className="mt-1.5 mb-5 text-muted">{t(`setup.${name}Text`)}</p>
       <div className="flex flex-1 flex-col gap-3.5 pb-6">
         {name === 'letters' && <LettersStep />}
-        {name === 'methods' && <ActiveMethodChips choose={setOnlyMethod} />}
-        {name === 'done' && <Summary />}
+        {name === 'methods' && isNew !== null && (
+          <ActiveMethodChips
+            active={settings.active}
+            bigCubesNote={t('setup.bigCubesNote')}
+            onChoose={(type, id) => {
+              userStore.setFirst((s) => setOnlyMethod(start(s), type, id))
+              setChosen()
+            }}
+          />
+        )}
+        {name === 'done' && isNew !== null && <Summary {...settings} />}
       </div>
       <div className="flex gap-2.5">
         {step > 0 && (
