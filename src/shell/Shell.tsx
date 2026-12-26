@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useMatch } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { SyncButton } from '../sync/SyncStatus.tsx'
 import { Logo } from './Logo.tsx'
@@ -68,18 +68,20 @@ function Sidebar() {
   )
 }
 
-/** Bottom bar on phones and tablets, sidebar from 1280px. Neither on a page opened from the first setup. */
+/** Bottom bar on phones and tablets, sidebar from 1280px. Neither on a page opened from the first setup, and no bar during an example solve. */
 export function Shell() {
   const { isInSetup } = useOrigin()
+  // An example solve needs the height, and has its own buttons at the bottom.
+  const hasBottomNav = !useMatch('/learn/solves/:number')
   return (
     <>
       {!isInSetup && <Sidebar />}
-      <div className={isInSetup ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-58'}>
+      <div className={isInSetup ? 'pb-[env(safe-area-inset-bottom)]' : `${hasBottomNav ? 'pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] lg:pb-0' : ''} lg:pl-58`}>
         <div className="mx-auto max-w-[960px]">
           <Outlet />
         </div>
       </div>
-      {!isInSetup && <BottomNav />}
+      {!isInSetup && hasBottomNav && <BottomNav />}
     </>
   )
 }

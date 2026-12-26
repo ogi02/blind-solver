@@ -48,6 +48,8 @@ Now only the corners are scrambled. Start with your eyes open and the memo on pa
 @link /learn/corner/op | Lesson: OP corners
 @stage whole | A whole solve, eyes open
 Memorize the corners first and the edges last. Solve the edges, then do the parity alg if their number of letters is odd, then solve the corners. Look at the cube, but not at notes.
+If you want to follow a few first, do the example solves. They go letter by letter, with a picture of the cube after each one.
+@link /learn/solves | Example solves
 > **Ready for the next stage when** the cube is solved on two scrambles, one of them with an odd number of edge letters.
 @link /learn/edge/op?chapter=parity | Lesson: parity
 @link /learn/edge/op?chapter=solve | Lesson: a whole solve

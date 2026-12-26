@@ -5,7 +5,7 @@ import { db } from '../data/db'
 import { getLesson } from '../learn/lesson'
 import { DEFAULT_USER_SETTINGS } from '../settings/schema'
 import { userStore } from '../settings/store'
-import { exampleSound, exampleWord, pairsOf } from './examples'
+import { exampleSound, exampleWord, pairsOf, WORDS } from './examples'
 import { savePairs } from './pairs'
 import { PairWords } from './PairWords'
 
@@ -25,6 +25,10 @@ test('the guide has an example for every pair, and its story has the words in th
     if (type === 'edge') expect(pairsOf(memo).every((pair) => exampleSound(pair, SPEFFZ))).toBe(true)
     else expect(story!.toLowerCase()).toMatch(new RegExp(words.join('.*')))
   }
+})
+
+test('no word is an example for two pairs', () => {
+  expect(new Set(Object.values(WORDS)).size).toBe(Object.keys(WORDS).length)
 })
 
 test('an odd memo ends with a single letter', () => {
