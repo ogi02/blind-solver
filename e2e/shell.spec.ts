@@ -10,6 +10,8 @@ const startWith = (page: Page, settings: { language?: string; theme?: string; se
 const ROUTES = [
   '/',
   '/learn',
+  '/learn/letters',
+  '/learn/letters?type=corner',
   '/learn/notation',
   '/learn/edge/op',
   '/learn/edge/op?chapter=tracing',

@@ -13,7 +13,8 @@ export function Root() {
   useEffect(() => {
     if (shown.current === pathname) return
     shown.current = pathname
-    if (keepFocus) return
+    // After going back in the history nothing may have the focus, so then the title gets it too.
+    if (keepFocus && document.activeElement !== document.body) return
     // The last one, because a screen can show details next to a list.
     const titles = document.querySelectorAll<HTMLElement>('h1, [data-page-title]')
     titles[titles.length - 1]?.focus({ preventScroll: true })

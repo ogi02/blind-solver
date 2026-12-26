@@ -15,6 +15,7 @@ import { Page } from '../shell/Page.tsx'
 import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { getLesson, type Chapter } from './lesson.ts'
+import { LettersLink } from './LettersLink.tsx'
 import { chapterId, finishChapter, useFinishedChapters } from './progress.ts'
 
 const VIEWS = ['lesson', 'algs', 'tips'] as const
@@ -36,7 +37,15 @@ export function LessonPage() {
   const index = Math.max(0, asked >= 0 ? asked : unread)
   const chapter = lesson.chapters[index].id
   return (
-    <Page title={`${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`} back="/learn">
+    <Page
+      title={`${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
+      back="/learn"
+      actions={
+        <LettersLink type={set.type} className="flex min-h-11 items-center rounded-chip px-2 text-sm font-semibold text-accent-text">
+          {t('learn.letters')}
+        </LettersLink>
+      }
+    >
       <nav aria-label={t('learn.views')} className="-mt-2 flex border-b border-border">
         {VIEWS.map((name) => (
           <Link
@@ -102,6 +111,7 @@ function Lesson({ set, chapters, index }: { set: CaseSet; chapters: Chapter[]; i
       </h2>
       {/* The key starts every chapter with the basic way. */}
       <Blocks key={id} blocks={blocks} type={set.type} set={set} />
+      {id === 'letters' && <LettersLink type={set.type}>{t('learn.allLetters')}</LettersLink>}
       <div className="mt-2 flex gap-2.5 *:flex-1">
         {index > 0 && (
           <Link to={address(chapters[index - 1])} state={{ keepFocus: true }} className={secondaryButton}>

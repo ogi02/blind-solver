@@ -1,6 +1,7 @@
 // The pages behind the rows in Settings. Changes are saved as they are made.
 import { useTranslation } from 'react-i18next'
 import { Chips, MultiChips } from '../components/controls.tsx'
+import { LettersLink } from '../learn/LettersLink.tsx'
 import { methodOptions } from '../settings/labels.ts'
 import { ALL_PIECE_TYPES, COLOURS, frontColours, setActive, toggleLearning } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -12,11 +13,12 @@ const Heading = ({ children }: { children: string }) => (
   <h2 className="mb-1.5 text-[13px] font-semibold text-muted">{children}</h2>
 )
 
-export function LettersPage() {
+export function LetterSchemePage() {
   const { t } = useTranslation()
   return (
     <Page title={t('settings.letterScheme')} back="/settings">
       <Intro>{t('letters.intro')}</Intro>
+      <LettersLink>{t('letters.see')}</LettersLink>
       <LetterGrid wide aboveNav />
     </Page>
   )

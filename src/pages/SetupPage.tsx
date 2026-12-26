@@ -1,8 +1,9 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { SPEFFZ } from '../cube'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { LettersLink } from '../learn/LettersLink.tsx'
 import { methodName } from '../settings/labels.ts'
 import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, setOnlyMethod } from '../settings/schema.ts'
@@ -19,8 +20,9 @@ const pathOf = (step: number) => (step === 0 ? '/setup' : `/setup/${STEPS[step]}
 function LettersStep() {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
-  // Open from the start if the letters were already changed, such as after going back a step.
-  const [open, setOpen] = useState(letters !== SPEFFZ)
+  const { state } = useLocation() as { state: { changeLetters?: boolean } | null }
+  // Open from the start if the letters were already changed, such as after going back a step, or from "Change letters" on the Letters page.
+  const [open, setOpen] = useState(letters !== SPEFFZ || state?.changeLetters === true)
   const gridId = useId()
   return (
     <>
@@ -30,6 +32,7 @@ function LettersStep() {
           {`${[...letters.slice(0, 4)].join(' ')} … ${[...letters.slice(-3)].join(' ')}`}
         </span>
       </div>
+      <LettersLink>{t('letters.see')}</LettersLink>
       <button
         type="button"
         className={secondaryButton}

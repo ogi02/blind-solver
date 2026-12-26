@@ -175,11 +175,11 @@ export function solveSteps(block: SolveBlock, lesson: { type: PieceType; method:
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })
 
-/** `name` is a case set id or "notation". `null` if there is no lesson yet. */
+/** `name` is a case set id, "letters" or "notation". `null` if there is no lesson yet. */
 export function getLesson(name: string, language: string): { chapters: Chapter[]; tips: Chapter[] } | null {
   const source = files[`./content/${name.replace('/', '-')}.${language}.md`]
   if (source === undefined) return null
-  const all = parseLesson(source, name === 'notation' ? 'edge' : (name.split('/')[0] as PieceType))
+  const all = parseLesson(source, name.includes('/') ? (name.split('/')[0] as PieceType) : 'edge')
   const isTip = ({ id }: Chapter) => id.startsWith('tip-')
   return { chapters: all.filter((chapter) => !isTip(chapter)), tips: all.filter(isTip) }
 }

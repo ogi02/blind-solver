@@ -9,11 +9,11 @@ import { flatPlaceAt, nearestPlace, placeAt, viewOfFace, type Point, type View }
 
 const COLOURS = { U: 'white', L: 'orange', F: 'green', R: 'red', B: 'blue', D: 'yellow' } as const satisfies Record<Face, string>
 
-/** The letters of one kind of piece. Tapping one marks its piece; the flat cube below also turns the large one. */
-export function LetterPicture({ size, type }: { size: CubeSize; type: PieceType }) {
+/** The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the large one. */
+export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; type: PieceType; start?: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
-  const [selected, setSelected] = useState(SPEFFZ[0])
+  const [selected, setSelected] = useState(start)
   const [view, setView] = useState<View>('front')
   const name = useId()
   const radios = useRef<HTMLDivElement>(null)
