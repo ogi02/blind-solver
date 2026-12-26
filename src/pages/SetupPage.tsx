@@ -135,14 +135,16 @@ export function SetupPage() {
       <div className="flex flex-1 flex-col gap-3.5 pb-6">
         {name === 'letters' && <LettersStep />}
         {name === 'methods' && isNew !== null && (
-          <ActiveMethodChips
-            active={settings.active}
-            bigCubesNote={t('setup.bigCubesNote')}
-            onChoose={(type, id) => {
-              userStore.setFirst((s) => setOnlyMethod(start(s), type, id))
-              setChosen()
-            }}
-          />
+          <div className="flex flex-col gap-6">
+            <ActiveMethodChips
+              active={settings.active}
+              bigCubesNote={t('setup.bigCubesNote')}
+              onChoose={(type, id) => {
+                userStore.setFirst((s) => setOnlyMethod(start(s), type, id))
+                setChosen()
+              }}
+            />
+          </div>
         )}
         {name === 'done' && isNew !== null && <Summary {...settings} />}
       </div>

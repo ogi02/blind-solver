@@ -57,7 +57,11 @@ Letter scheme editor (Settings and first-run setup, #2, #40):
 
 - **Fixed buffers (#48):** no screen, setting, import option or URL lets the user choose a buffer; each lesson states its buffer. 3-style uses UF and UFR because they are the most used 3-style buffers and the ones most comm sheets are written for. OP, M2, Orozco, r2 and U2 only work with their own buffer. Settings → Buffers, its route and the synced `buffers` setting are gone; a `buffers` value from an older client or backup is ignored. Center commutators are in the backlog (#50) and are not a method in the app.
 - **Buffer names in lessons (#47):** the piece in writing order and the sticker's letter, such as "UBL, sticker E" and "UF, sticker C" (bg "стикер").
-- **Active vs learning:** one *active* method per piece type; a multi-select *learning* list filters Learn and Trainers. New users start with OP. Choosing a method in the first-run setup makes it the only one being learned; changing it later in Settings keeps the earlier ones (#2).
+- **Active vs learning:** one *active* method per piece type; a multi-select *learning* list filters Learn and Trainers. New users start with OP for the 3x3 and with "None" for big cubes (#96). Choosing a method in the first-run setup makes it the only one being learned; changing it later in Settings keeps the earlier ones (#2).
+- **Big cube methods can be "None" (#96):** the setup, Settings, Learn and Train show two groups: "3x3" (edges, corners) and "Big cubes (4x4 and 5x5)" (wings, x-centers, +-centers, the last marked "5x5 only"). Each big cube type can be "None", at any time; 3x3 edges and corners cannot. "None" also clears "Learning" for that type and hides it in Learn and Train, except under "All methods"; a type or group without visible methods has no heading. Choosing a method for it under "Learning" makes that method active.
+  - A missing value still means r2/U2, because settings are stored only when changed. "None" is preselected only for a new user, and the setup stores it explicitly. Whoever has data in the account but no stored methods sees r2/U2 in the setup of a new device (agent).
+  - Methods chosen in the first setup are stored without a date, so they lose against stored methods when the device then logs in to an account that is already used, or merges a backup. If that account or backup has data but no stored methods, only "None" turns back into r2/U2 (agent).
+  - An older app version reads "None" as r2/U2. If a method is changed there, "None" may be lost; accepted.
 - **Flips/twists in place:** always memoed as **two targets**; tutorials also teach dedicated flip/twist algs.
 - **M2 / r2 / U2 letter adjustments** (2nd target of a pair): shown as raw letters with a toggle for adjusted letters (highlighted). Trainers treat "2nd target" variants as separate cases. With "Show adjusted letters", examples get a second line with the changed letters marked, and the alg table says which alg to use in the second place; the memo stays the raw one (#10).
 - **Big-cube execution order:** default +-centers → x-centers → wings → midges → corners, configurable.
@@ -162,7 +166,7 @@ Checking the user's own memo, and tracing the user's scrambles (#8, #18), are no
 - A card's answer is the moves of the alg in use, compared with capitals. Overriding with different moves resets the card (history kept); the same moves (such as a setup written out) do not. Times seen and success rate count every review; weak (last grade Again or Hard, either mode) looks only at the alg in use (#13).
 - New-card limit = the "new cards per day" setting, per deck; new cards seen outside the filter count against it. Order: the user's letters (fill order acts as alphabetical) or random (#13).
 - Filters (first letter, second letter for pair decks, weak only, a saved list) work in both modes. Lists belong to one deck, are typed as cases in the user's letters (`AB`, `C2`, `parity`) and are synced records of kind `algList`; a drill can save its missed cases as a list (#13).
-- Lists the methods being learned, with an "All methods" switch like Learn (#13).
+- Lists the methods being learned, in the same two groups as Learn (#96), with an "All methods" switch like Learn (#13).
 - Cases shown as letters; setting to add sticker positions.
 
 ## 3-style generator
@@ -195,12 +199,12 @@ Checking the user's own memo, and tracing the user's scrambles (#8, #18), are no
 - One `records` table for all kinds of data (settings, pairs, algs, review logs): one access rule, one sync path, no migration per feature. The account numbers every accepted change per user; that number, not a server time, is the sync position (#4).
 - Login: 6-digit email code first, in every browser; the link in the same email is a secondary way, and works only in the browser that asked for it (#4, #30, #71). In the home-screen app the page says that the link opens the browser, so use the code. No OAuth in v1.
 - Accounts are invite-only for now: said on the login page before sending, and again when an unknown address is refused (`otp_disabled` or `signup_disabled`). No link to ask for access; the whole app works without an account (#71).
-- On a new device login comes first, and settings from the account skip the setup (#4).
+- On a new device login comes first, and settings from the account skip the setup (#4). Methods of a setup done before logging in give way to the account: see Methods (#96).
 - After a sync the account state reads `lastSync` and unsent changes itself, not only through the `liveQuery`, which can miss the last write; sync failures are logged to the console (#73) (agent).
 - Second device: automatic merge. Logout asks "Keep data on this device?" (default No); not keeping also shows the first start again (#4). Local data is tied to its owner account; a different account wipes it first.
 - Settings sync except UI language and theme (per device).
 - Review conflicts: append-only review logs, card state rebuilt by replay.
-- Export everything as one JSON backup; restore offers merge (default) or replace. Replace also deletes on the user's other devices, and needs a connection when logged in (#4).
+- Export everything as one JSON backup; restore offers merge (default) or replace. Merge keeps the newer version of each record, except for the methods of the first setup (#96). Replace also deletes on the user's other devices, and needs a connection when logged in (#4).
 - Data without an account (#71). Real data: pairs, own algs and comm sheets, reviews, alg lists (not settings or lesson progress). When real data first appears, the device asks once for persistent storage (no app UI). Without an account (an expired login counts as an account), Home shows a backup reminder 30 days after the later of the first real data and the last full JSON backup; it downloads the backup, links to "Log in to sync" and can be closed for 30 days. CSV exports do not count. On iOS, Safari and the home-screen app keep separate data, so each has its own reminder.
 
 ## Tech stack

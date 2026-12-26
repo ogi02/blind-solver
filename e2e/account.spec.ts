@@ -177,6 +177,15 @@ test('a new device reaches the setup when the account holds pairs but no setting
   await page.goto('/login')
   await logIn(page)
   await expect(page).toHaveURL('/setup')
+  // They used the app before and accepted the default methods, so those stay.
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'r2' })).toBeChecked()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('main')).not.toContainText('None')
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await page.goto('/settings')
+  await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('Wings: r2')
+  expect(service.records.has('setting/active')).toBe(false)
 })
 
 test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {
