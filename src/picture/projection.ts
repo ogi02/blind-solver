@@ -38,6 +38,9 @@ function square(n: CubeSize, view: View, face: Face, centre: Vector, half: numbe
 export const faceCorners = (n: CubeSize, view: View, face: Face) =>
   square(n, view, face, plus([0, 0, 0], FACE_FRAME[face].normal, n), n)
 
+/** Half the width of a sticker, on a place that is 2 wide. */
+const STICKER = 0.86
+
 const centreOf = (n: CubeSize, place: number) => {
   const { piece, normal } = stickersOf(n)[place]
   return plus(piece, normal)
@@ -45,14 +48,33 @@ const centreOf = (n: CubeSize, place: number) => {
 
 export const stickerCentre = (n: CubeSize, view: View, place: number) => project(n, view, centreOf(n, place))
 export const stickerCorners = (n: CubeSize, view: View, place: number) =>
-  square(n, view, faceOfIndex(n, place), centreOf(n, place), 0.86)
+  square(n, view, faceOfIndex(n, place), centreOf(n, place), STICKER)
 
-/** SVG transform that lays a text, written around 0,0 with a sticker being 2 high, on the sticker. */
+/** SVG transform that lays a text, written around 0,0 with a sticker being 2 high, on the sticker, never upside down. */
 export function onSticker(n: CubeSize, view: View, place: number) {
   const { up, right } = FACE_FRAME[faceOfIndex(n, place)]
   const across = project(n, view, right)
   const along = project(n, view, up)
-  return `matrix(${[...across, -along[0], -along[1], ...stickerCentre(n, view, place)].map((value) => value.toFixed(3)).join(' ')})`
+  const turn = along[1] > 0 ? -1 : 1
+  return `matrix(${[...across, -along[0], -along[1]].map((value) => value * turn).concat(stickerCentre(n, view, place)).map((value) => value.toFixed(3)).join(' ')})`
+}
+
+/** The sticker at a point of the 3D picture, `null` between and next to the stickers. */
+export function placeAt(n: CubeSize, view: View, [x, y]: Point): number | null {
+  for (const face of FACES.filter((one) => viewOfFace(one) === view)) {
+    const { normal, up, right } = FACE_FRAME[face]
+    const middle = project(n, view, plus([0, 0, 0], normal, n))
+    const [across, along] = [project(n, view, right), project(n, view, up)]
+    const [dx, dy] = [x - middle[0], y - middle[1]]
+    const area = across[0] * along[1] - across[1] * along[0]
+    // From the top left corner of the face, in stickers.
+    const col = (n + (dx * along[1] - dy * along[0]) / area) / 2
+    const row = (n - (across[0] * dy - across[1] * dx) / area) / 2
+    if (col < 0 || col >= n || row < 0 || row >= n) continue
+    const isOnSticker = [col, row].every((value) => Math.abs((value % 1) - 0.5) <= STICKER / 2)
+    return isOnSticker ? stickerIndex(n, face, Math.floor(row), Math.floor(col)) : null
+  }
+  return null
 }
 
 export function nearestPlace(n: CubeSize, view: View, places: readonly number[], [x, y]: Point): number {

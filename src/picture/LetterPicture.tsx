@@ -5,7 +5,7 @@ import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerNam
 import { faceOfIndex, FACES, pieceStickers, type Face } from '../cube/geometry.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
-import { flatPlaceAt, nearestPlace, viewOfFace, type Point, type View } from './projection.ts'
+import { flatPlaceAt, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
 
 const COLOURS = { U: 'white', L: 'orange', F: 'green', R: 'red', B: 'blue', D: 'yellow' } as const satisfies Record<Face, string>
 
@@ -46,25 +46,25 @@ export function LetterPicture({ size, type }: { size: CubeSize; type: PieceType 
   }
 
   const showFace = (place: number) => setView(viewOfFace(faceOfIndex(size, place)))
-  const select = (letter: string) => {
-    setSelected(letter)
-    showFace(stickerOfLetter(size, type, letter))
-  }
   /** Moves the focus too, so that the arrow keys go on from there and the piece is announced. */
   const tap = (letter: string) => {
-    select(letter)
+    setSelected(letter)
     radios.current?.querySelector<HTMLInputElement>(`[value=${letter}]`)?.focus({ preventScroll: true })
   }
+  /** Also from a side of the piece that has no letter. */
+  const letterOfPiece = (place: number) => pieceStickers(size, place).map(letterAtPlace).find((letter) => letter !== null)
   const tapCube = (point: Point) => {
+    const tapped = placeAt(size, view, point)
     const shown = places.filter((place) => viewOfFace(faceOfIndex(size, place)) === view)
-    tap(letterAtPlace(nearestPlace(size, view, shown, point))!)
+    const letter = tapped === null ? undefined : letterOfPiece(tapped)
+    tap(letter ?? letterAtPlace(nearestPlace(size, view, shown, point))!)
   }
   const tapFlat = (point: Point) => {
     const place = flatPlaceAt(size, point)
     if (place === null) return
-    const letter = letterAtPlace(place)
+    showFace(place)
+    const letter = letterOfPiece(place)
     if (letter) tap(letter)
-    else showFace(place)
   }
 
   const state = solvedCube(size)
@@ -86,7 +86,10 @@ export function LetterPicture({ size, type }: { size: CubeSize; type: PieceType 
             value={letter}
             aria-label={describe(letter)}
             checked={letter === selected}
-            onChange={() => select(letter)}
+            onChange={() => {
+              setSelected(letter)
+              showFace(stickerOfLetter(size, type, letter))
+            }}
             className="pointer-events-none absolute inset-0 appearance-none opacity-0"
           />
         ))}

@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { applyMoves, letterTable, parseMoves, PIECE_TYPES, solvedCube, SPEFFZ, type CubeSize } from '../cube'
-import { faceOfIndex, pieceStickers, stickerIndex } from '../cube/geometry'
+import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometry'
 import css from '../index.css?raw'
 import { deviceStore } from '../settings/store'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture'
 import { LetterPicture } from './LetterPicture'
-import { flatCentre, flatPlaceAt, nearestPlace, stickerCentre, stickerCorners, visiblePlaces, type Point, type View } from './projection'
+import { flatCentre, flatPlaceAt, nearestPlace, onSticker, placeAt, stickerCentre, stickerCorners, visiblePlaces, type Point, type View } from './projection'
 
 const SIZES: CubeSize[] = [3, 4, 5]
 const VIEWS: View[] = ['front', 'back']
@@ -14,7 +14,7 @@ const distance = ([a, b]: Point, [c, d]: Point) => Math.hypot(a - c, b - d)
 
 const COLOURS = { white: 'U', orange: 'L', green: 'F', red: 'R', blue: 'B', yellow: 'D' } as const
 /** What is drawn at every place: the face its colour belongs to, or "grey". */
-const drawn = (container: HTMLElement) =>
+const drawn = (container: Element) =>
   new Map<number, string>(
     [...container.querySelectorAll('[data-place]')].map((sticker) => {
       const colour = /fill-sticker-(\w+)/.exec(sticker.firstElementChild!.getAttribute('class')!)![1]
@@ -61,7 +61,27 @@ describe.each(SIZES)('%i layers', (n) => {
     expect(flatPlaceAt(n, [5, 5])).toBeNull()
     for (const view of VIEWS) {
       const visible = visiblePlaces(n, view)
-      for (const place of visible) expect(nearestPlace(n, view, visible, stickerCentre(n, view, place))).toBe(place)
+      for (const place of visible) {
+        const centre = stickerCentre(n, view, place)
+        expect(nearestPlace(n, view, visible, centre)).toBe(place)
+        for (const corner of stickerCorners(n, view, place)) {
+          // Just inside the corner, and in the gap outside it.
+          const at = (part: number): Point => [centre[0] + (corner[0] - centre[0]) * part, centre[1] + (corner[1] - centre[1]) * part]
+          expect(placeAt(n, view, at(0.98))).toBe(place)
+          expect(placeAt(n, view, at(1.05))).toBeNull()
+        }
+      }
+    }
+  })
+
+  test('no letter is upside down', () => {
+    for (const view of VIEWS) {
+      for (const place of visiblePlaces(n, view)) {
+        const [a, b, c, d] = /\((.*)\)/.exec(onSticker(n, view, place))![1].split(' ').map(Number)
+        // SVG counts y downwards, so the top of a letter is at -y; not mirrored either.
+        expect(-d, `${view} ${place}`).toBeLessThan(0)
+        expect(a * d - b * c, `${view} ${place}`).toBeGreaterThan(0)
+      }
     }
   })
 
@@ -113,24 +133,86 @@ test('letters are readable on every sticker, in both themes', () => {
 
 describe('the letter picture', () => {
   afterEach(() => deviceStore.set((settings) => ({ ...settings, language: 'en' })))
-  const outlined = (container: HTMLElement) => {
-    const flat = [...container.querySelectorAll('svg')].at(-1)!
-    return [...flat.querySelectorAll('.stroke-accent')].map((shape) => Number(shape.parentElement!.getAttribute('data-place')))
+  const pictures = (container: HTMLElement) => [...container.querySelectorAll('svg')] as [SVGSVGElement, SVGSVGElement]
+  const outlined = (picture: SVGSVGElement) =>
+    [...picture.querySelectorAll('.stroke-accent')].map((shape) => Number(shape.parentElement!.getAttribute('data-place'))).sort((a, b) => a - b)
+  // Much faster than by role.
+  const radios = () => [...document.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+  const inOrder = (places: Iterable<number>) => [...places].sort((a, b) => a - b)
+  const turnTo = (view: View) => {
+    const button = screen.queryByText(`Show the ${view}`)
+    if (button) fireEvent.click(button)
   }
 
   test.each(SIZES.flatMap((n) => PIECE_TYPES[n].map((type) => [n, type] as const)))('%i layers, %s: only its own pieces are coloured and lettered', (n, type) => {
     const { container } = render(<LetterPicture size={n} type={type} />)
-    const flat = [...container.querySelectorAll('svg')].at(-1)!
+    const [solid, flat] = pictures(container)
     const places = letterTable(n, type)
-    const texts = [...flat.querySelectorAll('text')].map((text) => [Number(text.parentElement!.getAttribute('data-place')), text.textContent])
-    expect(Object.fromEntries(texts)).toEqual(Object.fromEntries(places.map((place, index) => [place, SPEFFZ[index]])))
-    const coloured = [...drawn(flat as unknown as HTMLElement)].flatMap(([place, colour]) => (colour === 'grey' ? [] : [place]))
-    expect(coloured).toEqual([...new Set(places.flatMap((place) => pieceStickers(n, place)))].sort((a, b) => a - b))
-    // Selecting a letter marks its whole piece.
-    for (const [index, radio] of screen.getAllByRole('radio').entries()) {
-      fireEvent.click(radio)
-      expect(outlined(container)).toEqual([...pieceStickers(n, places[index])].sort((a, b) => a - b))
+    const pieces = new Set(places.flatMap((place) => pieceStickers(n, place)))
+    const check = (picture: SVGSVGElement, shown: number[]) => {
+      const texts = [...picture.querySelectorAll('text')].map((text) => [Number(text.parentElement!.getAttribute('data-place')), text.textContent])
+      const expected = places.flatMap((place, index) => (shown.includes(place) ? [[place, SPEFFZ[index]]] : []))
+      expect(Object.fromEntries(texts)).toEqual(Object.fromEntries(expected))
+      expect(drawn(picture)).toEqual(new Map(shown.map((place) => [place, pieces.has(place) ? faceOfIndex(n, place) : 'grey'])))
     }
+    check(flat, Array.from({ length: 6 * n * n }, (_, place) => place))
+    for (const view of VIEWS) {
+      turnTo(view)
+      check(solid, visiblePlaces(n, view))
+    }
+    // Selecting a letter marks its whole piece.
+    for (const [index, radio] of radios().entries()) {
+      fireEvent.click(radio)
+      const piece = inOrder(pieceStickers(n, places[index]))
+      expect(outlined(flat)).toEqual(piece)
+      for (const view of VIEWS) {
+        turnTo(view)
+        expect(outlined(solid)).toEqual(piece.filter((place) => visiblePlaces(n, view).includes(place)))
+      }
+    }
+  })
+
+  /** As if the picture were shown at the size of its own coordinates. */
+  const tap = (picture: SVGSVGElement, [x, y]: Point) => {
+    const [left, top, width, height] = picture.getAttribute('viewBox')!.split(' ').map(Number)
+    picture.getBoundingClientRect = () => new DOMRect(left, top, width, height)
+    fireEvent.click(picture, { clientX: x, clientY: y })
+  }
+  const shownFaces = (picture: SVGSVGElement) => new Set([...drawn(picture).keys()])
+
+  test.each(([4, 5] as const).flatMap((n) => FACES.map((face) => [n, face] as const)))('%i layers: a tap on either side of a wing with its letter on %s marks it, and the cube shows the tapped side', (n, face) => {
+    const { container } = render(<LetterPicture size={n} type="wing" />)
+    const [solid, flat] = pictures(container)
+    for (const [index, lettered] of letterTable(n, 'wing').entries()) {
+      if (faceOfIndex(n, lettered) !== face) continue
+      for (const place of pieceStickers(n, lettered)) {
+        const view = VIEWS.find((one) => visiblePlaces(n, one).includes(place))!
+        const other = SPEFFZ[(index + 12) % 24]
+        const expectMarked = () => {
+          expect(radios()[index], `${SPEFFZ[index]} at ${place}`).toBeChecked()
+          expect(outlined(flat)).toEqual(inOrder(pieceStickers(n, lettered)))
+          expect(shownFaces(solid)).toEqual(new Set(visiblePlaces(n, view)))
+        }
+        fireEvent.click(radios()[SPEFFZ.indexOf(other)])
+        turnTo(view)
+        tap(solid, stickerCentre(n, view, place))
+        expectMarked()
+        fireEvent.click(radios()[SPEFFZ.indexOf(other)])
+        turnTo(view === 'front' ? 'back' : 'front')
+        tap(flat, flatCentre(n, place))
+        expectMarked()
+      }
+    }
+  })
+
+  test('a tap on a grey sticker picks the nearest letter in 3D, and only turns the cube on the flat one', () => {
+    const { container } = render(<LetterPicture size={5} type="wing" />)
+    const [solid, flat] = pictures(container)
+    tap(solid, stickerCentre(5, 'front', stickerIndex(5, 'F', 1, 1)))
+    expect(radios()[SPEFFZ.indexOf('L')]).toBeChecked()
+    tap(flat, flatCentre(5, stickerIndex(5, 'B', 2, 2)))
+    expect(shownFaces(solid)).toEqual(new Set(visiblePlaces(5, 'back')))
+    expect(radios()[SPEFFZ.indexOf('L')]).toBeChecked()
   })
 
   test.each([
@@ -141,7 +223,7 @@ describe('the letter picture', () => {
     ['tcenter', 5, 'U', '+-center Df: U on the yellow sticker, the only one on this piece.'],
   ] as const)('the text fits the piece: %s', (type, n, letter, text) => {
     render(<LetterPicture size={n} type={type} />)
-    fireEvent.click(screen.getAllByRole('radio')[SPEFFZ.indexOf(letter)])
+    fireEvent.click(radios()[SPEFFZ.indexOf(letter)])
     expect(screen.getByText(text)).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: text })).toBeChecked()
   })

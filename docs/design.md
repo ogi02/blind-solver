@@ -74,7 +74,7 @@ Cubing jargon (M2, OP, U2, r2, buffer, Scramble, parity, commutator…) stays in
 - **Sub-pages:** header with a 44px back button and title; primary actions in a bottom bar (Cancel + primary, 54px tall, primary twice the width).
 - **Spacing scale:** 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32px.
 - **Radii:** 6–8px badges and keys · 10–12px chips, small buttons, inputs · 14px buttons · 16px cards and list groups · 20–24px hero cards (flashcard, scramble) · 999px pills.
-- **Touch targets:** ≥ 44px everywhere; primary buttons 52–54px; grade buttons 64px. Exception: the stickers of the letter picture, which are smaller. A tap on the 3D cube picks the nearest sticker with a letter, the arrow keys reach every letter, and the letters are also there as text (#76).
+- **Touch targets:** ≥ 44px everywhere; primary buttons 52–54px; grade buttons 64px. Exception: the stickers of the letter picture, which are smaller. A tap on the 3D cube marks the tapped piece, or beside the pieces the nearest letter; the arrow keys reach every letter, and the letters are also there as text (#76).
 
 ## Components
 

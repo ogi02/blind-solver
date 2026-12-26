@@ -150,6 +150,12 @@ test('the letter picture: tap, turn and use the arrow keys', async ({ page, cont
   await large.locator('[data-place="56"]').click()
   await chosen('Wing FLu: L on')
 
+  // The side of V without a letter, on R: the cube does not turn away from it.
+  await large.locator('[data-place="98"]').click()
+  await chosen('Wing DRb: V on')
+  await expect(large.locator('[data-place="98"] .stroke-accent')).toBeVisible()
+  await letter(large, 'L').click()
+
   await page.keyboard.press('ArrowRight')
   await chosen('Wing RUb: M on')
   await page.getByRole('button', { name: 'Show the back' }).click()
