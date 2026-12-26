@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { UpdateToast } from '../pwa/UpdateToast.tsx'
 
 /** Around every screen, setup included. */
@@ -23,6 +23,7 @@ export function Root() {
   return (
     <>
       <Outlet />
+      <ScrollRestoration />
       <UpdateToast atTop={/^\/(setup|login|review|drill\/)/.test(pathname)} />
     </>
   )

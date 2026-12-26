@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { SyncButton } from '../sync/SyncStatus.tsx'
 import { Logo } from './Logo.tsx'
@@ -80,7 +80,6 @@ export function Shell() {
         </div>
       </div>
       {!isInSetup && <BottomNav />}
-      <ScrollRestoration />
     </>
   )
 }

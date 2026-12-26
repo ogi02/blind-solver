@@ -152,6 +152,7 @@ test('"Change letters" on the letters page opens the grid in the setup, or Setti
   await page.getByRole('link', { name: 'See the letters on the cube' }).click()
   await page.getByRole('link', { name: 'Change letters' }).click()
   await expect(page).toHaveURL('/setup')
+  await expect(page.getByRole('heading', { name: 'Your letters' })).toBeInViewport()
   await expect(cell(page, 'X')).toBeVisible()
 
   await page.goto('/settings/letters')
