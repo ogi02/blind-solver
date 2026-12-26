@@ -12,9 +12,9 @@ In a pair, the `U` at the end of the first target and the `U'` at the start of t
 > This lesson follows the community "Orozco tutorial" on Google Docs, which solves pairs the same way: https://docs.google.com/document/d/1sPvzowlU1M6PV_CQhQnf6RthclGAMJEvf5wXNSZJQAg. The method is by Gabriel Alejandro Orozco Casillas, who showed it in a video in November 2013.
 ## letters: Buffer and helper
 The buffer is {C}, with {J} and {M} on its sides. You never go to these three, so there are 21 targets. All three stickers of UBR are among them:
-@letters 3 | flat
 - {B} needs nothing. Just go on to the next target, in either place of a pair.
 - {N} and {Q} are the other sides of UBR. Their algorithms turn UBR and the buffer in place, and are in the chapter on special targets.
+@letters 3 | flat
 In OP you started from {E}. Now you start from {C}, and {E} is a target like the others.
 ## inserts: Inserts
 After the insert, the U layer must be as it was, with only the target at UBR. So inserts use R, B and D, and every R or B is undone before the `U'`.
