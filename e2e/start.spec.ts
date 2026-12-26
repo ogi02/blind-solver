@@ -15,6 +15,7 @@ const card = (page: Page, text: string | RegExp) => page.getByRole('main').getBy
 const stage = (page: Page, name: string) => page.getByRole('button', { name, exact: false })
 const tick = (page: Page) => page.getByRole('button', { name: "I've done it" })
 const scrambler = (page: Page) => page.getByRole('link', { name: 'Open the scrambler' })
+const back = (page: Page) => page.getByRole('link', { name: 'Back', exact: true })
 const home = (page: Page) => expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
 
 test('the card on Home leads through the guide, and can be closed for good', async ({ page }) => {
@@ -90,6 +91,61 @@ test('the stages: scrambler and back, tick and undo', async ({ page }) => {
   await page.goto('/learn/start?chapter=first&stage=whole')
   await scrambler(page).click()
   await expect(page.getByRole('radio', { name: '3BLD' })).toBeChecked()
+})
+
+test('MBLD between the scrambler and the way back to the stage', async ({ page }) => {
+  await page.goto('/learn/start?chapter=first&stage=corners')
+  await scrambler(page).click()
+  const toStage = page.getByRole('link', { name: 'Back to stage 3' })
+  await expect(toStage).toBeVisible()
+  await page.getByRole('link', { name: 'MBLD' }).click()
+  await expect(page).toHaveURL('/scramble/mbld')
+  await back(page).click()
+  await toStage.click()
+  await expect(page).toHaveURL('/learn/start?chapter=first&stage=corners')
+  await expect(stage(page, 'Corners')).toHaveAttribute('aria-expanded', 'true')
+
+  // With the browser's back button the scrambler opens MBLD again, and still knows the stage.
+  await scrambler(page).click()
+  await page.getByRole('link', { name: 'MBLD' }).click()
+  await expect(page).toHaveURL('/scramble/mbld')
+  await page.goBack()
+  await expect(page).toHaveURL('/scramble/mbld')
+  await back(page).click()
+  await expect(toStage).toBeVisible()
+})
+
+test('a lesson opened from the guide leads back to it, also after other chapters and algs', async ({ page }) => {
+  await page.goto('/learn/start?chapter=first&stage=whole')
+  const lesson = page.getByRole('link', { name: 'Lesson: a whole solve' })
+  const atStage = async () => {
+    await expect(page).toHaveURL('/learn/start?chapter=first&stage=whole')
+    await expect(stage(page, 'A whole solve, eyes open')).toHaveAttribute('aria-expanded', 'true')
+  }
+  await lesson.click()
+  await expect(page).toHaveURL('/learn/edge/op?chapter=solve')
+  await back(page).click()
+  await atStage()
+
+  await lesson.click()
+  await page.getByRole('link', { name: 'Previous', exact: true }).click()
+  await expect(page).not.toHaveURL(/chapter=solve/)
+  await page.getByLabel('Chapters').selectOption({ index: 0 })
+  await page.getByRole('link', { name: 'Letters', exact: true }).click()
+  await back(page).click()
+  await page.getByRole('link', { name: 'Algs', exact: true }).click()
+  await page.locator('#case-D').click()
+  await expect(page).toHaveURL(/edge\/op\/D/)
+  await back(page).click()
+  await expect(page.locator('#case-D')).toBeFocused()
+  await back(page).click()
+  await atStage()
+
+  // Not opened from the guide: to Learn, as always.
+  await page.goto('/learn')
+  await page.goto('/learn/edge/op?chapter=solve')
+  await back(page).click()
+  await expect(page).toHaveURL('/learn')
 })
 
 test('words of the user, and none for changed letters', async ({ page }) => {

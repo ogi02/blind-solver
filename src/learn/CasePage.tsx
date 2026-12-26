@@ -21,13 +21,14 @@ import { AlgPicture } from '../picture/AlgPicture.tsx'
 import { caseSteps } from '../picture/algSteps.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
 
 const MAX_ALG = 300
 /** The chapter stays in the address, so that the lesson opens there again. */
 const algsAddress = (set: CaseSet, chapter: string) => `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter })}`
-const backTo = (letters: string) => ({ opened: letters, keepFocus: true })
+const backTo = (letters: string, from: string | null) => ({ opened: letters, keepFocus: true, from })
 
 /** One target: its alg, and a field for the user's own. */
 export function CasePage() {
@@ -36,6 +37,7 @@ export function CasePage() {
   const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
   const [params] = useSearchParams()
+  const { from } = useOrigin()
   const set = useCaseSet(type, method)
   // A big set is still loading: a moment without anything.
   if (set === undefined) return null
@@ -47,7 +49,7 @@ export function CasePage() {
   const picture = overrides && caseSteps(set, letters, used)
   const partner = showAdjustedLetters && set.secondTarget?.[letters]
   return (
-    <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters)}>
+    <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters, from)}>
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="font-mono text-[56px] leading-none font-bold">
           {name}
@@ -120,6 +122,7 @@ type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg |
 function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { from } = useOrigin()
   const [{ sliceStyle }] = useUserSettings()
   // In the user's slice style; checkAlg stores it in r style again.
   const [text, setText] = useState(own ? displayAlg(own.text, set.size, sliceStyle) : '')
@@ -142,7 +145,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
     const found = /^[^\s[\](),:;]+/.exec(text.slice(position))?.[0] ?? text.charAt(position)
     return t(`learn.errors.${code}`, { found })
   }
-  const back = () => navigate(list, { state: backTo(letters) })
+  const back = () => navigate(list, { state: backTo(letters, from) })
   const change = (work: Promise<unknown>) => void work.then(back, () => setFailed(true))
 
   return (
@@ -195,7 +198,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         </button>
       )}
       <div className="mt-2 flex gap-2.5 *:flex-1 *:last:flex-2">
-        <Link to={list} state={backTo(letters)} className={secondaryButton}>
+        <Link to={list} state={backTo(letters, from)} className={secondaryButton}>
           {t('common.cancel')}
         </Link>
         <button type="submit" disabled={!canSave} className={`${primaryButton} disabled:bg-surface-2 disabled:text-muted`}>

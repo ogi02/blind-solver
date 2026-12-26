@@ -10,12 +10,14 @@ import { sheetFileName, toSheetCsv } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
+import { START_PATH } from './start.ts'
 import { useChapterIndex } from './useChapterIndex.ts'
 
 const VIEWS = ['lesson', 'algs', 'tips'] as const
@@ -25,6 +27,7 @@ export function LessonPage() {
   const { t, i18n } = useTranslation()
   const { type = '', method = '' } = useParams()
   const [params] = useSearchParams()
+  const { from } = useOrigin()
   const set = findCaseSet(type, method)
   const lesson = getLesson(`${type}/${method}`, i18n.language)
   const index = useChapterIndex(`${type}/${method}`, lesson?.chapters ?? [])
@@ -35,7 +38,7 @@ export function LessonPage() {
   return (
     <Page
       title={`${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
-      back="/learn"
+      back={from?.startsWith(START_PATH) ? from : '/learn'}
       actions={
         <LettersLink type={set.type} className="flex min-h-11 items-center rounded-chip px-2 text-sm font-semibold text-accent-text">
           {t('learn.letters')}
@@ -48,7 +51,7 @@ export function LessonPage() {
             key={name}
             to={name === 'lesson' ? `?chapter=${chapter}` : `?view=${name}&chapter=${chapter}`}
             replace
-            state={{ keepFocus: true }}
+            state={{ keepFocus: true, from }}
             aria-current={name === view ? 'page' : undefined}
             className={`-mb-px flex min-h-11 items-center border-b-2 px-3.5 text-sm font-semibold ${name === view ? 'border-accent-strong' : 'border-transparent text-muted'}`}
           >
@@ -82,6 +85,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const cases = Object.keys(set.cases).sort((a, b) => (display(a) < display(b) ? -1 : 1))
 
   // Back from one of them: to the same place in the list.
+  const { from } = useOrigin()
   const { state } = useLocation() as { state: { opened?: string } | null }
   const opened = state?.opened
   useEffect(() => {
@@ -118,6 +122,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
               <Link
                 id={`case-${letter}`}
                 to={`/learn/${set.id}/${letter}?chapter=${chapter}`}
+                state={{ from }}
                 className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
               >
                 <CaseText type={set.type} size={set.size} letter={letter}>
@@ -162,6 +167,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
 
   // Back from one of them: its first letter, and the same place in the list.
+  const { from } = useOrigin()
   const { state } = useLocation() as { state: { opened?: string } | null }
   const opened = state?.opened
   const asked = params.get('first') ?? ''
@@ -176,7 +182,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const typed = query.toUpperCase().replace(/[^A-Z]/g, '')
   const shown = typed ? pairs.filter((pair) => display(pair).startsWith(typed)) : pairs.filter((pair) => pair[0] === first)
   const choose = (letter: string) =>
-    setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true } })
+    setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true, from } })
   // Typed in the user's letters; one that is not in the scheme matches nothing.
   const isKnown = [...typed].every((letter) => letters.includes(letter))
 
@@ -190,7 +196,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
       </section>
       {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} size={set.size} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
       <div className="flex flex-wrap gap-2.5 *:flex-1">
-        <Link to={`/learn/${set.id}/import?chapter=${chapter}`} className={secondaryButton}>
+        <Link to={`/learn/${set.id}/import?chapter=${chapter}`} state={{ from }} className={secondaryButton}>
           {t('sheet.open')}
         </Link>
         <button
@@ -245,6 +251,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
                 <Link
                   id={`case-${pair}`}
                   to={`/learn/${set.id}/${pair}?chapter=${chapter}`}
+                  state={{ from }}
                   className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
                 >
                   <CaseText type={set.type} size={set.size} letter={pair}>

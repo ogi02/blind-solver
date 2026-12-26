@@ -22,30 +22,32 @@ const SIZES: Record<SingleEvent, string> = {
 export function ScramblePage() {
   const [{ scramble }, setDevice] = useDeviceSettings()
   // Someone who goes back from MBLD wants another event.
-  const isChoosing = (useLocation().state as { choose?: boolean } | null)?.choose === true
+  const { state } = useLocation() as { state: { choose?: boolean } | null }
+  const isChoosing = state?.choose === true
   const isMbld = scramble.mbld
   useEffect(() => {
     if (isMbld && isChoosing) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: false } }))
   }, [isMbld, isChoosing, setDevice])
 
-  if (isMbld && !isChoosing) return <Navigate to="/scramble/mbld" replace />
+  if (isMbld && !isChoosing) return <Navigate to="/scramble/mbld" replace state={state} />
   return <SingleScramble event={scramble.event} />
 }
 
 function SingleScramble({ event }: { event: SingleEvent }) {
   const { t } = useTranslation()
   // Opened from a stage of the first solve.
-  const { from, stage } = (useLocation().state ?? {}) as { from?: string; stage?: number }
+  const { from, stage, choose } = (useLocation().state ?? {}) as { from?: string; stage?: number; choose?: boolean }
   return (
     <Page title={t('pages.scramble.title')} actions={<ScrambleActions isShown />}>
       <div className="-mb-8 flex min-h-[calc(100dvh-68px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 lg:min-h-0">
         {from && stage && (
-          <BackLink to={from} inHistory className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
+          // After MBLD the guide is not the entry before this one.
+          <BackLink to={from} inHistory={!choose} className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
             <Icon name="back" size={16} />
             {t('start.backToStage', { number: stage })}
           </BackLink>
         )}
-        <EventGrid event={event} />
+        <EventGrid event={event} origin={{ from, stage }} />
         <Scramble key={event} event={event} />
       </div>
     </Page>
@@ -54,7 +56,7 @@ function SingleScramble({ event }: { event: SingleEvent }) {
 
 const gridItem = `${chip} justify-center px-1.5! text-center`
 
-function EventGrid({ event }: { event: SingleEvent }) {
+function EventGrid({ event, origin }: { event: SingleEvent; origin: { from?: string; stage?: number } }) {
   const { t } = useTranslation()
   const nameOf = useEventName()
   const [, setDevice] = useDeviceSettings()
@@ -74,7 +76,7 @@ function EventGrid({ event }: { event: SingleEvent }) {
           </label>
         ))}
       </div>
-      <Link to="/scramble/mbld" className={gridItem}>
+      <Link to="/scramble/mbld" state={origin} className={gridItem}>
         MBLD<span aria-hidden="true">&nbsp;→</span>
       </Link>
     </div>

@@ -98,13 +98,21 @@ describe.each([['even', 0], ['odd', 1], ['cycle breaks', 2]] as const)('the caus
     expect(named.length / all.length).toBeGreaterThan(0.9)
   })
 
-  test('an edge letter missing in the memo changes the parity decision too: no corners, usually four edges', () => {
+  test('an edge letter missing in the memo changes the parity decision too: three or four edges with UB and UL, and no corners', () => {
     const states = [...solve.edges].map((_, index) => {
       const memo = { ...solve, edges: solve.edges.slice(0, index) + solve.edges.slice(index + 1) }
-      return summary(after(solve.state, opSolve(memo)))
+      return after(solve.state, opSolve(memo))
     })
-    for (const { corners: count } of states) expect(count).toBe(0)
-    expect(states.filter(({ edges: count }) => count === 4).length / states.length).toBeGreaterThan(0.5)
+    // Both mistakes can cancel out, when the missing letter swaps UB and UL too.
+    const wrong = states.filter((state) => !isSolved(state))
+    expect(wrong.length).toBeGreaterThanOrEqual(states.length - 1)
+    for (const state of wrong) {
+      const { edges: count, ...others } = summary(state)
+      expect(others).toEqual({ corners: 0, flipped: 0, twisted: 0 })
+      expect([3, 4]).toContain(count)
+      expect(wrongPieces(state, 'edge').moved).toEqual(expect.arrayContaining(['UB', 'UL']))
+    }
+    expect(wrong.some((state) => summary(state).edges === 3)).toBe(true)
   })
 
   test.each([['edge', edges], ['corner', corners]] as const)('two %s letters in the wrong order, or a pair left out: three pieces, usually in a row in the memo', (kind, { wrongOrder, pairLeftOut }) => {

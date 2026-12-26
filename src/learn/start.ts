@@ -6,6 +6,7 @@ import { chapterId } from './progress.ts'
 
 /** The guide's name in `content` and in the progress. */
 export const START = 'start'
+export const START_PATH = '/learn/start'
 export const STAGES_CHAPTER = 'first'
 
 /** The stages in their order, with the scramble for each. */

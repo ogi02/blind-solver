@@ -59,6 +59,7 @@ The same with the blindfold on. Take all the time you need. A first solve can ta
 ## fails: When a solve fails
 You take off the blindfold and a few pieces are wrong. Find the picture that looks like your cube, and tap it. Solved pieces are grey.
 Which pieces are wrong can differ on your cube. Look at how many there are and how they sit.
+Three or four edges are wrong, UB and UL among them, and all corners are right? Perhaps a letter was missing in your edge memo. Then the count was wrong too, and with it the choice about the parity alg.
 @fail parity | UB and UL swapped, and two corners
 - You had an odd number of edge letters and forgot the parity alg.
 - You did the parity alg although the number was even.
@@ -66,11 +67,12 @@ Which pieces are wrong can differ on your cube. Look at how many there are and h
 > **How to check:** count the edge letters in your memo. Odd means that you need the parity alg. If you got that right, it was a corner letter.
 @fail edges | Two other edges swapped, and two corners
 - You left out an edge letter while solving, or did one twice.
-> **How to check:** one of the two edges usually belongs to that letter. Was the letter already missing in your memo? Then the count was wrong too, and with it the choice about the parity alg. In that case the corners are right, and usually four edges are wrong.
+> **How to check:** one of the two edges usually belongs to that letter.
 @fail edgeCycle | Three edges wrong
 - You did two edge letters in the wrong order.
 - You left out a whole pair of edge letters.
-> **How to check:** the three edges usually follow each other in your memo. After the last letter comes the buffer.
+- An edge letter was missing in your memo, so the choice about the parity alg was wrong too. Then UB and UL are two of the three.
+> **How to check:** after a wrong order or a missing pair, the three edges usually follow each other in your memo. After the last letter comes the buffer.
 @fail cornerCycle | Three corners wrong
 - You did two corner letters in the wrong order.
 - You left out a whole pair of corner letters.

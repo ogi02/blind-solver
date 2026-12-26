@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { isCubeCount } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
@@ -17,6 +18,8 @@ export function MbldPage() {
   const { cubes, mbld } = device.scramble
   const { current, progress, hasFailed, cancel, makeNew, changeCount } = useScrambles('mbld', cubes)
   const { copy, toast } = useCopy()
+  // The stage of the first solve that the scrambler was opened from.
+  const { from, stage } = (useLocation().state ?? {}) as { from?: string; stage?: number }
   const list = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -41,7 +44,7 @@ export function MbldPage() {
     <Page
       title="MBLD"
       back="/scramble"
-      backState={{ choose: true }}
+      backState={{ choose: true, from, stage }}
       actions={<ScrambleActions isShown={scrambles.length > 0} />}
     >
       <div className="-mb-8 flex flex-col gap-3">
