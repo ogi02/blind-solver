@@ -13,6 +13,7 @@ import { MovePicture } from '../picture/MovePicture.tsx'
 import { pairsOf } from '../pairs/examples.ts'
 import { PairWords } from '../pairs/PairWords.tsx'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Checklist } from './Checklist.tsx'
 import { Failures } from './Failures.tsx'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
@@ -198,6 +199,7 @@ function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
   const { t } = useTranslation()
   const { pathname, search } = useLocation()
+  const { from, backState } = useOrigin()
   return (
     <ul className="flex flex-wrap gap-x-5">
       {links.map(({ to, text }) => (
@@ -209,7 +211,8 @@ function Links({ links }: Extract<Block, { kind: 'links' }>) {
               <span className="sr-only">{t('learn.external')}</span>
             </a>
           ) : (
-            <Link to={to} state={{ from: pathname + search }} className={textLink}>
+            // A link to where the reader came from is a way back.
+            <Link to={to} state={to === from ? backState : { from: pathname + search }} className={textLink}>
               {text}
             </Link>
           )}

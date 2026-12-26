@@ -12,6 +12,11 @@ const main = (page: Page) => page.getByRole('main')
 const back = (page: Page) => page.getByRole('link', { name: 'Back', exact: true })
 const next = (page: Page) => page.getByRole('link', { name: 'Next', exact: true })
 const guide = (page: Page) => page.getByRole('link', { name: 'How multiblind works' })
+/** The page is open, and has stored that the scrambler opens there. */
+const mbldIsStored = async (page: Page) => {
+  await expect(page).toHaveURL('/scramble/mbld')
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('blind-learner:device')!).scramble?.mbld)).toBe(true)
+}
 const chapter = (page: Page, name: string) => expect(page.getByRole('heading', { name, level: 2 })).toBeVisible()
 
 test('the last entry in Learn, whatever is being learned, and keeps the place', async ({ page }) => {
@@ -53,6 +58,7 @@ test('from the MBLD scrambler and back, also after other chapters', async ({ pag
 })
 
 test('the way back to a stage of the first solve stays known', async ({ page }) => {
+  const toStage = page.getByRole('link', { name: 'Back to stage 3' })
   await page.goto('/learn/start?chapter=first&stage=corners')
   await page.getByRole('link', { name: 'Open the scrambler' }).click()
   await page.getByRole('link', { name: 'MBLD' }).click()
@@ -60,9 +66,18 @@ test('the way back to a stage of the first solve stays known', async ({ page }) 
   await next(page).click()
   await chapter(page, 'The memory palace')
   await back(page).click()
-  await expect(page).toHaveURL('/scramble/mbld')
+  await mbldIsStored(page)
   await back(page).click()
-  await page.getByRole('link', { name: 'Back to stage 3' }).click()
+  await expect(toStage).toBeVisible()
+
+  // Also with the link at the end of the guide.
+  await page.getByRole('link', { name: 'MBLD' }).click()
+  await guide(page).click()
+  await page.getByLabel('Chapters').selectOption('solving')
+  await page.getByRole('link', { name: 'MBLD scrambler' }).click()
+  await mbldIsStored(page)
+  await back(page).click()
+  await toStage.click()
   await expect(page).toHaveURL('/learn/start?chapter=first&stage=corners')
 })
 

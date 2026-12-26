@@ -15,7 +15,7 @@ With the same points, the shorter time wins. If that is the same too, fewer unso
 @link https://www.worldcubeassociation.org/regulations/#9f12c | Scoring: 9f12c
 **What follows from that**
 - **Accuracy comes before speed.** A cube that fails costs 2 points compared with one that is solved. Your time only decides between equal points, as long as you finish within the limit.
-- **One more cube** adds a point or takes one away. Counted alone, it is worth it if you would solve it more often than not. But it also makes the others harder to remember, and from 6 cubes on there is no extra time for it.
+- **One more cube** adds a point or takes one away. Counted alone, it is worth it if you would solve it more often than not. But it also makes the others harder to remember, and from the 7th cube on there is no extra time for it.
 - **With 2 cubes, both have to be solved.** With 3, one may go wrong.
 ## palace: The memory palace
 One cube fits into a few sounds and a short story. With several cubes there is much more to remember, and some of it has to last until the very end. Many people use a **memory palace** for that: a place they know well and walk through in their mind. At every spot on the way they leave a picture, and later they walk the same way again and collect them.
@@ -54,13 +54,13 @@ If you don't memorize a flipped edge or a twisted corner as letters, it needs a 
 ## solving: Reviewing and solving
 How often to review, and when, is also up to you. A review can make the memo safer, but it costs time.
 **Memorizing and reviewing**
-Walk from the first spot to the last, both when you memorize and when you review. A common starting point:
+It is easiest to follow if you always walk from the first spot to the last, when you memorize and when you review. A common starting point:
 - After every two or three cubes, go through their rooms again.
 - When only the last cube is left, go once through all the others.
 - Then memorize the last cube, and solve it first, while it is still fresh. If your method solves the edges first, you can keep its edges as sounds, as with a single cube.
 If a scene doesn't come back, look at that cube again and make the scene stronger. A scene that keeps getting lost may need another word, or another spot.
 **Solving**
-In every room, start with the part that your method solves first. If that is the edges, go to the spot where they start, and come back for the corners afterwards. This is easier when the edges have started on a new spot.
+In every room, the part that your method solves first is also the one you need first. If that is the edges, you can go straight to the spot where they start, and come back for the corners afterwards. This is easier when the edges have started on a new spot.
 **The right memo for the right cube**
 With the blindfold on, you can't see which cube you are holding. A fixed routine helps you not to use a memo on the wrong cube:
 - Give every cube a fixed place on the table, in the order of the rooms.

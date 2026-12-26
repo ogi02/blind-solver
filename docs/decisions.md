@@ -126,7 +126,7 @@ Parity interplay tests (#16, #17): `r2` + the r2 parity alg and `M2` + the M2 pa
 - Only the regulations are stated as facts, with their date and links to Article H and 9f12c. Memory advice says what speaks for each choice, and that everyone keeps what works best for them.
 - Starting point: one room per cube, two letter pairs per spot, corners before edges, edges on a new spot, about six spots per room.
 - The example spot has the corner words of LN and PI, which belong to four different corners and to no buffer, so it fits every method (agent). With a word of the user or changed letters, a line to make an own scene replaces the example scene (agent).
-- Linked from the MBLD scrambler, right below the number of cubes. The header's back button leads back to where the guide was opened, also after other chapters; from MBLD it also keeps the way back to a stage of the first solve (agent). "Finish" goes to Learn, as in lessons (agent).
+- Linked from the MBLD scrambler, right below the number of cubes. The header's back button leads back to where the guide was opened, also after other chapters; from MBLD it also keeps the way back to a stage of the first solve, and so does the guide's last link to MBLD (agent). "Finish" goes to Learn, as in lessons (agent).
 - A link to another website has an arrow, and a text for screen readers (agent).
 
 ## Memo checking / tracing: closed
