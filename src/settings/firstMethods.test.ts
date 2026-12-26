@@ -231,11 +231,11 @@ describe('with an account', () => {
     await account.logIn(phone)
     await phone.db.save('pair', Array.from({ length: 600 }, (_, i) => ({ id: `P${i}`, data: 'word' })))
     await account.logIn(phone)
-    await setUp(laptop)
-    // The first page of the exchange arrives, the second does not.
-    account.state.failsAfterPages = 4
+    // Not set up: it only downloads. The first page brings "None", the second does not arrive.
+    account.state.failsAfterPages = 1
     await expect(account.logIn(laptop)).rejects.toThrow('lost')
     expect(await laptop.db.getMeta('cursor')).toBeGreaterThan(0)
+    expect((await laptop.methods()).active).toMatchObject(NO_BIG_CUBES)
     expect(await laptop.db.getMeta('lastSync')).toBeUndefined()
     account.state.failsAfterPages = Infinity
     await account.logIn(laptop)
