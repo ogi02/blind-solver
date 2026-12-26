@@ -8,7 +8,7 @@ import { wholeAlg, type CaseAlg, type CaseSet } from '../methods/cases.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
 
 /** From one sticker place to another; `both` for two pieces that change places. */
-export type Arrow = { from: number; to: number; both?: boolean }
+export type ArrowEnds = { from: number; to: number; both?: boolean }
 /** A piece that turns in its place. */
 export type Mark = { place: number; turn: 'flip' | 'cw' | 'ccw' }
 
@@ -31,7 +31,7 @@ export type AlgStep = {
   /** For a swap alg that everybody knows by its name. */
   name?: string
   state: CubeState
-  arrows: Arrow[]
+  arrows: ArrowEnds[]
   marks: Mark[]
   captions: Caption[]
 }
@@ -83,7 +83,7 @@ function movedPlaces(n: CubeSize, moves: readonly Move[], first: readonly number
 
 function effectOn(n: CubeSize, moves: readonly Move[], places: readonly number[]) {
   const goes = destinations(n, moves)
-  const arrows: Arrow[] = []
+  const arrows: ArrowEnds[] = []
   const marks: Mark[] = []
   for (const from of places) {
     const to = goes[from]
@@ -97,7 +97,7 @@ function effectOn(n: CubeSize, moves: readonly Move[], places: readonly number[]
   return { arrows, marks }
 }
 
-function effectCaptions(arrows: readonly Arrow[], marks: readonly Mark[]): Caption[] {
+function effectCaptions(arrows: readonly ArrowEnds[], marks: readonly Mark[]): Caption[] {
   const turned = (['flip', 'cw', 'ccw'] as const).flatMap((turn): Caption[] => {
     const at = marks.filter((mark) => mark.turn === turn).map(({ place }) => place)
     return at.length > 0 ? [{ text: turn, at }] : []

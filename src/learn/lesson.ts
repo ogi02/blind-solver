@@ -8,6 +8,8 @@
 //   @basic / @advanced / @end  two ways to do the same
 //   @case C | setup | alg      an alg for a target
 //   @row R2 | text             a term and what it means
+//   @move 5 Rw | text          a picture of a move on a cube of that size, with a text that gives its layers and direction
+//   @face R | text             the same, small and on a 3x3: the text is only for screen readers
 //   @letters 5                 a picture of the letters of the lesson's pieces, on a cube of that size
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
@@ -27,6 +29,7 @@ export type Block =
   | { kind: 'list'; items: Span[][] }
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
+  | { kind: 'moves'; size: CubeSize; small: boolean; moves: { move: string; spans: Span[] }[] }
   | { kind: 'letterPicture'; size: CubeSize }
   | SolveBlock
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
@@ -81,7 +84,14 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
       else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize })
-      else if (name === 'row') {
+      else if (name === 'move' || name === 'face') {
+        const small = name === 'face'
+        const [size, move] = small ? ['3', parts[0]] : parts[0].split(' ')
+        const last = blocks.at(-1)
+        const item = { move, spans: readSpans(parts[1], type) }
+        if (last?.kind === 'moves' && last.size === Number(size) && last.small === small) last.moves.push(item)
+        else blocks.push({ kind: 'moves', size: Number(size) as CubeSize, small, moves: [item] })
+      } else if (name === 'row') {
         const last = blocks.at(-1)
         const row = { term: parts[0], spans: readSpans(parts[1], type) }
         if (last?.kind === 'table') last.rows.push(row)

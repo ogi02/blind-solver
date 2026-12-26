@@ -274,6 +274,39 @@
       "sync": "Sync and login"
     }
   },
+  "wait": {
+    "done": "Done for now",
+    "continue": "Continue",
+    "seconds": "{{number}} s",
+    "minutes": "{{number}} min",
+    "more": "{{number}} more in {{end}}",
+    "card": {
+      "next": "Next card in {{next}}",
+      "nextAll": "Next card in {{next}}, all {{all}} in {{end}}",
+      "nextBoth": "Next card in {{next}}, both in {{end}}",
+      "same": "Next {{all}} cards in {{end}}",
+      "ready_one": "{{count}} card ready",
+      "ready_other": "{{count}} cards ready",
+      "readyAll_one": "{{count}} card ready, all {{all}} in {{end}}",
+      "readyAll_other": "{{count}} cards ready, all {{all}} in {{end}}",
+      "readyBoth_one": "{{count}} card ready, both in {{end}}",
+      "readyBoth_other": "{{count}} cards ready, both in {{end}}",
+      "announce": "The next card is ready."
+    },
+    "case": {
+      "next": "Next case in {{next}}",
+      "nextAll": "Next case in {{next}}, all {{all}} in {{end}}",
+      "nextBoth": "Next case in {{next}}, both in {{end}}",
+      "same": "Next {{all}} cases in {{end}}",
+      "ready_one": "{{count}} case ready",
+      "ready_other": "{{count}} cases ready",
+      "readyAll_one": "{{count}} case ready, all {{all}} in {{end}}",
+      "readyAll_other": "{{count}} cases ready, all {{all}} in {{end}}",
+      "readyBoth_one": "{{count}} case ready, both in {{end}}",
+      "readyBoth_other": "{{count}} cases ready, both in {{end}}",
+      "announce": "The next case is ready."
+    }
+  },
   "home": {
     "morning": "Good morning",
     "afternoon": "Good afternoon",
@@ -484,7 +517,8 @@
     "learning": "Learning",
     "all": "All methods",
     "notation": "Notation",
-    "notationMeta": "Moves, slices, commutators",
+    "notationMeta": "Moves, rotations, commutators",
+    "alsoWritten": "Also written",
     "active": "Active",
     "done": "Completed",
     "progress": "In progress · {{percent}}%",

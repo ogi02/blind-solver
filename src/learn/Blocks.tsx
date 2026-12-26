@@ -6,6 +6,7 @@ import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } fro
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
+import { MovePicture } from '../picture/MovePicture.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
@@ -138,6 +139,54 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
   )
 }
 
+type MovesBlock = Extract<Block, { kind: 'moves' }>
+
+function Moves({ block: { size, moves } }: { block: MovesBlock }) {
+  const { t } = useTranslation()
+  const [{ sliceStyle }] = useUserSettings()
+  return (
+    <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+      {moves.map(({ move, spans }) => {
+        const other = displayAlg(move, size, sliceStyle === 'r' ? '2R' : 'r')
+        return (
+          <li key={move} className="flex items-center gap-3.5 px-3.5 py-3">
+            {/* The text says the same, so the picture has no label. */}
+            <div className="w-34 shrink-0 md:w-44">
+              <MovePicture size={size} move={move} />
+            </div>
+            <div className="min-w-0 flex-1 text-[15px]">
+              <p className="text-lg">
+                <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
+              </p>
+              <p>
+                <Spans spans={spans} />
+              </p>
+              {other !== displayAlg(move, size, sliceStyle) && (
+                <p>
+                  {t('learn.alsoWritten')} <Alg className="font-semibold">{other}</Alg>
+                </p>
+              )}
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
+  return (
+    <ul className="grid max-w-xl grid-cols-6 gap-1">
+      {moves.map(({ move, spans }) => (
+        <li key={move} className="text-center">
+          <MovePicture size={size} move={move} small label={spans.map((span) => ('text' in span ? span.text : span.letters)).join('')} />
+          <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; opened?: Block }) {
   const picture = set && blockPicture(set, block)
   return picture ? <AlgPictureToggle picture={picture} isOpen={block === opened} /> : null
@@ -203,6 +252,8 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
             ))}
           </dl>
         )
+      case 'moves':
+        return block.small ? <SmallMoves key={index} block={block} /> : <Moves key={index} block={block} />
       case 'letterPicture':
         return <LetterPicture key={index} size={block.size} type={type} />
       case 'solve':

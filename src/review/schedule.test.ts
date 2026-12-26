@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_USER_SETTINGS } from '../settings/schema'
 import type { Pairs } from '../pairs/pairs'
-import { dayOf } from './days'
+import { dayOf, nextDayStart } from './days'
 import type { Grade, Review } from './logs'
 import { pairCards, pairsWith } from './pairCards'
-import { getProgress, getQueue, getStats, nextCard, nextDay, previewGrades, type Card } from './schedule'
+import { getProgress, getQueue, getStats, isDoneForNow, nextDay, previewGrades, readyCards, type Card } from './schedule'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -17,7 +17,7 @@ const look = (reviews: Review[], now: number, { list = cards, newPerDay = 20 } =
   const progress = getProgress(list, reviews, 0.9)
   const queue = getQueue(list, progress, now, newPerDay)
   const ids = (group: Card[]) => group.map(({ id }) => id.slice(-2)).join(' ')
-  return { progress, next: nextCard(queue, progress, now)?.id.slice(-2), learning: ids(queue.learning), due: ids(queue.due), fresh: ids(queue.fresh) }
+  return { progress, next: readyCards(queue).at(0)?.id.slice(-2), waiting: ids(queue.waiting), isForNow: isDoneForNow(queue), due: ids(queue.due), fresh: ids(queue.fresh) }
 }
 
 test('a day starts at 4 in the morning, also when the clocks change', () => {
@@ -27,6 +27,17 @@ test('a day starts at 4 in the morning, also when the clocks change', () => {
   expect(dayOf(new Date(2026, 2, 11, 4).getTime())).toBe(day + 1)
   expect(dayOf(new Date(2026, 2, 10, 3, 59).getTime())).toBe(day - 1)
   expect(dayOf(new Date(2026, 9, 10, 12).getTime()) - day).toBe(214)
+})
+
+test('the next day starts at the next 4 in the morning', () => {
+  expect(nextDayStart(NOON)).toBe(new Date(2026, 2, 11, 4).getTime())
+  expect(nextDayStart(new Date(2026, 2, 11, 3, 59).getTime())).toBe(new Date(2026, 2, 11, 4).getTime())
+  expect(nextDayStart(new Date(2026, 2, 11, 4).getTime())).toBe(new Date(2026, 2, 12, 4).getTime())
+  // Every day of a year, so also those on which the clocks change.
+  for (let start = nextDayStart(NOON), i = 0; i < 365; i++, start = nextDayStart(start)) {
+    expect(new Date(start).getHours()).toBe(4)
+    expect(dayOf(start) - dayOf(start - 1)).toBe(1)
+  }
 })
 
 describe('queue', () => {
@@ -41,12 +52,34 @@ describe('queue', () => {
     expect(look(seen, new Date(2026, 2, 11, 4).getTime(), { newPerDay: 1 })).toMatchObject({ fresh: 'AC' })
   })
 
-  test('"Again" comes back in the same session, after the others or when its minute is over', () => {
+  test('"Again" comes back exactly when its minute is over, and the others fill the time', () => {
     const again = [review('pair/AB', 1, NOON)]
-    expect(look(again, NOON + 1000)).toMatchObject({ next: 'AC', learning: 'AB' })
-    expect(look(again, NOON + MINUTE)).toMatchObject({ next: 'AB' })
-    // Nothing else is left, so there is no reason to wait.
-    expect(look(again, NOON + 1000, { list: cards.slice(0, 1) })).toMatchObject({ next: 'AB' })
+    expect(look(again, NOON + 1000)).toMatchObject({ next: 'AC', waiting: 'AB' })
+    expect(look(again, NOON + MINUTE)).toMatchObject({ next: 'AB', waiting: '' })
+    const alone = { list: cards.slice(0, 1) }
+    expect(look(again, NOON + MINUTE - 1, alone)).toMatchObject({ next: undefined, waiting: 'AB', isForNow: true })
+    expect(look(again, NOON + MINUTE, alone)).toMatchObject({ next: 'AB', isForNow: true })
+    expect(look([review('pair/AB', 4, NOON)], NOON, alone)).toMatchObject({ next: undefined, waiting: '', isForNow: false })
+  })
+
+  test('due cards come before new ones while another card waits', () => {
+    const reviews = [review('pair/AC', 4, NOON - 60 * DAY), review('pair/AB', 1, NOON)]
+    expect(look(reviews, NOON + 1000)).toMatchObject({ next: 'AC', due: 'AC', fresh: 'AD', waiting: 'AB' })
+  })
+
+  test('a wait goes on over the change of the day', () => {
+    const night = new Date(2026, 2, 11, 3, 55).getTime()
+    const reviews = [review('pair/AB', 3, night)]
+    const alone = { list: cards.slice(0, 1) }
+    expect(look(reviews, night + 6 * MINUTE, alone)).toMatchObject({ next: undefined, waiting: 'AB' })
+    expect(look(reviews, night + 10 * MINUTE, alone)).toMatchObject({ next: 'AB' })
+  })
+
+  test('a review from the future does not make its card wait', () => {
+    const wrong = [review('pair/AB', 3, NOON + 30 * DAY)]
+    expect(look(wrong, NOON)).toMatchObject({ next: 'AC', fresh: 'AC AD', waiting: '' })
+    expect(look(wrong, NOON, { list: cards.slice(0, 1) })).toMatchObject({ next: 'AB', waiting: '' })
+    expect(look([...wrong, review('pair/AC', 1, NOON)], NOON, { list: cards.slice(0, 2) })).toMatchObject({ next: 'AB', waiting: 'AC' })
   })
 
   test('a known card is due on its day, from the morning on', () => {

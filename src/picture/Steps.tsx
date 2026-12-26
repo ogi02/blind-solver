@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import type { CubeState } from '../cube'
 import { CubeArrows, FlatArrows } from './Arrows.tsx'
-import type { Arrow, Mark } from './algSteps.ts'
+import type { ArrowEnds, Mark } from './algSteps.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 
 type CubePairProps = {
   state: CubeState
   look: (place: number, home: number) => StickerLook
-  arrows?: readonly Arrow[]
+  arrows?: readonly ArrowEnds[]
   marks?: readonly Mark[]
   /** For screen readers, if there is no text next to it that says the same. */
   label?: string

@@ -274,6 +274,39 @@
       "sync": "Синхронизация и вход"
     }
   },
+  "wait": {
+    "done": "Готово засега",
+    "continue": "Продължи",
+    "seconds": "{{number}} сек",
+    "minutes": "{{number}} мин",
+    "more": "Още {{number}} след {{end}}",
+    "card": {
+      "next": "Следващата карта след {{next}}",
+      "nextAll": "Следващата карта след {{next}}, всичките {{all}} след {{end}}",
+      "nextBoth": "Следващата карта след {{next}}, и двете след {{end}}",
+      "same": "Следващите {{all}} карти след {{end}}",
+      "ready_one": "{{count}} карта е готова",
+      "ready_other": "{{count}} карти са готови",
+      "readyAll_one": "{{count}} карта е готова, всичките {{all}} след {{end}}",
+      "readyAll_other": "{{count}} карти са готови, всичките {{all}} след {{end}}",
+      "readyBoth_one": "{{count}} карта е готова, и двете след {{end}}",
+      "readyBoth_other": "{{count}} карти са готови, и двете след {{end}}",
+      "announce": "Следващата карта е готова."
+    },
+    "case": {
+      "next": "Следващият случай след {{next}}",
+      "nextAll": "Следващият случай след {{next}}, всичките {{all}} след {{end}}",
+      "nextBoth": "Следващият случай след {{next}}, и двата след {{end}}",
+      "same": "Следващите {{all}} случая след {{end}}",
+      "ready_one": "{{count}} случай е готов",
+      "ready_other": "{{count}} случая са готови",
+      "readyAll_one": "{{count}} случай е готов, всичките {{all}} след {{end}}",
+      "readyAll_other": "{{count}} случая са готови, всичките {{all}} след {{end}}",
+      "readyBoth_one": "{{count}} случай е готов, и двата след {{end}}",
+      "readyBoth_other": "{{count}} случая са готови, и двата след {{end}}",
+      "announce": "Следващият случай е готов."
+    }
+  },
   "home": {
     "morning": "Добро утро",
     "afternoon": "Добър ден",
@@ -484,7 +517,8 @@
     "learning": "Уча",
     "all": "Всички методи",
     "notation": "Нотация",
-    "notationMeta": "Ходове, slices, комутатори",
+    "notationMeta": "Ходове, ротации, комутатори",
+    "alsoWritten": "Пише се и",
     "active": "Активен",
     "done": "Завършен",
     "progress": "В процес · {{percent}}%",

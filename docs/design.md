@@ -103,6 +103,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Dialog | log-out "Keep data on this device?" (default off) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
+| Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. 136px wide beside its text (176px on wide screens), or small in a row of six with thicker arrows and a label for screen readers (#77) |
 | Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
 | Alg picture | 3D cube (max 240px) with the flat cube below it (max 320px) for every step; only the pieces concerned are coloured. Arrows and marks in `accent` with a `cube-body` edge: on the flat cube all of them, on the 3D cube only between visible stickers; a round sign on the piece for a flip or twist. Text below with the step, its moves and what happened (#79) |
 | Still steps | Two pictures side by side, four next to each other from 672px; before and after of a big cube are below each other on a phone (#79) |

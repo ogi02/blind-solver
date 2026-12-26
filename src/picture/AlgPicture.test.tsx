@@ -49,7 +49,7 @@ test('one step at a time for a commutator: Back and Next keep the focus, also at
 
 test('arrows to hidden places are only on the flat cube', () => {
   const { container } = render(<AlgPicture picture={pictureOf('edge/m2', 'B', "[D R2 D', M] M2")} />)
-  const [cube, flat] = [...container.querySelectorAll('svg')].map((svg) => [...svg.querySelectorAll('[data-arrow]')].map((arrow) => arrow.getAttribute('data-arrow')!.split('-').map(Number)))
+  const [cube, flat] = [...container.querySelectorAll('svg')].map((svg) => [...svg.querySelectorAll('[data-ends]')].map((arrow) => arrow.getAttribute('data-ends')!.split('-').map(Number)))
   expect(flat).toHaveLength(3)
   expect(cube).toEqual(flat.filter((ends) => ends.every((place) => visiblePlaces(3, 'front').includes(place))))
   expect(cube.length).toBeLessThan(3)
