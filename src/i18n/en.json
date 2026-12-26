@@ -714,5 +714,27 @@
       "too-long": "This alg is too long.",
       "repeated": "{{letters}} comes again later. The last one counts."
     }
+  },
+  "start": {
+    "title": "Start here",
+    "meta": "The way to your first blind solve",
+    "new": "New to blind solving? Start here",
+    "continue": "Continue: {{chapter}}",
+    "stage": "Stage {{number}}: {{stage}}",
+    "stagesDone": "{{done}} of {{total}} done",
+    "allDone": "All five stages done. You can solve a cube blindfolded.",
+    "done": "Done",
+    "scrambler": "Open the scrambler",
+    "tick": "I've done it",
+    "undo": "Not done yet",
+    "backToStage": "Back to stage {{number}}",
+    "close": "Close for good. The guide stays in Learn.",
+    "causes": "What probably happened",
+    "wrongPieces": "An example. The wrong pieces are {{pieces}}.",
+    "yourWord": "your word",
+    "orWord": "or the word:",
+    "makeWord": "Make your own word",
+    "makeSound": "Make your own sound or word",
+    "ownStory": "Now make a short story of your words, in this order."
   }
 }

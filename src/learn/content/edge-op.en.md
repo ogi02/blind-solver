@@ -26,7 +26,7 @@ Scramble a cube like this, with white on top and green in front, and follow alon
 - Now look at {D}. The sticker there is red, with green on the other side. It belongs to the R face, next to F: {P}.
 - At {P} is a blue sticker with yellow. It belongs to the B face, next to D: {S}.
 Continue until you find the piece that belongs in the buffer. You then have {DPSHKILNXQ}.
-Memorize letters in pairs, with one picture for each pair: {DP}, {SH}, {KI}, {LN}, {XQ}. That is what your letter pairs in this app are for.
+Memorize the letters in pairs, and say each pair as a short sound: {DP}, {SH}, {KI}, {LN}, {XQ}. If sounds don't stick, make a word from each pair. The guide “Start here” in Learn has examples.
 Then solve: the setup for {D}, the T-perm, undo, then {P}, and so on. Check with open eyes first. After every step, one more edge is solved.
 ## breaks: Cycle breaks and flipped edges
 Sometimes the buffer piece turns up while other edges are still unsolved. Then you start a new cycle: choose any unsolved place, and go there first. This sends the buffer piece away, and brings that place's piece into the buffer. Trace on until you come back to the place you started from, and write down that letter too.

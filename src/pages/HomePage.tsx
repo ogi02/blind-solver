@@ -5,6 +5,7 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
 import { downloadBackup, needsBackupReminder } from '../data/protect.ts'
+import { StartCard } from '../learn/StartCard.tsx'
 import { countFilled, PAIRS_TO_FILL, usePairs } from '../pairs/pairs.ts'
 import { formatDays } from '../review/format.ts'
 import { getProgress, getQueue, getStats, nextDay, readyCards } from '../review/schedule.ts'
@@ -45,6 +46,7 @@ export function HomePage() {
     >
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
         <BackupReminder />
+        <StartCard />
         <PairReviews />
         <PairProgress />
       </div>

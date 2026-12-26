@@ -10,6 +10,11 @@ const startWith = (page: Page, settings: { language?: string; theme?: string; se
 const ROUTES = [
   '/',
   '/learn',
+  '/learn/start',
+  '/learn/start?chapter=memo',
+  '/learn/start?chapter=first',
+  '/learn/start?chapter=fails',
+  '/learn/start?chapter=next',
   '/learn/letters',
   '/learn/letters?type=corner',
   '/learn/notation',

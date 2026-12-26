@@ -11,10 +11,12 @@ import { Page } from '../shell/Page.tsx'
 import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { chapterId, useFinishedChapters } from './progress.ts'
+import { START } from './start.ts'
 
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
+  const startStatus = useChapterStatus(START)
   const [show, setShow] = useState<'learning' | 'all'>('learning')
   return (
     <Page
@@ -32,6 +34,7 @@ export function LearnPage() {
       }
     >
       <div className="flex flex-col gap-2.5">
+        <PageCard to="/learn/start" sign="1" title={t('start.title')} meta={startStatus ?? t('start.meta')} />
         <PageCard to="/learn/letters" sign="A" title={t('learn.letters')} meta={t('learn.lettersMeta')} />
         <PageCard to="/learn/notation" sign="R'" title={t('learn.notation')} meta={t('learn.notationMeta')} />
       </div>
@@ -68,26 +71,29 @@ function PageCard({ to, sign, title, meta }: { to: string; sign: string; title: 
   )
 }
 
+/** How much of a lesson or guide is read. `null` if nothing, or if there is no such lesson. */
+function useChapterStatus(name: string) {
+  const { t, i18n } = useTranslation()
+  const finished = useFinishedChapters()
+  const chapters = getLesson(name, i18n.language)?.chapters ?? []
+  const done = chapters.filter(({ id }) => finished?.has(chapterId(name, id))).length
+  if (!done) return null
+  return done === chapters.length ? t('learn.done') : t('learn.progress', { percent: Math.round((100 * done) / chapters.length) })
+}
+
 function MethodRow({ type, method }: { type: PieceType; method: MethodId }) {
   const { t, i18n } = useTranslation()
   const [{ active }] = useUserSettings()
-  const finished = useFinishedChapters()
   const id = `${type}/${method}`
+  const status = useChapterStatus(id)
   const lesson = getLesson(id, i18n.language)
   const row = 'flex min-h-15 items-center gap-2.5 px-4 py-2.5'
 
-  const status = () => {
-    if (!lesson) return t('common.comingSoon')
-    const done = lesson.chapters.filter((chapter) => finished?.has(chapterId(id, chapter.id))).length
-    if (!done) return t('learn.notStarted')
-    if (done === lesson.chapters.length) return t('learn.done')
-    return t('learn.progress', { percent: Math.round((100 * done) / lesson.chapters.length) })
-  }
   const content = (
     <>
       <span className="flex flex-1 flex-col">
         <span className="font-semibold">{longMethodName(type, method)}</span>
-        <span className="text-[13px] text-muted">{status()}</span>
+        <span className="text-[13px] text-muted">{lesson ? (status ?? t('learn.notStarted')) : t('common.comingSoon')}</span>
       </span>
       {active[type] === method && (
         <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">{t('learn.active')}</span>

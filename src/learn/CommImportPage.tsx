@@ -10,6 +10,7 @@ import { NotFoundPage } from '../pages/placeholders.tsx'
 import { decodeText } from '../pairs/csv.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
 
@@ -31,6 +32,7 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
+  const { from } = useOrigin()
   const [{ letters }] = useUserSettings()
   const [text, setText] = useState('')
   const [fileName, setFileName] = useState<string | null>(null)
@@ -57,14 +59,14 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   const apply = async () => {
     try {
       await saveImported(db, set, changes, sheetSource(fileName))
-      void navigate(back, { state: { keepFocus: true } })
+      void navigate(back, { state: { keepFocus: true, from } })
     } catch {
       setFailed(true)
     }
   }
 
   return (
-    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back}>
+    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
       <p className="max-w-prose text-sm leading-6 text-muted">{t('sheet.intro', { buffer: bufferName })}</p>
       <div className="flex flex-col gap-2">
         <label htmlFor="sheet" className="text-sm font-medium">

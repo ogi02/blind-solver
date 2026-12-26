@@ -20,7 +20,11 @@ const chaptersOf = (name: string, language: string): Chapter[] => {
   return [...chapters, ...tips]
 }
 const flatten = (blocks: Block[]): Block[] =>
-  blocks.flatMap((block) => (block.kind === 'choice' ? [block, ...flatten(block.basic), ...flatten(block.advanced)] : [block]))
+  blocks.flatMap((block) => {
+    if (block.kind === 'choice') return [block, ...flatten(block.basic), ...flatten(block.advanced)]
+    if (block.kind === 'stages' || block.kind === 'failures') return [block, ...block.items.flatMap((item) => flatten(item.blocks))]
+    return [block]
+  })
 const spansOf = (block: Block): Span[] => {
   if (block.kind === 'list') return block.items.flat()
   if (block.kind === 'moves') return block.moves.flatMap(({ spans }) => spans)
@@ -37,7 +41,13 @@ const skeleton = (chapters: Chapter[]) =>
       spans: undefined,
       rows: block.kind === 'table' ? block.rows.map(({ term }) => term) : undefined,
       moves: block.kind === 'moves' ? block.moves.map(({ move }) => move) : undefined,
-      items: block.kind === 'list' ? block.items.length : undefined,
+      items:
+        block.kind === 'list'
+          ? block.items.length
+          : block.kind === 'stages' || block.kind === 'failures'
+            ? block.items.map(({ id, blocks }) => `${id}: ${blocks.map(({ kind }) => kind).join(' ')}`)
+            : undefined,
+      links: block.kind === 'links' ? block.links.map(({ to }) => to) : undefined,
       basic: undefined,
       advanced: undefined,
       facts: spansOf(block)

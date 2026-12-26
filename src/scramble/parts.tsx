@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { useDeviceSettings } from '../settings/store.ts'
@@ -10,6 +10,7 @@ import { useWakeLock } from './useWakeLock.ts'
 export function ScrambleActions({ isShown }: { isShown: boolean }) {
   const { t } = useTranslation()
   const [{ scramble }] = useDeviceSettings()
+  const { pathname } = useLocation()
   const isAwake = useWakeLock(isShown && scramble.keepAwake)
   return (
     <>
@@ -21,6 +22,7 @@ export function ScrambleActions({ isShown }: { isShown: boolean }) {
       )}
       <Link
         to="/scramble/history"
+        state={{ from: pathname }}
         aria-label={t('scramble.history')}
         className="flex size-11 shrink-0 items-center justify-center rounded-chip"
       >

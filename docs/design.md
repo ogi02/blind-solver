@@ -110,6 +110,10 @@ All shown on the **Components** board of the prototype unless noted.
 | Still steps | Two pictures side by side, four next to each other from 672px; before and after of a big cube are below each other on a phone (#79) |
 | Step by step | One picture, Back and Next (equal width) right below it, so that they do not move, then "Step 2 of 5" and the text, which is announced. At the ends a button is `aria-disabled` and keeps the focus (#79) |
 | Memo picture | Step by step on the flat cube (max 384px), with larger letters (28 on a sticker of 26, about 14px on a 5x5 at 360px). The sticker to look at and its target have an `accent` outline and a letter, with an arrow between them. Below: the memo in pairs, new letter on `accent`, then the text (#80) |
+| Start card | Home, below the backup reminder: `accent` fill, radius 20, small line, 18px bold title, small line; the whole card is a link, with a 44px close button in the corner (#81) |
+| Checklist | Progress bar and "2 of 5 done", then a list group with one open stage. Circle of 28px: number, `accent-strong` ring for the current one, `accent` fill with a check when done. Inside: text, when to go on, links, "Open the scrambler" (secondary), "I've done it" (primary) (#81) |
+| Pair words | Rows with the pair in mono and its word; for edges the sound first. Own words are marked "your word". The story is below in italics on `surface-2` (#81) |
+| Failure pictures | Two columns, four from 768px. A tile is a button with the 3D cube, the flat cube and a title; the open one has an `accent-strong` border, and its causes are below its row over the whole width, with a larger picture (#81) |
 | Empty state | dashed border, title, one line, one link |
 
 ## Screens
