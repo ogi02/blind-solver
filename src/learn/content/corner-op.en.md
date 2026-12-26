@@ -1,6 +1,6 @@
 ## idea: How it works
-Corners work like the edges. One alg swaps the buffer with one other place, and setup moves bring every target there.
-The buffer is UBL, with its sticker on the L face: {E}. The alg is a Y-perm without its first and last move:
+Corners work like the edges. One algorithm swaps the buffer with one other place, and setup moves bring every target there.
+The buffer is UBL, with its sticker on the L face: {E}. The algorithm is a Y-perm without its first and last move:
 `R U' R' U' R U R' F' R U R' U' R' F R`
 It swaps UBL with DFR, sticker {E} with sticker {V}, which is on the D face. It also swaps the edges UB and UL, and a second Y-perm swaps them back.
 Some tutorials start from {A} and swap it with {P}. The setups are then different.
@@ -15,7 +15,7 @@ A setup brings the target sticker to {V}. It must not move the buffer UBL or the
 - {T} (BDR) needs `R`.
 - {H} (LDB) needs `D' R`.
 - {V} needs nothing.
-You never need more than two moves. Try to find them on a solved cube first, and then compare with the Algs tab.
+You never need more than two moves. Try to find them on a solved cube first, and then compare with the Algorithms tab.
 ## tracing: Memorizing
 This is the scramble from the lesson for edges, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
@@ -33,7 +33,7 @@ A **twisted corner** is in its place, but turned. It is a cycle with two letters
 ## parity: Parity
 Each target takes one Y-perm, and each Y-perm swaps UB and UL. An odd number of corners always comes with an odd number of edges, so two corners and two edges are left.
 @basic
-Solve the edges, do the parity alg, then solve the corners:
+Solve the edges, do the parity algorithm, then solve the corners:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | FLMXNOK | parity
 @advanced
@@ -41,7 +41,7 @@ Trace the corners first. If their number is odd, trace the edges as if UB and UL
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
 @end
 ## tip-twists: Two twisted corners
-This alg turns UFR clockwise and UFL counterclockwise, and moves nothing else. It replaces four targets:
+This algorithm turns UFR clockwise and UFL counterclockwise, and moves nothing else. It replaces four targets:
 `R' D R D' R' D R U' R' D' R D R' D' R U`
 For the other direction do it backwards:
 `U' R' D R D' R' D R U R' D' R D R' D' R`

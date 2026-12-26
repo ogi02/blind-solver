@@ -1,9 +1,9 @@
 ## idea: How it works
-You solve one piece at a time. One spot, the **buffer**, holds the piece you are solving next. An alg swaps it with the place where it belongs, and the piece from that place arrives in the buffer. Then you solve that one.
-For edges the buffer is UR, and you need just one alg, the T-perm:
+You solve one piece at a time. One spot, the **buffer**, holds the piece you are solving next. An algorithm swaps it with the place where it belongs, and the piece from that place arrives in the buffer. Then you solve that one.
+For edges the buffer is UR, and you need just one algorithm, the T-perm:
 `R U R' U' R' F R2 U' R' U' R U R' F'`
 It swaps the edges UR and UL. It also swaps the corners UBR and UFR, but a second T-perm swaps them back. So after an even number of T-perms the corners are untouched.
-To reach any other place, bring it to UL first, do the T-perm, and undo what you did. That is why the whole method fits in one alg and a few short setups.
+To reach any other place, bring it to UL first, do the T-perm, and undo what you did. That is why the whole method fits in one algorithm and a few short setups.
 > Before you start, you should be able to do the T-perm without looking and without thinking.
 ## letters: Letters
 Every sticker has a letter, because a piece can be put in its place in two ways. Each face has four letters for its edges, clockwise from the top: U has {ABCD}, L has {EFGH}, F has {IJKL}, R has {MNOP}, B has {QRST} and D has {UVWX}.
@@ -17,7 +17,7 @@ A setup brings the target sticker to {D}, on top of UL. Three examples:
 - {J} (FR) needs `Dw2 L`. Undo it with `L' Dw2`.
 - {D} is there already. Just do the T-perm.
 A setup must not move the buffer UR or the corners UBR and UFR. That leaves the moves L, D, Lw and Dw, and M, which you will need for the shortcuts.
-Do not learn the list by heart. Take a solved cube, choose a letter, and find out how its sticker gets to {D}. All setups are in the Algs tab, if you want to compare.
+Do not learn the list by heart. Take a solved cube, choose a letter, and find out how its sticker gets to {D}. All setups are in the Algorithms tab, if you want to compare.
 > Do the setup, the T-perm and the undoing as one unit. Most mistakes happen when the undoing is forgotten or turned the wrong way.
 ## tracing: Memorizing
 Scramble a cube like this, with white on top and green in front, and follow along:
@@ -38,13 +38,13 @@ A **flipped edge** is in its place, but the wrong way round. It is a cycle of it
 ## parity: Parity
 Each target takes one T-perm, and each T-perm swaps UBR and UFR. After an odd number of edge targets those two corners are the wrong way round. Whenever the number of edge targets is odd, the number of corner targets is odd too, and that leaves UB and UL swapped as well. This is parity, and it happens in half of all solves.
 @basic
-Memorize as usual. Solve the edges, do the parity alg, then solve the corners. The alg swaps both pairs back:
+Memorize as usual. Solve the edges, do the parity algorithm, then solve the corners. The algorithm swaps both pairs back:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | FLMXNOK | parity
 > Always do it between the edges and the corners, not at the end. Your corner memo only works once UBR and UFR are back in their places.
 @advanced
 Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
-Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now. You need no parity alg.
+Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now. You need no parity algorithm.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
 This is the same scramble. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
 @end
@@ -52,11 +52,11 @@ This is the same scramble. After {O} comes a piece that belongs to {Q}. Because 
 - Hold the cube the way you always do.
 - Trace the corners, then the edges. If you use the basic way for parity, the order does not matter.
 - Go through both in your head once more. Then put on the blindfold.
-- Solve the edges, do the parity alg if you need it, and solve the corners.
+- Solve the edges, do the parity algorithm if you need it, and solve the corners.
 Most people remember the edges by sound, because they come first and only have to last for a minute, and the corners as pictures.
 Begin with only the edges, eyes open. Then edges blindfolded, then corners, and only then both. A first whole solve can take a quarter of an hour. That is normal.
 ## tip-jperm: J-perms for the M slice
-The T-perm is not the only alg that swaps the buffer with something. Two J-perms swap UR with UF and with UB. They move the same two corners as the T-perm, so you can mix them freely.
+The T-perm is not the only algorithm that swaps the buffer with something. Two J-perms swap UR with UF and with UB. They move the same two corners as the T-perm, so you can mix them freely.
 @case C | | R U R' F' R U R' U' R' F R2 U' R' U'
 @case A | | R' U2 R U R' U2 L U' R U L'
 With them, the other M slice targets need just one move as a setup, and not three:
@@ -66,11 +66,11 @@ With them, the other M slice targets need just one move as a setup, and not thre
 @case S | M | R' U2 R U R' U2 L U' R U L'
 @case U | M2 | R' U2 R U R' U2 L U' R U L'
 @case W | M2 | R U R' F' R U R' U' R' F R2 U' R' U'
-To use one of them all the time, save it as your own alg in the Algs tab.
-## tip-swap: No parity alg
-With the advanced way in the parity chapter you never do a parity alg. It costs a little attention when you memorize, and saves an alg in half of your solves. It also works when you change to M2 later.
+To use one of them all the time, save it as your own in the Algorithms tab.
+## tip-swap: No parity algorithm
+With the advanced way in the parity chapter you never do a parity algorithm. It costs a little attention when you memorize, and saves an algorithm in half of your solves. It also works when you change to M2 later.
 ## tip-flips: Two flipped edges
-If UF and UB are both flipped, this alg flips them and moves nothing else. It replaces four targets:
+If UF and UB are both flipped, this algorithm flips them and moves nothing else. It replaces four targets:
 `M' U M' U M' U2 M U M U M U2`
 Other flipped edges can be brought there with a setup. Leave both out of your memo.
 ## tip-breaks: Good cycle breaks

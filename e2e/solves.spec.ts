@@ -114,7 +114,7 @@ test('"My cube looks different", with the keyboard, offline', async ({ page, con
   await expect(mistakes).toHaveCount(1)
   await button(page, 'My cube is right again').click()
   await part(page, 'Parity').click()
-  await expect(page.getByText(/The parity alg puts UBR and UFR back/)).toBeVisible()
+  await expect(page.getByText(/The parity algorithm puts UBR and UFR back/)).toBeVisible()
   await help.click()
   await expect(mistakes).toHaveCount(2)
   await button(page, 'Start again from the scramble').click()

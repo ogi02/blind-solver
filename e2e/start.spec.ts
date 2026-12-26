@@ -134,7 +134,7 @@ test('a lesson opened from the guide leads back to it, also after other chapters
   await page.getByLabel('Chapters').selectOption({ index: 0 })
   await page.getByRole('link', { name: 'Letters', exact: true }).click()
   await back(page).click()
-  await page.getByRole('link', { name: 'Algs', exact: true }).click()
+  await page.getByRole('link', { name: 'Algorithms', exact: true }).click()
   await page.locator('#case-D').click()
   await expect(page).toHaveURL(/edge\/op\/D/)
   await back(page).click()

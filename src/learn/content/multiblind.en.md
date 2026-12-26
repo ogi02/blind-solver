@@ -1,5 +1,5 @@
 ## rules: How multiblind works
-In multiblind you memorize several cubes, and then solve all of them blindfolded. This is how an official attempt works, checked against the WCA regulations of April 1, 2026.
+In multiblind you memorize several cubes, and then solve all of them blindfolded. This is how an official attempt works.
 **The attempt**
 - You say before the attempt how many cubes you will do, at least 2. You can't change the number afterwards.
 - With fewer than 6 cubes, you have 10 minutes per cube. With 6 or more, you have 60 minutes. The time is for memorizing and solving together.
@@ -11,6 +11,7 @@ Your points are the solved cubes minus the unsolved ones. Below 0 points, or wit
 @row 2/3 | 1 point: two solved, one not.
 @row 2/4 | 0 points. That still counts as a result.
 With the same points, the shorter time wins. If that is the same too, fewer unsolved cubes win.
+Checked against the regulations of April 1, 2026:
 @link https://www.worldcubeassociation.org/regulations/#article-H-multiple-blindfolded | WCA regulations: Article H
 @link https://www.worldcubeassociation.org/regulations/#9f12c | Scoring: 9f12c
 **What follows from that**

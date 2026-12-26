@@ -89,7 +89,7 @@ test('navigation reaches every section, and marks where you are', async ({ page 
   for (const [link, title, url] of [
     ['Learn', 'Learn', '/learn'],
     ['Pairs', 'Letter pairs', '/pairs'],
-    ['Train', 'Alg trainer', '/train'],
+    ['Train', 'Algorithm trainer', '/train'],
     ['Scramble', 'Scramble', '/scramble'],
     ['Home', /^Good /, '/'],
   ]) {
