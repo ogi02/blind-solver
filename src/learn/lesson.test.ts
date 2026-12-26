@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
 import { faceOfIndex, pieceStickers } from '../cube/geometry'
-import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
 import { R2_PARITY } from '../methods/r2'
@@ -22,6 +22,7 @@ const flatten = (blocks: Block[]): Block[] =>
   blocks.flatMap((block) => (block.kind === 'choice' ? [block, ...flatten(block.basic), ...flatten(block.advanced)] : [block]))
 const spansOf = (block: Block): Span[] => {
   if (block.kind === 'list') return block.items.flat()
+  if (block.kind === 'moves') return block.moves.flatMap(({ spans }) => spans)
   if (block.kind === 'table') return block.rows.flatMap(({ spans }) => spans)
   return 'spans' in block ? block.spans : []
 }
@@ -34,6 +35,7 @@ const skeleton = (chapters: Chapter[]) =>
       ...block,
       spans: undefined,
       rows: block.kind === 'table' ? block.rows.map(({ term }) => term) : undefined,
+      moves: block.kind === 'moves' ? block.moves.map(({ move }) => move) : undefined,
       items: block.kind === 'list' ? block.items.length : undefined,
       basic: undefined,
       advanced: undefined,
@@ -95,6 +97,23 @@ describe.each(names)('%s', (name) => {
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
   })
+})
+
+test('the notation page explains every move on a cube that has it, with the right direction', () => {
+  const FACE_NAMES = { right: 'R', left: 'L', top: 'U', bottom: 'D', front: 'F', back: 'B' }
+  const groups = chaptersOf('notation', 'en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'moves' ? [block] : [])))
+  expect(groups.map(({ size, moves }) => `${size}: ${moves.map(({ move }) => move).join(' ')}`)).toEqual([
+    '3: x y z', '3: M E S', '3: Rw', '5: r Rw 3R 3Rw', '3: R U F L D B',
+  ])
+  for (const { size, small, moves } of groups) {
+    for (const { move, spans } of moves) {
+      const text = spans.map((span) => ('text' in span ? span.text : '')).join('')
+      const face = small ? FACE_NAMES[/The (\w+) face, clockwise/.exec(text)![1] as keyof typeof FACE_NAMES] : /Turns like (\w)/.exec(text)![1]
+      const [turn, like] = [move, face].map((one) => turnOf(size, parseMoves(one, size)[0]))
+      expect({ ...turn, layers: [] }, move).toEqual({ ...like, layers: [] })
+      if (small) expect(face).toBe(move)
+    }
+  }
 })
 
 const algsIn = (name: string, chapter: string) =>

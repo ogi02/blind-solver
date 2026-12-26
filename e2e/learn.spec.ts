@@ -264,7 +264,7 @@ test('U2 x-centers: setups, B and D, and own algs that work on 4x4 and 5x5', asy
   await field(page).fill("r' u' r")
   await expect(page.getByText(/^This does not solve E/)).toBeVisible()
   await page.goto('/learn/notation')
-  await expect(page.getByText('On a 5x5, the third layer from R alone: the middle slice')).toBeVisible()
+  await expect(page.getByText('Only the third layer from R. Turns like R: the same layer as M, the other way')).toBeVisible()
 })
 
 test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) => {
