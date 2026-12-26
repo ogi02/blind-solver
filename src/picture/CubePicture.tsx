@@ -93,7 +93,8 @@ export function Cube3D({ state, view = 'front', look, children, ...rest }: Pictu
   )
 }
 
-export function FlatCube({ state, look, children, ...rest }: PictureProps) {
+/** A sticker is 26 wide. Larger letters are for big cubes on a phone, where only a few stickers have one. */
+export function FlatCube({ state, look, letterSize = 20, children, ...rest }: PictureProps & { letterSize?: number }) {
   const { n, stickers } = state
   return (
     <Picture box={flatBox(n)} {...rest}>
@@ -107,7 +108,7 @@ export function FlatCube({ state, look, children, ...rest }: PictureProps) {
         return (
           <g key={place} data-place={place}>
             <rect x={x - 13} y={y - 13} width={26} height={26} rx={4} strokeWidth={4} className={shapeClass(state, home, sticker)} />
-            <Letter look={sticker} transform={`translate(${x} ${y})`} size={20} />
+            <Letter look={sticker} transform={`translate(${x} ${y})`} size={letterSize} />
           </g>
         )
       })}

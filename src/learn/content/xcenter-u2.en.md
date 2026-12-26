@@ -44,7 +44,7 @@ For {EB}, solve {E} and then do the alg of {D}. For {BE}, do the alg of {B} as u
 In this example, {WB} needs the alg of {D} for its {B}, and {XD} needs the alg of {B}.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front. The colour of a place is the colour of its face: white U, green F, red R, blue B, orange L and yellow D. Scramble a 4x4 like this, and follow along:
-@solve F2 r d' b' R' b d | JVQCKWTM
+@trace F2 r d' b' R' b d | JVQCKWTM
 - Look at the buffer {A}. Its piece is green, so it goes to the F face: {I}, {J}, {K} or {L}. {I} already has a green piece. Take the first one that does not: {J}.
 - At {J} is a yellow piece. Of the D face, {U} already has a yellow one, so take {V}.
 - At {V} is a blue piece: {Q}. At {Q} is a white one: it belongs on the U face, and {C} has no white piece yet.
@@ -54,7 +54,7 @@ Go on in the same way. After {M} the piece in the buffer is white again, and eve
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked.
 ## breaks: Cycle breaks
 If the piece in the buffer is white and {B}, {C} and {D} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them, and go on as before.
-@solve r' b' r | EXNHKOTH
+@trace r' b' r | EXNHKOTH
 After {E}, {X} and {N}, the buffer has a white piece, and the U face is all white. {H} is the first place that is wrong, so the next letter is {H}. The white piece goes there for now. Later, an orange piece comes to the buffer, and {H} is the only orange place without orange: the cycle ends with {H} again.
 Pairs do not care about cycles: here the second pair is {NH}.
 ## parity: An odd number of targets

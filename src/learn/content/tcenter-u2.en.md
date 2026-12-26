@@ -45,7 +45,7 @@ For {VC}, solve {V} and then do the alg of {A}. For {AM}, do the alg of {A} as u
 In this example, {AM} starts with the alg of {A}, and {VC} needs the alg of {A} for its {C}.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front. The colour of a place is the colour of its face: white U, green F, red R, blue B, orange L and yellow D. Scramble a 5x5 like this, and follow along:
-@solve U b' r | AHVTBJWN
+@trace U b' r | AHVTBJWN
 - Look at the buffer {D}. Its piece is white, so it goes to the U face: {A}, {B} or {C}. {A} does not have a white piece. Take it: {A}.
 - At {A} is an orange piece. Of the L face, {E}, {F} and {G} already have orange ones, so take {H}.
 - At {H} is a yellow piece: {U} already has yellow, so {V}. At {V} is a blue one, and {T} is the first place of the B face without blue.
@@ -55,7 +55,7 @@ Go on in the same way. After {N} the piece in the buffer is white again, and eve
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked.
 ## breaks: Cycle breaks
 If the piece in the buffer is white and {A}, {B} and {C} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them, and go on as before.
-@solve r2 U2 b' | VAHWNJTJ
+@trace r2 U2 b' | VAHWNJTJ
 After {V}, {A}, {H}, {W} and {N}, the buffer has a white piece, and the U face is all white. {J} is the first place that is wrong, so the next letter is {J}. The white piece goes there for now. Later, a green piece comes to the buffer, and {J} is the only green place without green: the cycle ends with {J} again.
 Pairs do not care about cycles: here the third pair is {NJ}. In {VA} the {A} comes second, so do the alg of {C}.
 ## parity: An odd number of targets

@@ -1,5 +1,5 @@
 // Tracing centers by colour, as the U2 lessons teach it (#15, #16). The tests use it to check the
-// lessons' examples and the algs; memo checking for users (#18) is in the backlog.
+// lessons' examples and the algs; the steps that the lessons show are in picture/memoSteps.ts.
 import { faceOfIndex } from '../cube/geometry.ts'
 import { letterTable, SPEFFZ } from '../cube/lettering.ts'
 import { methodOf } from '../cube/methods.ts'

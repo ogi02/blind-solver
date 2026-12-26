@@ -43,7 +43,7 @@ For {JI}, solve {J} and then do the alg of {S}. For {IJ}, do the alg of {I} as u
 In this example, {MI} needs the alg of {S} for its {I}.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front. Every wing is a piece of its own, with its two colours in a fixed order, so the piece in a place always tells you where it belongs. Scramble a 4x4 like this, and follow along:
-@solve U B' R2 B r2 B' R2 B r2 U' D L2 D' r' D L2 D' r F L' D2 L d' L' D2 L d L' F' r' F L F' r | GIRVSEDP
+@trace U B' R2 B r2 B' R2 B r2 U' D L2 D' r' D L2 D' r F L' D2 L d' L' D2 L d L' F' r' F L F' r | GIRVSEDP
 > The example scrambles start from a solved cube and move only the wings, as if the centers were already solved. That is why they are long.
 - Look at the D sticker of the buffer DFr. It is orange, and the other side is yellow. Of the two yellow and orange places, only LDb has its letter on the orange L face: {G}.
 - At {G} is a green sticker, with white on the other side. Of the two white and green places, only FUr has its letter on the green F face: {I}.
@@ -53,7 +53,7 @@ You then have {GIRVSEDP}, in pairs {GI}, {RV}, {SE}, {DP}. When you solve, look 
 Check with open eyes first, and always look after two targets. Then the r slice is as before, and two more wings are solved.
 ## breaks: Cycle breaks
 If the buffer piece turns up too early, the cycle ends. If some wings are still wrong, go to one of them and trace on until you come back to it. If UBr is not solved, take {A}: it costs only one move.
-@solve D R' D' r2 D R D' r2 B' R' B r2 B' R B r2 F' R b2 R' F R b2 R' | GPAOJA
+@trace D R' D' r2 D R D' r2 B' R' B r2 B' R B r2 F' R b2 R' F R b2 R' | GPAOJA
 The first cycle is {GP}. Then the buffer piece is home, but {A} is wrong. Go on with {A}, and trace until a piece belongs at {A} again: {AOJA}. Pairs do not care about cycles: the pairs are {GP}, {AO}, {JA}.
 ## parity: Parity
 If the number of targets is odd, the last one has no partner, and the r slice stays half turned. If you turned it back with `r2`, the buffer DFr and UBr would still be swapped. This is the **parity** of the wings, and it happens in half of all solves.

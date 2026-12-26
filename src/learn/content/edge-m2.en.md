@@ -36,7 +36,7 @@ For {JC}, solve {J} and then do the alg of {W}. For {CJ}, do the alg of {C} as u
 > "Second" means the second letter of a pair in your memo, also when a new cycle has started in between.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front, scramble it like this, and follow along:
-@solve D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
+@trace D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
 - Look at the D sticker of the buffer DF. It is white, and the other side of the piece is red. That belongs to UR, with white on the U face: {B}.
 - At {B} is a red sticker, with green on the other side. It belongs to the R face, next to F: {P}.
 - At {P} is an orange sticker with yellow. It belongs to the L face, next to D: {G}.
@@ -46,7 +46,7 @@ Memorize the letters as you see them. When you solve, look out for {C}, {W}, {I}
 Check with open eyes first, and always look after two targets. Then the M slice is as before, and two more edges are solved. In between the cube looks wrong, and that is fine.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved place, and trace on until you come back to it. If UB is not solved, take {A}. It costs only one move.
-@solve D' U B R F D U F R U' L' D2 U2 F2 L' R F2 U | GIRVN ASMLEJA | XIWLQM KP
+@trace D' U B R F D U F R U' L' D2 U2 F2 L' R F2 U | GIRVN ASMLEJA | XIWLQM KP
 The first cycle is {GIRVN}. At {N} is the buffer piece. Go on with {A}, and trace until a piece belongs at {A} again. Pairs do not care about cycles: the third pair is {NA}, and {S} is the first letter of the fourth.
 A **flipped edge** has two letters again. For a flipped UF write {CI}. If it falls into one pair, do the alg of {C} and then the one of {S}.
 The **buffer** can also be flipped in its place. It needs no letters of its own. Go to any unsolved place, as in a cycle break. Another edge is flipped too, or a cycle ends at the other sticker of the place where it started, and that turns the buffer as well.

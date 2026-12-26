@@ -45,7 +45,7 @@ If you do not know them yet, take two steps. An L move brings the target to the 
 Every special alg is done backwards in the second place of a pair too. For {D} that is `[L: [U', R D2 R']]`.
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UFR. This is the scramble from the lesson on OP, with white on top and green in front:
-@solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | NRFKSU
+@trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | NRFKSU
 - At {C}, the U sticker of the buffer, is a red sticker. The piece also has white and blue: it belongs to UBR, on the R face: {N}.
 - At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.
 - At {R} is an orange sticker, with white and green. On the L face, at UFL: {F}.
@@ -53,7 +53,7 @@ Go on until the buffer piece turns up: {NRFKSU}, in pairs {NR}, {FK} and {SU}. T
 > The example solves the corners before the edges. Why, you see in the chapter on parity.
 ## breaks: Cycle breaks and twisted corners
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
-@solve B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | TGEND HVH
+@trace B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | TGEND HVH
 The first cycle is {TGEND}. The second starts at {H}, goes on to {V}, and comes back to {H}. Pairs do not care about cycles: {VH} is one pair, with {H} backwards.
 If UBR is not solved, start a new cycle there, at {B}. It costs nothing.
 A **twisted corner** is two letters, as in OP: any sticker of the corner, and then the letter where that sticker belongs.

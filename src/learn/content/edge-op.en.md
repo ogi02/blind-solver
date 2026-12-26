@@ -21,7 +21,7 @@ Do not learn the list by heart. Take a solved cube, choose a letter, and find ou
 > Do the setup, the T-perm and the undoing as one unit. Most mistakes happen when the undoing is forgotten or turned the wrong way.
 ## tracing: Memorizing
 Scramble a cube like this, with white on top and green in front, and follow along:
-@solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
+@trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
 - Look at the U sticker of the buffer. It is white, and the other side of the piece is orange. White and orange belongs to UL, with white on the U face: {D}.
 - Now look at {D}. The sticker there is red, with green on the other side. It belongs to the R face, next to F: {P}.
 - At {P} is a blue sticker with yellow. It belongs to the B face, next to D: {S}.
@@ -30,7 +30,7 @@ Memorize letters in pairs, with one picture for each pair: {DP}, {SH}, {KI}, {LN
 Then solve: the setup for {D}, the T-perm, undo, then {P}, and so on. Check with open eyes first. After every step, one more edge is solved.
 ## breaks: Cycle breaks and flipped edges
 Sometimes the buffer piece turns up while other edges are still unsolved. Then you start a new cycle: choose any unsolved place, and go there first. This sends the buffer piece away, and brings that place's piece into the buffer. Trace on until you come back to the place you started from, and write down that letter too.
-@solve B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | NDCTG HVH
+@trace B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | NDCTG HVH
 The first cycle is {ERLCK}. At {K} is the buffer piece. UB is not solved, so go on with {A}, then {WNXPV}. The piece at {V} belongs back at {A}, so {A} comes again at the end.
 You may come back to the other sticker of the place you started from. Then write down that letter: if you broke in at {A} and the last piece belongs at {Q}, the cycle ends with {Q}.
 A **flipped edge** is in its place, but the wrong way round. It is a cycle of its own with two letters. For a flipped UF write {CI}: go there once with each sticker.
