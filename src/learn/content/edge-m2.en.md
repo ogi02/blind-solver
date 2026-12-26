@@ -7,6 +7,7 @@ The corners stay as they are, after every single target. You can combine M2 with
 > This lesson assumes that you can solve the edges with OP. The letters, the memorizing and the cycle breaks are the same.
 ## letters: Buffer and helper
 The buffer is DF, with its sticker on the D face: {U}. The other side is {K}. You never go to these two, so there are 22 targets.
+@letters 3 | flat
 The helper is UB. It has two letters: {A} on the U face and {Q} on the B face.
 - {A} needs no setup. Just do `M2`.
 - {Q} is the other side of the same piece. Its setup has to flip UB, and so it is longer.
@@ -42,7 +43,7 @@ Hold the cube with white on top and green in front, scramble it like this, and f
 - At {P} is an orange sticker with yellow. It belongs to the L face, next to D: {G}.
 Go on until you find the yellow and green piece, which belongs in the buffer. You then have {BPGIFVSREN}, in pairs {BP}, {GI}, {FV}, {SR}, {EN}.
 Memorize the letters as you see them. When you solve, look out for {C}, {W}, {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SR} the {S} comes first, so do its own algorithm.
-> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked.
+> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
 Check with open eyes first, and always look after two targets. Then the M slice is as before, and two more edges are solved. In between the cube looks wrong, and that is fine.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved place, and trace on until you come back to it. If UB is not solved, take {A}. It costs only one move.

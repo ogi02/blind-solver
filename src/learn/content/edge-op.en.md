@@ -7,6 +7,7 @@ To reach any other place, bring it to UL first, do the T-perm, and undo what you
 > Before you start, you should be able to do the T-perm without looking and without thinking.
 ## letters: Letters
 Every sticker has a letter, because a piece can be put in its place in two ways. Each face has four letters for its edges, clockwise from the top: U has {ABCD}, L has {EFGH}, F has {IJKL}, R has {MNOP}, B has {QRST} and D has {UVWX}.
+@letters 3 | flat
 An edge has two stickers, and so two letters. UF is {C} on the U face and {I} on the F face. Putting a piece at {C} or at {I} puts it in the same place, but flipped.
 The buffer is {B}, and the sticker on its side is {M}. You never have to go to either of them.
 Always hold the cube the same way when you memorize. The examples here have white on top and green in front.

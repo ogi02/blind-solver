@@ -229,6 +229,24 @@ describe('the letter picture', () => {
     expect(screen.getByRole('radio', { name: text })).toBeChecked()
   })
 
+  test.each(['edge', 'corner'] as const)('only the flat cube, %s: a tap on any sticker of a piece marks the whole piece', (type) => {
+    const { container } = render(<LetterPicture size={3} type={type} start="U" isFlat />)
+    const [flat, ...others] = pictures(container)
+    expect(others).toEqual([])
+    expect(screen.queryByText('Show the back')).toBeNull()
+    expect(flat.querySelectorAll('text')).toHaveLength(24)
+    const pieceOf = (letter: string) => inOrder(pieceStickers(3, letterTable(3, type)[SPEFFZ.indexOf(letter)]))
+    expect(outlined(flat)).toEqual(pieceOf('U'))
+    for (const letter of SPEFFZ) {
+      tap(flat, flatCentre(3, letterTable(3, type)[SPEFFZ.indexOf(letter)]))
+      expect(outlined(flat)).toEqual(pieceOf(letter))
+      expect(radios()[SPEFFZ.indexOf(letter)]).toBeChecked()
+    }
+    // A middle has no letter.
+    tap(flat, flatCentre(3, stickerIndex(3, 'F', 1, 1)))
+    expect(radios()[SPEFFZ.indexOf('X')]).toBeChecked()
+  })
+
   test('is in Bulgarian too', () => {
     deviceStore.set((settings) => ({ ...settings, language: 'bg' }))
     render(<LetterPicture size={5} type="wing" />)

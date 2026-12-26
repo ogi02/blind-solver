@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { letterOfSticker, type CubeState, type MethodId, type PieceType } from '../cube'
 import { faceOfIndex, pieceStickers } from '../cube/geometry.ts'
+import { findCaseSet } from '../methods/cases.ts'
+import { useUserSettings } from '../settings/store.ts'
 import { FlatArrows } from './Arrows.tsx'
 import { COLOURS } from './colours.ts'
 import { FlatCube, type StickerLook } from './CubePicture.tsx'
-import { Memo } from './Memo.tsx'
+import { AdjustedLabel, AdjustedMemo, Memo } from './Memo.tsx'
 import { isCenter, memoSteps, type MemoStep } from './memoSteps.ts'
 import type { StepView } from './Steps.tsx'
 import { usePlaceNames } from './usePlaceNames.ts'
@@ -15,6 +17,8 @@ export type TracedMemo = { state: CubeState; type: PieceType; method: MethodId; 
 /** The picture and the text of every step of tracing a memo on the flat scrambled cube. */
 export function useMemoViews({ state, type, method, memo }: TracedMemo): StepView[] {
   const { t } = useTranslation()
+  const [{ showAdjustedLetters }] = useUserSettings()
+  const set = findCaseSet(type, method)
   const { n, stickers } = state
   const { letterAt, nameOf, pieceOf } = usePlaceNames(n)
   const colourOf = (home: number) => t(`colours.${COLOURS[faceOfIndex(n, home)]}`).toLowerCase()
@@ -88,6 +92,16 @@ export function useMemoViews({ state, type, method, memo }: TracedMemo): StepVie
               <Memo memo={step.memo} before={before.length} />
             </span>
           </p>
+          {isLast && showAdjustedLetters && set?.secondTarget && (
+            <div>
+              <p className="text-[13px] text-muted">
+                <AdjustedLabel type={type} />
+              </p>
+              <p lang="en" translate="no" className="font-mono text-lg font-bold">
+                <AdjustedMemo memo={step.memo} set={set} />
+              </p>
+            </div>
+          )}
           <p>{[...say(step, index), ...(isLast ? [t('memo.complete')] : [])].join(' ')}</p>
         </>
       ),
