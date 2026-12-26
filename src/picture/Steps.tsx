@@ -41,7 +41,9 @@ export type StepView = { picture: ReactNode; text: ReactNode }
 /** One step at a time, with Back and Next. The buttons stay where they are, and keep the focus at both ends. */
 export function StepByStep({ steps, label }: { steps: readonly StepView[]; label: string }) {
   const { t } = useTranslation()
-  const [index, setIndex] = useState(0)
+  const [chosen, setIndex] = useState(0)
+  // The steps can change to fewer ones while they are shown.
+  const index = Math.min(chosen, steps.length - 1)
   const button = (text: string, next: number) => {
     const isEnd = next < 0 || next >= steps.length
     return (

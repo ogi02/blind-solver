@@ -149,9 +149,14 @@ function swapName(set: CaseSet, moves: string) {
 
 const isSwapSet = ({ swap }: CaseSet) => swap !== undefined && !swap.isInterchange
 
-function setupParts(set: CaseSet, nodes: readonly AlgNode[]): Part[] | null {
+/** `null` if the alg is not a setup around moves that swap the stickers `a` and `b`, wherever these are after it. */
+function setupParts(set: CaseSet, nodes: readonly AlgNode[], start: CubeState, a: number, b: number): Part[] | null {
   const [node] = nodes
   if (!isSwapSet(set) || nodes.length !== 1 || node.type !== 'conjugate' || node.times !== 1) return null
+  const before = applyMoves(start, expand(node.a))
+  const after = applyMoves(before, expand(node.b))
+  const [from, to] = [before, after].map(({ stickers }) => [stickers.indexOf(a), stickers.indexOf(b)])
+  if (from[0] !== to[1] || from[1] !== to[0]) return null
   return [
     { kind: 'setup', nodes: node.a },
     { kind: 'swap', nodes: node.b, name: swapName(set, formatAlg(node.b, set.size)) },
@@ -203,7 +208,7 @@ export function caseSteps(set: CaseSet, letters: string, alg: CaseAlg): AlgPictu
   // Another commutator, that does more than one cycle or two turned pieces, is not shown in parts.
   if (cycledEffect.arrows.length !== 3 && cycledEffect.marks.length !== 2) parts = null
   const isCommutator = parts !== null
-  parts ??= setupParts(set, nodes) ?? [{ kind: 'after', nodes }]
+  parts ??= setupParts(set, nodes, start, buffer, target) ?? [{ kind: 'after', nodes }]
   const kind = isCommutator ? 'commutator' : parts.length > 1 ? 'setup' : 'whole'
 
   const places = isSwap ? [buffer, target] : movedPlaces(n, moves, [buffer, ...targets])

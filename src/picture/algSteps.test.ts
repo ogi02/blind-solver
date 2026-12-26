@@ -183,6 +183,9 @@ test('own algs, however they are written', () => {
   }
   expect(kindOf('edge/op', 'C', "R U R' F' R U R' U' R' F R2 U' R' U'")).toBe('whole')
   expect(kindOf('edge/op', 'L', "D D' L'")).toBe('setup')
+  // Only a setup with a real swap inside is shown as one.
+  expect(kindOf('edge/op', 'I', "[M': R' U2 R U R' U2 L U' R U L']")).toBe('setup')
+  expect(kindOf('edge/m2', 'C', "[U2: M' U2 M' U2]")).toBe('whole')
   // The cube is held differently in between.
   expect(kindOf('edge/m2', 'M', "x' U' R U")).toBe('setup')
   expect(kindOf('corner/orozco', 'V', "[D' x': [R U R', D2]]")).toBe('commutator')

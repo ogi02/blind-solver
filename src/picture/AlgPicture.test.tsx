@@ -47,6 +47,16 @@ test('one step at a time for a commutator: Back and Next keep the focus, also at
   expect(screen.getByText('Undo B')).toBeInTheDocument()
 })
 
+test('fewer steps while the last one is shown', () => {
+  const { rerender } = render(<AlgPicture picture={pictureOf('edge/m2', 'B', "[D R2 D', M] M2")} />)
+  const next = screen.getByRole('button', { name: 'Next' })
+  for (let i = 0; i < 5; i++) fireEvent.click(next)
+  rerender(<AlgPicture picture={pictureOf('wing/r2', 'J')} />)
+  expect(screen.getByText('Step 4 of 4')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+  expect(screen.getByText('Step 3 of 4')).toBeInTheDocument()
+})
+
 test('arrows to hidden places are only on the flat cube', () => {
   const { container } = render(<AlgPicture picture={pictureOf('edge/m2', 'B', "[D R2 D', M] M2")} />)
   const [cube, flat] = [...container.querySelectorAll('svg')].map((svg) => [...svg.querySelectorAll('[data-ends]')].map((arrow) => arrow.getAttribute('data-ends')!.split('-').map(Number)))

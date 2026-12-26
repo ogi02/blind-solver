@@ -221,6 +221,23 @@ test('alg pictures in a lesson and on the page of an alg', async ({ page, contex
   await setup(page, 'UR LF').click()
   await expect(page.getByRole('heading', { name: 'Your alg on the cube' })).toBeVisible()
   await expect(pictures.getByRole('figure')).toHaveCount(2)
+
+  // The alg changes to one with fewer steps while the last one is shown: in this tab, and in another one.
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  for (const isOtherTab of [false, true]) {
+    await field(page).fill("U U' [U', R' E R]")
+    await page.getByRole('button', { name: 'Save' }).click()
+    await setup(page, 'UR LF').click()
+    for (let step = 2; step <= 6; step++) await next.click()
+    await expect(pictures.getByText('Step 6 of 6')).toBeVisible()
+    const tab = isOtherTab ? await context.newPage() : page
+    if (isOtherTab) await tab.goto('/learn/edge/3style/BF')
+    await tab.getByRole('button', { name: 'Use the alg from the app' }).click()
+    if (isOtherTab) await expect(pictures.getByText('Step 1 of 5')).toBeVisible()
+    else await setup(page, 'UR LF').click()
+  }
+  expect(errors).toEqual([])
 })
 
 test('the notation page shows the moves as pictures and follows the slice notation', async ({ page }) => {

@@ -43,7 +43,8 @@ export function CasePage() {
   const name = toDisplay(letters, scheme)
   const list = algsAddress(set, params.get('chapter') ?? '')
   const own = overrides?.get(overrideId(set, letters)) ?? null
-  const picture = overrides && caseSteps(set, letters, own ?? defaultAlg(set, letters))
+  const used = own ?? defaultAlg(set, letters)
+  const picture = overrides && caseSteps(set, letters, used)
   const partner = showAdjustedLetters && set.secondTarget?.[letters]
   return (
     <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters)}>
@@ -64,7 +65,8 @@ export function CasePage() {
       {picture && (
         <section className="flex flex-col gap-3 rounded-card border border-border bg-surface px-3 py-3.5">
           <h2 className="px-1 text-[13px] text-muted">{t(own ? 'algPicture.headingOwn' : 'algPicture.heading')}</h2>
-          <AlgPicture picture={picture} />
+          {/* Another alg starts at its first step. */}
+          <AlgPicture key={`${letters} ${used.isSetup} ${used.text}`} picture={picture} />
         </section>
       )}
       {set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
