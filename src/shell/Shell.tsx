@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { SyncButton } from '../sync/SyncStatus.tsx'
 import { Logo } from './Logo.tsx'
+import { useOrigin } from './origin.ts'
 
 const TABS = [
   { to: '/', name: 'home' },
@@ -67,18 +68,18 @@ function Sidebar() {
   )
 }
 
-/** Bottom bar on phones and tablets, sidebar from 1280px. */
+/** Bottom bar on phones and tablets, sidebar from 1280px. Neither on a page opened from the first setup. */
 export function Shell() {
+  const { isInSetup } = useOrigin()
   return (
     <>
-      <Sidebar />
-      <div className="pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-58">
+      {!isInSetup && <Sidebar />}
+      <div className={isInSetup ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-58'}>
         <div className="mx-auto max-w-[960px]">
           <Outlet />
         </div>
       </div>
-      <BottomNav />
-      <ScrollRestoration />
+      {!isInSetup && <BottomNav />}
     </>
   )
 }

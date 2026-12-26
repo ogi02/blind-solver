@@ -4,13 +4,14 @@ import { CasePage } from './learn/CasePage.tsx'
 import { CommImportPage } from './learn/CommImportPage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
+import { LettersPage } from './learn/LettersPage.tsx'
 import { CardSettingsPage } from './pages/CardSettingsPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { NotFoundPage } from './pages/placeholders.tsx'
 import {
   ActiveMethodsPage,
   LearningPage,
-  LettersPage,
+  LetterSchemePage,
   OrientationPage,
 } from './pages/settingsDetails.tsx'
 import { AboutPage } from './pages/AboutPage.tsx'
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
           { path: '/pairs/import', element: <ImportPage /> },
           { path: '/drill', element: <DrillPage /> },
           { path: '/learn', element: <LearnPage /> },
+          { path: '/learn/letters', element: <LettersPage /> },
           { path: '/learn/notation', element: <NotationPage /> },
           { path: '/learn/:type/:method', element: <LessonPage /> },
           { path: '/learn/:type/:method/import', element: <CommImportPage /> },
@@ -61,7 +63,7 @@ const router = createBrowserRouter([
           { path: '/scramble/mbld', element: <MbldPage /> },
           { path: '/scramble/history', element: <HistoryPage /> },
           { path: '/settings', element: <SettingsPage /> },
-          { path: '/settings/letters', element: <LettersPage /> },
+          { path: '/settings/letters', element: <LetterSchemePage /> },
           { path: '/settings/methods', element: <ActiveMethodsPage /> },
           { path: '/settings/learning', element: <LearningPage /> },
           { path: '/settings/orientation', element: <OrientationPage /> },

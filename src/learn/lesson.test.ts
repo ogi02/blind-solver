@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
-import { faceOfIndex, pieceStickers } from '../cube/geometry'
+import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometry'
 import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
@@ -61,7 +61,7 @@ describe.each(names)('%s', (name) => {
   })
 
   const blocks = chaptersOf(name, 'en').flatMap((chapter) => flatten(chapter.blocks))
-  const size = name === 'notation' ? 5 : findCaseSet(...(name.split('/') as [string, string]))!.size
+  const size = name.includes('/') ? findCaseSet(...(name.split('/') as [string, string]))!.size : 5
   test('every alg can be read', () => {
     for (const span of blocks.flatMap(spansOf)) if (span.kind === 'alg') expect(() => parseMoves(span.text, size), span.text).not.toThrow()
   })
@@ -97,6 +97,27 @@ describe.each(names)('%s', (name) => {
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
   })
+})
+
+test('the rule on the letters page is the one of the cube model', () => {
+  const rows = (language: string) =>
+    chaptersOf('letters', language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'table' ? block.rows : [])))
+  for (const language of ['en', 'bg']) {
+    expect(rows(language)).toEqual(
+      FACES.map((face, index) => ({ term: face, spans: [{ kind: 'text', text: [...SPEFFZ.slice(index * 4, index * 4 + 4)].join(' ') }] })),
+    )
+  }
+  // The top is next to U; on U it is the back, on D the front.
+  const top = { U: 'B', L: 'U', F: 'U', R: 'U', B: 'U', D: 'F' }
+  for (const [index, face] of FACES.entries()) {
+    const spots = (row: number, column: number) => stickerIndex(3, face, row, column)
+    const lettersOf = (type: PieceType) => letterTable(3, type).slice(index * 4, index * 4 + 4)
+    expect(lettersOf('corner')).toEqual([spots(0, 0), spots(0, 2), spots(2, 2), spots(2, 0)])
+    expect(lettersOf('edge')).toEqual([spots(0, 1), spots(1, 2), spots(2, 1), spots(1, 0)])
+    expect(pieceStickers(3, spots(0, 1)).map((place) => faceOfIndex(3, place))).toEqual([face, top[face]])
+  }
+  expect(['C', 'I'].map((letter) => stickerName(3, 'edge', letter))).toEqual(['UF', 'FU'])
+  expect(['C', 'J', 'M'].map((letter) => stickerName(3, 'corner', letter))).toEqual(['UFR', 'FUR', 'RUF'])
 })
 
 test('the notation page explains every move on a cube that has it, with the right direction', () => {

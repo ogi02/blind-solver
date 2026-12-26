@@ -127,3 +127,40 @@ test('warns when filled-in words are hidden, and they come back', async ({ page 
   await expect(page.getByText('1 / 552')).toBeVisible()
   await expect(page.getByRole('link', { name: /^AZ ?: ?azure$/ })).toBeVisible()
 })
+
+test('the letters page leads back to the setup, without navigation', async ({ page }) => {
+  await start(page, { setupDone: false }, { letters: Z_FOR_X })
+  await page.goto('/setup')
+  await page.getByRole('link', { name: 'See the letters on the cube' }).click()
+  await expect(page.getByText('X → Z')).toBeVisible()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await isAccessible(page)
+  for (const back of ['header', 'phone']) {
+    if (back === 'phone') await page.goBack()
+    else await page.getByRole('link', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/setup')
+    await expect(page.getByText('Speffz, 1 letter changed')).toBeVisible()
+    await page.getByRole('link', { name: 'See the letters on the cube' }).click()
+    await expect(page).toHaveURL('/learn/letters')
+  }
+})
+
+test('"Change letters" on the letters page opens the grid in the setup, or Settings', async ({ page }) => {
+  await start(page, { setupDone: false })
+  await page.goto('/setup')
+  await expect(cell(page, 'X')).toBeHidden()
+  await page.getByRole('link', { name: 'See the letters on the cube' }).click()
+  await page.getByRole('link', { name: 'Change letters' }).click()
+  await expect(page).toHaveURL('/setup')
+  await expect(page.getByRole('heading', { name: 'Your letters' })).toBeInViewport()
+  await expect(cell(page, 'X')).toBeVisible()
+
+  await page.goto('/settings/letters')
+  await page.getByRole('link', { name: 'See the letters on the cube' }).click()
+  await expect(page.getByRole('navigation')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page).toHaveURL('/settings/letters')
+  await page.goto('/learn/letters')
+  await page.getByRole('link', { name: 'Change letters' }).click()
+  await expect(page).toHaveURL('/settings/letters')
+})

@@ -31,16 +31,10 @@ export function LearnPage() {
         />
       }
     >
-      <Link to="/learn/notation" className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
-        <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-surface-2 font-mono font-bold text-accent-text">
-          R'
-        </span>
-        <span className="flex flex-1 flex-col">
-          <span className="font-semibold">{t('learn.notation')}</span>
-          <span className="text-[13px] text-muted">{t('learn.notationMeta')}</span>
-        </span>
-        <Icon name="forward" size={16} />
-      </Link>
+      <div className="flex flex-col gap-2.5">
+        <PageCard to="/learn/letters" sign="A" title={t('learn.letters')} meta={t('learn.lettersMeta')} />
+        <PageCard to="/learn/notation" sign="R'" title={t('learn.notation')} meta={t('learn.notationMeta')} />
+      </div>
       {ALL_PIECE_TYPES.map((type) => (
         <section key={type}>
           <h2 className="mb-2 text-[13px] font-semibold text-muted">{t(`pieces.${type}`)}</h2>
@@ -56,6 +50,21 @@ export function LearnPage() {
         </section>
       ))}
     </Page>
+  )
+}
+
+function PageCard({ to, sign, title, meta }: { to: string; sign: string; title: string; meta: string }) {
+  return (
+    <Link to={to} className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
+      <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-surface-2 font-mono font-bold text-accent-text">
+        {sign}
+      </span>
+      <span className="flex flex-1 flex-col">
+        <span className="font-semibold">{title}</span>
+        <span className="text-[13px] text-muted">{meta}</span>
+      </span>
+      <Icon name="forward" size={16} />
+    </Link>
   )
 }
 

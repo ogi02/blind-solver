@@ -402,3 +402,50 @@ test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5',
   await field(page).fill("2U 2U' U R U'")
   await expect(page.getByText('Solves J exactly, as a setup for the r2.')).toBeVisible()
 })
+
+test('the letters page shows edges and corners in the letters of the user', async ({ page }) => {
+  await page.goto('/learn')
+  await expect(page.getByRole('main').getByRole('link').first()).toContainText('Which sticker has which letter')
+  await page.getByRole('main').getByRole('link', { name: 'Which sticker has which letter' }).click()
+  await expect(page.getByRole('heading', { name: 'Letters', level: 1 })).toBeFocused()
+  await expect(page.getByText('Edge UF: C on the white sticker, I on the green sticker.')).toBeVisible()
+  // Changed in Settings: the rule keeps X.
+  await expect(page.getByText('X → Z')).toBeVisible()
+  await expect(page.getByText('U V W X')).toBeVisible()
+  await page.getByText('Letters of every face as text').click()
+  await expect(page.getByText('U V W Z')).toBeVisible()
+  await isAccessible(page)
+  await page.getByRole('radio', { name: 'Corners' }).check()
+  await expect(page).toHaveURL('/learn/letters?type=corner')
+  await expect(page.getByText(/^Corner UFR: C on/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'Corners' })).toBeChecked()
+  await page.getByRole('link', { name: '+-centers' }).click()
+  await expect(page).toHaveURL('/learn/tcenter/u2?chapter=letters')
+  await page.goto('/learn/letters')
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page).toHaveURL('/learn')
+})
+
+test('the letters page leads back to the same place in a lesson', async ({ page }) => {
+  for (const address of ['/learn/corner/op?chapter=setups', '/learn/corner/op?view=tips&chapter=setups']) {
+    for (const back of ['header', 'phone']) {
+      await page.goto(address)
+      await page.getByRole('link', { name: 'Letters', exact: true }).click()
+      await expect(page.getByText(/^Corner UFR/)).toBeVisible()
+      await page.getByRole('radio', { name: 'Edges' }).check()
+      await expect(page).toHaveURL('/learn/letters?type=edge')
+      if (back === 'phone') await page.goBack()
+      else await page.getByRole('link', { name: 'Back' }).click()
+      await expect(page).toHaveURL(address)
+    }
+  }
+  // From a chapter that was opened inside the lesson, the title gets the focus.
+  await page.goto('/learn/edge/m2?chapter=idea')
+  await page.getByRole('link', { name: 'Next' }).click()
+  await page.getByRole('link', { name: 'All letters of edges and corners' }).click()
+  await expect(page.getByText(/^Edge UF/)).toBeVisible()
+  await page.getByRole('link', { name: 'Back' }).click()
+  await expect(page).toHaveURL('/learn/edge/m2?chapter=letters')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+})
