@@ -34,7 +34,7 @@ function Lines({ arrows, at, cell }: LinesProps) {
     const points = both ? [point(gap), point(1 - gap)] : [...Array.from({ length: 13 }, (_, i) => point(gap + ((neck - gap) * i) / 12)), point(1 - gap)]
     return (
       <g key={from} data-ends={`${from}-${to}`}>
-        <Arrow points={points} width={width} both={both} />
+        <Arrow points={points} width={width} edge={cell * 0.09} both={both} />
       </g>
     )
   })

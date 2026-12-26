@@ -21,8 +21,8 @@ function headOf(points: readonly Point[], width: number) {
   return { before, base, corners: [tip, [base[0] - 1.7 * dy, base[1] + 1.7 * dx], [base[0] + 1.7 * dy, base[1] - 1.7 * dx]] }
 }
 
-/** Along the points, with its tip on the last one, and with `both` another on the first. The dark edge keeps it visible on every colour. */
-export function Arrow({ points, width, both }: { points: readonly Point[]; width: number; both?: boolean }) {
+/** Along the points, with its tip on the last one, and with `both` another on the first. The dark `edge` keeps it visible on every colour. */
+export function Arrow({ points, width, edge = 6, both }: { points: readonly Point[]; width: number; edge?: number; both?: boolean }) {
   const end = headOf(points, width)
   if (!end) return null
   const start = both ? headOf(points.toReversed(), width) : null
@@ -31,9 +31,9 @@ export function Arrow({ points, width, both }: { points: readonly Point[]; width
   const text = (list: readonly (readonly number[])[]) => list.map((point) => point.map((value) => value.toFixed(2)).join()).join(' ')
   return (
     <g data-arrow strokeLinejoin="round" strokeLinecap="round">
-      <polyline points={text(line)} strokeWidth={width + 6} className="fill-none stroke-cube-body" />
+      <polyline points={text(line)} strokeWidth={width + edge} className="fill-none stroke-cube-body" />
       {heads.map((corners, index) => (
-        <polygon key={index} points={text(corners)} strokeWidth={6} className="fill-cube-body stroke-cube-body" />
+        <polygon key={index} points={text(corners)} strokeWidth={edge} className="fill-cube-body stroke-cube-body" />
       ))}
       <polyline points={text(line)} strokeWidth={width} className="fill-none stroke-accent" />
       {heads.map((corners, index) => (

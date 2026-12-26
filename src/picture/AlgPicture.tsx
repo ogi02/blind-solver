@@ -67,7 +67,7 @@ export function AlgPicture({ picture }: { picture: Picture }) {
     text: (
       <>
         <p>
-          {step.kind !== 'extra' && <b>{t(`algPicture.${step.kind}`)}{step.name && step.name !== step.moves && `: ${step.name}`} </b>}
+          {step.kind !== 'extra' && <b className="mr-1">{t(`algPicture.${step.kind}`)}{step.name && step.name !== step.moves && `: ${step.name}`} </b>}
           {step.moves && (
             <span lang="en" translate="no" className="font-mono wrap-anywhere [word-spacing:-0.15em]">
               {displayAlg(step.moves, size, sliceStyle)}

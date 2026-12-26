@@ -62,7 +62,7 @@ function Picture({ box, label, onTap, children }: { box: Box; children: ReactNod
       viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       onClick={onTap && tap}
-      className={`block h-auto w-full overflow-visible select-none ${onTap ? 'cursor-pointer' : ''}`}
+      className={`block h-auto w-full select-none ${onTap ? 'cursor-pointer' : ''}`}
     >
       {children}
     </svg>

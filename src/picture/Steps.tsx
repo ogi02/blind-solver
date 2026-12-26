@@ -21,7 +21,8 @@ export function CubePair({ state, look, arrows = [], marks, label }: CubePairPro
   const { n } = state
   return (
     <div className="flex flex-col gap-1">
-      <div className="mx-auto w-full max-w-60">
+      {/* A mark on a corner of the cube stands out a little. */}
+      <div className="mx-auto w-full max-w-60 *:overflow-visible">
         <Cube3D state={state} look={look} label={label}>
           <CubeArrows n={n} arrows={arrows} marks={marks} />
         </Cube3D>
