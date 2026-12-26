@@ -108,7 +108,8 @@ test('MBLD between the scrambler and the way back to the stage', async ({ page }
   // With the browser's back button the scrambler opens MBLD again, and still knows the stage.
   await scrambler(page).click()
   await page.getByRole('link', { name: 'MBLD' }).click()
-  await expect(page).toHaveURL('/scramble/mbld')
+  // The address changes first. The focus comes after the page has stored that MBLD is open.
+  await expect(page.getByRole('heading', { name: 'MBLD' })).toBeFocused()
   await page.goBack()
   await expect(page).toHaveURL('/scramble/mbld')
   await back(page).click()
