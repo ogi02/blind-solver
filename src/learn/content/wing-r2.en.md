@@ -7,6 +7,7 @@ The corners, the centers and, on a 5x5, the middle edges stay as they are after 
 > This lesson assumes that you know M2 for the edges of a 3x3. The setups, the memorizing and the special targets work almost the same way here. Every alg also works on a 5x5.
 ## letters: Letters, buffer and helper
 A wing cannot be flipped in its place: each piece fits only one way. So every wing has just one letter, on the sticker that is second when you go clockwise around a face. {A} is UBr, the wing at UB on the R side, with its letter on the U face. {C} is UFl, at UF on the L side.
+@letters 5
 The buffer is DFr: {U}. You never go to it, so there are 23 targets. On a 5x5 it is the wing next to the DF middle edge, on the R side, not the middle edge itself.
 The helper is UBr: {A}. It needs no setup. Just do `r2`.
 {I} (UFr) and {S} (DBr) are special, because they are in the r slice themselves. The chapter about them comes after the setups.

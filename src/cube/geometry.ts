@@ -9,10 +9,10 @@ export type Amount = 1 | 2 | 3
 /** Speffz order: the letters A-D are on U, E-H on L, and so on. */
 export const FACES: readonly Face[] = ['U', 'L', 'F', 'R', 'B', 'D']
 
-type Vector = readonly [number, number, number]
+export type Vector = readonly [number, number, number]
 
 /** Each face as drawn in the Speffz net, seen from outside. */
-const FACE_FRAME: Record<Face, { normal: Vector; up: Vector; right: Vector }> = {
+export const FACE_FRAME: Record<Face, { normal: Vector; up: Vector; right: Vector }> = {
   U: { normal: [0, 1, 0], up: [0, 0, -1], right: [1, 0, 0] },
   L: { normal: [-1, 0, 0], up: [0, 1, 0], right: [0, 0, 1] },
   F: { normal: [0, 0, 1], up: [0, 1, 0], right: [1, 0, 0] },

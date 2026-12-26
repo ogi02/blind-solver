@@ -29,6 +29,7 @@
   --accent: #99F6E4; --on-accent: #12161C; --accent-strong: #14B8A6; --accent-text: #115E59;
   --again: #F2836B; --hard: #F6A35B; --good: #F5DC5A; --easy: #5FD39A;
   --danger: #B3261E; --info: #1D5FA8;
+  --sticker-grey: #AEB8C5;
 }
 [data-theme="dark"] {
   --bg: #0E1116; --surface: #171B22; --surface-2: #1F2530; --border: #2A313D;
@@ -36,6 +37,7 @@
   --accent: #99F6E4; --on-accent: #0E1116; --accent-strong: #99F6E4; --accent-text: #99F6E4;
   --again: #F2836B; --hard: #F6A35B; --good: #F5DC5A; --easy: #5FD39A;
   --danger: #F2836B; --info: #7CC4FF;
+  --sticker-grey: #3C4553;
 }
 
 @theme inline {
@@ -56,6 +58,16 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --color-on-grade: #0E1116;
+
+  --color-sticker-white: #F4F6F8;
+  --color-sticker-orange: #FF8A1F;
+  --color-sticker-green: #22B35E;
+  --color-sticker-red: #E5484A;
+  --color-sticker-blue: #3F7FF2;
+  --color-sticker-yellow: #FFD92E;
+  --color-sticker-grey: var(--sticker-grey);
+  --color-on-sticker: #0B0E13;
+  --color-cube-body: #07090C;
 
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;

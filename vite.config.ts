@@ -58,6 +58,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['src/test/setup.ts'],
+      // For the test that reads the colours.
+      css: true,
     },
   }
 })

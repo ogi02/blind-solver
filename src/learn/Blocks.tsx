@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
 import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
+import { LetterPicture } from '../picture/LetterPicture.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
@@ -187,6 +188,8 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
             ))}
           </dl>
         )
+      case 'letterPicture':
+        return <LetterPicture key={index} size={block.size} type={type} />
       case 'solve':
         return <Solve key={index} block={block} set={set} />
       case 'choice':

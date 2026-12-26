@@ -8,11 +8,12 @@
 //   @basic / @advanced / @end  two ways to do the same
 //   @case C | setup | alg      an alg for a target
 //   @row R2 | text             a term and what it means
+//   @letters 5                 a picture of the letters of the lesson's pieces, on a cube of that size
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
-import type { MethodId, PieceType } from '../cube'
+import type { CubeSize, MethodId, PieceType } from '../cube'
 import { findCaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
@@ -25,6 +26,7 @@ export type Block =
   | { kind: 'list'; items: Span[][] }
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
+  | { kind: 'letterPicture'; size: CubeSize }
   | SolveBlock
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
 export type SolveBlock = {
@@ -77,6 +79,7 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
+      else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize })
       else if (name === 'row') {
         const last = blocks.at(-1)
         const row = { term: parts[0], spans: readSpans(parts[1], type) }
