@@ -40,8 +40,8 @@ export type AlgPicture = {
   kind: 'setup' | 'commutator' | 'whole'
   size: CubeSize
   steps: AlgStep[]
-  /** The stickers in colour, by where they belong. All others are grey. */
-  coloured: ReadonlySet<number>
+  /** Which stickers are in colour, by where they are and where they belong. All others are grey. */
+  isColoured: (place: number, home: number) => boolean
   /** The sticker places with a letter. */
   lettered: ReadonlySet<number>
   /** The stickers with an outline, by where they belong: the piece that the alg solves. */
@@ -182,10 +182,6 @@ function layerCenters(n: CubeSize, leaves: string): number[] {
   return stickersOf(n).flatMap(({ index, piece }) => (isCenter(n, index) && layers.includes((n + 1 - piece[axis]) / 2) ? [index] : []))
 }
 
-/** By where they belong. Centers count by colour. */
-const unsolved = ({ n, stickers }: CubeState) =>
-  [...stickers].filter((home, place) => home !== place && !(isCenter(n, home) && faceOfIndex(n, home) === faceOfIndex(n, place)))
-
 /** The alg of a target or a pair, `null` if it does nothing. */
 export function caseSteps(set: CaseSet, letters: string, alg: CaseAlg): AlgPicture | null {
   const n = set.size
@@ -256,7 +252,7 @@ export function caseSteps(set: CaseSet, letters: string, alg: CaseAlg): AlgPictu
     else last.captions.unshift({ text: 'solved', at: [target] }, ...(layer ? [{ text: 'stays' as const, layer }] : []))
   }
   const coloured = new Set([...homes.flatMap((home) => pieceStickers(n, home)), ...(set.leaves ? layerCenters(n, set.leaves) : [])])
-  return { kind, size: n, steps, coloured, lettered, outlined: new Set(pieceStickers(n, start.stickers[buffer])), followed: homes }
+  return { kind, size: n, steps, isColoured: (_, home) => coloured.has(home), lettered, outlined: new Set(pieceStickers(n, start.stickers[buffer])), followed: homes }
 }
 
 /** The most pieces in the pictures of an alg that is not for a target. */
@@ -269,9 +265,12 @@ export function wholeSteps(n: CubeSize, alg: string): AlgPicture | null {
   if (places.length === 0 || places.length > MAX_PIECES) return null
   const start = applyMoves(solvedCube(n), invert(moves))
   const { arrows, marks } = effectOn(n, moves, places)
-  const homes = unsolved(start)
+  const homes = places.map((place) => start.stickers[place])
+  const coloured = new Set(homes.flatMap((home) => pieceStickers(n, home)))
+  // Centers of one colour are the same: only the places whose colour changes.
+  const centers = new Set([...start.stickers.keys()].filter((place) => isCenter(n, place) && faceOfIndex(n, place) !== faceOfIndex(n, start.stickers[place])))
   const captions = effectCaptions(arrows, marks)
-  if (homes.some((home) => isCenter(n, home))) captions.push({ text: 'centers' })
+  if (centers.size > 0) captions.push({ text: 'centers' })
   return {
     kind: 'whole',
     size: n,
@@ -279,10 +278,10 @@ export function wholeSteps(n: CubeSize, alg: string): AlgPicture | null {
       { kind: 'before', moves: '', state: start, arrows, marks, captions },
       { kind: 'after', moves: formatAlg(parseAlg(alg, n), n), state: applyMoves(start, moves), arrows: [], marks: [], captions: [] },
     ],
-    coloured: new Set(homes),
+    isColoured: (place, home) => coloured.has(home) || centers.has(place),
     lettered: new Set(places),
     outlined: new Set(),
-    followed: places.map((place) => start.stickers[place]),
+    followed: homes,
   }
 }
 

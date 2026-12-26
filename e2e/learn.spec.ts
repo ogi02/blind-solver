@@ -174,6 +174,55 @@ test('the letter picture: tap, turn and use the arrow keys', async ({ page, cont
   await isAccessible(page)
 })
 
+test('alg pictures in a lesson and on the page of an alg', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const pictures = page.getByRole('group', { name: 'What the alg does on the cube' })
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  await page.goto('/learn/edge/op?view=algs')
+  await expect(setup(page, 'FL')).toBeVisible()
+  await expect(pictures).toHaveCount(0)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+
+  // The first one of the chapter is open.
+  await page.goto('/learn/edge/m2?chapter=slice')
+  await expect(pictures).toHaveCount(1)
+  await expect(pictures.getByRole('figure')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Show on the cube' }).first().click()
+  await expect(pictures).toHaveCount(2)
+  expect(await fits()).toBe(true)
+  await isAccessible(page)
+
+  await page.goto('/learn/edge/op/L')
+  await expect(pictures.getByRole('figure')).toHaveCount(4)
+  const [first, second, third] = await Promise.all([0, 1, 2].map((index) => pictures.getByRole('figure').nth(index).boundingBox()))
+  expect(second!.y).toBe(first!.y)
+  expect(third!.y).toBeGreaterThan(first!.y)
+  expect(await fits()).toBe(true)
+  await isAccessible(page)
+
+  // One step at a time, also with the keyboard.
+  await page.goto('/learn/edge/3style/BF')
+  const next = pictures.getByRole('button', { name: 'Next' })
+  await next.focus()
+  for (let step = 2; step <= 5; step++) {
+    await page.keyboard.press('Enter')
+    await expect(pictures.getByText(`Step ${step} of 5`)).toBeVisible()
+  }
+  await page.keyboard.press('Enter')
+  await expect(next).toBeFocused()
+  await expect(pictures.getByText('Undo B')).toBeVisible()
+  expect(await fits()).toBe(true)
+  await isAccessible(page)
+
+  // An own alg without brackets: before and after.
+  await field(page).fill("U' R' E R U R' E' R")
+  await page.getByRole('button', { name: 'Save' }).click()
+  await setup(page, 'UR LF').click()
+  await expect(page.getByRole('heading', { name: 'Your alg on the cube' })).toBeVisible()
+  await expect(pictures.getByRole('figure')).toHaveCount(2)
+})
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))

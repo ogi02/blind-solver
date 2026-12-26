@@ -12,25 +12,28 @@ const towardsOthers = (n: CubeSize, place: number) =>
   pieceStickers(n, place).slice(1).map((other) => stickersOf(n)[other].normal).reduce((sum, normal) => sum.map((value, i) => value + normal[i]) as unknown as Vector, [0, 0, 0] as Vector)
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
-/** A line and its heads. `cell` is the width of a sticker, which the arrow stays clear of; `bend` is to the left of its way. */
+/** A line and its heads. The arrow stays clear of the letters on stickers of the width `cell`; `bend` is to the left of its way. */
 function arrowPaths(from: Point, to: Point, cell: number, bend: number, both?: boolean) {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
   const middle = between(from, to)
   const control: Point = [middle[0] + dy * bend, middle[1] - dx * bend]
-  const head = cell * 0.24
+  // Shorter between neighbours.
+  const distance = Math.hypot(dx, dy)
+  const gap = Math.min(cell * 0.36, distance * 0.24)
+  const head = Math.min(cell * 0.24, distance * 0.24)
   /** A point at some distance from one end, on the way to the control point. */
-  const near = ([x, y]: Point, distance: number): Point => {
+  const near = ([x, y]: Point, away: number): Point => {
     const length = Math.hypot(control[0] - x, control[1] - y)
-    return [x + ((control[0] - x) / length) * distance, y + ((control[1] - y) / length) * distance]
+    return [x + ((control[0] - x) / length) * away, y + ((control[1] - y) / length) * away]
   }
   const headAt = (end: Point) => {
-    const [tip, base] = [near(end, cell * 0.36), near(end, cell * 0.36 + head)]
+    const [tip, base] = [near(end, gap), near(end, gap + head)]
     const side: Point = [(tip[1] - base[1]) * 0.75, (base[0] - tip[0]) * 0.75]
     return `M${text(tip)}L${text([base[0] + side[0], base[1] + side[1]])}L${text([base[0] - side[0], base[1] - side[1]])}Z`
   }
-  const inside = cell * 0.36 + head * 0.9
+  const inside = gap + head * 0.9
   return {
-    line: `M${text(near(from, both ? inside : cell * 0.36))}Q${text(control)} ${text(near(to, inside))}`,
+    line: `M${text(near(from, both ? inside : gap))}Q${text(control)} ${text(near(to, inside))}`,
     heads: headAt(to) + (both ? headAt(from) : ''),
   }
 }

@@ -12,7 +12,7 @@ const LAYER_SLICES = 'Mr'
 export function AlgPicture({ picture }: { picture: Picture }) {
   const { t } = useTranslation()
   const [{ letters, sliceStyle }] = useUserSettings()
-  const { kind, size, steps, coloured, lettered, outlined, followed } = picture
+  const { kind, size, steps, isColoured, lettered, outlined, followed } = picture
 
   const letterAt = (place: number) => toDisplay(letterOfSticker(size, place)!.letter, letters)
   /** The user's letter and the name, such as "J (FR)". */
@@ -25,7 +25,7 @@ export function AlgPicture({ picture }: { picture: Picture }) {
     return pieceName(size, type, letter)
   }
   const look = (place: number, home: number): StickerLook => ({
-    grey: !coloured.has(home),
+    grey: !isColoured(place, home),
     letter: lettered.has(place) ? letterAt(place) : undefined,
     outline: outlined.has(home),
   })

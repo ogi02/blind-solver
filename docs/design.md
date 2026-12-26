@@ -104,6 +104,9 @@ All shown on the **Components** board of the prototype unless noted.
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
+| Alg picture | 3D cube (max 240px) with the flat cube below it (max 320px) for every step; only the pieces concerned are coloured. Arrows and marks in `accent` with a `cube-body` edge: on the flat cube all of them, on the 3D cube only between visible stickers; a round sign on the piece for a flip or twist. Text below with the step, its moves and what happened (#79) |
+| Still steps | Two pictures side by side, four next to each other from 672px; before and after of a big cube are below each other on a phone (#79) |
+| Step by step | One picture, Back and Next (equal width) right below it, so that they do not move, then "Step 2 of 5" and the text, which is announced. At the ends a button is `aria-disabled` and keeps the focus (#79) |
 | Empty state | dashed border, title, one line, one link |
 
 ## Screens
