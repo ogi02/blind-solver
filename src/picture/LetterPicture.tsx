@@ -2,12 +2,11 @@ import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerName, stickerOfLetter, toDisplay, type CubeSize, type PieceType } from '../cube'
-import { faceOfIndex, FACES, pieceStickers, type Face } from '../cube/geometry.ts'
+import { faceOfIndex, FACES, pieceStickers } from '../cube/geometry.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { COLOURS } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 import { flatPlaceAt, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
-
-const COLOURS = { U: 'white', L: 'orange', F: 'green', R: 'red', B: 'blue', D: 'yellow' } as const satisfies Record<Face, string>
 
 /** The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the large one. */
 export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; type: PieceType; start?: string }) {

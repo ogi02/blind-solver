@@ -7,7 +7,8 @@ import { OP_PARITY } from '../methods/op'
 import { R2_PARITY } from '../methods/r2'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
-import { getLesson, solveSteps, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
+import { memoSteps } from '../picture/memoSteps'
+import { getLesson, solveSteps, tracedMemo, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 // The 3-style algs are in files of their own.
 beforeAll(loadAllCaseSets)
@@ -141,6 +142,66 @@ const algsIn = (name: string, chapter: string) =>
   flatten(chaptersOf(name, 'en').find(({ id }) => id === chapter)!.blocks)
     .flatMap(spansOf)
     .flatMap((span) => (span.kind === 'alg' ? [parseMoves(span.text, 3)] : []))
+
+describe('the memo pictures', () => {
+  const lessons = names.filter((name) => name.includes('/'))
+  const traced = lessons.flatMap((name) =>
+    ['tracing', 'breaks'].map((chapter) => {
+      const [type, method] = name.split('/') as [PieceType, MethodId]
+      const blocks = flatten(chaptersOf(name, 'en').find(({ id }) => id === chapter)!.blocks)
+      return { name, chapter, type, method, blocks: blocks.filter((block) => block.kind === 'solve') }
+    }),
+  )
+  const kindsOf = (id: string) => {
+    const { blocks, type, method } = traced.find(({ name, chapter }) => `${name} ${chapter}` === id)!
+    const { state, memo } = tracedMemo(blocks[0], findCaseSet(type, method)!)
+    return memoSteps(state, type, method, memo)
+  }
+
+  test('are in the chapters on memorizing and cycle breaks of all nine lessons, and nowhere else', () => {
+    expect(lessons).toHaveLength(9)
+    expect(traced.map(({ blocks }) => blocks.map(({ isTraced }) => isTraced))).toEqual(Array(18).fill([true]))
+    const all = lessons.flatMap((name) => chaptersOf(name, 'en').flatMap(({ blocks }) => flatten(blocks)))
+    expect(all.filter((block) => block.kind === 'solve' && block.isTraced)).toHaveLength(18)
+  })
+
+  test.each(traced)('$name, $chapter: the steps give the memo of the text', ({ type, method, chapter, blocks }) => {
+    const [block] = blocks
+    const written = (block.pieces?.memo ?? (type === 'edge' ? block.edges : block.corners)).replaceAll(' ', '')
+    const set = findCaseSet(type, method)!
+    const { state, memo, ...rest } = tracedMemo(block, set)
+    expect(rest).toEqual({ type, method })
+    expect(state.stickers).toEqual(applyMoves(solvedCube(set.size), parseMoves(block.scramble, set.size)).stickers)
+    const steps = memoSteps(state, type, method, memo)
+    expect(steps.at(-1)!.memo).toBe(written)
+    let before = ''
+    for (const step of steps) {
+      const { kind, at, to, memo: after } = step
+      const letterOf = (place: number) => SPEFFZ[letterTable(set.size, type).indexOf(place)]
+      expect(after).toBe(kind === 'buffer' ? before : before + letterOf(kind === 'start' || kind === 'closing' ? at : to!))
+      if (to !== undefined) {
+        const home = state.stickers[at]
+        if (type === 'xcenter' || type === 'tcenter') expect(faceOfIndex(set.size, home)).toBe(faceOfIndex(set.size, to))
+        else expect(home).toBe(to)
+      }
+      before = after
+    }
+    expect(steps.some(({ kind }) => kind === 'start')).toBe(chapter === 'breaks')
+  })
+
+  test('cycle breaks, flips and twists are where the texts say', () => {
+    const starts = (id: string) => kindsOf(id).flatMap(({ kind, memo }) => (kind === 'start' ? [memo] : []))
+    expect(starts('edge/op breaks')).toEqual(['ERLCKA'])
+    expect(starts('edge/m2 breaks')).toEqual(['GIRVNA'])
+    expect(starts('edge/3style breaks')).toEqual(['PMSAKHLTVGD'])
+    expect(starts('corner/op breaks')).toEqual(['NDCTGH'])
+    expect(starts('corner/orozco breaks')).toEqual(['TGENDH'])
+    expect(starts('corner/3style breaks')).toEqual(['LA', 'LAPQWED'])
+    expect(starts('wing/r2 breaks')).toEqual(['GPA'])
+    expect(starts('xcenter/u2 breaks')).toEqual(['EXNH'])
+    expect(starts('tcenter/u2 breaks')).toEqual(['VAHWNJ'])
+  })
+})
 
 test('the parity alg belongs between the edges and the corners, not at the end', () => {
   const blocks = flatten(chaptersOf('edge/op', 'en').find(({ id }) => id === 'parity')!.blocks)

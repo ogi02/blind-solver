@@ -18,7 +18,7 @@ A setup brings the target sticker to {V}. It must not move the buffer UBL or the
 You never need more than two moves. Try to find them on a solved cube first, and then compare with the Algs tab.
 ## tracing: Memorizing
 This is the scramble from the lesson for edges, with white on top and green in front:
-@solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
+@trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
 - The L sticker of the buffer is green, and the piece also has white and orange. Green on the F face, between U and L: {I}.
 - At {I} is a yellow sticker, with green and red. On the D face, between F and R: {V}.
 - At {V} is a yellow sticker, with blue and orange. On the D face, between B and L: {X}.
@@ -26,7 +26,7 @@ Go on until the buffer piece turns up: {IVXLJQ}.
 > Look at all three stickers. The one you follow tells you the face, and the other two tell you the corner. One more is not enough: green and white are on both UFL and UFR.
 ## breaks: Cycle breaks and twisted corners
 If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
-@solve B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | NDCTG HVH
+@trace B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | NDCTG HVH
 The first cycle is {NDCTG}. The second starts at {H}, goes on to {V}, and comes back to {H}.
 You may come back to another sticker of the same corner. Then that is the letter you write down.
 A **twisted corner** is in its place, but turned. It is a cycle with two letters: any sticker of the corner, and then the letter where that sticker belongs. If you see at {C} the sticker that belongs to {J}, write {CJ}.

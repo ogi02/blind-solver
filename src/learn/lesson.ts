@@ -15,7 +15,8 @@
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
-import type { CubeSize, MethodId, PieceType } from '../cube'
+//   @trace ...                 like @solve, with the memo of the lesson's pieces step by step on a picture
+import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
@@ -43,6 +44,8 @@ export type SolveBlock = {
   cornerMethod?: MethodId
   /** In a lesson for centers or wings, which has only them. */
   pieces?: { type: BigCubeType; memo: string }
+  /** With a picture of the memo of the lesson's pieces. */
+  isTraced: boolean
 }
 export type Chapter = { id: string; title: string; blocks: Block[] }
 
@@ -96,9 +99,9 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
         const row = { term: parts[0], spans: readSpans(parts[1], type) }
         if (last?.kind === 'table') last.rows.push(row)
         else blocks.push({ kind: 'table', rows: [row] })
-      } else if (name === 'solve' && (type === 'xcenter' || type === 'tcenter' || type === 'wing')) {
-        blocks.push({ kind: 'solve', scramble: parts[0], edges: '', corners: '', parity: '', pieces: { type, memo: parts[1] } })
-      } else if (name === 'solve') {
+      } else if ((name === 'solve' || name === 'trace') && (type === 'xcenter' || type === 'tcenter' || type === 'wing')) {
+        blocks.push({ kind: 'solve', scramble: parts[0], edges: '', corners: '', parity: '', pieces: { type, memo: parts[1] }, isTraced: name === 'trace' })
+      } else if (name === 'solve' || name === 'trace') {
         const [scramble, edges, corners, parity = '', edgeMethod, cornerMethod] = parts
         blocks.push({
           kind: 'solve',
@@ -106,6 +109,7 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
           edges,
           corners,
           parity,
+          isTraced: name === 'trace',
           ...(edgeMethod && { edgeMethod: edgeMethod as MethodId }),
           ...(cornerMethod && { cornerMethod: cornerMethod as MethodId }),
         })
@@ -171,6 +175,13 @@ export function solveSteps(block: SolveBlock, lesson: { type: PieceType; method:
   if (edgeMethod === '3style') return [edgeStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: J_PERM }] : [])]
   // With UB and UL, which the parity alg of OP swaps back too.
   return [edgeStep, ...parityStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: OP_PARITY }] : [])]
+}
+
+/** The scrambled cube of an example, and its memo for the pieces of the lesson. */
+export function tracedMemo(block: SolveBlock, { type, method, size }: CaseSet) {
+  const step = solveSteps(block, { type, method }).find((one) => one.kind !== 'parity' && STEP_TYPES[one.kind] === type)
+  if (!step || step.kind === 'parity') throw new Error('No memo')
+  return { state: applyMoves(solvedCube(size), parseMoves(block.scramble, size)), type, method: step.method, memo: step.memo }
 }
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })

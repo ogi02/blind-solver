@@ -24,7 +24,7 @@ A pair backwards is the inverse: swap the two parts of the commutator. {FB} is `
 > Why UF: most 3-style solvers start the edges from UF. It is easy to reach with U, R and M moves, and most comm sheets are written for it. Some solvers use another buffer, such as DF, the buffer of M2. With another buffer every alg is different. The app teaches UF only, and all its algs are for UF.
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UF. This is the scramble from the lesson on OP, with white on top and green in front:
-@solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | IVXLJQ
+@trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | IVXLJQ
 - At {C}, the U sticker of the buffer, is an orange sticker. The edge also has green: it belongs to LF, on the L face: {F}.
 - At {F} is a blue sticker, with red. On the B face, at BR: {T}.
 - At {T} is an orange sticker, with yellow. On the L face, at LD: {G}.
@@ -33,7 +33,7 @@ Go on until the buffer piece turns up: {FTGAMEJWRU}, in pairs {FT}, {GA}, {ME}, 
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved edge and trace on until you come back to it. Write down the letter where you come back.
 A **flipped edge** is two letters, as in OP: any sticker of the edge, and then the letter where that sticker belongs.
-@solve U2 R2 D' L' U F2 L' B R L' U2 D2 L U' B2 U D2 R B L2 B' L' | PMSAKHLTVG DE | DST BCKGQ
+@trace U2 R2 D' L' U F2 L' B R L' U2 D2 L U' B2 U D2 R B L2 B' L' | PMSAKHLTVG DE | DST BCKGQ
 The first cycle is {PMSAKHLTVG}. Then UL is still flipped: {DE}. Here both letters are one pair. A pair of two stickers of one edge has an alg of its own, which flips that edge and the buffer. These flip algs are in the Algs tab too, with the other pairs of the same first letter.
 If the two letters of a flipped edge fall into two pairs, each is a target like the others.
 ## parity: Parity

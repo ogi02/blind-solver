@@ -1,29 +1,21 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { displayAlg, letterOfSticker, pieceName, stickerName, toDisplay } from '../cube'
+import { displayAlg } from '../cube'
 import { useUserSettings } from '../settings/store.ts'
 import type { AlgPicture as Picture, AlgStep, Caption } from './algSteps.ts'
 import type { StickerLook } from './CubePicture.tsx'
 import { CubePair, StepByStep, StillSteps } from './Steps.tsx'
+import { usePlaceNames } from './usePlaceNames.ts'
 
 const LAYER_SLICES = 'Mr'
 
 /** What an alg does on the cube: still pictures, or one step at a time for commutators and for four steps on a big cube. */
 export function AlgPicture({ picture }: { picture: Picture }) {
   const { t } = useTranslation()
-  const [{ letters, sliceStyle }] = useUserSettings()
+  const [{ sliceStyle }] = useUserSettings()
+  const { letterAt, nameOf, pieceOf } = usePlaceNames(picture.size)
   const { kind, size, steps, isColoured, lettered, outlined, followed } = picture
 
-  const letterAt = (place: number) => toDisplay(letterOfSticker(size, place)!.letter, letters)
-  /** The user's letter and the name, such as "J (FR)". */
-  const nameOf = (place: number) => {
-    const { type, letter } = letterOfSticker(size, place)!
-    return `${letterAt(place)} (${stickerName(size, type, letter)})`
-  }
-  const pieceOf = (place: number) => {
-    const { type, letter } = letterOfSticker(size, place)!
-    return pieceName(size, type, letter)
-  }
   const look = (place: number, home: number): StickerLook => ({
     grey: !isColoured(place, home),
     letter: lettered.has(place) ? letterAt(place) : undefined,

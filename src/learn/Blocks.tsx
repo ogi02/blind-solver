@@ -6,9 +6,10 @@ import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } fro
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
+import { MemoPicture } from '../picture/MemoPicture.tsx'
 import { MovePicture } from '../picture/MovePicture.tsx'
 import { useUserSettings } from '../settings/store.ts'
-import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
+import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
 
 const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
@@ -257,7 +258,12 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'letterPicture':
         return <LetterPicture key={index} size={block.size} type={type} />
       case 'solve':
-        return <Solve key={index} block={block} set={set} />
+        return (
+          <Fragment key={index}>
+            <Solve block={block} set={set} />
+            {block.isTraced && set && <MemoPicture {...tracedMemo(block, set)} />}
+          </Fragment>
+        )
       case 'choice':
         return <Choice key={index} block={block} type={type} set={set} opened={opened} />
     }
