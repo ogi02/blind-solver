@@ -101,6 +101,6 @@ To see the lessons of a method in Learn, add it under “Learning” in Settings
 @link /learn/edge/m2?chapter=parity | Parity with M2
 @link /learn/corner/orozco | Lesson: Orozco
 @link /learn/corner/3style | Lesson: 3-style corners
-@link /settings/learning | Learning
-@link /settings/methods | Active methods
+@link /settings/learning | Settings: Learning
+@link /settings/methods | Settings: Active methods
 @link /pairs | Letter pairs

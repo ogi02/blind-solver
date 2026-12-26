@@ -10,6 +10,11 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | algorithm, alg | алгоритъм |
 | commutator (in running text) | комутатор |
 | tutorial | урок |
+| guide | ръководство |
+| stage | етап |
+| blind solve | нареждане на сляпо |
+| blindfold | превръзка |
+| story (for a memo) | история |
 | alg trainer | тренировка |
 | letter pair | буквена двойка |
 | flashcard | флашкарта |

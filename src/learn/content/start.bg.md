@@ -101,6 +101,6 @@
 @link /learn/edge/m2?chapter=parity | Parity при M2
 @link /learn/corner/orozco | Урок: Orozco
 @link /learn/corner/3style | Урок: 3-style за ъгли
-@link /settings/learning | Уча
-@link /settings/methods | Активни методи
+@link /settings/learning | Настройки: Уча
+@link /settings/methods | Настройки: Активни методи
 @link /pairs | Буквени двойки
