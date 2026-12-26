@@ -66,7 +66,7 @@ Which pieces are wrong can differ on your cube. Look at how many there are and h
 > **How to check:** count the edge letters in your memo. Odd means that you need the parity alg. If you got that right, it was a corner letter.
 @fail edges | Two other edges swapped, and two corners
 - You left out an edge letter while solving, or did one twice.
-> **How to check:** one of the two edges usually belongs to that letter. Was the letter already missing in your memo? Then you counted wrong too, and so the parity alg was wrong. In that case the corners are right, and usually four edges are wrong.
+> **How to check:** one of the two edges usually belongs to that letter. Was the letter already missing in your memo? Then the count was wrong too, and with it the choice about the parity alg. In that case the corners are right, and usually four edges are wrong.
 @fail edgeCycle | Three edges wrong
 - You did two edge letters in the wrong order.
 - You left out a whole pair of edge letters.
@@ -92,7 +92,7 @@ Which pieces are wrong can differ on your cube. Look at how many there are and h
 > **How to check:** you can't tell from the cube where it was. Scramble again, do the same memo with open eyes, and check after every letter.
 ## next: What comes next
 Do some more solves with OP first, until most of them succeed. Then these are the usual steps:
-- **Review the memo.** Before you put on the blindfold, go through everything once more: first the corners, then the edges. If you stumble, look at that pair again.
+- **Review the memo.** Before you put on the blindfold, go through everything once more: first the corners, then the edges. If you get stuck, look at that pair again.
 - **Collect letter pairs.** Save a word for every pair that comes up. After a while most of them are there, and memorizing gets faster.
 - **M2 for edges.** It works like OP, but the swap is a single move. You can keep OP for the corners. Parity works differently: M2 has a parity alg of its own, and the M2 lesson explains it.
 - **Orozco or 3-style for corners.** Orozco is only for corners and still solves one letter at a time, with commutators. 3-style solves two letters with one alg, and there is a set for edges too.

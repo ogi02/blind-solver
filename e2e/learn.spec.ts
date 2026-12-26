@@ -443,7 +443,7 @@ test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5',
 
 test('the letters page shows edges and corners in the letters of the user', async ({ page }) => {
   await page.goto('/learn')
-  await expect(page.getByRole('main').getByRole('link').first()).toContainText('Which sticker has which letter')
+  await expect(page.getByRole('main').getByRole('link').nth(1)).toContainText('Which sticker has which letter')
   await page.getByRole('main').getByRole('link', { name: 'Which sticker has which letter' }).click()
   await expect(page.getByRole('heading', { name: 'Letters', level: 1 })).toBeFocused()
   await expect(page.getByText('Edge UF: C on the white sticker, I on the green sticker.')).toBeVisible()

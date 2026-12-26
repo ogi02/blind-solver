@@ -1,0 +1,63 @@
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+import { SPEFFZ } from '../cube'
+import { db } from '../data/db'
+import { getLesson } from '../learn/lesson'
+import { DEFAULT_USER_SETTINGS } from '../settings/schema'
+import { userStore } from '../settings/store'
+import { exampleSound, exampleWord, pairsOf } from './examples'
+import { savePairs } from './pairs'
+import { PairWords } from './PairWords'
+
+afterEach(async () => {
+  act(() => userStore.set(() => DEFAULT_USER_SETTINGS))
+  await db.remove('pair', ['XL', 'XQ', 'ZL'])
+})
+const row = (pair: string) => screen.getByText(pair).parentElement!.textContent
+const STORY = 'A story.'
+
+test('the guide has an example for every pair, and its story has the words in their order', () => {
+  const blocks = getLesson('start', 'en')!.chapters.flatMap((chapter) => chapter.blocks.flatMap((block) => (block.kind === 'words' ? [block] : [])))
+  expect(blocks).toHaveLength(2)
+  for (const { type, memo, story } of blocks) {
+    const words = pairsOf(memo).map((pair) => exampleWord(pair, SPEFFZ))
+    expect(words.every(Boolean)).toBe(true)
+    if (type === 'edge') expect(pairsOf(memo).every((pair) => exampleSound(pair, SPEFFZ))).toBe(true)
+    else expect(story!.toLowerCase()).toMatch(new RegExp(words.join('.*')))
+  }
+})
+
+test('an odd memo ends with a single letter', () => {
+  expect(pairsOf('UGO QE')).toEqual(['UG', 'OQ', 'E'])
+})
+
+test('corners: example words and their story, until there is a word of the user', async () => {
+  render(<PairWords type="corner" memo="IVXLJQ" story={STORY} />)
+  expect(row('XL')).toBe('XLextra large shirt')
+  expect(screen.getByText(STORY)).toHaveAttribute('lang', 'en')
+  await act(() => savePairs(db, [{ pair: 'XL', word: 'xylophone', note: '' }]))
+  await screen.findByText('xylophone')
+  expect(row('XL')).toBe('XLxylophoneyour word')
+  expect(row('IV')).toBe('IVivy')
+  expect(screen.queryByText(STORY)).toBeNull()
+  expect(screen.getByText(/make a short story of your words/)).toBeVisible()
+})
+
+test('edges: a sound, and a word', async () => {
+  render(<PairWords type="edge" memo="DPXQ" />)
+  expect(row('DP')).toBe('DP“dip”or the word: dolphin')
+  await act(() => savePairs(db, [{ pair: 'XQ', word: 'exchequer', note: '' }]))
+  await screen.findByText('exchequer')
+  expect(row('XQ')).toBe('XQ“ex-queue”or the word: exchequeryour word')
+})
+
+test('a pair with changed letters has no example, only a word of the user', async () => {
+  act(() => userStore.set((settings) => ({ ...settings, letters: 'ABCDEFGHIJKLMNOPQRSTUVWZ' })))
+  render(<PairWords type="corner" memo="IVXL" story={STORY} />)
+  expect(row('ZL')).toBe('ZLMake your own word')
+  expect(row('IV')).toBe('IVivy')
+  expect(screen.queryByText(STORY)).toBeNull()
+  await act(() => savePairs(db, [{ pair: 'ZL', word: 'zeal', note: '' }]))
+  await screen.findByText('zeal')
+  expect(row('ZL')).toBe('ZLzealyour word')
+})
