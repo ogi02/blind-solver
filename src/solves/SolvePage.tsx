@@ -133,7 +133,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
 
   return (
     // As high as the screen, so that the buttons stay in one place and the picture takes what is left.
-    <div className="flex min-h-[min(100dvh,820px)] flex-col [&>main]:flex-1 [&>main]:gap-2 [&>main]:pt-0 [&>main]:pb-0">
+    <div className="flex min-h-dvh md:min-h-[min(100dvh,820px)] flex-col [&>main]:flex-1 [&>main]:gap-2 [&>main]:pt-0 [&>main]:pb-0">
       <Page
         title={t('solves.solve', { number, name: t(`solves.names.${`${number}` as SolveNumber}`) })}
         back={SOLVES_PATH}

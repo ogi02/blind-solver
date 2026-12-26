@@ -2,13 +2,13 @@
 // pair with changed letters has none. A single letter is the last one of an odd memo.
 import { toDisplay } from '../cube'
 
-const WORDS: Readonly<Record<string, string>> = {
+export const WORDS: Readonly<Record<string, string>> = {
   BD: 'bed',
   BT: 'boot',
   BV: 'beaver',
   CG: 'cage',
   CN: 'coin',
-  CO: 'cow',
+  CO: 'cobra',
   CW: 'cow',
   DN: 'dinosaur',
   DP: 'dolphin',
@@ -25,7 +25,7 @@ const WORDS: Readonly<Record<string, string>> = {
   JP: 'jeep',
   JQ: 'jack and queen',
   K: 'king',
-  KI: 'kiwi',
+  KI: 'kite',
   KW: 'kiwi',
   LM: 'lemon',
   LN: 'lion',
@@ -52,12 +52,12 @@ const SOUNDS: Readonly<Record<string, string>> = {
   AP: 'app',
   AV: 'av',
   AW: 'aw',
-  DE: 'day',
+  DE: 'deh',
   DN: 'den',
   DP: 'dip',
   EC: 'eck',
   EG: 'egg',
-  GE: 'gee',
+  GE: 'get',
   GO: 'go',
   HE: 'he',
   HI: 'hi',
@@ -89,7 +89,7 @@ const SOUNDS: Readonly<Record<string, string>> = {
   TV: 'tee-vee',
   UG: 'ugh',
   UP: 'up',
-  VI: 'vee',
+  VI: 'vih',
   WI: 'wee',
   WO: 'woe',
   XH: 'ex-ha',

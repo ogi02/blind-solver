@@ -30,7 +30,7 @@ export const SOLVES: readonly ExampleSolve[] = [
     scramble: "U' R2 D B2 D2 L2 F2 R2 U B2 U2 L2 B U' F' U' L F2 R2 U' F",
     corners: 'COVLDN',
     edges: 'PSTVHIEGAV',
-    story: 'A cow plays the violin for a dinosaur.',
+    story: 'A cobra plays the violin for a dinosaur.',
   },
   {
     scramble: "F2 L2 B' D R' L' U D' L D F' R2 U2 D2 F2 R2 F' D2 R2 F2 U2",
