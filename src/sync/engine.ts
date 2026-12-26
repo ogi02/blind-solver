@@ -53,7 +53,7 @@ export async function sync(db: Database, remote: Remote, userId: string): Promis
     lastSync: await db.getMeta<number>('lastSync'),
   }))
 
-  if (lastSync === undefined) await yieldToAccount(db, remote, asOwner)
+  await yieldToAccount(db, remote, { asOwner, cursor, isFirst: lastSync === undefined })
 
   for (;;) {
     const batch = await asOwner(() => db.records.where('dirty').equals(1).limit(PUSH_SIZE).toArray())

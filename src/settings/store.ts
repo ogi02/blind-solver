@@ -2,6 +2,7 @@
 import { liveQuery } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { db, type Database } from '../data/db.ts'
+import { keepDefaultMethods } from './firstMethods.ts'
 import { parseDeviceSettings, parseUserSettings, type DeviceSettings, type UserSettings } from './schema.ts'
 
 export type Store<T> = {
@@ -97,7 +98,8 @@ export const forgetUnsavedSettings = () => changeUnsaved(() => ({}))
 type UserStore = Store<UserSettings> & {
   /** For the methods chosen in the first setup, which lose against earlier choices in an account or a backup. */
   setFirst: Store<UserSettings>['set']
-  start: () => Promise<void>
+  /** `setupDone`: the first setup was finished on this device. */
+  start: (setupDone: boolean) => Promise<void>
 }
 
 /** One record per setting, so that two devices can change different settings. */
@@ -163,9 +165,13 @@ export function createUserStore(db: Database): UserStore {
       return () => listeners.delete(listener)
     },
     /** Loads the settings, then follows changes from other tabs and devices. */
-    async start() {
-      await moveOldSettings().catch(() => {})
-      await saveUnsaved().catch(() => {})
+    async start(setupDone) {
+      const done = () => true
+      const failed = () => false
+      const isMoved = await moveOldSettings().then(done, failed)
+      const isSaved = await saveUnsaved().then(done, failed)
+      // Only after both: they may bring the methods, also those of a setup that was finished just now.
+      if (setupDone && isMoved && isSaved) await keepDefaultMethods(db).catch(() => {})
       show(await read())
       liveQuery(read).subscribe({ next: show, error: () => {} })
     },

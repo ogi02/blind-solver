@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { createBackup, parseBackup, restoreBackup } from '../data/backup'
 import { Database } from '../data/db'
+import { hasRealData } from '../data/protect'
 import { claimDevice, sync, type Remote, type RemoteRecord } from '../sync/engine'
-import { isNewUser } from './firstMethods'
+import { isNewUser, keepDefaultMethods } from './firstMethods'
 import { DEFAULT_USER_SETTINGS, NONE, setActive, setOnlyMethod, toggleLearning, withoutBigCubes } from './schema'
 import { createUserStore } from './store'
 
@@ -13,15 +14,16 @@ const USED_BEFORE = [{ id: 'AB', data: 'abbey' }]
 
 let count = 0
 const open: Database[] = []
-async function device() {
+/** `setupDone`: used before this version. */
+async function device(setupDone = false) {
   const db = new Database(`first-${++count}`)
   open.push(db)
   const store = createUserStore(db)
-  await store.start()
+  await store.start(setupDone)
   const saved = () => vi.waitFor(() => expect(localStorage.getItem('blind-learner:unsaved-settings')).toBeNull())
   const methods = () => vi.waitFor(async () => {
     const again = createUserStore(db)
-    await again.start()
+    await again.start(false)
     return again.get()
   })
   return { db, store, saved, methods }
@@ -36,11 +38,17 @@ async function setUp({ db, store, saved }: Device, edge?: 'm2') {
   await saved()
 }
 
+/** For a new user who already has a pair. */
+async function setUpNew({ store, saved }: Device) {
+  store.setFirst(withoutBigCubes)
+  await saved()
+}
+
 /** Keeps the newest version of each record, like the account. */
 function createAccount() {
   const records = new Map<string, RemoteRecord>()
   let rev = 0
-  const state = { failsAfterPush: false }
+  const state = { failsAfterPush: false, failsOnPull: false }
   const remote: Remote = {
     async push(changes) {
       for (const change of changes) {
@@ -49,7 +57,11 @@ function createAccount() {
       }
       if (state.failsAfterPush) throw new Error('lost')
     },
-    pull: async (after, limit) => [...records.values()].filter((record) => record.rev > after).sort((a, b) => a.rev - b.rev).slice(0, limit),
+    // The first setup asks before the upload, when the account is still empty.
+    pull: async (after, limit) => {
+      if (state.failsOnPull && records.size) throw new Error('lost')
+      return [...records.values()].filter((record) => record.rev > after).sort((a, b) => a.rev - b.rev).slice(0, limit)
+    },
   }
   const logIn = async ({ db }: Device) => {
     await claimDevice(db, 'me')
@@ -104,7 +116,109 @@ describe('on one device', () => {
   })
 })
 
+describe('defaults of someone who used the app before', () => {
+  const stored = (db: Database) => db.records.get(['setting', 'active'])
+
+  test('are stored once at the start, also with two tabs, and are no real data', async () => {
+    const phone = await device(true)
+    expect(await stored(phone.db)).toMatchObject({ data: DEFAULT_USER_SETTINGS.active, updatedAt: 1_000_000, dirty: 1 })
+    expect(await hasRealData(phone.db)).toBe(false)
+    const other = await device()
+    await Promise.all([keepDefaultMethods(other.db), keepDefaultMethods(other.db)])
+    expect((await other.db.records.toArray()).length).toBe(1)
+  })
+
+  test('never replace stored, deleted or moved methods, nor a setup that was closed before it was saved', async () => {
+    const db = new Database(`first-${++count}`)
+    open.push(db)
+    localStorage.setItem('blind-learner:settings', JSON.stringify({ active: { edge: 'm2' } }))
+    const moved = createUserStore(db)
+    await moved.start(true)
+    expect(moved.get().active).toEqual({ edge: 'm2', corner: 'op', ...BIG_CUBES })
+    await db.remove('setting', ['active'])
+    await createUserStore(db).start(true)
+    expect(await stored(db)).toMatchObject({ deleted: true })
+
+    const phone = await device()
+    const save = vi.spyOn(phone.db, 'saveFirst').mockReturnValue(new Promise(() => {}) as never)
+    phone.store.setFirst(withoutBigCubes)
+    save.mockRestore()
+    const again = createUserStore(phone.db)
+    await again.start(true)
+    expect(again.get().active).toMatchObject(NO_BIG_CUBES)
+    // Someone who is in the setup.
+    expect(await stored((await device(false)).db)).toBeUndefined()
+  })
+
+  test.each([[undefined, 'op'], ['m2', 'm2']] as const)('survive a login after a newly set up device (%s)', async (chosen, edge) => {
+    const [phone, laptop, account] = [await device(true), await device(), createAccount()]
+    await phone.db.save('pair', USED_BEFORE)
+    await setUp(laptop, chosen)
+    await account.logIn(laptop)
+    await account.logIn(phone)
+    await account.logIn(laptop)
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toEqual({ edge, corner: 'op', ...BIG_CUBES })
+  })
+
+  test('survive when the device had the account before, but had not stored them', async () => {
+    const [phone, laptop, account] = [await device(), await device(), createAccount()]
+    await account.logIn(phone)
+    await setUp(laptop, 'm2')
+    await account.logIn(laptop)
+    // The phone opens the new version.
+    await createUserStore(phone.db).start(true)
+    await account.logIn(phone)
+    await account.logIn(laptop)
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toEqual({ edge: 'm2', corner: 'op', ...BIG_CUBES })
+  })
+
+  test.each([[true], [false]])('do not replace methods from before the database (used device first: %s)', async (usedFirst) => {
+    const [phone, laptop, account] = [await device(true), await device(), createAccount()]
+    await laptop.db.fill('setting', [{ id: 'active', data: { ...DEFAULT_USER_SETTINGS.active, edge: 'm2' } }])
+    for (const one of usedFirst ? [phone, laptop, phone] : [laptop, phone, laptop]) await account.logIn(one)
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toEqual({ edge: 'm2', corner: 'op', ...BIG_CUBES })
+  })
+
+  test('win over the setup in both directions of a merged backup', async () => {
+    const file = async ({ db }: Device) => parseBackup(JSON.stringify(await createBackup(db)))
+    const [phone, laptop] = [await device(true), await device()]
+    await setUp(laptop, 'm2')
+    const [ofPhone, ofLaptop] = [await file(phone), await file(laptop)]
+    await restoreBackup(phone.db, ofLaptop, 'merge')
+    await restoreBackup(laptop.db, ofPhone, 'merge')
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toEqual({ edge: 'm2', corner: 'op', ...BIG_CUBES })
+  })
+})
+
 describe('with an account', () => {
+  test('a new user who creates an account and later changes a method keeps "None"', async () => {
+    const [phone, laptop, account] = [await device(), await device(), createAccount()]
+    await setUp(phone)
+    await account.logIn(phone)
+    // Every later start has a finished setup.
+    await createUserStore(phone.db).start(true)
+    await account.logIn(laptop)
+    phone.store.set((s) => setActive(s, 'edge', 'm2'))
+    await phone.saved()
+    await account.logIn(phone)
+    await createUserStore(laptop.db).start(true)
+    await account.logIn(laptop)
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toEqual({ edge: 'm2', corner: 'op', ...NO_BIG_CUBES })
+  })
+
+  test('a first login that stops after the upload, then an edit: a new user keeps "None"', async () => {
+    const [phone, account] = [await device(), createAccount()]
+    await phone.db.save('pair', USED_BEFORE)
+    await setUpNew(phone)
+    account.state.failsOnPull = true
+    await expect(account.logIn(phone)).rejects.toThrow('lost')
+    account.state.failsOnPull = false
+    expect(await phone.db.records.where('dirty').equals(1).count()).toBe(0)
+    await phone.db.save('pair', [{ id: 'AB', data: 'able' }])
+    await account.logIn(phone)
+    expect((await phone.methods()).active).toMatchObject(NO_BIG_CUBES)
+  })
+
   test('a new user has the same methods on the second device', async () => {
     const [phone, laptop, account] = [await device(), await device(), createAccount()]
     await setUp(phone)
@@ -174,8 +288,7 @@ describe('with an account', () => {
   test('a first login that is interrupted does not bring back methods for a new user', async () => {
     const [phone, account] = [await device(), createAccount()]
     await phone.db.save('pair', USED_BEFORE.map(({ id }) => ({ id, data: 'own' })))
-    phone.store.setFirst(withoutBigCubes)
-    await phone.saved()
+    await setUpNew(phone)
     account.state.failsAfterPush = true
     await expect(account.logIn(phone)).rejects.toThrow('lost')
     account.state.failsAfterPush = false

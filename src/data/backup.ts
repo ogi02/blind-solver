@@ -1,5 +1,5 @@
 // Export everything to one JSON file, and read it back.
-import { isFirstChoice, restoreDefaultMethods } from '../settings/firstMethods.ts'
+import { isFirstChoice, mergeActive, restoreDefaultMethods } from '../settings/firstMethods.ts'
 import { isStorable, type Database, type StoredRecord } from './db.ts'
 
 const SCHEMA_VERSION = 1
@@ -59,7 +59,7 @@ export function parseBackup(text: string): Backup {
 
 /**
  * `merge` keeps the newer version of each record, also if that is a deletion made after the backup.
- * Only the methods of the first setup give way to those of the backup, whatever their age.
+ * Methods without a date are the exception: see src/settings/firstMethods.ts.
  * `replace` makes the data exactly that of the backup, here and on the user's other devices.
  */
 export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'replace') {
@@ -70,10 +70,13 @@ export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'rep
     for (const { kind, id, data, updatedAt } of backup.records) {
       const key = `${kind}/${id}`
       const current = existing.get(key)
+      const merged = mode === 'merge' && current && key === 'setting/active' ? mergeActive(current, { data, updatedAt }) : null
       existing.delete(key)
       if (mode === 'replace') {
         const later = Math.max(now, (current?.updatedAt ?? 0) + 1)
         changes.push({ kind, id, data, deleted: false, updatedAt: later, dirty: 1 })
+      } else if (merged) {
+        changes.push(merged)
       } else if (current && isFirstChoice(current)) {
         const later = Math.max(Math.min(updatedAt, now), current.updatedAt + 1)
         changes.push({ kind, id, data, deleted: false, updatedAt: later, dirty: 1 })

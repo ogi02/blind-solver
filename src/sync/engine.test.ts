@@ -3,6 +3,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import { createBackup, parseBackup, restoreBackup } from '../data/backup'
 import { Database } from '../data/db'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
+import { keepDefaultMethods } from '../settings/firstMethods'
+import { DEFAULT_USER_SETTINGS, withoutBigCubes } from '../settings/schema'
 import { claimDevice, OwnerChangedError, sync, type Change, type Remote } from './engine'
 
 const DAY = 86_400_000
@@ -133,6 +135,33 @@ describe('two devices', () => {
     await syncAs(phone)
     await syncAs(laptop)
     expect(await pairs(laptop)).toEqual(words)
+  })
+})
+
+describe('methods of the first setup (#96)', () => {
+  const active = async (db: Database) => (await db.records.get(['setting', 'active']))?.data
+  const defaults = DEFAULT_USER_SETTINGS.active
+  const none = withoutBigCubes(DEFAULT_USER_SETTINGS).active
+
+  test('a new user has "none" everywhere, and it can be changed', async () => {
+    const [phone, laptop] = [device(), device()]
+    await phone.saveFirst('setting', [{ id: 'active', data: none }])
+    await syncAs(phone)
+    await syncAs(laptop)
+    expect(await active(laptop)).toEqual(none)
+    await phone.saveFirst('setting', [{ id: 'active', data: { ...none, edge: 'm2' } }])
+    await syncAs(phone)
+    await syncAs(laptop)
+    expect(await active(laptop)).toEqual({ ...none, edge: 'm2' })
+  })
+
+  test.each([[true], [false]])('the methods of a used device stay (it logs in first: %s)', async (usedFirst) => {
+    const [used, fresh] = [device(), device()]
+    await keepDefaultMethods(used)
+    await fresh.saveFirst('setting', [{ id: 'active', data: none }])
+    for (const db of usedFirst ? [used, fresh, used] : [fresh, used, fresh]) await syncAs(db)
+    expect(await active(used)).toEqual(defaults)
+    expect(await active(fresh)).toEqual(defaults)
   })
 })
 

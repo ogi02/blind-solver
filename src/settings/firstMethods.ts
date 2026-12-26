@@ -3,15 +3,47 @@
 // by logging in to their account, or from a backup.
 import type { Database, StoredRecord } from '../data/db.ts'
 import type { Change, Remote } from '../sync/engine.ts'
-import { NONE } from './schema.ts'
+import { DEFAULT_USER_SETTINGS, NONE } from './schema.ts'
 
 const METHOD_SETTINGS = ['active', 'learning']
 const isMethods = ({ kind, id }: Pick<StoredRecord, 'kind' | 'id'>) => kind === 'setting' && METHOD_SETTINGS.includes(id)
 
-/** Not a date, but a count from 1: see `Database.saveFirst` and `Database.fill`. */
-const isUndated = ({ updatedAt }: Pick<StoredRecord, 'updatedAt'>) => updatedAt < 1_000_000
+type Version = Pick<StoredRecord, 'data' | 'updatedAt'>
+
+/**
+ * Methods that are not dated: 1, 2, ... for the first setup (`Database.saveFirst`) and for settings from
+ * before the database (`Database.fill`), and this for the defaults of someone who used the app before.
+ */
+const DEFAULTS_AT = 1_000_000
+const isUndated = ({ updatedAt }: Pick<StoredRecord, 'updatedAt'>) => updatedAt < 2 * DEFAULTS_AT
+const isDefaults = ({ updatedAt }: Pick<StoredRecord, 'updatedAt'>) => updatedAt === DEFAULTS_AT
 /** Chosen in the first setup and not changed since. */
-export const isFirstChoice = (record: StoredRecord) => isMethods(record) && isUndated(record)
+export const isFirstChoice = (record: StoredRecord) => isMethods(record) && record.updatedAt < DEFAULTS_AT
+
+/**
+ * Stores what a missing value means for someone who finished the setup before, so that "none" from the
+ * first setup of another device cannot replace it. In one transaction, because two tabs may do this at once.
+ */
+export function keepDefaultMethods(db: Database) {
+  return db.transaction('rw', db.records, async () => {
+    // Also if it is marked as deleted.
+    if (await db.records.get(['setting', 'active'])) return
+    const data = DEFAULT_USER_SETTINGS.active
+    await db.records.put({ kind: 'setting', id: 'active', data, deleted: false, updatedAt: DEFAULTS_AT, dirty: 1 })
+  })
+}
+
+/**
+ * Two versions of the active methods without a date say nothing about which is newer. A choice beats the
+ * defaults, `theirs` beats `mine`, and "none" for big cubes stays only if both say so.
+ * `null` if one of them has a date: then the usual rules apply.
+ */
+export function mergeActive(mine: StoredRecord, theirs: Version): StoredRecord | null {
+  if (mine.deleted || !isUndated(mine) || !isUndated(theirs) || !theirs.data) return null
+  const [first, second] = (isDefaults(theirs) ? [mine, theirs] : [theirs, mine]).map(({ data }) => data as Record<string, unknown>)
+  const data = Object.fromEntries(Object.entries(first).map(([type, method]) => [type, method === NONE ? second[type] : method]))
+  return { ...mine, data, updatedAt: Math.max(mine.updatedAt, theirs.updatedAt) + 1, dirty: 1 }
+}
 
 /** The stored active methods without "none", so that those types have their default method again. */
 function withDefaultMethods(record: StoredRecord): StoredRecord {
@@ -31,12 +63,23 @@ export async function isNewUser(db: Database) {
   return known === undefined
 }
 
-/** Before the first exchange with an account: its methods win over those of the first setup on this device. */
-export async function yieldToAccount(db: Database, remote: Remote, asOwner: <T>(work: () => Promise<T>) => Promise<T>) {
-  const hasFirstChoice = () => db.records.where('kind').equals('setting').filter(isFirstChoice).first()
-  if (!(await asOwner(hasFirstChoice))) return
+type Exchange = {
+  asOwner: <T>(work: () => Promise<T>) => Promise<T>
+  /** What the device has already seen of the account. */
+  cursor: number
+  isFirst: boolean
+}
+
+/**
+ * Before an exchange with an account: decides between methods without a date here and there. Needed for
+ * the first exchange, and when a device that has an account stored the defaults just now.
+ */
+export async function yieldToAccount(db: Database, remote: Remote, { asOwner, cursor, isFirst }: Exchange) {
+  const isUndecided = (record: StoredRecord) =>
+    isMethods(record) && isUndated(record) && (isFirst || (isDefaults(record) && record.dirty === 1))
+  if (!(await asOwner(() => db.records.where('kind').equals('setting').filter(isUndecided).first()))) return
   const inAccount: Change[] = []
-  for (let after = 0; ; ) {
+  for (let after = cursor; ; ) {
     const page = await remote.pull(after, 500)
     if (!page.length) break
     after = page.at(-1)!.rev
@@ -44,13 +87,19 @@ export async function yieldToAccount(db: Database, remote: Remote, asOwner: <T>(
   }
   await asOwner(async () => {
     const local = await db.records.bulkGet(inAccount.map(({ kind, id }) => [kind, id]))
-    // What this device sent itself, before the connection was lost, says nothing about an earlier use.
-    const earlier = inAccount.filter((record, i) => local[i]?.updatedAt !== record.updatedAt || (isUndated(record) && local[i]?.dirty))
-    if (!earlier.length) return
-    const stored = earlier.filter(isMethods)
-    const mine = await db.records.bulkGet(stored.map(({ kind, id }) => [kind, id]))
-    // Not sent, so the exchange replaces them.
-    await db.records.bulkPut(mine.filter((record) => record !== undefined).filter(isFirstChoice).map((record) => ({ ...record, dirty: 0 as const })))
-    if (!stored.some(({ id }) => id === 'active')) await restoreDefaultMethods(db)
+    // Everything except what this device sent itself, before the connection was lost.
+    const others = inAccount.flatMap((theirs, i) => {
+      const mine = local[i]
+      return mine && !mine.dirty && mine.updatedAt === theirs.updatedAt ? [] : [{ mine, theirs }]
+    })
+    for (const { mine, theirs } of others) {
+      if (!mine || !isUndecided(mine)) continue
+      const merged = mine.id === 'active' ? mergeActive(mine, theirs) : null
+      // Without `dirty` it is not sent, and the exchange replaces it.
+      await db.records.put(merged ?? { ...mine, dirty: 0 })
+    }
+    // Asks for all of `inAccount`: these methods may be what this device sent.
+    const hasActive = inAccount.some(({ kind, id }) => kind === 'setting' && id === 'active')
+    if (others.length && !hasActive) await restoreDefaultMethods(db)
   })
 }

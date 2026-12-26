@@ -17,9 +17,11 @@ startI18n()
 const giveUp = new Promise((resolve) => setTimeout(resolve, 2_000))
 // Before the first sync, so that a pull cannot bring a valid alg between reading and deleting.
 await Promise.race([removeInvalidOverrides(db, ['corner/op']).catch(() => {}), giveUp])
-account.start()
 watchRealData(db, deviceStore, navigator.storage)
-await Promise.race([Promise.all([userStore.start().catch(() => {}), account.ready]), giveUp])
+// The settings come before the first sync: they store the default methods of people who used the app before.
+const settingsReady = userStore.start(deviceStore.get().setupDone).catch(() => {})
+void settingsReady.then(() => account.start())
+await Promise.race([Promise.all([settingsReady, account.ready]), giveUp])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
