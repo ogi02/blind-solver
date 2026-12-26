@@ -1,25 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { letterOfSticker, toDisplay, type CubeState, type MethodId, type PieceType } from '../cube'
+import { letterOfSticker, type CubeState, type MethodId, type PieceType } from '../cube'
 import { faceOfIndex, pieceStickers } from '../cube/geometry.ts'
-import { useUserSettings } from '../settings/store.ts'
 import { FlatArrows } from './Arrows.tsx'
 import { COLOURS } from './colours.ts'
 import { FlatCube, type StickerLook } from './CubePicture.tsx'
+import { Memo } from './Memo.tsx'
 import { isCenter, memoSteps, type MemoStep } from './memoSteps.ts'
 import type { StepView } from './Steps.tsx'
 import { usePlaceNames } from './usePlaceNames.ts'
-
-/** In pairs, with the letters marked that are new. */
-function Memo({ memo, before }: { memo: string; before: number }) {
-  const [{ letters }] = useUserSettings()
-  if (!memo) return '–'
-  return [...toDisplay(memo, letters)].map((letter, index) => (
-    <span key={index}>
-      {index > 0 && index % 2 === 0 && ' '}
-      {index < before ? letter : <mark className="rounded bg-accent px-1 text-on-accent">{letter}</mark>}
-    </span>
-  ))
-}
 
 /** The memo has to be one of `state`, in Speffz letters. */
 export type TracedMemo = { state: CubeState; type: PieceType; method: MethodId; memo: string }
