@@ -45,7 +45,11 @@ test('a step names the colours and the place, marks both, and adds the letter', 
 
 test('a new cycle has no arrow, and a twisted corner ends on another of its stickers', () => {
   const picture = show(3, "F' D B' L2 U2 D2 R F L F' U' B' U2 F2 B' L B' D2 R' F2 R2 U", 'corner', '3style', 'L APQWE DI')
-  picture.goOn(3)
+  picture.next()
+  // The buffer piece turns up on another sticker than the one of the buffer.
+  expect(picture.text()).toContain('This sticker belongs at M (RUF). That is a sticker of the buffer too, so the cycle is complete. It adds no letter.')
+  expect(picture.letters()).toBe('LM')
+  picture.next()
   expect(picture.text()).toContain('Some pieces are still wrong. Choose an unsolved place and start a new cycle there: A (UBL).')
   expect(picture.arrows()).toBe(0)
   expect(picture.letters()).toBe('A')

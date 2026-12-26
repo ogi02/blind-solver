@@ -528,6 +528,7 @@
     "backFlipped": "That is the other sticker of the same edge. A flipped edge is a cycle of two letters.",
     "backTwisted": "That is another sticker of the same corner. A twisted corner is a cycle of two letters.",
     "buffer": "This is the piece of the buffer, so the cycle is complete. It adds no letter.",
+    "bufferOther": "That is a sticker of the buffer too, so the cycle is complete. It adds no letter.",
     "bufferCenter": "No other place needs it, so it belongs in the buffer, and the cycle is complete. It adds no letter.",
     "start": "Some pieces are still wrong. Choose an unsolved place and start a new cycle there: {{place}}.",
     "startFlipped": "{{piece}} is in its place, but flipped. Start a new cycle at any of its stickers, here {{place}}.",
