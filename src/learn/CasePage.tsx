@@ -17,6 +17,8 @@ import {
   type CaseSet,
 } from '../methods/cases.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
+import { AlgPicture } from '../picture/AlgPicture.tsx'
+import { caseSteps } from '../picture/algSteps.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -41,6 +43,7 @@ export function CasePage() {
   const name = toDisplay(letters, scheme)
   const list = algsAddress(set, params.get('chapter') ?? '')
   const own = overrides?.get(overrideId(set, letters)) ?? null
+  const picture = overrides && caseSteps(set, letters, own ?? defaultAlg(set, letters))
   const partner = showAdjustedLetters && set.secondTarget?.[letters]
   return (
     <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters)}>
@@ -58,6 +61,12 @@ export function CasePage() {
         <h2 className="text-[13px] text-muted">{t('learn.default')}</h2>
         <AlgText set={set} alg={defaultAlg(set, letters)} />
       </section>
+      {picture && (
+        <section className="flex flex-col gap-3 rounded-card border border-border bg-surface px-3 py-3.5">
+          <h2 className="px-1 text-[13px] text-muted">{t(own ? 'algPicture.headingOwn' : 'algPicture.heading')}</h2>
+          <AlgPicture picture={picture} />
+        </section>
+      )}
       {set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
       {partner && (
         <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">

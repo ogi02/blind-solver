@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { SegmentedControl } from '../components/controls.tsx'
 import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
+import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
 import { useUserSettings } from '../settings/store.ts'
-import { solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
+import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, type Block, type SolveBlock, type Span } from './lesson.ts'
 
 const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
@@ -116,7 +117,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
   )
 }
 
-function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType; set?: CaseSet }) {
+function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType; set?: CaseSet; opened?: Block }) {
   const { t } = useTranslation()
   const [way, setWay] = useState<'basic' | 'advanced'>('basic')
   return (
@@ -137,16 +138,27 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
   )
 }
 
-/** `type` is what the letters without a piece type stand for, `set` the method of the lesson. */
-export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType; set?: CaseSet }) {
+function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; opened?: Block }) {
+  const picture = set && blockPicture(set, block)
+  return picture ? <AlgPictureToggle picture={picture} isOpen={block === opened} /> : null
+}
+
+/**
+ * `type` is what the letters without a piece type stand for, `set` the method of the lesson. The alg picture of `opened`
+ * is open from the start: the first one of the chapter.
+ */
+export function Blocks({ blocks, type, set, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; opened?: Block }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
       case 'text': {
         const isAlgAlone = block.spans.length === 1 && block.spans[0].kind === 'alg'
         return (
-          <p key={index} className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
-            <Spans spans={block.spans} size={set?.size} />
-          </p>
+          <Fragment key={index}>
+            <p className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
+              <Spans spans={block.spans} size={set?.size} />
+            </p>
+            <BlockPicture block={block} set={set} opened={opened} />
+          </Fragment>
         )
       }
       case 'remark':
@@ -167,11 +179,14 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
         )
       case 'case':
         return (
-          <div key={index} className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
-            <CaseText type={type} size={set?.size} letter={block.letter}>
-              <Alg className="font-semibold" size={set?.size}>{block.setup ? `[${block.setup}: ${block.alg}]` : block.alg}</Alg>
-            </CaseText>
-          </div>
+          <Fragment key={index}>
+            <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
+              <CaseText type={type} size={set?.size} letter={block.letter}>
+                <Alg className="font-semibold" size={set?.size}>{caseText(block)}</Alg>
+              </CaseText>
+            </div>
+            <BlockPicture block={block} set={set} opened={opened} />
+          </Fragment>
         )
       case 'table':
         return (
@@ -193,7 +208,7 @@ export function Blocks({ blocks, type, set }: { blocks: Block[]; type: PieceType
       case 'solve':
         return <Solve key={index} block={block} set={set} />
       case 'choice':
-        return <Choice key={index} block={block} type={type} set={set} />
+        return <Choice key={index} block={block} type={type} set={set} opened={opened} />
     }
   })
 }

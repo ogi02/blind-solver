@@ -14,9 +14,10 @@
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
 import type { CubeSize, MethodId, PieceType } from '../cube'
-import { findCaseSet } from '../methods/cases.ts'
+import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
+import { caseSteps, loneAlgSteps, type AlgPicture } from '../picture/algSteps.ts'
 
 export type Span =
   | { kind: 'text' | 'bold' | 'alg'; text: string }
@@ -108,6 +109,24 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
     else blocks.push({ kind: 'text', spans: readSpans(line, type) })
   }
   return chapters
+}
+
+/** The whole alg of a target, as it is written in a lesson. */
+export const caseText = ({ setup, alg }: Extract<Block, { kind: 'case' }>) => (setup ? `[${setup}: ${alg}]` : alg)
+
+/** What an alg for a target, or one that stands alone in a paragraph, does on the cube. `null` without one. */
+export function blockPicture(set: CaseSet, block: Block): AlgPicture | null {
+  if (block.kind === 'case') return caseSteps(set, block.letter, { text: caseText(block), isSetup: false })
+  if (block.kind !== 'text' || block.spans.length !== 1 || block.spans[0].kind !== 'alg') return null
+  return loneAlgSteps(set, block.spans[0].text)
+}
+
+/** The first block of a chapter that has a picture of an alg. */
+export function firstPicture(set: CaseSet, blocks: Block[]): Block | undefined {
+  for (const block of blocks) {
+    const found = block.kind === 'choice' ? firstPicture(set, [...block.basic, ...block.advanced]) : blockPicture(set, block) ? block : undefined
+    if (found) return found
+  }
 }
 
 export type SolveStep = { kind: 'edges' | 'corners' | 'xcenters' | 'tcenters' | 'wings'; memo: string; method: MethodId } | { kind: 'parity'; alg: string }
