@@ -46,13 +46,13 @@ The first word does something to the second. That way the scene also keeps their
 **What another choice would change**
 - **One pair per spot:** the scenes are simple, and there is no order to remember inside them. But you need twice as many spots.
 - **Three pairs per spot:** you need fewer spots, and the walk is shorter. But the scenes are fuller, and it is easier to lose a word or the order.
-- **Another order:** some people put the edges first, for example to walk the same way when they memorize and when they solve. Any order can work. It helps if it is the same for every cube.
+- **Another order:** some people put the edges first, for example to walk the same way when they memorize and when they solve. Any order can work. Many people find it easier when it is the same for every cube.
 **Edges: words or sounds**
 With one cube, many people say the edges as sounds, because they solve them right away. Here the edges have to wait until all the other cubes are memorized, and sounds tend to fade quickly. That is why many people use words for the edges too. If your sounds last long enough, keep them.
 **Flips, twists and other extras**
 If you don't memorize a flipped edge or a twisted corner as letters, it needs a place too. One option is the last spot of the room, always the same one. If it is empty, there is nothing extra on that cube.
 ## solving: Reviewing and solving
-How often to review, and when, is also up to you. Every review makes the memo safer, and costs time.
+How often to review, and when, is also up to you. A review can make the memo safer, but it costs time.
 **Memorizing and reviewing**
 Walk from the first spot to the last, both when you memorize and when you review. A common starting point:
 - After every two or three cubes, go through their rooms again.
@@ -62,7 +62,7 @@ If a scene doesn't come back, look at that cube again and make the scene stronge
 **Solving**
 In every room, start with the part that your method solves first. If that is the edges, go to the spot where they start, and come back for the corners afterwards. This is easier when the edges have started on a new spot.
 **The right memo for the right cube**
-With the blindfold on, you can't see which cube you are holding. A fixed routine makes sure that you don't use a memo on the wrong cube:
+With the blindfold on, you can't see which cube you are holding. A fixed routine helps you not to use a memo on the wrong cube:
 - Give every cube a fixed place on the table, in the order of the rooms.
 - After memorizing, put it back in the same place, held the same way, so that you pick it up just as you memorized it.
 - Solve in a fixed order, for example the last cube first, and then from the first one on.
