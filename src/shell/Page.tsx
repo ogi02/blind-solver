@@ -28,10 +28,32 @@ export function StorageNotice() {
   )
 }
 
+type BackLinkProps = { to: string; inHistory?: boolean; state?: unknown; label?: string; className: string; children: ReactNode }
+
+/** With `inHistory`, `to` is the entry before this one. `label` is for screen readers. */
+export function BackLink({ to, inHistory, state, label, className, children }: BackLinkProps) {
+  const navigate = useNavigate()
+  return (
+    <Link
+      to={to}
+      state={state}
+      onClick={(event) => {
+        // With a key pressed, the browser opens the address in a new tab.
+        if (!inHistory || event.ctrlKey || event.metaKey || event.shiftKey) return
+        event.preventDefault()
+        void navigate(-1)
+      }}
+      aria-label={label}
+      className={className}
+    >
+      {children}
+    </Link>
+  )
+}
+
 /** Header and content of one screen; also sets the document title. */
 export function Page({ title, back, backInHistory, backState, actions, children }: PageProps) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   return (
     <>
       <title>{`${title} · Blind Learner`}</title>
@@ -39,20 +61,9 @@ export function Page({ title, back, backInHistory, backState, actions, children 
         className={`flex items-center gap-1 pt-[calc(12px+env(safe-area-inset-top))] pb-1 lg:pt-6 ${back ? 'px-3' : 'pr-3 pl-5'}`}
       >
         {back && (
-          <Link
-            to={back}
-            state={backState}
-            onClick={(event) => {
-              // With a key pressed, the browser opens the address in a new tab.
-              if (!backInHistory || event.ctrlKey || event.metaKey || event.shiftKey) return
-              event.preventDefault()
-              void navigate(-1)
-            }}
-            aria-label={t('common.back')}
-            className="flex size-11 items-center justify-center rounded-chip"
-          >
+          <BackLink to={back} inHistory={backInHistory} state={backState} label={t('common.back')} className="flex size-11 items-center justify-center rounded-chip">
             <Icon name="back" />
-          </Link>
+          </BackLink>
         )}
         <h1
           data-page-title

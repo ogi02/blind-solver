@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { asText, previousSets, scrambleDb, useScrambleSets, type ScrambleSet } from './history.ts'
 import { ScrambleList } from './ScrambleList.tsx'
@@ -10,6 +11,7 @@ import { useEventName } from './useEventName.ts'
 
 export function HistoryPage() {
   const { t } = useTranslation()
+  const { from } = useOrigin()
   const sets = useScrambleSets()
   const [isClearing, setIsClearing] = useState(false)
   const { copy, toast } = useCopy()
@@ -22,7 +24,7 @@ export function HistoryPage() {
   }
 
   return (
-    <Page title={t('scramble.history')} back="/scramble">
+    <Page title={t('scramble.history')} back={from ?? '/scramble'} backInHistory={from !== null}>
       <p className="text-[13px] text-muted">{t('scramble.historyNote')}</p>
       {sets && !previous.length && <p>{t('scramble.historyEmpty')}</p>}
       {previous.length > 0 && (

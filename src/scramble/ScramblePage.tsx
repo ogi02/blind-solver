@@ -2,8 +2,9 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { chip, primaryButton, secondaryButton } from '../components/controls.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { useDeviceSettings } from '../settings/store.ts'
-import { Page } from '../shell/Page.tsx'
+import { BackLink, Page } from '../shell/Page.tsx'
 import { SINGLE_EVENTS, type SingleEvent } from './events.ts'
 import { BottomBar, MakingFailed, ScrambleActions } from './parts.tsx'
 import { useCopy } from './useCopy.tsx'
@@ -33,9 +34,17 @@ export function ScramblePage() {
 
 function SingleScramble({ event }: { event: SingleEvent }) {
   const { t } = useTranslation()
+  // Opened from a stage of the first solve.
+  const { from, stage } = (useLocation().state ?? {}) as { from?: string; stage?: number }
   return (
     <Page title={t('pages.scramble.title')} actions={<ScrambleActions isShown />}>
       <div className="-mb-8 flex min-h-[calc(100dvh-68px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 lg:min-h-0">
+        {from && stage && (
+          <BackLink to={from} inHistory className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
+            <Icon name="back" size={16} />
+            {t('start.backToStage', { number: stage })}
+          </BackLink>
+        )}
         <EventGrid event={event} />
         <Scramble key={event} event={event} />
       </div>

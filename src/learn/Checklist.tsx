@@ -1,0 +1,90 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { db } from '../data/db.ts'
+import { useDeviceSettings } from '../settings/store.ts'
+import { useFinishedChapters } from './progress.ts'
+import { countStages, currentStage, isStageDone, setStageDone, STAGE_EVENTS, STAGES, STAGES_CHAPTER, type Stage } from './start.ts'
+
+const NOTHING: ReadonlySet<string> = new Set()
+const rowId = (stage: Stage) => `stage-${stage}`
+
+/** The stages of the first solve, to tick one after another. The open one is in the address, so that the way back leads to it. */
+export function Checklist({ items }: { items: readonly { id: string; title: string; body: ReactNode }[] }) {
+  const { t } = useTranslation()
+  const finished = useFinishedChapters() ?? NOTHING
+  const { pathname } = useLocation()
+  const [params, setParams] = useSearchParams()
+  const [, setDevice] = useDeviceSettings()
+  const current = currentStage(finished)
+  const open = params.get('stage') ?? current
+  const count = countStages(finished)
+
+  /** `null` for the current one. */
+  const setOpen = (stage: Stage | 'none' | null) =>
+    setParams({ chapter: STAGES_CHAPTER, ...(stage && { stage }) }, { replace: true, preventScrollReset: true, state: { keepFocus: true } })
+  const tick = (stage: Stage) => {
+    void setStageDone(db, stage, true)
+    setOpen(null)
+    // The button goes away with the text of the stage.
+    const next = STAGES.find((other) => other !== stage && !isStageDone(finished, other)) ?? stage
+    document.getElementById(rowId(next))?.focus()
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div aria-hidden="true" className="h-1.5 rounded-full bg-surface-2">
+        <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * count) / STAGES.length}%` }} />
+      </div>
+      <p role="status" className="text-sm text-muted">
+        {count === STAGES.length ? t('start.allDone') : t('start.stagesDone', { done: count, total: STAGES.length })}
+      </p>
+      <ol className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+        {items.map(({ id, title, body }, index) => {
+          const stage = id as Stage
+          const isDone = isStageDone(finished, stage)
+          const isOpen = open === stage
+          const dot = isDone ? 'border-accent bg-accent text-on-accent' : stage === current ? 'border-accent-strong' : 'border-border text-muted'
+          return (
+            <li key={stage}>
+              <h3>
+                <button
+                  id={rowId(stage)}
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={isOpen ? `${rowId(stage)}-text` : undefined}
+                  onClick={() => setOpen(isOpen ? 'none' : stage)}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-card px-3.5 py-2.5 text-left font-semibold -outline-offset-2"
+                >
+                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm ${dot}`}>
+                    {isDone ? <Icon name="check" size={16} /> : index + 1}
+                  </span>
+                  <span className={`flex-1 ${isDone ? 'text-muted' : ''}`}>{title}</span>
+                  {isDone && <span className="sr-only">{t('start.done')}</span>}
+                </button>
+              </h3>
+              {isOpen && (
+                <div id={`${rowId(stage)}-text`} className="flex flex-col gap-3 px-3.5 pb-4">
+                  {body}
+                  <Link
+                    to="/scramble"
+                    state={{ from: `${pathname}?chapter=${STAGES_CHAPTER}&stage=${stage}`, stage: index + 1 }}
+                    onClick={() => setDevice((s) => ({ ...s, scramble: { ...s.scramble, event: STAGE_EVENTS[stage], mbld: false } }))}
+                    className={secondaryButton}
+                  >
+                    {t('start.scrambler')}
+                  </Link>
+                  <button type="button" onClick={() => (isDone ? void setStageDone(db, stage, false) : tick(stage))} className={isDone ? secondaryButton : primaryButton}>
+                    {t(isDone ? 'start.undo' : 'start.tick')}
+                  </button>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}

@@ -16,6 +16,12 @@
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
 //   @trace ...                 like @solve, with the memo of the lesson's pieces step by step on a picture
+//   @link /pairs | Text        a link; those that follow each other are shown together
+//   @words corner | IVXL | text
+//                              a word for each pair of a memo, and a story of the example words, both in English in every
+//                              language; for edges a sound too, and no story
+//   @stage id | Title          a stage of the first solve (start.ts), up to the next one or @end
+//   @fail id | Title           a way to fail (failures.ts), also up to the next one or @end
 import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
@@ -33,7 +39,12 @@ export type Block =
   | { kind: 'moves'; size: CubeSize; small: boolean; moves: { move: string; spans: Span[] }[] }
   | { kind: 'letterPicture'; size: CubeSize }
   | SolveBlock
+  | { kind: 'links'; links: { to: string; text: string }[] }
+  | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string }
+  | { kind: 'stages' | 'failures'; items: Item[] }
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
+/** A part with a title that is opened by itself. */
+export type Item = { id: string; title: string; blocks: Block[] }
 export type SolveBlock = {
   kind: 'solve'
   scramble: string
@@ -47,7 +58,7 @@ export type SolveBlock = {
   /** With a picture of the memo of the lesson's pieces. */
   isTraced: boolean
 }
-export type Chapter = { id: string; title: string; blocks: Block[] }
+export type Chapter = Item
 
 const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(?:(\w+):)?([A-X]+)\}/g
 
@@ -99,6 +110,21 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
         const row = { term: parts[0], spans: readSpans(parts[1], type) }
         if (last?.kind === 'table') last.rows.push(row)
         else blocks.push({ kind: 'table', rows: [row] })
+      } else if (name === 'link') {
+        const last = blocks.at(-1)
+        const link = { to: parts[0], text: parts[1] }
+        if (last?.kind === 'links') last.links.push(link)
+        else blocks.push({ kind: 'links', links: [link] })
+      } else if (name === 'words') {
+        blocks.push({ kind: 'words', type: parts[0] as 'edge' | 'corner', memo: parts[1], story: parts[2] })
+      } else if (name === 'stage' || name === 'fail') {
+        const kind = name === 'stage' ? 'stages' : 'failures'
+        const whole = chapters.at(-1)!.blocks
+        const last = whole.at(-1)
+        const item: Item = { id: parts[0], title: parts[1], blocks: [] }
+        if (last?.kind === kind) last.items.push(item)
+        else whole.push({ kind, items: [item] })
+        blocks = item.blocks
       } else if ((name === 'solve' || name === 'trace') && (type === 'xcenter' || type === 'tcenter' || type === 'wing')) {
         blocks.push({ kind: 'solve', scramble: parts[0], edges: '', corners: '', parity: '', pieces: { type, memo: parts[1] }, isTraced: name === 'trace' })
       } else if (name === 'solve' || name === 'trace') {
@@ -186,7 +212,7 @@ export function tracedMemo(block: SolveBlock, { type, method, size }: CaseSet) {
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })
 
-/** `name` is a case set id, "letters" or "notation". `null` if there is no lesson yet. */
+/** `name` is a case set id, or a page such as "letters". `null` if there is no lesson yet. */
 export function getLesson(name: string, language: string): { chapters: Chapter[]; tips: Chapter[] } | null {
   const source = files[`./content/${name.replace('/', '-')}.${language}.md`]
   if (source === undefined) return null

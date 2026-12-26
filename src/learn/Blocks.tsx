@@ -1,6 +1,7 @@
 // How the parts of a lesson look.
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
 import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
@@ -8,8 +9,13 @@ import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
 import { MemoPicture } from '../picture/MemoPicture.tsx'
 import { MovePicture } from '../picture/MovePicture.tsx'
+import { pairsOf } from '../pairs/examples.ts'
+import { PairWords } from '../pairs/PairWords.tsx'
 import { useUserSettings } from '../settings/store.ts'
+import { Checklist } from './Checklist.tsx'
+import { Failures } from './Failures.tsx'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
+import { textLink } from './LettersLink.tsx'
 
 const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
@@ -56,7 +62,7 @@ export function CaseText({ type, size = 3, letter, children }: { type: PieceType
   )
 }
 
-const inPairs = (memo: string) => memo.replaceAll(' ', '').match(/..?/g)?.join(' ') ?? ''
+const inPairs = (memo: string) => pairsOf(memo).join(' ')
 
 /** The memo as it is solved, with the letters marked that change places in the second target of a pair. */
 function AdjustedMemo({ memo, set }: { memo: string; set: CaseSet }) {
@@ -188,6 +194,21 @@ function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
   )
 }
 
+function Links({ links }: Extract<Block, { kind: 'links' }>) {
+  const { pathname, search } = useLocation()
+  return (
+    <ul className="flex flex-wrap gap-x-5">
+      {links.map(({ to, text }) => (
+        <li key={to}>
+          <Link to={to} state={{ from: pathname + search }} className={textLink}>
+            {text}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; opened?: Block }) {
   const picture = set && blockPicture(set, block)
   return picture ? <AlgPictureToggle picture={picture} isOpen={block === opened} /> : null
@@ -264,6 +285,15 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
             {block.isTraced && set && <MemoPicture {...tracedMemo(block, set)} />}
           </Fragment>
         )
+      case 'links':
+        return <Links key={index} {...block} />
+      case 'words':
+        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} />
+      case 'stages':
+      case 'failures': {
+        const List = block.kind === 'stages' ? Checklist : Failures
+        return <List key={index} items={block.items.map(({ id, title, blocks }) => ({ id, title, body: <Blocks blocks={blocks} type={type} set={set} /> }))} />
+      }
       case 'choice':
         return <Choice key={index} block={block} type={type} set={set} opened={opened} />
     }
