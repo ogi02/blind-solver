@@ -31,7 +31,7 @@ export function PairWords({ type, memo, story, isSolve }: PairWordsProps) {
     <>
       <dl className={`rounded-card border border-border bg-surface ${isShort ? 'grid grid-cols-2 py-1' : 'divide-y divide-surface-2'}`}>
         {rows.map(({ display, own, word, sound }) => (
-          <div key={display} className={`flex min-h-11 items-center gap-3.5 px-3.5 ${isSolve ? 'py-1' : 'py-2'}`}>
+          <div key={display} className={`flex min-h-11 items-center px-3.5 ${isShort ? 'gap-2' : 'gap-3.5'} ${isSolve ? 'py-1' : 'py-2'}`}>
             <dt lang="en" translate="no" className="w-9 shrink-0 font-mono text-lg font-bold text-accent-text">
               {display}
             </dt>

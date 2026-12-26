@@ -167,7 +167,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
         ) : (
           <>
             {'picture' in shown ? (
-              <div className="relative min-h-52 flex-1">
+              <div className="relative min-h-45 flex-1">
                 <div className="absolute inset-0 [&_svg]:h-full">{shown.picture}</div>
               </div>
             ) : (

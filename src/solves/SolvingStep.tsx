@@ -59,8 +59,10 @@ export function SolvingText({ steps, index }: { steps: readonly SolveStep[]; ind
     return again === place ? t('solves.newCycle', { place: name }) : t('solves.newCycleOther', { place: name, again: nameOf(again!) })
   }
   const inBuffer = () => {
-    if (isAllSolved) return t(isEdge ? 'solves.allEdges' : 'solves.allSolved')
-    return next === undefined ? t('solves.bufferBack') : t('solves.nextPiece', { place: nameOf(next) })
+    // The text about a flipped or twisted piece says it already.
+    if (result === 'turned') return []
+    if (isAllSolved) return [t(isEdge ? 'solves.allEdges' : 'solves.allSolved')]
+    return [next === undefined ? t('solves.bufferBack') : t('solves.nextPiece', { place: nameOf(next) })]
   }
   const swapped = () => {
     if (!isEdge) return t('solves.swappedEdges')
@@ -71,7 +73,7 @@ export function SolvingText({ steps, index }: { steps: readonly SolveStep[]; ind
       <p className="text-[13px] text-muted">{t(isEdge ? 'solves.edge' : 'solves.corner', { number, count, place: name })}</p>
       <p className="text-lg leading-6"><OpMoves op={op} /></p>
       <p aria-hidden="true" className="text-[11px] leading-4 text-muted"><Alg>{formatAlg(op.swap, 3)}</Alg></p>
-      <p>{[whatHappened(), inBuffer(), ...(isSwapped ? [swapped()] : [])].join(' ')}</p>
+      <p>{[whatHappened(), ...inBuffer(), ...(isSwapped ? [swapped()] : [])].join(' ')}</p>
     </>
   )
 }
