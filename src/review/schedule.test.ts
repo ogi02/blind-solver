@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_USER_SETTINGS } from '../settings/schema'
 import type { Pairs } from '../pairs/pairs'
-import { dayOf } from './days'
+import { dayOf, nextDayStart } from './days'
 import type { Grade, Review } from './logs'
 import { pairCards, pairsWith } from './pairCards'
 import { getProgress, getQueue, getStats, isDoneForNow, nextDay, previewGrades, readyCards, type Card } from './schedule'
@@ -27,6 +27,17 @@ test('a day starts at 4 in the morning, also when the clocks change', () => {
   expect(dayOf(new Date(2026, 2, 11, 4).getTime())).toBe(day + 1)
   expect(dayOf(new Date(2026, 2, 10, 3, 59).getTime())).toBe(day - 1)
   expect(dayOf(new Date(2026, 9, 10, 12).getTime()) - day).toBe(214)
+})
+
+test('the next day starts at the next 4 in the morning', () => {
+  expect(nextDayStart(NOON)).toBe(new Date(2026, 2, 11, 4).getTime())
+  expect(nextDayStart(new Date(2026, 2, 11, 3, 59).getTime())).toBe(new Date(2026, 2, 11, 4).getTime())
+  expect(nextDayStart(new Date(2026, 2, 11, 4).getTime())).toBe(new Date(2026, 2, 12, 4).getTime())
+  // Every day of a year, so also those on which the clocks change.
+  for (let start = nextDayStart(NOON), i = 0; i < 365; i++, start = nextDayStart(start)) {
+    expect(new Date(start).getHours()).toBe(4)
+    expect(dayOf(start) - dayOf(start - 1)).toBe(1)
+  }
 })
 
 describe('queue', () => {

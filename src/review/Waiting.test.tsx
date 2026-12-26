@@ -86,3 +86,26 @@ test('looks at the clock when the app is opened again', () => {
   act(() => void document.dispatchEvent(new Event('visibilitychange')))
   expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy()
 })
+
+test('a review from a moment ago that a sync brings is not one from the future', () => {
+  const { rerender } = render(<Screen reviews={[]} />)
+  // Also what is on the screen only for a moment.
+  const observer = new MutationObserver(() => {})
+  observer.observe(screen.getByRole('status'), { childList: true, characterData: true, subtree: true })
+  act(() => vi.advanceTimersByTime(30 * SECOND))
+  rerender(<Screen reviews={[review('a', 3, NOON + 20 * SECOND)]} />)
+  expect(observer.takeRecords()).toEqual([])
+  expect(text()).toBe('Next card in 10 min')
+})
+
+test('a new day is noticed at 4 in the morning, not at the next full minute', () => {
+  const reviews = [review('a', 4, NOON - 60 * 24 * 60 * 60 * SECOND)]
+  const due = getProgress(cards, reviews, 0.9).get('a')!.due
+  const morning = new Date(due).setHours(4, 0, 0, 0)
+  vi.setSystemTime(morning - 30 * SECOND)
+  render(<Screen reviews={reviews} />)
+  act(() => vi.advanceTimersByTime(30 * SECOND - 1))
+  expect(screen.queryByRole('button')).toBeNull()
+  act(() => vi.advanceTimersByTime(1))
+  expect(text()).toBe('1 card ready')
+})
