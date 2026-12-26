@@ -109,6 +109,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Alg picture | 3D cube (max 240px) with the flat cube below it (max 320px) for every step; only the pieces concerned are coloured. Arrows and marks in `accent` with a `cube-body` edge: on the flat cube all of them, on the 3D cube only between visible stickers; a round sign on the piece for a flip or twist. Text below with the step, its moves and what happened (#79) |
 | Still steps | Two pictures side by side, four next to each other from 672px; before and after of a big cube are below each other on a phone (#79) |
 | Step by step | One picture, Back and Next (equal width) right below it, so that they do not move, then "Step 2 of 5" and the text, which is announced. At the ends a button is `aria-disabled` and keeps the focus (#79) |
+| Memo picture | Step by step on the flat cube (max 384px), with larger letters (28 on a sticker of 26, about 14px on a 5x5 at 360px). The sticker to look at and its target have an `accent` outline and a letter, with an arrow between them. Below: the memo in pairs, new letter on `accent`, then the text (#80) |
 | Empty state | dashed border, title, one line, one link |
 
 ## Screens

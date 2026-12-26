@@ -240,6 +240,44 @@ test('alg pictures in a lesson and on the page of an alg', async ({ page, contex
   expect(errors).toEqual([])
 })
 
+test('the memo picture: step by step with the keyboard, offline, on a small phone', async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const memo = page.getByRole('group', { name: 'The memo, step by step' })
+  const next = memo.getByRole('button', { name: 'Next' })
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  await page.goto('/learn/edge/op?chapter=tracing')
+  await expect(memo).toBeVisible()
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+
+  // The user has Z for X.
+  await next.focus()
+  for (let step = 2; step <= 12; step++) await page.keyboard.press('Enter')
+  await expect(memo.getByText('Step 11 of 11')).toBeVisible()
+  await expect(memo.getByText('DP SH KI LN ZQ')).toBeVisible()
+  await expect(memo.getByText(/The memo is complete/)).toBeVisible()
+  await expect(next).toBeFocused()
+  expect(await fits()).toBe(true)
+  await isAccessible(page)
+
+  // The next chapter starts at its first step again.
+  await page.goto('/learn/tcenter/u2?chapter=tracing')
+  await next.click()
+  await page.getByRole('link', { name: 'Next' }).click()
+  await expect(memo.getByText('Step 1 of 9')).toBeVisible()
+  for (let step = 2; step <= 7; step++) await next.click()
+  await expect(memo.getByText(/Start a new cycle at the first of them: J \(Fr\)/)).toBeVisible()
+  // The letters are large enough on a 5x5.
+  const letter = await memo.locator('svg text').first().evaluate((text: SVGTextElement) => text.getScreenCTM()!.a * 28)
+  expect(letter).toBeGreaterThan(13)
+  expect(await fits()).toBe(true)
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+  await isAccessible(page)
+  await page.goto('/learn/edge/op?chapter=parity')
+  await expect(page.getByText('Then the parity alg')).toBeVisible()
+  await expect(memo).toHaveCount(0)
+})
+
 test('the notation page shows the moves as pictures and follows the slice notation', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/learn')
