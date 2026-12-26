@@ -1,9 +1,10 @@
 // The first setup stores "none" for big cubes (#96). People who used the app before may have nothing
 // stored, which means r2 and U2, so what the setup stored gives way when their data arrives later:
 // by logging in to their account, or from a backup.
+import type { PieceType } from '../cube'
 import type { Database, StoredRecord } from '../data/db.ts'
 import type { Change, Remote } from '../sync/engine.ts'
-import { DEFAULT_USER_SETTINGS, NONE } from './schema.ts'
+import { ALL_PIECE_TYPES, DEFAULT_USER_SETTINGS, NONE } from './schema.ts'
 
 const METHOD_SETTINGS = ['active', 'learning']
 const isMethods = ({ kind, id }: Pick<StoredRecord, 'kind' | 'id'>) => kind === 'setting' && METHOD_SETTINGS.includes(id)
@@ -33,15 +34,22 @@ export function keepDefaultMethods(db: Database) {
   })
 }
 
+/** How much a method says about its user: "none" and then the default are what people get without choosing. */
+const weight = (type: PieceType, method: unknown) => (method === NONE ? 0 : method === DEFAULT_USER_SETTINGS.active[type] ? 1 : 2)
+
 /**
- * Two versions of the active methods without a date say nothing about which is newer. A choice beats the
- * defaults, `theirs` beats `mine`, and "none" for big cubes stays only if both say so.
+ * Two versions of the active methods without a date say nothing about which is newer, so each piece type
+ * is decided by itself, the same in every order of logins: "none", then the default method, then any
+ * other method. Between two other methods `theirs` wins, the one of the account or the backup.
  * `null` if one of them has a date: then the usual rules apply.
  */
 export function mergeActive(mine: StoredRecord, theirs: Version): StoredRecord | null {
   if (mine.deleted || !isUndated(mine) || !isUndated(theirs) || !theirs.data) return null
-  const [first, second] = (isDefaults(theirs) ? [mine, theirs] : [theirs, mine]).map(({ data }) => data as Record<string, unknown>)
-  const data = Object.fromEntries(Object.entries(first).map(([type, method]) => [type, method === NONE ? second[type] : method]))
+  const methodsOf = ({ data }: Version) => ({ ...DEFAULT_USER_SETTINGS.active, ...(data as object) }) as Record<PieceType, unknown>
+  const [here, there] = [methodsOf(mine), methodsOf(theirs)]
+  const data = Object.fromEntries(
+    ALL_PIECE_TYPES.map((type) => [type, weight(type, here[type]) > weight(type, there[type]) ? here[type] : there[type]]),
+  )
   return { ...mine, data, updatedAt: Math.max(mine.updatedAt, theirs.updatedAt) + 1, dirty: 1 }
 }
 
@@ -79,7 +87,8 @@ export async function yieldToAccount(db: Database, remote: Remote, { asOwner, cu
     isMethods(record) && isUndated(record) && (isFirst || (isDefaults(record) && record.dirty === 1))
   if (!(await asOwner(() => db.records.where('kind').equals('setting').filter(isUndecided).first()))) return
   const inAccount: Change[] = []
-  for (let after = cursor; ; ) {
+  // The first time from the start: an exchange that was interrupted may have moved the cursor.
+  for (let after = isFirst ? 0 : cursor; ; ) {
     const page = await remote.pull(after, 500)
     if (!page.length) break
     after = page.at(-1)!.rev

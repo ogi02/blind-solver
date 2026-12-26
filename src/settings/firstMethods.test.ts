@@ -48,7 +48,7 @@ async function setUpNew({ store, saved }: Device) {
 function createAccount() {
   const records = new Map<string, RemoteRecord>()
   let rev = 0
-  const state = { failsAfterPush: false, failsOnPull: false }
+  const state = { failsAfterPush: false, failsOnPull: false, failsAfterPages: Infinity }
   const remote: Remote = {
     async push(changes) {
       for (const change of changes) {
@@ -59,7 +59,7 @@ function createAccount() {
     },
     // The first setup asks before the upload, when the account is still empty.
     pull: async (after, limit) => {
-      if (state.failsOnPull && records.size) throw new Error('lost')
+      if ((state.failsOnPull && records.size) || state.failsAfterPages-- <= 0) throw new Error('lost')
       return [...records.values()].filter((record) => record.rev > after).sort((a, b) => a.rev - b.rev).slice(0, limit)
     },
   }
@@ -190,7 +190,59 @@ describe('defaults of someone who used the app before', () => {
   })
 })
 
+describe('every order of logins ends the same', () => {
+  const M2 = { ...DEFAULT_USER_SETTINGS.active, edge: 'm2' }
+  /** The used device; the other two are set up now: one untouched, one with M2. */
+  const USED = {
+    'M2 from before the database': (db: Database) => db.fill('setting', [{ id: 'active', data: M2 }]),
+    'M2 chosen in Settings': (db: Database) => db.save('setting', [{ id: 'active', data: M2 }]),
+    'nothing stored': (db: Database) => keepDefaultMethods(db),
+  }
+  const ORDERS = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+  const cases = Object.keys(USED).flatMap((used) => ORDERS.map((order) => [used as keyof typeof USED, order] as const))
+
+  test.each(cases)('used device: %s, order %j', async (used, order) => {
+    const [phone, laptop, tablet, account] = [await device(), await device(), await device(), createAccount()]
+    await USED[used](phone.db)
+    await setUp(laptop)
+    await setUp(tablet, 'm2')
+    const devices = [phone, laptop, tablet]
+    for (const index of [...order, ...order]) await account.logIn(devices[index])
+    expect(account.records.get('setting/active')?.data).toEqual(M2)
+    for (const one of devices) expect((await one.methods()).active).toEqual(M2)
+  })
+
+  test.each([['op', 'r2'], ['op', NONE]] as const)('a dated choice of %s and %s wins over M2 without a date', async (edge, wing) => {
+    for (const datedFirst of [true, false]) {
+      const [phone, tablet, account] = [await device(), await device(), createAccount()]
+      const chosen = { ...DEFAULT_USER_SETTINGS.active, edge, wing }
+      await phone.db.save('setting', [{ id: 'active', data: chosen }])
+      await setUp(tablet, 'm2')
+      for (const one of datedFirst ? [phone, tablet, phone] : [tablet, phone, tablet]) await account.logIn(one)
+      for (const one of [phone, tablet]) expect((await one.methods()).active).toEqual(chosen)
+    }
+  })
+})
+
 describe('with an account', () => {
+  test('a first login that stops between two pages of the download keeps "None"', async () => {
+    const [phone, laptop, account] = [await device(), await device(), createAccount()]
+    await setUp(phone)
+    await account.logIn(phone)
+    await phone.db.save('pair', Array.from({ length: 600 }, (_, i) => ({ id: `P${i}`, data: 'word' })))
+    await account.logIn(phone)
+    await setUp(laptop)
+    // The first page of the exchange arrives, the second does not.
+    account.state.failsAfterPages = 4
+    await expect(account.logIn(laptop)).rejects.toThrow('lost')
+    expect(await laptop.db.getMeta('cursor')).toBeGreaterThan(0)
+    expect(await laptop.db.getMeta('lastSync')).toBeUndefined()
+    account.state.failsAfterPages = Infinity
+    await account.logIn(laptop)
+    await account.logIn(phone)
+    for (const one of [phone, laptop]) expect((await one.methods()).active).toMatchObject(NO_BIG_CUBES)
+  })
+
   test('a new user who creates an account and later changes a method keeps "None"', async () => {
     const [phone, laptop, account] = [await device(), await device(), createAccount()]
     await setUp(phone)
@@ -230,7 +282,8 @@ describe('with an account', () => {
     await setUp(tablet, 'm2')
     await account.logIn(tablet)
     await account.logIn(phone)
-    for (const one of [phone, tablet]) expect((await one.methods()).active).toEqual({ edge: 'op', corner: 'op', ...NO_BIG_CUBES })
+    // Neither has a date, and a chosen method says more than the default.
+    for (const one of [phone, tablet]) expect((await one.methods()).active).toEqual({ edge: 'm2', corner: 'op', ...NO_BIG_CUBES })
   })
 
   test('someone with nothing stored keeps their methods when a new device logs in, before or after its setup', async () => {
@@ -268,9 +321,11 @@ describe('with an account', () => {
     await laptop.saved()
     await account.logIn(laptop)
     await account.logIn(phone)
+    // Without a date, only the corners differ: a chosen method beats the default there.
+    const expected = age === 'now' ? stored : setOnlyMethod(stored, 'corner', 'orozco')
     for (const one of [phone, laptop]) {
-      expect((await one.methods()).active).toEqual(stored.active)
-      expect((await one.methods()).learning).toEqual(stored.learning)
+      expect((await one.methods()).active).toEqual(expected.active)
+      expect((await one.methods()).learning).toEqual({ ...expected.learning, corner: age === 'now' ? ['op'] : ['op', 'orozco'] })
     }
   })
 
