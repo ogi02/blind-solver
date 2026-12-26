@@ -15,7 +15,7 @@ The arrows show the clockwise turn. `x'` goes the other way and `x2` is half a t
 @move 5 3R | Only the third layer from R. Turns like `R`: the same layer as `M`, the other way
 @move 5 3Rw | The three layers nearest to R. Turns like `R`
 > On a 3x3, `r` is not a single slice: there it means `Rw`.
-- Wide moves and single slices work the same way from the other faces: `Uw`, `f`, `3L`
+- Wide moves and single slices work the same way from the other faces: `Uw`, `f` (`2F`), `3L`
 - On a 4x4, `r` and `Rw` turn the same layers as on a 5x5
 - On a 5x5, `M`, `E` and `S` turn only the middle layer. A 4x4 has no middle layer, so it has none of them
 - “Slice notation” in Settings chooses between `r` and `2R` in the algs

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { parseMoves, turnOf, type CubeSize } from '../cube'
 import { faceOfIndex, stickerIndex, turnPermutation } from '../cube/geometry'
-import { MovePicture } from './MovePicture'
+import { Arrow, MovePicture } from './MovePicture'
 import { nearestPlace, visiblePlaces, type Point } from './projection'
 
 const FACE_MOVES = ['R', 'U', 'F', 'L', 'D', 'B']
@@ -45,6 +45,17 @@ test.each(MOVES)('%i layers, %s: colours and arrows match the cube model', (n, m
 test('a move that the cube does not have is an error', () => {
   expect(() => render(<MovePicture size={4} move="M" />)).toThrow('move-not-on-this-cube')
   expect(() => render(<MovePicture size={3} move="3Rw" />)).toThrow('move-not-on-this-cube')
+})
+
+test('an arrow ends exactly on its last point, also when points repeat or are close together', () => {
+  const draw = (points: Point[]) => render(<svg><Arrow points={points} width={10} /></svg>).container
+  for (const points of [[[0, 0], [100, 0]], [[0, 0], [100, 0], [100, 0]], [[50, 50], [95, 0], [100, 0]]] as Point[][]) {
+    const container = draw(points)
+    expect(container.innerHTML).not.toContain('NaN')
+    for (const head of container.querySelectorAll('polygon')) expect(pointsOf(head)[0]).toEqual([100, 0])
+    for (const line of container.querySelectorAll('polyline')) expect(pointsOf(line)[0]).toEqual(points[0])
+  }
+  expect(draw([[5, 5], [5, 5]]).querySelector('[data-arrow]')).toBeNull()
 })
 
 test('with a label it is a picture, without one it is hidden from screen readers', () => {
