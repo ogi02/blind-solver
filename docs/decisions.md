@@ -31,7 +31,7 @@ Everything agreed with the product owner, and the choices made during developmen
 | Wing lettering | **Scheme 1:** each face's letter goes to the wing that is *second clockwise* on that edge (face in Speffz net orientation). A=UBr, B=URf, C=UFl, D=ULb · E=LUf, F=LFd, G=LDb, H=LBu · I=FUr, J=FRd, K=FDl, L=FLu · M=RUb, N=RBd, O=RDf, P=RFu · Q=BUl, R=BLd, S=BDr, T=BRu · U=DFr, V=DRb, W=DBl, X=DLf. The full table is checked by tests, not by the owner (#3). |
 | `r` notation | BLD style: `r l u d f b` = single inner slice on 4x4/5x5, `Rw` = wide, `2R`/`3R` and `3Rw` accepted; `2r`/`3r` are rejected with a clear message (sources disagree on their meaning). On 3x3, `r` means `Rw` (#3). Display in r style with a setting for 2R style. Scrambles in WCA notation. |
 | 3-cycle direction | Memo "AB" = buffer piece → A, A's piece → B, B's piece → buffer. |
-| Notation page | Built by #9 (3x3 + comm brackets); big-cube notation added by the center/wing issues. |
+| Notation page | A reminder for experienced cubers: still pictures of the clockwise turn, with the turning layers in colour and an arrow on each (agent). `'` and `2` are only text. In this order: rotations, slices and `Rw` on a 3x3, `r`, `Rw`, `3R` and `3Rw` on a 5x5, the six face turns small in one row; then brackets, commutators and examples as text. Only the right side for wide moves and inner slices; one line says that the other faces work the same way. The title of `r` / `2R` follows "Slice notation", with the other form below it (#77). |
 
 Letter scheme editor (Settings and first-run setup, #2, #40):
 - There are no presets. Typing a letter that is already used swaps the two positions, so the scheme is always valid.

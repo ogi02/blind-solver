@@ -174,6 +174,22 @@ test('the letter picture: tap, turn and use the arrow keys', async ({ page, cont
   await isAccessible(page)
 })
 
+test('the notation page shows the moves as pictures and follows the slice notation', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/learn')
+  await page.getByRole('link', { name: 'Moves, rotations, commutators' }).click()
+  await expect(page.getByRole('img', { name: 'The right face, clockwise' })).toBeVisible()
+  await expect(page.locator('main svg[viewBox] [data-arrow]').first()).toBeVisible()
+  const slice = page.getByRole('listitem').filter({ hasText: 'Only the slice next to R' })
+  await expect(slice).toHaveText('rOnly the slice next to R. Turns like RAlso written 2R')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await isAccessible(page)
+  await page.goto('/settings')
+  await page.getByRole('radiogroup', { name: 'Slice notation' }).getByText('2R', { exact: true }).click()
+  await page.goto('/learn/notation')
+  await expect(slice).toHaveText('2ROnly the slice next to R. Turns like RAlso written r')
+})
+
 test('works offline after the first visit', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
@@ -264,7 +280,7 @@ test('U2 x-centers: setups, B and D, and own algs that work on 4x4 and 5x5', asy
   await field(page).fill("r' u' r")
   await expect(page.getByText(/^This does not solve E/)).toBeVisible()
   await page.goto('/learn/notation')
-  await expect(page.getByText('On a 5x5, the third layer from R alone: the middle slice')).toBeVisible()
+  await expect(page.getByText('Only the third layer from R. Turns like R: the same layer as M, the other way')).toBeVisible()
 })
 
 test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) => {
