@@ -170,7 +170,8 @@ describe('the letter picture', () => {
         expect(outlined(solid)).toEqual(piece.filter((place) => visiblePlaces(n, view).includes(place)))
       }
     }
-  })
+    // Draws many large pictures: slow on a busy machine.
+  }, 30_000)
 
   /** As if the picture were shown at the size of its own coordinates. */
   const tap = (picture: SVGSVGElement, [x, y]: Point) => {

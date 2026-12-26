@@ -64,3 +64,12 @@ test('with a label it is a picture, without one it is hidden from screen readers
   rerender(<MovePicture size={3} move="R" />)
   expect(screen.queryByRole('img')).toBeNull()
 })
+
+test('an arrow with two heads has a tip on both ends', () => {
+  for (const points of [[[0, 0], [100, 0]], [[0, 0], [0, 0], [50, 20], [100, 0], [100, 0]]] as Point[][]) {
+    const { container } = render(<svg><Arrow points={points} width={10} both /></svg>)
+    expect([...container.querySelectorAll('polygon.fill-accent')].map((head) => pointsOf(head)[0])).toEqual([[100, 0], [0, 0]])
+    // The line stays between the heads.
+    for (const line of container.querySelectorAll('polyline')) for (const [x] of pointsOf(line)) expect(x > 0 && x < 100).toBe(true)
+  }
+})

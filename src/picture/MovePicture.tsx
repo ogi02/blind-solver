@@ -7,8 +7,8 @@ import { turnPaths } from './turnPath.ts'
 /** How long an arrowhead is, for a line that is 1 wide. */
 const HEAD = 2.6
 
-/** Along the points, with its tip on the last one. The dark edge keeps it visible on every colour. */
-export function Arrow({ points, width }: { points: readonly Point[]; width: number }) {
+/** The head whose tip is on the last point: its corners, where the line ends, and the point before it. */
+function headOf(points: readonly Point[], width: number) {
   const tip = points[points.length - 1]
   const before = points.findLast(([x, y]) => x !== tip[0] || y !== tip[1])
   // All points are the same: there is no direction to show.
@@ -17,16 +17,28 @@ export function Arrow({ points, width }: { points: readonly Point[]; width: numb
   const [dx, dy] = [((tip[0] - before[0]) / length) * width, ((tip[1] - before[1]) / length) * width]
   // The line ends where the head starts, which on a short last part is at its beginning.
   const head = Math.min(HEAD, length / width)
-  const [x, y] = [tip[0] - head * dx, tip[1] - head * dy]
-  const line = [...points.slice(0, points.lastIndexOf(before) + 1), [x, y]]
-  const corners = [tip, [x - 1.7 * dy, y + 1.7 * dx], [x + 1.7 * dy, y - 1.7 * dx]]
+  const base: Point = [tip[0] - head * dx, tip[1] - head * dy]
+  return { before, base, corners: [tip, [base[0] - 1.7 * dy, base[1] + 1.7 * dx], [base[0] + 1.7 * dy, base[1] - 1.7 * dx]] }
+}
+
+/** Along the points, with its tip on the last one, and with `both` another on the first. The dark `edge` keeps it visible on every colour. */
+export function Arrow({ points, width, edge = 6, both }: { points: readonly Point[]; width: number; edge?: number; both?: boolean }) {
+  const end = headOf(points, width)
+  if (!end) return null
+  const start = both ? headOf(points.toReversed(), width) : null
+  const line = [...(start ? [start.base] : []), ...points.slice(start ? points.indexOf(start.before) : 0, points.lastIndexOf(end.before) + 1), end.base]
+  const heads = start ? [end.corners, start.corners] : [end.corners]
   const text = (list: readonly (readonly number[])[]) => list.map((point) => point.map((value) => value.toFixed(2)).join()).join(' ')
   return (
     <g data-arrow strokeLinejoin="round" strokeLinecap="round">
-      <polyline points={text(line)} strokeWidth={width + 6} className="fill-none stroke-cube-body" />
-      <polygon points={text(corners)} strokeWidth={6} className="fill-cube-body stroke-cube-body" />
+      <polyline points={text(line)} strokeWidth={width + edge} className="fill-none stroke-cube-body" />
+      {heads.map((corners, index) => (
+        <polygon key={index} points={text(corners)} strokeWidth={edge} className="fill-cube-body stroke-cube-body" />
+      ))}
       <polyline points={text(line)} strokeWidth={width} className="fill-none stroke-accent" />
-      <polygon points={text(corners)} className="fill-accent" />
+      {heads.map((corners, index) => (
+        <polygon key={index} points={text(corners)} className="fill-accent" />
+      ))}
     </g>
   )
 }
