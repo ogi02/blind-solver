@@ -91,7 +91,7 @@ export function LetterPicture({ size, type }: { size: CubeSize; type: PieceType 
           />
         ))}
       </div>
-      <p className="min-h-[3lh] text-center text-[15px]">{describe(selected)}</p>
+      <p className="min-h-[2lh] text-center text-[15px]">{describe(selected)}</p>
       <button type="button" className={secondaryButton} onClick={() => setView(view === 'front' ? 'back' : 'front')}>
         {t(view === 'front' ? 'cube.showBack' : 'cube.showFront')}
       </button>

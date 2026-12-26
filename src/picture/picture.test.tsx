@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 import { applyMoves, letterTable, parseMoves, PIECE_TYPES, solvedCube, SPEFFZ, type CubeSize } from '../cube'
 import { faceOfIndex, pieceStickers, stickerIndex } from '../cube/geometry'
+import css from '../index.css?raw'
 import { deviceStore } from '../settings/store'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture'
 import { LetterPicture } from './LetterPicture'
@@ -102,7 +102,6 @@ test('letters are readable on every sticker, in both themes', () => {
     const [low, high] = [luminance(a), luminance(b)].sort((one, other) => one - other)
     return (high + 0.05) / (low + 0.05)
   }
-  const css = readFileSync('src/index.css', 'utf8')
   const values = (token: string) => [...css.matchAll(new RegExp(`--${token}: (#\\w{6})`, 'g'))].map(([, hex]) => hex)
   const [ink] = values('color-on-sticker')
   for (const colour of Object.keys(COLOURS)) expect(contrast(values(`color-sticker-${colour}`)[0], ink), colour).toBeGreaterThan(4.5)

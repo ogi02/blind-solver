@@ -27,10 +27,19 @@ Semantic CSS variables; components never use raw hex.
 | `easy` | `#5FD39A` | `#5FD39A` | grade Easy (green) |
 | `danger` | `#F2836B` | `#B3261E` | destructive actions, validation errors |
 | `info` | `#7CC4FF` | `#1D5FA8` | syncing state, info text |
+| `sticker-white` | `#F4F6F8` | `#F4F6F8` | cube pictures: U |
+| `sticker-orange` | `#FF8A1F` | `#FF8A1F` | L |
+| `sticker-green` | `#22B35E` | `#22B35E` | F |
+| `sticker-red` | `#E5484A` | `#E5484A` | R |
+| `sticker-blue` | `#3F7FF2` | `#3F7FF2` | B |
+| `sticker-yellow` | `#FFD92E` | `#FFD92E` | D |
+| `sticker-grey` | `#3C4553` | `#AEB8C5` | stickers that the picture is not about; letters on them in `text` |
+| `on-sticker` | `#0B0E13` | `#0B0E13` | letters on the six colours |
+| `cube-body` | `#07090C` | `#07090C` | the cube between the stickers |
 
 Grade buttons always use dark text `#0E1116` in both themes. The four grades go coral → orange → yellow → green and also step up in lightness, so they differ by more than hue; each also carries its label.
 
-**Contrast (checked):** text on `accent` ≥ 14:1; `accent-text` on light `bg` 7.0:1; grades with dark text ≥ 7.4:1; `muted` ≥ 5.3:1 on `bg`, `surface` and `surface-2` in both themes. Target WCAG 2.2 AA in both themes.
+**Contrast (checked):** text on `accent` ≥ 14:1; `accent-text` on light `bg` 7.0:1; grades with dark text ≥ 7.4:1; `muted` ≥ 5.3:1 on `bg`, `surface` and `surface-2` in both themes. Letters on stickers ≥ 4.5:1, checked by a test. Target WCAG 2.2 AA in both themes.
 
 **Known gap:** light-theme `accent-strong` `#14B8A6` is 2.3:1 against `bg` (2.1:1 on `surface-2`), under the 3:1 that AA asks for lines and controls. Owner's choice; if it fails review, `#0D9488` (3.5:1 / 3.2:1) is the drop-in replacement.
 
@@ -65,7 +74,7 @@ Cubing jargon (M2, OP, U2, r2, buffer, Scramble, parity, commutator…) stays in
 - **Sub-pages:** header with a 44px back button and title; primary actions in a bottom bar (Cancel + primary, 54px tall, primary twice the width).
 - **Spacing scale:** 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32px.
 - **Radii:** 6–8px badges and keys · 10–12px chips, small buttons, inputs · 14px buttons · 16px cards and list groups · 20–24px hero cards (flashcard, scramble) · 999px pills.
-- **Touch targets:** ≥ 44px everywhere; primary buttons 52–54px; grade buttons 64px.
+- **Touch targets:** ≥ 44px everywhere; primary buttons 52–54px; grade buttons 64px. Exception: the stickers of the letter picture, which are smaller. A tap on the 3D cube picks the nearest sticker with a letter, the arrow keys reach every letter, and the letters are also there as text (#76).
 
 ## Components
 
@@ -93,6 +102,8 @@ All shown on the **Components** board of the prototype unless noted.
 | Toast | inverted (`text` background, `bg` text), optional Undo |
 | Dialog | log-out "Keep data on this device?" (default off) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
+| Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
+| Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
 | Empty state | dashed border, title, one line, one link |
 
 ## Screens
