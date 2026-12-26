@@ -16,10 +16,11 @@
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
 //   @trace ...                 like @solve, with the memo of the lesson's pieces step by step on a picture
-//   @link /pairs | Text        a link; those that follow each other are shown together
+//   @link /pairs | Text        a link, also to another website; those that follow each other are shown together
 //   @words corner | IVXL | text
 //                              a word for each pair of a memo, and a story of the example words, both in English in every
 //                              language; for edges a sound too, and no story
+//   @scene LNPI | text         the same for the pairs of one spot in a memory palace, in corner words
 //   @stage id | Title          a stage of the first solve (start.ts), up to the next one or @end
 //   @fail id | Title           a way to fail (failures.ts), also up to the next one or @end
 import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
@@ -40,7 +41,7 @@ export type Block =
   | { kind: 'letterPicture'; size: CubeSize }
   | SolveBlock
   | { kind: 'links'; links: { to: string; text: string }[] }
-  | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string }
+  | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string; isScene?: boolean }
   | { kind: 'stages' | 'failures'; items: Item[] }
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
 /** A part with a title that is opened by itself. */
@@ -117,6 +118,8 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
         else blocks.push({ kind: 'links', links: [link] })
       } else if (name === 'words') {
         blocks.push({ kind: 'words', type: parts[0] as 'edge' | 'corner', memo: parts[1], story: parts[2] })
+      } else if (name === 'scene') {
+        blocks.push({ kind: 'words', type: 'corner', memo: parts[0], story: parts[1], isScene: true })
       } else if (name === 'stage' || name === 'fail') {
         const kind = name === 'stage' ? 'stages' : 'failures'
         const whole = chapters.at(-1)!.blocks

@@ -87,6 +87,23 @@ test('ticks, undone ticks, chapters and the closed card reach a second device', 
   expect(await finishedOn(phone)).toEqual(await finishedOn(laptop))
 })
 
+test('the chapters of the multiblind guide reach a second device, and survive a restore', async () => {
+  const guide = getLesson('multiblind', 'en')!.chapters.map(({ id }) => id)
+  expect(guide).toEqual(['rules', 'palace', 'cubes', 'solving'])
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop, fresh] = [device(), device(), device()]
+  for (const chapter of guide) await finishChapter(phone, 'multiblind', chapter)
+  for (const db of [phone, laptop]) {
+    await claimDevice(db, user)
+    await sync(db, accounts.remote(user), user)
+  }
+  const finished = new Set(guide.map((chapter) => chapterId('multiblind', chapter)))
+  expect(await finishedOn(laptop)).toEqual(finished)
+  await restoreBackup(fresh, parseBackup(JSON.stringify(await createBackup(phone))), 'merge')
+  expect(await finishedOn(fresh)).toEqual(finished)
+})
+
 test('a restore brings back the ticks, the undone ones and the closed card', async () => {
   const [phone, fresh] = [device(), device()]
   await finishChapter(phone, START, 'idea')

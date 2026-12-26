@@ -19,6 +19,7 @@ export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
   const startStatus = useChapterStatus(START)
+  const multiblindStatus = useChapterStatus('multiblind')
   const records = useSolveRecords() ?? []
   const solved = SOLVES.filter((_, index) => progressOf(records, index + 1).isFinished).length
   const [show, setShow] = useState<'learning' | 'all'>('learning')
@@ -57,6 +58,7 @@ export function LearnPage() {
           </ul>
         </section>
       ))}
+      <PageCard to="/learn/multiblind" sign="×3" title={t('multiblind.title')} meta={multiblindStatus ?? t('multiblind.meta')} />
     </Page>
   )
 }

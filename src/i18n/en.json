@@ -538,6 +538,7 @@
     "complete": "The memo is complete."
   },
   "learn": {
+    "external": "(opens another website)",
     "show": "Which methods",
     "learning": "Learning",
     "all": "All methods",
@@ -736,6 +737,12 @@
     "makeWord": "Make your own word",
     "makeSound": "Make your own sound or word",
     "ownStory": "Now make a short story of your words, in this order."
+  },
+  "multiblind": {
+    "title": "Multiblind",
+    "meta": "Several cubes in one attempt, and the memory palace",
+    "link": "How multiblind works",
+    "ownScene": "Now make one scene of your words at this spot, in this order."
   },
   "solves": {
     "title": "Example solves",

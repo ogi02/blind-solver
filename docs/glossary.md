@@ -15,6 +15,9 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | blind solve | нареждане на сляпо |
 | blindfold | превръзка |
 | story (for a memo) | история |
+| memory palace | дворец на паметта (memory palace) the first time, then дворец |
+| route / spot (in the palace) | маршрут / спирка |
+| scene | сцена |
 | alg trainer | тренировка |
 | letter pair | буквена двойка |
 | flashcard | флашкарта |
@@ -32,4 +35,4 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | backwards (an alg) | отзад напред |
 | settings | настройки |
 
-**Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, and all method names (OP, M2, Orozco, 3-style, r2, U2).
+**Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, multiblind, and all method names (OP, M2, Orozco, 3-style, r2, U2).

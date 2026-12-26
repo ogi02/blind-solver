@@ -3,6 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
@@ -12,6 +13,7 @@ import { MovePicture } from '../picture/MovePicture.tsx'
 import { pairsOf } from '../pairs/examples.ts'
 import { PairWords } from '../pairs/PairWords.tsx'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Checklist } from './Checklist.tsx'
 import { Failures } from './Failures.tsx'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
@@ -195,14 +197,25 @@ function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
 }
 
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
+  const { t } = useTranslation()
   const { pathname, search } = useLocation()
+  const { from, backState } = useOrigin()
   return (
     <ul className="flex flex-wrap gap-x-5">
       {links.map(({ to, text }) => (
         <li key={to}>
-          <Link to={to} state={{ from: pathname + search }} className={textLink}>
-            {text}
-          </Link>
+          {to.startsWith('https:') ? (
+            <a href={to} className={`${textLink} gap-1`}>
+              {text}
+              <Icon name="external" size={16} />
+              <span className="sr-only">{t('learn.external')}</span>
+            </a>
+          ) : (
+            // A link to where the reader came from is a way back.
+            <Link to={to} state={to === from ? backState : { from: pathname + search }} className={textLink}>
+              {text}
+            </Link>
+          )}
         </li>
       ))}
     </ul>
@@ -288,7 +301,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'links':
         return <Links key={index} {...block} />
       case 'words':
-        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} />
+        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} isScene={block.isScene} />
       case 'stages':
       case 'failures': {
         const List = block.kind === 'stages' ? Checklist : Failures

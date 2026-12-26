@@ -121,6 +121,14 @@ Parity interplay tests (#16, #17): `r2` + the r2 parity alg and `M2` + the M2 pa
 - Finished marks (`solves/3`) and places (`solves/3-place`: part, letter, steps since that letter) are separate records of kind `lesson`, so a place saved on another device cannot take a mark away. No database change (agent).
 - "Start again" is in the header after the first step. The link to the next solve comes with the last step (agent).
 
+### Multiblind (#83)
+- A guide in four chapters, the last entry in Learn, below the lessons and always visible. Theoretical: its readers already solve one cube reliably. No checklist, no stages, no tool for places or routes.
+- Only the regulations are stated as facts, with their date and links to Article H and 9f12c. Memory advice says what speaks for each choice, and that everyone keeps what works best for them.
+- Starting point: one room per cube, two letter pairs per spot, corners before edges, edges on a new spot, about six spots per room.
+- The example spot has the corner words of LN and PI, which belong to four different corners and to no buffer, so it fits every method (agent). With a word of the user or changed letters, a line to make an own scene replaces the example scene (agent).
+- Linked from the MBLD scrambler, right below the number of cubes. The header's back button leads back to where the guide was opened, also after other chapters; from MBLD it also keeps the way back to a stage of the first solve, and so does the guide's last link to MBLD (agent). "Finish" goes to Learn, as in lessons (agent).
+- A link to another website has an arrow, and a text for screen readers (agent).
+
 ## Memo checking / tracing: closed
 Checking the user's own memo, and tracing the user's scrambles (#8, #18), are not wanted in the app: people experiment with their eyes open, and prefer to hold a cube rather than a phone. Both issues are closed. The scrambler shows scrambles only. Tutorials use fixed, checked worked examples; how their memos are traced is shown in the memo pictures (#80).
 

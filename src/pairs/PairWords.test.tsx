@@ -11,7 +11,7 @@ import { PairWords } from './PairWords'
 
 afterEach(async () => {
   act(() => userStore.set(() => DEFAULT_USER_SETTINGS))
-  await db.remove('pair', ['XL', 'XQ', 'ZL'])
+  await db.remove('pair', ['XL', 'XQ', 'ZL', 'LN'])
 })
 const row = (pair: string) => screen.getByText(pair).parentElement!.textContent
 const STORY = 'A story.'
@@ -45,6 +45,27 @@ test('corners: example words and their story, until there is a word of the user'
   expect(row('IV')).toBe('IVivy')
   expect(screen.queryByText(STORY)).toBeNull()
   expect(screen.getByText(/make a short story of your words/)).toBeVisible()
+})
+
+test('a scene in the memory palace: from the words of the user, once there are some', async () => {
+  const [block] = getLesson('multiblind', 'en')!.chapters.flatMap(({ blocks }) => blocks.flatMap((one) => (one.kind === 'words' ? [one] : [])))
+  const words = pairsOf(block.memo).map((pair) => exampleWord(pair, SPEFFZ))
+  expect(words).toEqual(['lion', 'pizza'])
+  expect(block.story).toMatch(/lion.*pizza/)
+  render(<PairWords type={block.type} memo={block.memo} story={block.story} isScene={block.isScene} />)
+  expect(row('LN')).toBe('LNlion')
+  expect(screen.getByText(block.story!)).toBeVisible()
+  // P is now Z.
+  act(() => userStore.set((settings) => ({ ...settings, letters: 'ABCDEFGHIJKLMNOZQRSTUVWX' })))
+  expect(row('ZI')).toBe('ZIMake your own word')
+  expect(screen.queryByText(block.story!)).toBeNull()
+  expect(screen.getByText(/make one scene of your words/)).toBeVisible()
+  act(() => userStore.set(() => DEFAULT_USER_SETTINGS))
+  await act(() => savePairs(db, [{ pair: 'LN', word: 'lane', note: '' }]))
+  await screen.findByText('lane')
+  expect(row('LN')).toBe('LNlaneyour word')
+  expect(row('PI')).toBe('PIpizza')
+  expect(screen.queryByText(block.story!)).toBeNull()
 })
 
 test('edges: a sound, and a word', async () => {

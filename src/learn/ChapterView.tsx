@@ -27,7 +27,8 @@ export function ChapterView({ name, chapters, index, type, set, children }: Chap
   const { t } = useTranslation()
   const navigate = useNavigate()
   // Where the lesson was opened from stays known in its other chapters.
-  const state = { keepFocus: true, from: useOrigin().from }
+  const { from, backState } = useOrigin()
+  const state = { keepFocus: true, from, backState }
   const { id, title, blocks } = chapters[index]
   const next = chapters.at(index + 1)
   const address = (chapter: Chapter) => `?chapter=${chapter.id}`
