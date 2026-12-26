@@ -5,7 +5,7 @@ U2 works like M2: one piece at a time, with a setup, a swap and the undoing. The
 The **buffer** is Ubl, at the back left of the U face. `U2` swaps it with Ufr, at the front right, the **helper**. To solve a piece, bring the place where it belongs to Ufr, do `U2`, and undo what you did.
 `U2` also swaps the other two x-centers of the U face and turns the whole U layer. The next `U2` turns it back. So after an even number of targets the U layer is as it was, and after an odd number it is half turned.
 The four x-centers of one colour look the same. A piece can go to any place of its colour, and that makes memorizing a little different, but also easier.
-> This lesson assumes that you know M2 or OP for the edges of a 3x3: setups, memorizing and cycle breaks work the same way here. The algs also work on a 5x5.
+> This lesson assumes that you know M2 or OP for the edges of a 3x3: setups, memorizing and cycle breaks work the same way here. The algorithms also work on a 5x5.
 ## letters: Letters, buffer and helper
 The x-centers have their letters as the corners: on every face clockwise, from the top left as you look at the face, which is the back left on the U face. On the U face that is {A} at Ubl, {B} at Ubr, {C} at Ufr and {D} at Ufl.
 @letters 5
@@ -29,19 +29,19 @@ Then undo with `r u' r'`. The other places work in the same way:
 - Most x-centers on the L, F, R and B faces need three moves: a slice out, `u` or `d`, the slice back. {J} (Fur) needs `f' u f`, and {G} (Ldf) needs `r' d r`.
 - {F}, {K}, {P} and {Q} need four, such as `f r f' r'` for {F}.
 - The D face needs five or six, such as `f R2 u2 R2 f'` for {U}.
-All setups are in the Algs tab. Try to find them on a solved cube before you look.
+All setups are in the Algorithms tab. Try to find them on a solved cube before you look.
 > Say what happens while you practice: out, in, back, U2. In the undoing it is the same backwards.
 ## special: B and D
-{B} and {D} cannot be brought to Ufr without moving other pieces of the U layer. They have algs of their own, with no `U2` after them:
+{B} and {D} cannot be brought to Ufr without moving other pieces of the U layer. They have algorithms of their own, with no `U2` after them:
 @case B | | U2 [r: [f u f', U']]
 @case D | | U2 [f': [r' u' r, U]]
 Both start with `U2`. Then a commutator, which moves three x-centers and nothing else, brings the target piece to the buffer. Like every other target, each of them leaves the U layer half turned.
-After the first target of a pair the U layer is half turned: the place Ubr is at Ufl, and Ufl is at Ubr. So if {B} or {D} is the **second** target of a pair, use the alg of the other one:
+After the first target of a pair the U layer is half turned: the place Ubr is at Ufl, and Ufl is at Ubr. So if {B} or {D} is the **second** target of a pair, use the algorithm of the other one:
 - {B} and {D} change places.
-For {EB}, solve {E} and then do the alg of {D}. For {BE}, do the alg of {B} as usual. {C} and the other 20 targets are not affected.
+For {EB}, solve {E} and then do the algorithm of {D}. For {BE}, do the algorithm of {B} as usual. {C} and the other 20 targets are not affected.
 > "Second" means the second letter of a pair in your memo, also when a new cycle has started in between.
 @solve U b2 f R' f' | WBXDENHO
-In this example, {WB} needs the alg of {D} for its {B}, and {XD} needs the alg of {B}.
+In this example, {WB} needs the algorithm of {D} for its {B}, and {XD} needs the algorithm of {B}.
 ## tracing: Memorizing
 Hold the cube with white on top and green in front. The colour of a place is the colour of its face: white U, green F, red R, blue B, orange L and yellow D. Scramble a 4x4 like this, and follow along:
 @trace F2 r d' b' R' b d | JVQCKWTM
@@ -61,9 +61,9 @@ Pairs do not care about cycles: here the second pair is {NH}.
 If the number of targets is odd, the last one has no partner, and the U layer stays half turned. Add {C} at the end: it is a bare `U2`, and turns the U layer back.
 That works because the x-centers of a colour are interchangeable. At the end the buffer has a white piece, and so does Ufr: `U2` only swaps them.
 @solve b2 F' b' | NWEBOXHC
-The memo is {NWEBOXH}, seven letters, and {C} is added. In {EB} the {B} comes second, so do the alg of {D}.
+The memo is {NWEBOXH}, seven letters, and {C} is added. In {EB} the {B} comes second, so do the algorithm of {D}.
 ## solve: A whole solve
-On a 5x5 the x-centers come after the +-centers; on both cubes, before the wings, as set in Settings. Their algs move nothing but x-centers, after each pair.
+On a 5x5 the x-centers come after the +-centers; on both cubes, before the wings, as set in Settings. Their algorithms move nothing but x-centers, after each pair.
 @solve D R F2 R2 D Fw2 D' Rw2 Fw R' F' Rw' D F2 D' F D' B' U Rw2 B U2 Fw2 Uw2 F' R2 Fw L2 B2 L | RMINCEOFTKVHDWLXPC
 - Memorize the x-centers. Count the letters, and add {C} if their number is odd.
 - Go through the pairs once more, and notice where {B} or {D} comes second. Then put on the blindfold.
@@ -71,7 +71,7 @@ On a 5x5 the x-centers come after the +-centers; on both cubes, before the wings
 If the U layer is half turned at the end, you did one target too many or too few. If two or three x-centers are wrong, you probably forgot to swap a {B} or {D} that was the second of its pair.
 Begin with eyes open, and check after every pair: the U layer is then as before.
 ## tip-memo: Swap while you memorize
-You can also write the other letter down right away: whenever {B} or {D} comes second, memorize the other one. For {EB} you remember {ED}. Then every letter means just one alg. Choose one way and stay with it.
+You can also write the other letter down right away: whenever {B} or {D} comes second, memorize the other one. For {EB} you remember {ED}. Then every letter means just one algorithm. Choose one way and stay with it.
 ## tip-choose: Choosing places
 When several places of a colour are free, you do not have to take the first one:
 - Take a place with a short setup, such as {E}, {I} or {M}, rather than one on the D face.
@@ -79,9 +79,9 @@ When several places of a colour are free, you do not have to take the first one:
 - Prefer a place whose piece is not white, so that the cycle goes on.
 Only do this when it comes easily. A memo that you trust is worth more than a few moves.
 ## tip-comms: Commutators
-The algs of {B} and {D} contain commutators: three x-centers change places, and nothing else moves. One commutator can also do a whole pair, without any `U2`:
+The algorithms of {B} and {D} contain commutators: three x-centers change places, and nothing else moves. One commutator can also do a whole pair, without any `U2`:
 - {BC}: `[l: [b u b', U']]`
 - {DC}: `[f: [u l u', R]]`
 Commutators for every pair are a method of their own, with their own lesson later. Until then they are a good way to learn how x-centers move.
 ## tip-5x5: On a 5x5
-Every alg in this lesson works on a 5x5 too, with `r`, `u` and the other slices as the second layer. The +-centers and the middle edges in the U layer stay where they are, like the corners.
+Every algorithm in this lesson works on a 5x5 too, with `r`, `u` and the other slices as the second layer. The +-centers and the middle edges in the U layer stay where they are, like the corners.

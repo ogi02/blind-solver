@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
 const method = (page: Page) => page.getByRole('link', { name: /^Old Pochmann/ }).first()
 const setup = (page: Page, position: string) => page.getByRole('main').getByRole('link', { name: position })
-const field = (page: Page) => page.getByRole('textbox', { name: 'Your alg' })
+const field = (page: Page) => page.getByRole('textbox', { name: 'Your algorithm' })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
 test('read a lesson, stop halfway, and finish it', async ({ page }) => {
@@ -36,9 +36,9 @@ test('read a lesson, stop halfway, and finish it', async ({ page }) => {
   await expect(page.getByText('Chapter 3 of 7')).toBeVisible()
 
   await page.getByRole('combobox', { name: 'Chapters' }).selectOption({ label: '6. Parity' })
-  await expect(page.getByText('Then the parity alg')).toBeVisible()
+  await expect(page.getByText('Then the parity algorithm')).toBeVisible()
   await page.getByRole('radio', { name: 'Advanced' }).check()
-  await expect(page.getByText('Then the parity alg')).toHaveCount(0)
+  await expect(page.getByText('Then the parity algorithm')).toHaveCount(0)
   await page.goBack()
   for (const chapter of [4, 5, 6, 7]) {
     await page.getByRole('link', { name: 'Next' }).click()
@@ -54,7 +54,7 @@ test('lessons and algs use the letters of the user', async ({ page }) => {
   await page.goto('/learn/edge/op?view=algs')
   await expect(setup(page, 'DL')).toHaveText(/^Z/)
   await setup(page, 'DL').click()
-  await expect(page.getByRole('heading', { name: 'Alg for Z', level: 1 })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Algorithm for Z', level: 1 })).toBeFocused()
 })
 
 test('save an own alg, and go back to the one from the app', async ({ page }) => {
@@ -69,7 +69,7 @@ test('save an own alg, and go back to the one from the app', async ({ page }) =>
   await expect(save).toBeDisabled()
   await isAccessible(page)
   await field(page).fill('Lw2 D L2')
-  await expect(page.getByText('This is the alg from the app.')).toBeVisible()
+  await expect(page.getByText('This is the algorithm from the app.')).toBeVisible()
   await expect(save).toBeDisabled()
   await field(page).fill(J_PERM)
   await expect(page.getByText('Solves C exactly.')).toBeVisible()
@@ -81,7 +81,7 @@ test('save an own alg, and go back to the one from the app', async ({ page }) =>
   await page.reload()
   await setup(page, 'UF').click()
   await expect(field(page)).toHaveValue(J_PERM)
-  await page.getByRole('button', { name: 'Use the alg from the app' }).click()
+  await page.getByRole('button', { name: 'Use the algorithm from the app' }).click()
   await expect(setup(page, 'UF')).toContainText('Lw2 D L2')
   await expect(page.getByText('yours', { exact: true })).toHaveCount(0)
 })
@@ -120,8 +120,8 @@ test('the chapter stays open while looking at algs and tips', async ({ page }) =
   await page.goto('/learn/edge/op?chapter=breaks')
   const views = page.getByRole('navigation', { name: 'Parts of this lesson' })
   await views.getByRole('link', { name: 'Tips & tricks' }).click()
-  await expect(page.getByRole('heading', { name: 'No parity alg' })).toBeVisible()
-  await views.getByRole('link', { name: 'Algs' }).click()
+  await expect(page.getByRole('heading', { name: 'No parity algorithm' })).toBeVisible()
+  await views.getByRole('link', { name: 'Algorithms' }).click()
   await setup(page, 'FL').click()
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(setup(page, 'FL')).toBeFocused()
@@ -176,7 +176,7 @@ test('the letter picture: tap, turn and use the arrow keys', async ({ page, cont
 
 test('alg pictures in a lesson and on the page of an alg', async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  const pictures = page.getByRole('group', { name: 'What the alg does on the cube' })
+  const pictures = page.getByRole('group', { name: 'What the algorithm does on the cube' })
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   await page.goto('/learn/edge/op?view=algs')
   await expect(setup(page, 'FL')).toBeVisible()
@@ -219,7 +219,7 @@ test('alg pictures in a lesson and on the page of an alg', async ({ page, contex
   await field(page).fill("U' R' E R U R' E' R")
   await page.getByRole('button', { name: 'Save' }).click()
   await setup(page, 'UR LF').click()
-  await expect(page.getByRole('heading', { name: 'Your alg on the cube' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your algorithm on the cube' })).toBeVisible()
   await expect(pictures.getByRole('figure')).toHaveCount(2)
 
   // The alg changes to one with fewer steps while the last one is shown: in this tab, and in another one.
@@ -233,7 +233,7 @@ test('alg pictures in a lesson and on the page of an alg', async ({ page, contex
     await expect(pictures.getByText('Step 6 of 6')).toBeVisible()
     const tab = isOtherTab ? await context.newPage() : page
     if (isOtherTab) await tab.goto('/learn/edge/3style/BF')
-    await tab.getByRole('button', { name: 'Use the alg from the app' }).click()
+    await tab.getByRole('button', { name: 'Use the algorithm from the app' }).click()
     if (isOtherTab) await expect(pictures.getByText('Step 1 of 5')).toBeVisible()
     else await setup(page, 'UR LF').click()
   }
@@ -274,7 +274,7 @@ test('the memo picture: step by step with the keyboard, offline, on a small phon
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
   await isAccessible(page)
   await page.goto('/learn/edge/op?chapter=parity')
-  await expect(page.getByText('Then the parity alg')).toBeVisible()
+  await expect(page.getByText('Then the parity algorithm')).toBeVisible()
   await expect(memo).toHaveCount(0)
 })
 
@@ -304,7 +304,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.getByRole('link', { name: 'Next' }).click()
   await expect(page.getByText('Chapter 2 of 6')).toBeVisible()
   await page.goto('/learn/corner/op/C')
-  await expect(page.getByRole('heading', { name: 'Alg for C' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Algorithm for C' })).toBeVisible()
 })
 
 test('M2 shows which letters change in the second place of a pair', async ({ page }) => {
@@ -315,7 +315,7 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
   await isAccessible(page)
   await page.goto('/learn/edge/m2?view=algs')
   await expect(setup(page, 'FL')).toHaveText("LFLU' L' U")
-  await expect(setup(page, 'UF')).toContainText('Second in a pair: the alg for W')
+  await expect(setup(page, 'UF')).toContainText('Second in a pair: the algorithm for W')
   await setup(page, 'UF').click()
   await expect(page.getByText('M U2 M U2')).toBeVisible()
   await field(page).fill("U2 M' U2 M")
@@ -325,7 +325,7 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
   await page.goto('/settings')
   await page.getByRole('switch', { name: 'Show adjusted letters' }).click()
   await page.goto('/learn/edge/m2?view=algs')
-  await expect(setup(page, 'UF')).toContainText('A whole alg, without another M2')
+  await expect(setup(page, 'UF')).toContainText('A whole algorithm, without another M2')
   await expect(page.getByText(/^Second in a pair/)).toHaveCount(0)
   await page.goto('/learn/edge/m2?chapter=tracing')
   await expect(page.getByText('BP GI FV SR EN')).toBeVisible()
@@ -345,7 +345,7 @@ test('unknown lessons and letters are not found', async ({ page }) => {
 test('Orozco: inserts, special targets, and the second target backwards', async ({ page }) => {
   await page.goto('/learn/corner/orozco?view=algs')
   await expect(page.getByText("Interchange U', between an insert and its undoing")).toBeVisible()
-  await expect(setup(page, 'UFL')).toContainText('Special: a whole alg')
+  await expect(setup(page, 'UFL')).toContainText('Special: a whole algorithm')
   await expect(setup(page, 'UBR')).toContainText('Nothing to do')
   await setup(page, 'RDB').click()
   await expect(page.getByText('Insert, U\', undo the insert, U')).toBeVisible()
@@ -370,8 +370,8 @@ test('U2 x-centers: setups, B and D, and own algs that work on 4x4 and 5x5', asy
   await page.goto('/learn/xcenter/u2?view=algs')
   await expect(page.getByText('U2, after every setup')).toBeVisible()
   await expect(setup(page, 'Lub')).toContainText("r u r'")
-  await expect(setup(page, 'Ubr')).toContainText('A whole alg, without another U2')
-  await expect(setup(page, 'Ubr')).toContainText('Second in a pair: the alg for D')
+  await expect(setup(page, 'Ubr')).toContainText('A whole algorithm, without another U2')
+  await expect(setup(page, 'Ubr')).toContainText('Second in a pair: the algorithm for D')
   await expect(setup(page, 'Ufr')).toContainText('No setup')
   await isAccessible(page)
   await setup(page, 'Lub').click()
@@ -397,8 +397,8 @@ test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) 
   await expect(page.getByText('U2, after every setup')).toBeVisible()
   await expect(page.getByText('Odd number of targets: add B')).toBeVisible()
   await expect(setup(page, 'Rf')).toContainText("r E r'")
-  await expect(setup(page, 'Ub')).toContainText('A whole alg, without another U2')
-  await expect(setup(page, 'Ub')).toContainText('Second in a pair: the alg for C')
+  await expect(setup(page, 'Ub')).toContainText('A whole algorithm, without another U2')
+  await expect(setup(page, 'Ub')).toContainText('Second in a pair: the algorithm for C')
   await expect(setup(page, 'Ur')).toContainText('No setup')
   await isAccessible(page)
   await setup(page, 'Rf').click()
@@ -409,7 +409,7 @@ test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) 
   await expect(page.getByText('Solves P exactly.')).toBeVisible()
   await field(page).fill("2R E 2R'")
   // The same as the app's, in 2R notation.
-  await expect(page.getByText('This is the alg from the app.')).toBeVisible()
+  await expect(page.getByText('This is the algorithm from the app.')).toBeVisible()
 })
 
 test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5', async ({ page }) => {
@@ -419,12 +419,12 @@ test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5',
   await expect(page.locator('dl mark')).toHaveText(['S'])
   await isAccessible(page)
   await page.goto('/learn/wing/r2?chapter=parity')
-  await expect(page.getByText('Then the parity alg')).toBeVisible()
+  await expect(page.getByText('Then the parity algorithm')).toBeVisible()
   await page.goto('/learn/wing/r2?view=algs')
   await expect(page.getByText('r2, after every setup')).toBeVisible()
   await expect(setup(page, 'FRd')).toContainText("U R U'")
-  await expect(setup(page, 'FUr')).toContainText('A whole alg, without another r2')
-  await expect(setup(page, 'FUr')).toContainText('Second in a pair: the alg for S')
+  await expect(setup(page, 'FUr')).toContainText('A whole algorithm, without another r2')
+  await expect(setup(page, 'FUr')).toContainText('Second in a pair: the algorithm for S')
   await expect(setup(page, 'UBr')).toContainText('No setup')
   await isAccessible(page)
   await setup(page, 'FRd').click()

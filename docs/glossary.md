@@ -7,7 +7,7 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | edges / corners | ръбове / ъгли |
 | piece / sticker | парче / стикер |
 | method | метод |
-| algorithm, alg | алгоритъм |
+| algorithm (never "alg" in the app) | алгоритъм |
 | commutator (in running text) | комутатор |
 | tutorial | урок |
 | guide | ръководство |
@@ -18,7 +18,7 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | memory palace | дворец на паметта (memory palace) the first time, then дворец |
 | route / spot (in the palace) | маршрут / спирка |
 | scene | сцена |
-| alg trainer | тренировка |
+| algorithm trainer | тренировка |
 | letter pair | буквена двойка |
 | flashcard | флашкарта |
 | review | преговор |
@@ -32,7 +32,7 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | flipped edge / twisted corner | обърнат ръб / завъртян ъгъл |
 | setup, setups | setup, setup-и |
 | insert, inserts | insert, insert-и |
-| backwards (an alg) | отзад напред |
+| backwards (an algorithm) | отзад напред |
 | settings | настройки |
 
 **Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, multiblind, and all method names (OP, M2, Orozco, 3-style, r2, U2).

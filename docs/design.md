@@ -126,8 +126,8 @@ Prototype boards (page **Prototype**), in canvas order:
 
 1. Login (email → 6-digit code, continue without account) · First-run setup (letter scheme, active methods, summary) · Home
 2. Letter pairs — **sections layout (chosen)** · ~~matrix layout (rejected)~~ · Edit pair · Import preview (pairs) · Flashcard review · Review done
-3. Learn · Notation (3x3 / big cubes) · Tutorial (M2: Lesson / Algs / Tips & tricks; Basic / Advanced parity) · Case table (3-style) · Override alg · Import preview (comm sheet)
-4. Alg trainer sets (spaced repetition / drill + filters) · Alg trainer case · Scrambler · MBLD
+3. Learn · Notation (3x3 / big cubes) · Tutorial (M2: Lesson / Algorithms / Tips & tricks; Basic / Advanced parity) · Case table (3-style) · Override alg · Import preview (comm sheet)
+4. Algorithm trainer sets (spaced repetition / drill + filters) · Algorithm trainer case · Scrambler · MBLD
 5. Settings · About & licenses · Components
 6. Desktop Home · Desktop Letter pairs
 

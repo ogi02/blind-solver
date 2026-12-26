@@ -17,7 +17,7 @@ const SCRAMBLE = /^([UDLRFBM]w?[2']? ?)+$/
 
 test('spaced repetition: a setup scramble, reveal, grade and undo', async ({ page }) => {
   await page.goto('/train')
-  await expect(page.getByRole('heading', { name: 'Alg trainer', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Algorithm trainer', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: /OP · 3x3 edges.*22 cases/ })).toBeVisible()
   await expect(page.getByRole('link', { name: /Specials · OP · 3x3 edges.*Parity/ })).toBeVisible()
   await isAccessible(page)
@@ -29,7 +29,7 @@ test('spaced repetition: a setup scramble, reveal, grade and undo', async ({ pag
 
   await expect(card(page)).toContainText('A')
   await expect(card(page)).not.toContainText('Lw2')
-  await expect(button(page, 'Show alg')).toBeFocused()
+  await expect(button(page, 'Show algorithm')).toBeFocused()
   const setup = page.locator('section', { hasText: 'Setup scramble' }).locator('p')
   await expect(setup).toHaveText(SCRAMBLE, { timeout: 30_000 })
   await isAccessible(page)
@@ -102,7 +102,7 @@ test('cases in their learning steps wait: the set, the badge and the session', a
   await page.goto('/train/edge/op?first=L')
   await page.getByRole('link', { name: 'Start: 0 due, 1 new' }).click()
   await expect(card(page)).toContainText('L')
-  await expect(button(page, 'Show alg')).toBeFocused()
+  await expect(button(page, 'Show algorithm')).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('1')
   await expect(page.getByRole('heading', { name: 'Done for now' })).toBeFocused()

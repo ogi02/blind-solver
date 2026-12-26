@@ -135,7 +135,7 @@ test('the notation page explains every move on a cube that has it, with the righ
   const FACE_NAMES = { right: 'R', left: 'L', top: 'U', bottom: 'D', front: 'F', back: 'B' }
   const groups = chaptersOf('notation', 'en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'moves' ? [block] : [])))
   expect(groups.map(({ size, moves }) => `${size}: ${moves.map(({ move }) => move).join(' ')}`)).toEqual([
-    '3: x y z', '3: M E S', '3: Rw', '5: r Rw 3R 3Rw', '3: R U F L D B',
+    '3: R U F L D B', '3: M E S', '3: Rw', '3: x y z', '5: r Rw 3R 3Rw',
   ])
   for (const { size, small, moves } of groups) {
     for (const { move, spans } of moves) {
