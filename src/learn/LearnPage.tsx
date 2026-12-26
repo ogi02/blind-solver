@@ -12,11 +12,15 @@ import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { chapterId, useFinishedChapters } from './progress.ts'
 import { START } from './start.ts'
+import { progressOf, useSolveRecords } from '../solves/progress.ts'
+import { SOLVES } from '../solves/solves.ts'
 
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
   const startStatus = useChapterStatus(START)
+  const records = useSolveRecords() ?? []
+  const solved = SOLVES.filter((_, index) => progressOf(records, index + 1).isFinished).length
   const [show, setShow] = useState<'learning' | 'all'>('learning')
   return (
     <Page
@@ -35,6 +39,7 @@ export function LearnPage() {
     >
       <div className="flex flex-col gap-2.5">
         <PageCard to="/learn/start" sign="1" title={t('start.title')} meta={startStatus ?? t('start.meta')} />
+        <PageCard to="/learn/solves" sign="10" title={t('solves.title')} meta={solved ? t('solves.count', { done: solved, total: SOLVES.length }) : t('solves.meta')} />
         <PageCard to="/learn/letters" sign="A" title={t('learn.letters')} meta={t('learn.lettersMeta')} />
         <PageCard to="/learn/notation" sign="R'" title={t('learn.notation')} meta={t('learn.notationMeta')} />
       </div>
