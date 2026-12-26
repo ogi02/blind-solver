@@ -210,7 +210,7 @@ export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
 }
 
 /** The end of a session. */
-export function Finished({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+export function Finished({ title, text, children }: { title: string; text?: ReactNode; children: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   return (

@@ -6,8 +6,6 @@ import { GRADES, type Grade, type Review } from './logs.ts'
 
 const MINUTE = 60 * 1000
 const DAY = 24 * 60 * MINUTE
-/** A card that comes back within this time is shown early when nothing else is left. */
-const AHEAD = 20 * MINUTE
 /** For the share of remembered cards. */
 const RETENTION_DAYS = 30
 
@@ -97,10 +95,14 @@ export function getProgress(
 const isLearning = ({ fsrs: { state } }: Progress) => state !== State.Review
 
 export type Queue<T extends Card = Card> = {
-  /** Seen a moment ago and coming back in this session, soonest first. */
+  /** In the learning steps and due by now, soonest first. */
   learning: T[]
   due: T[]
   fresh: T[]
+  /** Reviewed "in the future", by a device with a wrong clock. They would not come back today, so they do not wait. */
+  early: T[]
+  /** In the learning steps and not due yet, soonest first. */
+  waiting: T[]
 }
 
 /** What is left to do today. `newPerDay` counts the new cards that were already seen today, on any device. */
@@ -121,29 +123,22 @@ export function getQueue<T extends Card>(
     const other = progress.get(after)
     return other !== undefined && dayOf(other.first) < today
   }
+  const inSteps = seen.filter((card) => isLearning(of(card))).sort(byDue)
+  const isEarly = (card: Card) => of(card).outcomes.at(-1)!.at > now
   return {
-    learning: seen.filter((card) => isLearning(of(card))).sort(byDue),
+    learning: inSteps.filter((card) => of(card).due <= now),
     due: seen.filter((card) => !isLearning(of(card)) && dayOf(of(card).due) <= today).sort(byDue),
     fresh: cards.filter((card) => !progress.has(card.id) && isReady(card)).slice(0, Math.max(0, newPerDay - newToday)),
+    early: inSteps.filter(isEarly),
+    waiting: inSteps.filter((card) => of(card).due > now && !isEarly(card)),
   }
 }
 
-export const queueLength = ({ learning, due, fresh }: Queue) => learning.length + due.length + fresh.length
+/** Everything that can be shown now, in this order. */
+export const readyCards = <T extends Card>({ learning, due, fresh, early }: Queue<T>): T[] => [...learning, ...due, ...fresh, ...early]
 
-/** The next card to show. Cards that come back later wait until there is nothing else. */
-export function nextCard<T extends Card>(
-  queue: Queue<T>,
-  progress: ReadonlyMap<string, Progress>,
-  now: number,
-): T | null {
-  const { learning, due, fresh } = queue
-  const soonest = learning.at(0)
-  const wait = soonest ? progress.get(soonest.id)!.due - now : Infinity
-  if (soonest && wait <= 0) return soonest
-  // A review "from the future" comes from a device with a wrong clock. Its card would not come back today.
-  const isReady = ({ id }: T) => progress.get(id)!.due - now <= AHEAD || progress.get(id)!.outcomes.at(-1)!.at > now
-  return due.at(0) ?? fresh.at(0) ?? learning.find(isReady) ?? null
-}
+/** Whether a session ends only for now: cards wait, or have waited and are ready. */
+export const isDoneForNow = ({ learning, waiting }: Queue) => learning.length + waiting.length > 0
 
 /** How long until the card comes back, for each grade, in milliseconds. */
 export function previewGrades(progress: Progress | undefined, now: number, retention: number): Record<Grade, number> {

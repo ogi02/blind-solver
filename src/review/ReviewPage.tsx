@@ -8,10 +8,11 @@ import { StorageNotice } from '../shell/Page.tsx'
 import { formatDays, formatInterval } from './format.ts'
 import { createReview, GRADES, saveReview, sortReviews, undoReview, type Grade, type Review } from './logs.ts'
 import { pairsWith, type PairCard } from './pairCards.ts'
-import { getProgress, getQueue, getStats, isWeak, nextCard, nextDay, previewGrades } from './schedule.ts'
+import { getProgress, getQueue, getStats, isDoneForNow, isWeak, nextDay, previewGrades, readyCards } from './schedule.ts'
 import { Answer, Finished, FlashCard, GradeButtons, Numbers, PairList, PairText, SessionFrame, ShowButton, WordText } from './Session.tsx'
-import { useNow } from './useNow.ts'
+import { useClock } from './useNow.ts'
 import { usePairCards } from './usePairCards.ts'
+import { ContinueButton, Countdown, DoneForNow } from './Waiting.tsx'
 
 export function ReviewPage() {
   const data = usePairCards()
@@ -39,30 +40,26 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   const look = (current: readonly Review[], now: number) => {
     const progress = getProgress(cards, current, retention)
     const queue = getQueue(cards, progress, now, newPerDay)
-    return { progress, queue, next: nextCard(queue, progress, now) }
+    return { progress, queue, next: readyCards(queue).at(0) }
   }
   const [turn, setTurn] = useState(() => {
     const now = Date.now()
     return { id: look(all, now).next?.id ?? null, now }
   })
   const [isRevealed, setRevealed] = useState(false)
-  const { progress, queue } = look(all, turn.now)
-  const waiting = new Set([...queue.learning, ...queue.due, ...queue.fresh].map(({ id }) => id))
+  const [clock, tick] = useClock(all)
+  const { progress, queue, next } = look(all, clock)
+  const ready = new Set(readyCards(queue).map(({ id }) => id))
   const card = cards.find(({ id }) => id === turn.id) ?? null
 
-  // Two reasons to look again: the session is over, and time or a sync has brought new cards;
-  // or this card was graded or lost its word elsewhere. A card with a visible answer stays.
-  const clock = Math.max(useNow(), turn.now)
-  const isGone = turn.id !== null && (!card || (!isRevealed && !waiting.has(card.id)))
-  if (turn.id === null || isGone) {
-    const id = look(all, clock).next?.id ?? null
-    if (id !== turn.id) {
-      setTurn({ id, now: clock })
-      setRevealed(false)
-    }
+  // This card was graded or lost its word elsewhere. A card with a visible answer stays.
+  if (turn.id !== null && (!card || (!isRevealed && !ready.has(card.id)))) {
+    setTurn({ id: next?.id ?? null, now: clock })
+    setRevealed(false)
   }
 
   const show = (id: string | null, now: number) => {
+    tick()
     setTurn({ id, now })
     setRevealed(false)
   }
@@ -74,12 +71,13 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   const grade = (value: Grade) => {
     if (!card) return
     // Never before the last review, even if this device's clock is behind.
-    const at = Math.max(Date.now(), (progress.get(card.id)?.outcomes.at(-1)?.at ?? 0) + 1)
+    const now = Date.now()
+    const at = Math.max(now, (progress.get(card.id)?.outcomes.at(-1)?.at ?? 0) + 1)
     const review = createReview(card.id, card.answer, value, at)
     setAdded((list) => [...list, review])
     setCanUndo(true)
     setFailed(false)
-    show(look(sortReviews([...all, review]), at).next?.id ?? null, at)
+    show(look(sortReviews([...all, review]), now).next?.id ?? null, now)
     saveReview(db, review).catch(() => {
       drop(review.id)
       setFailed(true)
@@ -105,6 +103,30 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   )
 
   if (!card) {
+    const undoButton = last && (
+      <button type="button" onClick={undo} className="min-h-11 text-sm font-semibold text-accent-text">
+        {t('review.undo')}
+      </button>
+    )
+    const continueButton = <ContinueButton what="card" queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
+    const countdown = { what: 'card', queue, progress, now: clock, onTick: tick } as const
+    if (isDoneForNow(queue)) {
+      return (
+        <DoneForNow {...countdown}>
+          {failure}
+          <div className="mt-auto flex flex-col gap-2.5">
+            {continueButton}
+            <Link to="/drill" className={ready.size ? secondaryButton : primaryButton}>
+              {t('review.drill')}
+            </Link>
+            <Link to="/" className={secondaryButton}>
+              {t('review.home')}
+            </Link>
+            {undoButton}
+          </div>
+        </DoneForNow>
+      )
+    }
     const stats = getStats(progress, clock)
     const upcoming = nextDay(cards, progress, clock, newPerDay)
     const weakCards = cards.filter(({ id }) => isWeak(progress.get(id)))
@@ -113,7 +135,13 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     return (
       <Finished
         title={t('review.done')}
-        text={upcoming ? t('review.next', { when: formatDays(i18n.language, upcoming.days), count: upcoming.count }) : undefined}
+        text={
+          ready.size ? (
+            <Countdown {...countdown} />
+          ) : (
+            upcoming && t('review.next', { when: formatDays(i18n.language, upcoming.days), count: upcoming.count })
+          )
+        }
       >
         {failure}
         <Numbers
@@ -129,24 +157,22 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         />
         {weak.length > 0 && <PairList title={t('review.weak')} pairs={weak} />}
         <div className="mt-auto flex flex-col gap-2.5">
-          <Link to={weak.length ? drill : '/drill'} className={primaryButton}>
+          {continueButton}
+          <Link to={weak.length ? drill : '/drill'} className={ready.size ? secondaryButton : primaryButton}>
             {t(weak.length ? 'review.drillWeak' : 'review.drill')}
           </Link>
           <Link to="/" className={secondaryButton}>
             {t('review.home')}
           </Link>
-          {last && (
-            <button type="button" onClick={undo} className="min-h-11 text-sm font-semibold text-accent-text">
-              {t('review.undo')}
-            </button>
-          )}
+          {undoButton}
           <p className="text-center text-xs text-muted">{t('review.drillHint')}</p>
         </div>
       </Finished>
     )
   }
 
-  const done = new Set(added.map((review) => review.card).filter((id) => !waiting.has(id))).size
+  const left = new Set([...ready, ...queue.waiting.map(({ id }) => id)])
+  const done = new Set(added.map((review) => review.card).filter((id) => !left.has(id))).size
   const asksWord = card.asks === 'word'
   const own = progress.get(card.id)
   const intervals = previewGrades(own, Math.max(turn.now, own?.outcomes.at(-1)?.at ?? 0), retention)
@@ -159,7 +185,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       title={t(own ? 'review.title' : 'review.newCard')}
       closeTo="/"
       done={done}
-      total={done + waiting.size}
+      total={done + left.size}
       onUndo={last && undo}
       tags={[t(asksWord ? 'review.pairToWord' : 'review.wordToPair')]}
     >

@@ -9,9 +9,10 @@ import { Alg } from '../learn/Blocks.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { formatDays, formatInterval } from '../review/format.ts'
 import { createReview, GRADES, saveReview, sortReviews, undoReview, type Grade, type Review } from '../review/logs.ts'
-import { getProgress, getStats, nextCard, nextDay, previewGrades } from '../review/schedule.ts'
+import { getProgress, getStats, isDoneForNow, nextDay, previewGrades, readyCards } from '../review/schedule.ts'
 import { Finished, FlashCard, GradeButtons, Numbers, PairList, PairText, SessionFrame, ShowButton } from '../review/Session.tsx'
-import { useNow } from '../review/useNow.ts'
+import { useClock } from '../review/useNow.ts'
+import { ContinueButton, Countdown, DoneForNow } from '../review/Waiting.tsx'
 import { setupScramble } from '../scramble/scrambler.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { StorageNotice } from '../shell/Page.tsx'
@@ -88,39 +89,37 @@ function SrsSession({ data, filter }: { data: DeckData; filter: TrainFilter }) {
   const look = (current: readonly Review[], now: number) => {
     const progress = getProgress(cases, current, retention, sameMoves)
     const queue = chosenQueue(cases, chosen, progress, now, newPerDay)
-    return { progress, queue, next: nextCard(queue, progress, now) }
+    return { progress, queue, next: readyCards(queue).at(0) }
   }
   const [turn, setTurn] = useState(() => {
     const now = Date.now()
     return { id: look(all, now).next?.id ?? null, now }
   })
   const [isRevealed, setRevealed] = useState(false)
-  const { progress, queue } = look(all, turn.now)
-  const waiting = new Set([...queue.learning, ...queue.due, ...queue.fresh].map(({ id }) => id))
+  const [clock, tick] = useClock(all)
+  const { progress, queue, next } = look(all, clock)
+  const ready = new Set(readyCards(queue).map(({ id }) => id))
   const card = cases.find(({ id }) => id === turn.id) ?? null
 
-  // As in the review of letter pairs: look again when the session is over or this case was graded elsewhere.
-  const clock = Math.max(useNow(), turn.now)
-  const isGone = turn.id !== null && (!card || (!isRevealed && !waiting.has(card.id)))
-  if (turn.id === null || isGone) {
-    const id = look(all, clock).next?.id ?? null
-    if (id !== turn.id) {
-      setTurn({ id, now: clock })
-      setRevealed(false)
-    }
+  // As in the review of letter pairs: this case was graded elsewhere.
+  if (turn.id !== null && (!card || (!isRevealed && !ready.has(card.id)))) {
+    setTurn({ id: next?.id ?? null, now: clock })
+    setRevealed(false)
   }
   const show = (id: string | null, now: number) => {
+    tick()
     setTurn({ id, now })
     setRevealed(false)
   }
   const grade = (value: Grade) => {
     if (!card) return
-    const at = Math.max(Date.now(), (progress.get(card.id)?.outcomes.at(-1)?.at ?? 0) + 1)
+    const now = Date.now()
+    const at = Math.max(now, (progress.get(card.id)?.outcomes.at(-1)?.at ?? 0) + 1)
     const review = createReview(card.id, card.answer, value, at)
     add(review)
     setCanUndo(true)
     setFailed(false)
-    show(look(sortReviews([...all, review]), at).next?.id ?? null, at)
+    show(look(sortReviews([...all, review]), now).next?.id ?? null, now)
     saveReview(db, review).catch(() => {
       drop(review.id)
       setCanUndo(false)
@@ -146,13 +145,48 @@ function SrsSession({ data, filter }: { data: DeckData; filter: TrainFilter }) {
   )
 
   if (!card) {
+    const undoButton = last && (
+      <button type="button" onClick={undo} className="min-h-11 text-sm font-semibold text-accent-text">
+        {t('review.undo')}
+      </button>
+    )
+    const continueButton = <ContinueButton what="case" queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
+    const countdown = { what: 'case', queue, progress, now: clock, onTick: tick } as const
+    if (isDoneForNow(queue)) {
+      // Weak cases that were just graded Good are not weak any more, and there has to be something to drill.
+      const weakOnly = filter.weak && choose(data, filter, all).length > 0
+      return (
+        <DoneForNow {...countdown}>
+          {failure}
+          <div className="mt-auto flex flex-col gap-2.5">
+            {continueButton}
+            <Link
+              to={`${back}/session?${writeChoice({ mode: 'drill', filter: { ...filter, weak: weakOnly } })}`}
+              className={ready.size ? secondaryButton : primaryButton}
+            >
+              {t('review.drill')}
+            </Link>
+            <Link to={back} className={secondaryButton}>
+              {t('train.backToSet')}
+            </Link>
+            {undoButton}
+          </div>
+        </DoneForNow>
+      )
+    }
     const stats = getStats(new Map([...progress].filter(([id]) => chosenIds.has(id))), clock)
     const upcoming = nextDay(chosen, progress, clock, newPerDay)
     const weak = chosen.filter((item) => isWeakCase(caseStats([item], all).get(item.id)))
     return (
       <Finished
         title={t(chosen.length ? 'review.done' : 'train.none')}
-        text={upcoming ? t('train.next', { when: formatDays(i18n.language, upcoming.days), count: upcoming.count }) : undefined}
+        text={
+          ready.size ? (
+            <Countdown {...countdown} />
+          ) : (
+            upcoming && t('train.next', { when: formatDays(i18n.language, upcoming.days), count: upcoming.count })
+          )
+        }
       >
         {failure}
         <Numbers
@@ -164,25 +198,26 @@ function SrsSession({ data, filter }: { data: DeckData; filter: TrainFilter }) {
         />
         {weak.length > 0 && <PairList title={t('train.weakCases')} pairs={weak.map((item) => caseName(item, deck, false))} />}
         <div className="mt-auto flex flex-col gap-2.5">
+          {continueButton}
           {weak.length > 0 && (
-            <Link to={`${back}/session?${writeChoice({ mode: 'drill', filter: { ...filter, weak: true } })}`} className={primaryButton}>
+            <Link
+              to={`${back}/session?${writeChoice({ mode: 'drill', filter: { ...filter, weak: true } })}`}
+              className={ready.size ? secondaryButton : primaryButton}
+            >
               {t('train.drillWeak')}
             </Link>
           )}
-          <Link to={back} className={weak.length ? secondaryButton : primaryButton}>
+          <Link to={back} className={weak.length || ready.size ? secondaryButton : primaryButton}>
             {t('train.backToSet')}
           </Link>
-          {last && (
-            <button type="button" onClick={undo} className="min-h-11 text-sm font-semibold text-accent-text">
-              {t('review.undo')}
-            </button>
-          )}
+          {undoButton}
         </div>
       </Finished>
     )
   }
 
-  const done = new Set(added.map((review) => review.card).filter((id) => !waiting.has(id))).size
+  const left = new Set([...ready, ...queue.waiting.map(({ id }) => id)])
+  const done = new Set(added.map((review) => review.card).filter((id) => !left.has(id))).size
   const own = progress.get(card.id)
   const intervals = previewGrades(own, Math.max(turn.now, own?.outcomes.at(-1)?.at ?? 0), retention)
   const hints = Object.fromEntries(GRADES.map((value) => [value, formatInterval(t, i18n.language, intervals[value])])) as Record<Grade, string>
@@ -191,7 +226,7 @@ function SrsSession({ data, filter }: { data: DeckData; filter: TrainFilter }) {
       title={name(deck)}
       closeTo={back}
       done={done}
-      total={done + waiting.size}
+      total={done + left.size}
       onUndo={last && undo}
       tags={[t(own ? 'train.srs' : 'review.newCard')]}
     >
