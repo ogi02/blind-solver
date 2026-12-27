@@ -46,6 +46,6 @@ Three or four edges are wrong, UB and UL among them, and all corners are right? 
 @end
 ---
 To read something again:
-@link /learn/edge/op?chapter=parity | Parity
-@link /learn/edge/op?chapter=breaks | Cycle breaks and flipped edges
-@link /learn/corner/op?chapter=breaks | Cycle breaks and twisted corners
+@link /learn/edge/op?chapter=parity | Lesson: parity
+@link /learn/edge/op?chapter=breaks | Lesson: cycle breaks and flipped edges
+@link /learn/corner/op?chapter=breaks | Lesson: cycle breaks and twisted corners

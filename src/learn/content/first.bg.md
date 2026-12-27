@@ -46,6 +46,6 @@
 @end
 ---
 Ако искаш да прочетеш нещо пак:
-@link /learn/edge/op?chapter=parity | Parity
-@link /learn/edge/op?chapter=breaks | Нов цикъл и обърнати ръбове
-@link /learn/corner/op?chapter=breaks | Нов цикъл и завъртени ъгли
+@link /learn/edge/op?chapter=parity | Урок: parity
+@link /learn/edge/op?chapter=breaks | Урок: нов цикъл и обърнати ръбове
+@link /learn/corner/op?chapter=breaks | Урок: нов цикъл и завъртени ъгли

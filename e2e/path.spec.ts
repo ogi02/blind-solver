@@ -264,7 +264,7 @@ test('MBLD between the scrambler and the way back to the practice', async ({ pag
 
 test('a lesson opened from the path leads back to it, also after other chapters and algs', async ({ page }) => {
   await page.goto('/learn/path/first?chapter=fails')
-  const lesson = page.getByRole('link', { name: 'Parity', exact: true })
+  const lesson = page.getByRole('link', { name: 'Lesson: parity' })
   const atFails = async () => {
     await expect(page).toHaveURL('/learn/path/first?chapter=fails')
     await expect(page.getByRole('heading', { name: 'When a solve fails', level: 2 })).toBeVisible()
