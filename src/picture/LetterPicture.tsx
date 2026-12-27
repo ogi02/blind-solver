@@ -6,7 +6,7 @@ import { faceOfIndex, FACES, pieceStickers } from '../cube/geometry.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { COLOURS } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
-import { flatPlaceAt, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
+import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
 
 /**
  * The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the
@@ -63,10 +63,11 @@ export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeS
   }
   const tapFlat = (point: Point) => {
     const place = flatPlaceAt(size, point)
-    if (place === null) return
-    showFace(place)
-    const letter = letterOfPiece(place)
+    const letter = place === null ? undefined : letterOfPiece(place)
     if (letter) tap(letter)
+    // Alone, it has small stickers and no large cube to turn: a near miss picks the nearest letter, as on the 3D cube.
+    else if (isFlat) tap(letterAtPlace(nearestFlatPlace(size, places, point))!)
+    if (place !== null) showFace(place)
   }
 
   const state = solvedCube(size)

@@ -242,9 +242,30 @@ describe('the letter picture', () => {
       expect(outlined(flat)).toEqual(pieceOf(letter))
       expect(radios()[SPEFFZ.indexOf(letter)]).toBeChecked()
     }
-    // A middle has no letter.
-    tap(flat, flatCentre(3, stickerIndex(3, 'F', 1, 1)))
-    expect(radios()[SPEFFZ.indexOf('X')]).toBeChecked()
+  })
+
+  test.each([
+    // Always from the F face: its middle, a grey sticker and the gap to R, each a little towards a letter.
+    ['edge', [[1, 1, 0, -6, 'I'], [1, 1, 6, 0, 'J'], [0, 0, 6, 0, 'I'], [0, 2, 0, 6, 'J'], [1, 2, 18, 0, 'J'], [1, 2, 20, 0, 'P']]],
+    ['corner', [[1, 1, -6, -8, 'I'], [1, 1, 6, 8, 'K'], [0, 1, 6, 0, 'J'], [2, 1, -6, 0, 'L'], [0, 2, 18, 0, 'J'], [0, 2, 20, 0, 'M']]],
+  ] as const)('only the flat cube, %s: a tap beside the letters picks the nearest one', (type, taps) => {
+    const { container } = render(<LetterPicture size={3} type={type} start="U" isFlat />)
+    const [flat] = pictures(container)
+    for (const [row, col, right, down, letter] of taps) {
+      const [x, y] = flatCentre(3, stickerIndex(3, 'F', row, col))
+      tap(flat, [x + right, y + down])
+      expect(radios()[SPEFFZ.indexOf(letter)], `${row} ${col} ${letter}`).toBeChecked()
+      expect(outlined(flat)).toEqual(inOrder(pieceStickers(3, letterTable(3, type)[SPEFFZ.indexOf(letter)])))
+    }
+  })
+
+  test('below a 3D cube, a tap on the flat one beside the letters still picks none', () => {
+    const { container } = render(<LetterPicture size={3} type="edge" start="U" />)
+    const [, flat] = pictures(container)
+    for (const point of [flatCentre(3, stickerIndex(3, 'F', 0, 0)), [5, 5]] as const) {
+      tap(flat, point)
+      expect(radios()[SPEFFZ.indexOf('U')]).toBeChecked()
+    }
   })
 
   test('is in Bulgarian too', () => {

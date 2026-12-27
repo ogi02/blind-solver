@@ -74,30 +74,43 @@ This is the same scramble. After {O} comes a piece that belongs to {Q}. Because 
 If the M slice is half turned at the end, you did one target too many or too few, or forgot the parity algorithm. If exactly three edges are wrong, you probably forgot to swap a {C}, {W}, {I} or {S} that was the second of its pair.
 Begin with only the edges, eyes open. Learn the algorithms of {I} and {S} last, and look them up until then. When the edges work with the blindfold on, add the corners.
 ## tip-comms: Whole pairs instead of the long algorithms
-The algorithms of {I} and {S} are long. A commutator solves the whole pair at once, and leaves the M slice as it was. For {J} you need one insert, `D R' D'`, which brings the piece from FR to the buffer DF:
-- {IJ}: `[D R' D', M]`
-- {JI}: `[M, D R' D']`
-- {SJ}: `[D R' D', M']`
-- {JS}: `[M', D R' D']`
-For {L} the insert is `D' L D`. Every target outside the M slice has one, and the four patterns stay the same.
-With {C} and {W} you use the normal setup of the other target. Here it is `U R U'` for {J}:
-- {CJ}: `[U R U': [U2, M']]`
-- {JC}: `[U R U': [M', U2]]`
-- {WJ}: `[U R U': [M', D2]]`
-- {JW}: `[U R U': [D2, M']]`
-These algorithms do exactly what the letters say, so nothing changes places in the second target.
+The algorithms of {I} and {S} are long. If the other letter of the pair has a setup, you can solve both letters at once with that setup. The steps depend on which letter comes first:
+- {I} is first: `M2`, setup, `M`, undo, `M`
+- {I} is second: `M'`, setup, `M'`, undo, `M2`
+- {S} is first: `M2`, setup, `M'`, undo, `M'`
+- {S} is second: `M`, setup, `M`, undo, `M2`
+If {I} or {S} is first, you begin with `M2`. If it is second, you end with `M2`. With {J} and its setup `U R U'` it looks like this:
+- {IJ}: `M2`, `U R U'`, `M`, `U R' U'`, `M`
+- {JI}: `M'`, `U R U'`, `M'`, `U R' U'`, `M2`
+- {SJ}: `M2`, `U R U'`, `M'`, `U R' U'`, `M'`
+- {JS}: `M`, `U R U'`, `M`, `U R' U'`, `M2`
+After the pair the M slice is as it was.
+Do the long algorithms if the other letter is {A} or {Q}, because they are on the helper itself. Do them also if both letters are from {C}, {W}, {I} and {S}, and for a last letter without a partner.
+> Use the letters as you traced them: nothing changes places in the second target. With the tip "Swap while you memorize" you remember {JI} as {JS}, and would do the wrong steps.
+## tip-comms-short: Whole pairs with UF and DB
+This one is optional, because the algorithms of {C} and {W} are short anyway. Here you do the setup of the other letter, four moves, and the undoing:
+- {C} is first: setup, `U2 M' U2 M`, undo
+- {C} is second: setup, `M' U2 M U2`, undo
+- {W} is first: setup, `M' D2 M D2`, undo
+- {W} is second: setup, `D2 M' D2 M`, undo
+With {J} it looks like this:
+- {CJ}: `U R U'`, `U2 M' U2 M`, `U R' U'`
+- {JC}: `U R U'`, `M' U2 M U2`, `U R' U'`
+- {WJ}: `U R U'`, `M' D2 M D2`, `U R' U'`
+- {JW}: `U R U'`, `D2 M' D2 M`, `U R' U'`
+It works with {A} and {Q} too. {A} has no setup, so only the four moves are left. It does not work if both letters are from {C}, {W}, {I} and {S}.
+> Here too, use the letters as you traced them. With the tip "Swap while you memorize" you remember {JC} as {JW}, and would do the wrong steps.
 ## tip-memo: Swap while you memorize
 You can also write the other letter down right away: whenever {C}, {W}, {I} or {S} comes second, memorize its partner. For {JC} you remember {JW}. Then every letter means just one algorithm, and there is nothing to think about with the blindfold on. Choose one way and stay with it.
 ## tip-swap: No parity algorithm
 With OP corners, the advanced way in the parity chapter saves the parity algorithm in half of your solves. It is the same trick as for OP edges, with the same letters.
 ## tip-breaks: Good cycle breaks
-Start a new cycle at {A} if you can. Otherwise take a place with a short setup, such as {J}, {L}, {R} or {T}. You can also choose the start so that {I} or {S} comes next to a letter whose commutator you know.
+Start a new cycle at {A} if you can. Otherwise take a place with a short setup, such as {J}, {L}, {R} or {T}. You can also choose the start so that {I} or {S} is in a pair that you can solve as a whole.
 ## tip-flips: Flipped edges
-If UF and the buffer DF are both flipped, this algorithm flips them and moves nothing else. It replaces the pair {CI}:
-`M2 U M' U M' U2 M U M U M U2 M`
 If UF and UB are both flipped, use the algorithm that you know from OP. It replaces four targets:
 `M' U M' U M' U2 M U M U M U2`
-Do them only after an even number of targets, while the M slice is as it should be.
+Depending on your grip, you can do `U'` in place of `U`. Then change all four of them, never only some. `U2` stays.
+Do it only after an even number of targets, while the M slice is as it should be.
 ## tip-algs: Other algorithms
 Many people like to turn the cube a little and use only U, L and R. These setups do the same as the ones with `B`:
 @case M | x' U' R U | M2
@@ -110,3 +123,12 @@ For {I} and {S} the main algorithms use only U, R, F and S turns, with no D. As 
 @case I | | D M' U R2 U' M U R2 U' D' M2
 @case S | | M2 D U R2 U' M' U R2 U' M D'
 To use one of them all the time, save it as your own in the Algorithms tab.
+## tip-setups: Several setups for LB and RB
+If you hold the cube as usual, these setups for {H} and {N} need no rotation and no `B`:
+@case H | u' L' u | M2
+@case N | u R u' | M2
+So one letter can have several setups. The letters before and after it decide which one saves you a rotation. Take {N}:
+- In {JN} you do {J} with `U R U'` and hold the cube as usual. Go on with `u R u'`.
+- In {MN}, with `x' U' R U` for {M} from the tip above, the cube is turned. Go on with `l U' R' U`.
+Undoing {M} ends with `x`, and {N} then begins with `l`. Together they are just `R`, so you do not turn the cube back between the two letters. The whole pair {MN}:
+`x' U' R U M2 U' R' U R U' R' U M2 U' R U l'`

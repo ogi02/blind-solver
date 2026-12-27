@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
 import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometry'
-import { applyMoves, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { applyMoves, formatAlg, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_PARITY } from '../methods/op'
 import { R2_PARITY } from '../methods/r2'
@@ -348,31 +348,91 @@ describe('the M2 lesson', () => {
     expect(does(solution, edge('UA'), corner('CG'))).toBe(true)
   })
 
-  test('the commutators solve the pairs that stand before them', () => {
-    const tip = chaptersOf('edge/m2', 'en').find(({ id }) => id === 'tip-comms')!
-    const items = tip.blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
-    expect(items).toHaveLength(8)
-    for (const [pair, , alg] of items) {
-      if (pair.kind !== 'letters' || alg.kind !== 'alg') throw new Error('Not a pair and an alg')
-      expect(does(parseMoves(alg.text, 3), edge(`U${pair.letters}`)), alg.text).toBe(true)
+  const tip = (id: string) => chaptersOf('edge/m2', 'en').find((chapter) => chapter.id === id)!
+  const inMSlice = [...'CWIS']
+  const outside = Object.keys(m2.cases).filter((letter) => !inMSlice.includes(letter))
+
+  /** The steps of a tip for whole pairs, as written: first the patterns, then the same with the setup of J. */
+  const pairTip = (id: string) => {
+    const [patterns, examples] = tip(id).blocks.flatMap((block) => (block.kind === 'list' ? [block.items] : []))
+    const rows = patterns.map(([letter, ...steps]) => {
+      if (letter.kind !== 'letters') throw new Error('No letter')
+      const text = steps.map((span) => ('text' in span ? span.text : '')).join('')
+      const [, place, pattern] = / is (first|second): (.+)$/.exec(text)!
+      return { letter: letter.letters, isFirst: place === 'first', pattern: pattern.split(', ') }
+    })
+    const pairWith = ({ letter, isFirst }: (typeof rows)[number], other: string) => (isFirst ? letter + other : other + letter)
+    const solve = ({ pattern }: (typeof rows)[number], other: string) => {
+      const setup = parseMoves(m2.cases[other], 3)
+      return pattern.flatMap((step) => (step === 'setup' ? setup : step === 'undo' ? invert(setup) : parseMoves(step, 3)))
     }
-    // The same four patterns, for all targets outside the M slice.
-    const inserts = {
-      B: "D R2 D'", D: "D' L2 D", E: "F L F'", F: "U F' U'", G: "F L' F'", H: "F L2 F'", J: "D R' D'", L: "D' L D",
-      M: "F' R' F", N: "F' R2 F", O: "F' R F", P: "U' F U", R: "D' L' D", T: "D R D'", V: "B D' B'", X: "B D B'",
+    return { rows, examples, pairWith, solve }
+  }
+
+  test.each([
+    ['tip-comms', 'IISS', [...'AQ']],
+    ['tip-comms-short', 'CCWW', []],
+  ])('%s: whole pairs with the setup of the other target, for all that it claims', (id, letters, not) => {
+    const { rows, examples, pairWith, solve } = pairTip(id)
+    expect(rows.map(({ letter }) => letter).join('')).toBe(letters)
+    expect(rows.map(({ isFirst }) => isFirst)).toEqual([true, false, true, false])
+    expect(outside).toHaveLength(18)
+    for (const row of rows) {
+      const works = outside.filter((other) => does(solve(row, other), edge(`U${pairWith(row, other)}`)))
+      expect(works, `${row.letter} ${row.pattern}`).toEqual(outside.filter((other) => !not.includes(other)))
+      // Those in the M slice have an alg and no setup.
+      for (const other of inMSlice) if (other !== row.letter) expect(does(solve(row, other), edge(`U${pairWith(row, other)}`)), other).toBe(false)
     }
-    for (const [letter, insert] of Object.entries(inserts)) {
-      expect(does(parseMoves(`[${insert}, M]`, 3), edge(`UI${letter}`)), letter).toBe(true)
-      expect(does(parseMoves(`[M, ${insert}]`, 3), edge(`U${letter}I`)), letter).toBe(true)
-      expect(does(parseMoves(`[${insert}, M']`, 3), edge(`US${letter}`)), letter).toBe(true)
-      expect(does(parseMoves(`[M', ${insert}]`, 3), edge(`U${letter}S`)), letter).toBe(true)
+    // The example is the pattern with J, step by step.
+    expect(examples).toHaveLength(4)
+    for (const [index, [pair, ...steps]] of examples.entries()) {
+      const row = rows[index]
+      expect(pair).toMatchObject({ kind: 'letters', letters: pairWith(row, 'J') })
+      const algs = steps.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+      expect(algs).toEqual(row.pattern.map((step) => (step === 'setup' ? m2.cases.J : step === 'undo' ? "U R' U'" : step)))
+      expect(does(parseMoves(algs.join(' '), 3), edge(`U${pairWith(row, 'J')}`))).toBe(true)
     }
   })
 
-  test('the flip algs flip what the tips say', () => {
-    const [buffer, helper] = algsIn('edge/m2', 'tip-flips')
-    expect(does(buffer, edge('UK'), edge('CI'))).toBe(true)
-    expect(does(helper, edge('AQ'), edge('CI'))).toBe(true)
+  test('the pair tips say where they do not work, and that a pair with swapped letters goes wrong', () => {
+    const lettersIn = (id: string) => tip(id).blocks.flatMap((block) => (block.kind === 'text' || block.kind === 'remark' ? [spansOf(block)] : [])).slice(-2)
+      .map((spans) => spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : [])).join(' '))
+    expect(lettersIn('tip-comms')).toEqual(['A Q C W I S', 'JI JS'])
+    expect(lettersIn('tip-comms-short')).toEqual(['A Q A C W I S', 'JC JW'])
+    for (const [id, traced, remembered] of [['tip-comms', 'JI', 'JS'], ['tip-comms-short', 'JC', 'JW']]) {
+      expect([...traced].map((letter, index) => letterToSolve(m2, letter, index)).join('')).toBe(remembered)
+      const { rows, pairWith, solve } = pairTip(id)
+      const wrong = rows.find((row) => pairWith(row, 'J') === remembered)!
+      expect(does(solve(wrong, 'J'), edge(`U${traced}`))).toBe(false)
+    }
+  })
+
+  test('the setups for H and N: the one without a rotation, and the one that saves it', () => {
+    const cases = (id: string) =>
+      Object.fromEntries(tip(id).blocks.flatMap((block) => (block.kind === 'case' && block.setup ? [[block.letter, block.setup]] : [])))
+    expect(cases('tip-setups')).toEqual({ H: "u' L' u", N: "u R u'" })
+    const turned = cases('tip-algs')
+    const whole = (setup: string) => `${setup} M2 ${formatAlg(invert(parseMoves(setup, 3)), 3)}`
+    const [first, second, third] = [whole("U R U'"), whole(turned.M), whole(turned.N)]
+    expect(does(parseMoves(`${first} ${whole("u R u'")}`, 3), edge('UJN'))).toBe(true)
+    const stickers = (alg: string) => applyMoves(solvedCube(3), parseMoves(alg, 3)).stickers
+    expect(stickers('x l')).toEqual(stickers('R'))
+    // The pair of the example is just the two algs, with x and l as one R.
+    const joined = `${second} ${third}`
+    expect(joined).toContain(' x l ')
+    const [pair] = algsIn('edge/m2', 'tip-setups').slice(-1)
+    expect(formatAlg(pair, 3)).toBe(joined.replace(' x l ', ' R '))
+    expect(does(pair, edge('UMN'))).toBe(true)
+  })
+
+  test('the flip alg flips UF and UB, also with all four U turned the other way, but not with only some', () => {
+    const algs = tip('tip-flips').blocks.flatMap((block) => (block.kind === 'text' && block.spans.length === 1 && block.spans[0].kind === 'alg' ? [block.spans[0].text] : []))
+    expect(algs).toEqual(["M' U M' U M' U2 M U M U M U2"])
+    const works = Array.from({ length: 16 }, (_, choice) => {
+      let turn = 0
+      return algs[0].replace(/U(?!2)/g, () => ((choice >> turn++) & 1 ? "U'" : 'U'))
+    }).filter((alg) => does(parseMoves(alg, 3), edge('AQ'), edge('CI')))
+    expect(works).toEqual([algs[0], "M' U' M' U' M' U2 M U' M U' M U2"])
   })
 })
 
