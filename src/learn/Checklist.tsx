@@ -6,40 +6,43 @@ import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
 import { useDeviceSettings } from '../settings/store.ts'
 import { useFinishedChapters } from './progress.ts'
-import { countStages, currentStage, isStageDone, setStageDone, STAGE_EVENTS, STAGES, STAGES_CHAPTER, type Stage } from './start.ts'
+import { isStageDone, setStageDone, STAGE_EVENTS, type Stage } from './path.ts'
 
 const NOTHING: ReadonlySet<string> = new Set()
 const rowId = (stage: Stage) => `stage-${stage}`
 
-/** The stages of the first solve, to tick one after another. The open one is in the address, so that the way back leads to it. */
+/** What there is to practise in a step of the learning path, to tick one after another. The open one is in the address, so that the way back leads to it. */
 export function Checklist({ items }: { items: readonly { id: string; title: string; body: ReactNode }[] }) {
   const { t } = useTranslation()
   const finished = useFinishedChapters() ?? NOTHING
   const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
   const [, setDevice] = useDeviceSettings()
-  const current = currentStage(finished)
+  const stages = items.map(({ id }) => id as Stage)
+  /** The first one that is not ticked. */
+  const current = stages.find((stage) => !isStageDone(finished, stage)) ?? null
   const open = params.get('stage') ?? current
-  const count = countStages(finished)
+  const count = stages.filter((stage) => isStageDone(finished, stage)).length
+  const chapter = params.get('chapter') ?? 'practice'
 
   /** `null` for the current one. */
   const setOpen = (stage: Stage | 'none' | null) =>
-    setParams({ chapter: STAGES_CHAPTER, ...(stage && { stage }) }, { replace: true, preventScrollReset: true, state: { keepFocus: true } })
+    setParams({ chapter, ...(stage && { stage }) }, { replace: true, preventScrollReset: true, state: { keepFocus: true } })
   const tick = (stage: Stage) => {
     void setStageDone(db, stage, true)
     setOpen(null)
     // The button goes away with the text of the stage.
-    const next = STAGES.find((other) => other !== stage && !isStageDone(finished, other)) ?? stage
+    const next = stages.find((other) => other !== stage && !isStageDone(finished, other)) ?? stage
     document.getElementById(rowId(next))?.focus()
   }
 
   return (
     <div className="flex flex-col gap-2.5">
       <div aria-hidden="true" className="h-1.5 rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * count) / STAGES.length}%` }} />
+        <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * count) / stages.length}%` }} />
       </div>
       <p role="status" className="text-sm text-muted">
-        {count === STAGES.length ? t('start.allDone') : t('start.stagesDone', { done: count, total: STAGES.length })}
+        {count === stages.length ? t(stages.includes('wholeBlind') ? 'start.solvedBlind' : 'start.practiceDone') : t('start.stagesDone', { done: count, total: stages.length })}
       </p>
       <ol className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
         {items.map(({ id, title, body }, index) => {
@@ -70,7 +73,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   {body}
                   <Link
                     to="/scramble"
-                    state={{ from: `${pathname}?chapter=${STAGES_CHAPTER}&stage=${stage}`, stage: index + 1 }}
+                    state={{ from: `${pathname}?chapter=${chapter}&stage=${stage}`, isPractice: true }}
                     onClick={() => setDevice((s) => ({ ...s, scramble: { ...s.scramble, event: STAGE_EVENTS[stage], mbld: false } }))}
                     className={secondaryButton}
                   >

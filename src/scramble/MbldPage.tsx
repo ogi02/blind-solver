@@ -19,8 +19,8 @@ export function MbldPage() {
   const { cubes, mbld } = device.scramble
   const { current, progress, hasFailed, cancel, makeNew, changeCount } = useScrambles('mbld', cubes)
   const { copy, toast } = useCopy()
-  // The stage of the first solve that the scrambler was opened from.
-  const { from, stage } = (useLocation().state ?? {}) as { from?: string; stage?: number }
+  // The practice in the learning path that the scrambler was opened from.
+  const { from, isPractice } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean }
   const list = useRef<HTMLOListElement>(null)
 
   useEffect(() => {
@@ -45,12 +45,12 @@ export function MbldPage() {
     <Page
       title="MBLD"
       back="/scramble"
-      backState={{ choose: true, from, stage }}
+      backState={{ choose: true, from, isPractice }}
       actions={<ScrambleActions isShown={scrambles.length > 0} />}
     >
       <div className="-mb-8 flex flex-col gap-3">
         <CubeCount value={count} onChange={change} />
-        <Link to="/learn/multiblind" state={{ from: '/scramble/mbld', backState: { from, stage } }} className={`${textLink} -my-2 self-start`}>
+        <Link to="/learn/multiblind" state={{ from: '/scramble/mbld', backState: { from, isPractice } }} className={`${textLink} -my-2 self-start`}>
           {t('multiblind.link')}
         </Link>
         {hasFailed && <MakingFailed onRetry={() => changeCount(cubes)} />}

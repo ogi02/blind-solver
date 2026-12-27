@@ -8,6 +8,8 @@ import type { CaseSet } from '../methods/cases.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Blocks } from './Blocks.tsx'
 import type { Chapter } from './lesson.ts'
+import type { Step } from './path.ts'
+import { NextStep } from './PathParts.tsx'
 import { finishChapter } from './progress.ts'
 
 type ChapterViewProps = {
@@ -18,12 +20,14 @@ type ChapterViewProps = {
   /** What letters without a piece type stand for. */
   type: PieceType
   set?: CaseSet
+  /** Of the learning path: the last chapter leads on to the next step. */
+  step?: Step
   /** Below the text. */
   children?: ReactNode
 }
 
 /** One chapter of a lesson or guide, with the way to the others. */
-export function ChapterView({ name, chapters, index, type, set, children }: ChapterViewProps) {
+export function ChapterView({ name, chapters, index, type, set, step, children }: ChapterViewProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   // Where the lesson was opened from stays known in its other chapters.
@@ -44,7 +48,7 @@ export function ChapterView({ name, chapters, index, type, set, children }: Chap
 
   return (
     <article className="flex max-w-prose flex-col gap-4 leading-6">
-      <div className="flex items-center gap-3">
+      {chapters.length > 1 && <div className="flex items-center gap-3">
         <p className="flex-1 text-[13px] whitespace-nowrap text-muted">{t('learn.chapter', { number: index + 1, count: chapters.length })}</p>
         <select
           aria-label={t('learn.chapters')}
@@ -58,7 +62,7 @@ export function ChapterView({ name, chapters, index, type, set, children }: Chap
             </option>
           ))}
         </select>
-      </div>
+      </div>}
       <h2 ref={heading} tabIndex={-1} className="text-[22px] leading-7 font-bold outline-none">
         {title}
       </h2>
@@ -71,14 +75,18 @@ export function ChapterView({ name, chapters, index, type, set, children }: Chap
             {t('learn.previous')}
           </Link>
         )}
-        <Link
-          to={next ? address(next) : '/learn'}
-          state={next && state}
-          onClick={() => void finishChapter(db, name, id)}
-          className={primaryButton}
-        >
-          {t(next ? 'learn.next' : 'learn.finish')}
-        </Link>
+        {step && !next ? (
+          <NextStep step={step} chapter={id} />
+        ) : (
+          <Link
+            to={next ? address(next) : '/learn'}
+            state={next && state}
+            onClick={() => void finishChapter(db, name, id)}
+            className={primaryButton}
+          >
+            {t(next ? 'learn.next' : 'learn.finish')}
+          </Link>
+        )}
       </div>
     </article>
   )

@@ -574,7 +574,9 @@
       "missing-separator": "A bracket needs a comma or a colon in the middle.",
       "empty-part": "Part of a bracket is empty.",
       "too-long": "This algorithm is too long."
-    }
+    },
+    "loadFailed": "The algorithms could not be loaded. Check your connection.",
+    "tryAgain": "Try again"
   },
   "cards": {
     "title": "Flashcards",
@@ -664,27 +666,47 @@
       "repeated": "{{letters}} comes again later. The last one counts."
     }
   },
+  "path": {
+    "title": "The way to your first blind solve",
+    "step": "Step {{number}} of {{count}}",
+    "card": "Step {{number}} of {{count}}: {{step}}",
+    "new": "New to blind solving?",
+    "continue": "Continue",
+    "close": "Close for good. The steps stay in Learn.",
+    "nextStep": "Next: {{step}}",
+    "skip": "Skip",
+    "open": "Open",
+    "optional": "can be skipped",
+    "practice": "Practice: {{done}} of {{total}} done",
+    "otherMethods": "Lessons for other methods",
+    "noOthers": "You are learning only OP, and its lessons are in the steps above.",
+    "steps": {
+      "start": "Start here",
+      "letters": "Letters",
+      "notation": "Notation",
+      "corners": "OP corners",
+      "edges": "OP edges",
+      "solves": "Example solves",
+      "first": "Getting your first solve",
+      "next": "What's next"
+    }
+  },
   "start": {
-    "title": "Start here",
-    "meta": "The way to your first blind solve",
-    "new": "New to blind solving? Start here",
-    "continue": "Continue: {{chapter}}",
-    "stage": "Stage {{number}}: {{stage}}",
     "stagesDone": "{{done}} of {{total}} done",
-    "allDone": "All five stages done. You can solve a cube blindfolded.",
     "done": "Done",
     "scrambler": "Open the scrambler",
     "tick": "I've done it",
     "undo": "Not done yet",
-    "backToStage": "Back to stage {{number}}",
-    "close": "Close for good. The guide stays in Learn.",
     "causes": "What probably happened",
     "wrongPieces": "An example. The wrong pieces are {{pieces}}.",
     "yourWord": "your word",
     "orWord": "or the word:",
     "makeWord": "Make your own word",
     "makeSound": "Make your own sound or word",
-    "ownStory": "Now make a short story of your words, in this order."
+    "ownStory": "Now make a short story of your words, in this order.",
+    "practiceDone": "Both done.",
+    "solvedBlind": "Both done. You can solve a cube blindfolded.",
+    "backToPractice": "Back to practice"
   },
   "multiblind": {
     "title": "Multiblind",

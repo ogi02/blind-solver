@@ -6,11 +6,13 @@ import { primaryButton } from '../components/controls.tsx'
 import { stickerName } from '../cube'
 import { Alg } from '../learn/Blocks.tsx'
 import { findCaseSet, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
+import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { bigButton, FlashCard, PairText, SessionFrame } from '../review/Session.tsx'
 import { useTapGuard } from '../review/useTapGuard.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { StorageNotice } from '../shell/Page.tsx'
+import { Shell } from '../shell/Shell.tsx'
 import { choicePath, drillPath, readChoice } from './address.ts'
 import { chooseCases, newRound, trainCases, type TrainCase } from './deck.ts'
 import { useCaseName, useSetName } from './names.ts'
@@ -20,7 +22,7 @@ export function OldAddress({ method }: { method?: string }) {
   const params = useParams()
   const [search] = useSearchParams()
   const set = findCaseSet(params.type ?? '', method ?? params.method ?? '')
-  return set ? <Navigate to={drillPath(set, readChoice(search))} replace /> : <NotFoundPage />
+  return set ? <Navigate to={drillPath(set, readChoice(search))} replace /> : <Shell><NotFoundPage /></Shell>
 }
 
 export function DrillPage({ method }: { method?: string }) {
@@ -35,7 +37,8 @@ export function DrillPage({ method }: { method?: string }) {
   const setName = useSetName()
   const { first, second } = readChoice(search)
   const cases = useMemo(() => (set && overrides ? chooseCases(trainCases(set, overrides), { first, second }) : null), [set, overrides, first, second])
-  if (!found) return <NotFoundPage />
+  // Not a drill, so with the navigation.
+  if (!found) return <Shell><NotFoundPage /></Shell>
   const isBig = found.type === 'wing' || found.type === 'xcenter'
   return (
     <SessionFrame
@@ -45,7 +48,7 @@ export function DrillPage({ method }: { method?: string }) {
     >
       <StorageNotice />
       {!cases ? (
-        <p className="text-muted">{t('train.loading')}</p>
+        <LoadingCases set={found} />
       ) : cases.length === 0 ? (
         <>
           <p className="py-3 text-center text-muted">{t('train.none')}</p>

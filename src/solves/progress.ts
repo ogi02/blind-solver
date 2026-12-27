@@ -6,7 +6,7 @@ import { createLive } from '../data/live.ts'
 import { chapterId } from '../learn/progress.ts'
 import type { Place } from './steps.ts'
 
-const finishedId = (number: number) => chapterId('solves', `${number}`)
+export const finishedId = (number: number) => chapterId('solves', `${number}`)
 const placeId = (number: number) => chapterId('solves', `${number}-place`)
 
 export type SolveProgress = { isFinished: boolean; place?: Partial<Place> }

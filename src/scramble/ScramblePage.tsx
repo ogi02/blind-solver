@@ -35,19 +35,19 @@ export function ScramblePage() {
 
 function SingleScramble({ event }: { event: SingleEvent }) {
   const { t } = useTranslation()
-  // Opened from a stage of the first solve.
-  const { from, stage, choose } = (useLocation().state ?? {}) as { from?: string; stage?: number; choose?: boolean }
+  // Opened from the practice in the learning path.
+  const { from, isPractice, choose } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean; choose?: boolean }
   return (
     <Page title={t('pages.scramble.title')} actions={<ScrambleActions isShown />}>
       <div className="-mb-8 flex min-h-[calc(100dvh-68px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 lg:min-h-0">
-        {from && stage && (
+        {from && isPractice && (
           // After MBLD the guide is not the entry before this one.
           <BackLink to={from} inHistory={!choose} className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
             <Icon name="back" size={16} />
-            {t('start.backToStage', { number: stage })}
+            {t('start.backToPractice')}
           </BackLink>
         )}
-        <EventGrid event={event} origin={{ from, stage }} />
+        <EventGrid event={event} origin={{ from, isPractice }} />
         <Scramble key={event} event={event} />
       </div>
     </Page>
@@ -56,7 +56,7 @@ function SingleScramble({ event }: { event: SingleEvent }) {
 
 const gridItem = `${chip} justify-center px-1.5! text-center`
 
-function EventGrid({ event, origin }: { event: SingleEvent; origin: { from?: string; stage?: number } }) {
+function EventGrid({ event, origin }: { event: SingleEvent; origin: { from?: string; isPractice?: boolean } }) {
   const { t } = useTranslation()
   const nameOf = useEventName()
   const [, setDevice] = useDeviceSettings()

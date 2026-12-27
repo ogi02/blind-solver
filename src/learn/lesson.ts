@@ -23,7 +23,8 @@
 //                              a word for each pair of a memo, and a story of the example words, both in English in every
 //                              language; for edges a sound too, and no story
 //   @scene LNPI | text         the same for the pairs of one spot in a memory palace, in corner words
-//   @stage id | Title          a stage of the first solve (start.ts), up to the next one or @end
+//   @stage id | Title          something to practise (path.ts), up to the next one or @end. A chapter with stages is only
+//                              part of the learning path, not of the lesson opened by itself
 //   @fail id | Title           a way to fail (failures.ts), also up to the next one or @end
 import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
@@ -217,11 +218,18 @@ export function tracedMemo(block: SolveBlock, { type, method, size }: CaseSet) {
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })
 
-/** `name` is a case set id, or a page such as "letters". `null` if there is no lesson yet. */
-export function getLesson(name: string, language: string): { chapters: Chapter[]; tips: Chapter[] } | null {
+/** Whether a chapter is practice, which only the learning path shows. */
+export const isPractice = ({ blocks }: Chapter) => blocks.some(({ kind }) => kind === 'stages')
+
+/**
+ * `name` is a case set id, or a page such as "letters". `null` if there is no lesson yet. `chapters` are for looking
+ * something up, `all` has the practice too.
+ */
+export function getLesson(name: string, language: string): { chapters: Chapter[]; all: Chapter[]; tips: Chapter[] } | null {
   const source = files[`./content/${name.replace('/', '-')}.${language}.md`]
   if (source === undefined) return null
-  const all = parseLesson(source, name.includes('/') ? (name.split('/')[0] as PieceType) : 'edge')
+  const parsed = parseLesson(source, name.includes('/') ? (name.split('/')[0] as PieceType) : 'edge')
   const isTip = ({ id }: Chapter) => id.startsWith('tip-')
-  return { chapters: all.filter((chapter) => !isTip(chapter)), tips: all.filter(isTip) }
+  const all = parsed.filter((chapter) => !isTip(chapter))
+  return { chapters: all.filter((chapter) => !isPractice(chapter)), all, tips: parsed.filter(isTip) }
 }

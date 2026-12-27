@@ -56,6 +56,14 @@ This is the same scramble. After {O} comes a piece that belongs to {Q}. Because 
 - Solve the edges, do the parity algorithm if you need it, and solve the corners.
 Most people remember the edges by sound, because they come first and only have to last for a minute, and the corners as pictures.
 Begin with only the edges, eyes open. Then edges blindfolded, then corners, and only then both. A first whole solve can take a quarter of an hour. That is normal.
+## practice: Practice
+Take a cube, and as many days as you like. Tick a stage when you are ready for the next one.
+@stage edges | Edges, eyes open
+Scramble the cube with a scramble that mixes only the edges. Trace them and write the memo down. Then solve them one letter at a time, looking at the cube.
+> **Ready for the next stage when** all edges are solved, two scrambles in a row.
+@stage edgesBlind | Edges, blindfolded
+The same, but without paper. Say the letter pairs to yourself as sounds, put the blindfold on, and solve.
+> **Ready for the next stage when** all edges are solved in two out of three tries.
 ## tip-jperm: J-perms for the M slice
 The T-perm is not the only algorithm that swaps the buffer with something. Two J-perms swap UR with UF and with UB. They move the same two corners as the T-perm, so you can mix them freely.
 @case C | | R U R' F' R U R' U' R' F R2 U' R' U'

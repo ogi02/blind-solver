@@ -1,11 +1,12 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { CasePage } from './learn/CasePage.tsx'
 import { CommImportPage } from './learn/CommImportPage.tsx'
-import { MultiblindPage, StartPage } from './learn/GuidePage.tsx'
+import { MultiblindPage } from './learn/GuidePage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
 import { LettersPage } from './learn/LettersPage.tsx'
+import { OldGuide, OldSolves, PathCasePage, PathPage } from './learn/PathPage.tsx'
 import { CardSettingsPage } from './pages/CardSettingsPage.tsx'
 import { HomePage } from './pages/HomePage.tsx'
 import { NotFoundPage } from './pages/placeholders.tsx'
@@ -22,7 +23,6 @@ import { SetupPage } from './pages/SetupPage.tsx'
 import { ImportPage } from './pairs/ImportPage.tsx'
 import { PairsPage } from './pairs/PairsPage.tsx'
 import { SolvePage } from './solves/SolvePage.tsx'
-import { SolvesPage } from './solves/SolvesPage.tsx'
 import { DrillPage, DrillSessionPage } from './review/DrillPage.tsx'
 import { ReviewPage } from './review/ReviewPage.tsx'
 import { HistoryPage } from './scramble/HistoryPage.tsx'
@@ -57,10 +57,14 @@ const router = createBrowserRouter([
           { path: '/pairs/import', element: <ImportPage /> },
           { path: '/drill', element: <DrillPage /> },
           { path: '/learn', element: <LearnPage /> },
-          { path: '/learn/start', element: <StartPage /> },
+          { path: '/learn/path', element: <Navigate to="/learn" replace /> },
+          { path: '/learn/path/:step', element: <PathPage /> },
+          { path: '/learn/path/:step/:letters', element: <PathCasePage /> },
+          { path: '/learn/path/solves/:number', element: <SolvePage /> },
+          { path: '/learn/start', element: <OldGuide /> },
           { path: '/learn/multiblind', element: <MultiblindPage /> },
-          { path: '/learn/solves', element: <SolvesPage /> },
-          { path: '/learn/solves/:number', element: <SolvePage /> },
+          { path: '/learn/solves', element: <OldSolves /> },
+          { path: '/learn/solves/:number', element: <OldSolves /> },
           { path: '/learn/letters', element: <LettersPage /> },
           { path: '/learn/notation', element: <NotationPage /> },
           { path: '/learn/:type/:method', element: <LessonPage /> },

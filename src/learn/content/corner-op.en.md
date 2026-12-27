@@ -41,6 +41,14 @@ Solve the edges, do the parity algorithm, then solve the corners:
 Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places: {edge:A} becomes {edge:D}, {edge:Q} becomes {edge:E}, and the other way round. The last Y-perm then puts everything right.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
 @end
+## practice: Practice
+Take a cube, and as many days as you like. Tick a stage when you are ready for the next one.
+@stage cornersOpen | Corners, eyes open
+Scramble the cube with a scramble that mixes only the corners. Trace them and write the memo down. Then solve them one letter at a time, looking at the cube.
+> **Ready for the next stage when** all corners are solved, two scrambles in a row.
+@stage cornersBlind | Corners, blindfolded
+The same, but without paper. Turn the letter pairs into words, make a short story of them, put the blindfold on, and solve.
+> **Ready for the next stage when** all corners are solved once, blindfolded.
 ## tip-twists: Two twisted corners
 This algorithm turns UFR clockwise and UFL counterclockwise, and moves nothing else. It replaces four targets:
 `R' D R D' R' D R U' R' D' R D R' D' R U`
