@@ -16,8 +16,8 @@ afterEach(async () => {
 const row = (pair: string) => screen.getByText(pair).parentElement!.textContent
 const STORY = 'A story.'
 
-test('the guide has an example for every pair, and its story has the words in their order', () => {
-  const blocks = getLesson('start', 'en')!.chapters.flatMap((chapter) => chapter.blocks.flatMap((block) => (block.kind === 'words' ? [block] : [])))
+test('the lessons on OP have an example for every pair, and the story has the words in their order', () => {
+  const blocks = ['corner/op', 'edge/op'].flatMap((name) => getLesson(name, 'en')!.chapters.flatMap((chapter) => chapter.blocks.flatMap((block) => (block.kind === 'words' ? [block] : []))))
   expect(blocks).toHaveLength(2)
   for (const { type, memo, story } of blocks) {
     const words = pairsOf(memo).map((pair) => exampleWord(pair, SPEFFZ))

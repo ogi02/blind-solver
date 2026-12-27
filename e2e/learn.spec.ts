@@ -509,6 +509,9 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   await expect(page.getByText(/^Corner UFR: C on/)).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Corners' })).toBeChecked()
+  // Not as a step of the path.
+  await expect(page.getByRole('link', { name: '+-centers' })).toHaveCount(0)
+  await page.goto('/learn/letters')
   await page.getByRole('link', { name: '+-centers' }).click()
   await expect(page).toHaveURL('/learn/tcenter/u2?chapter=letters')
   await page.goto('/learn/letters')

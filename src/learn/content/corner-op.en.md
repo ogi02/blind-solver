@@ -45,11 +45,12 @@ With an odd number of letters, the last one has no pair. End the story with a wo
 ---
 This is a common way to start. If something else works better for you, do that. You don't need a list of words before you begin: make them up as you go.
 ## breaks: Cycle breaks and twisted corners
-In the last example, tracing took you through every corner and back to the buffer. Such a round is called a **cycle**.
+In the last example, tracing took you through all the unsolved corners and back to the buffer. Such a round is called a **cycle**.
 Often the buffer piece turns up while other corners are still unsolved. Then you need a **cycle break**: go to any unsolved corner, and write down its letter. That sends the buffer piece there, and brings the piece from that corner into the buffer. Trace on until you come back to the same corner, and write down the letter there too.
 @trace L' R2 U2 L2 D B2 U B2 R2 F2 D' R2 U' R' U2 R' U F2 L' U' | | NDCTG HVH
 The first cycle is {NDCTG}. The second starts at {H}, goes on to {V}, and comes back to {H}.
 You may come back to another sticker of the same corner. Then that is the letter you write down.
+When you solve, the first letter of a new cycle does not finish a corner yet. The last one does.
 For the story, the cycles do not matter. Just take the letters in pairs from the beginning: {ND}, {CT}, {GH}, {VH}.
 ---
 A **twisted corner** is in its place, but turned. It is a cycle with two letters: any sticker of the corner, and then the letter where that sticker belongs. If you see at {C} the sticker that belongs to {J}, write {CJ}.

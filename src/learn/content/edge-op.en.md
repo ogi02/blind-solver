@@ -60,14 +60,14 @@ Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL bac
 This is the same scramble. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
 @end
 ---
-On a 2x2 there is no parity to deal with, because it has no edges.
+A 2x2 has no edges, so it has no parity either.
 ## solve: A whole solve
 You learned the corners first. In a whole solve you still memorize them first, but **you solve the edges first**:
 - Trace the corners, and make a story.
 - Trace the edges, and say them as sounds.
 - Go through both in your head once more. Then put on the blindfold.
 - Solve the edges.
-- If their number was odd, do the parity algorithm.
+- If the number of edge letters is odd, do the parity algorithm.
 - Solve the corners.
 ---
 Try it with your eyes open. You know both memos already, the corners from the last lesson and the edges from this one:

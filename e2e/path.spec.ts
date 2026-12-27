@@ -216,7 +216,7 @@ test('progress and addresses from before the path', async ({ page }) => {
   for (const [old, address, name] of [
     ['/learn/start', '/learn/path/start', 'Start here'],
     ['/learn/start?chapter=memo', '/learn/path/corners?chapter=memo', 'OP corners'],
-    ['/learn/corner/op?chapter=parity', '/learn/edge/op?chapter=parity', 'OP: Edges'],
+    ['/learn/corner/op?chapter=parity', '/learn/edge/op?chapter=parity', 'Old Pochmann: 3x3 edges'],
     ['/learn/path/corners?chapter=parity', '/learn/path/edges?chapter=parity', 'OP edges'],
     ['/learn/start?chapter=first&stage=corners', '/learn/path/corners?chapter=practice&stage=cornersOpen', 'OP corners'],
     ['/learn/start?chapter=first', '/learn/path/first?chapter=practice', 'Getting your first solve'],
