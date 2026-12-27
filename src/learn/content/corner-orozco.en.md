@@ -7,6 +7,7 @@ Then it goes like this:
 - `R D' R'`: undo the insert. It takes the buffer piece down to {O}, where it belongs.
 - `U`: turn the U layer back.
 Together that is the commutator `[R D R', U']`. The piece from the buffer is solved, the target piece is now at UBR, and the helper piece is in the buffer.
+---
 **The second target of a pair** is done backwards: `[U', R D R']`, or `U'`, insert, `U`, undo the insert. It solves the piece at UBR and brings the helper piece back home.
 In a pair, the `U` at the end of the first target and the `U'` at the start of the second cancel. So a pair is: first insert, `U'`, undo it, second insert, `U`, undo it.
 > This lesson follows the community "Orozco tutorial" on Google Docs, which solves pairs the same way: https://docs.google.com/document/d/1sPvzowlU1M6PV_CQhQnf6RthclGAMJEvf5wXNSZJQAg. The method is by Gabriel Alejandro Orozco Casillas, who showed it in a video in November 2013.
@@ -22,6 +23,7 @@ After the insert, the U layer must be as it was, with only the target at UBR. So
 - {T} (BDR) needs `B' D' B`, {K} (FDR) `B' D B`, and {G} (LDF) `B' D2 B`.
 - {P} and {S} need one D move first: {P} is `D` and the insert of {T}, `D B' D' B`. {S} is `D'` and the insert of {O}, `D' R D R'`.
 - The D face has one insert of its own, for {W}: `R2 D R2 D' R2`. The others are a D move and that insert: {V} needs `D R2 D R2 D' R2`, {U} starts with `D2`, and {X} with `D'`.
+---
 All inserts are in the Algorithms tab. Try to find them on a solved cube before you look.
 > Say the steps while you practice: in, U', out, U. For the second target: U', in, U, out.
 ## special: Special targets
@@ -33,6 +35,7 @@ UFL and UBL are in the U layer themselves. An insert would move them, and `U'` w
 @case I | | R2 D R' U2 R D' R' U2 R'
 @case R | | R' U2 R' D' R U2 R' D R2
 The first two are A-perms, and the tutorial calls the other four COLLs.
+---
 If you do not know them yet, take two steps. An L move brings the target to the D layer, and does not touch the buffer or UBR. Then do the commutator of the place where it is now, and undo the L move:
 @case D | L | [R D2 R', U']
 @case F | L | [B' D2 B, U']
@@ -40,12 +43,13 @@ If you do not know them yet, take two steps. An L move brings the target to the 
 @case E | L' | [R D' R', U']
 @case R | L2 | [R D2 R', U']
 @case I | L2 | [D' R D R', U']
+---
 {N} and {Q} are UBR itself. Their algorithms turn UBR and the buffer in place:
 @case N | | [U, R' D R D' R' D R]
 @case Q | | [R' D R D' R' D R, U]
 Every special algorithm is done backwards in the second place of a pair too. For {D} that is `[L: [U', R D2 R']]`.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UFR. This is the scramble from the lesson on OP, with white on top and green in front:
+Memorize as in OP, but start from the buffer UFR. This is the scramble of the whole solve in the lesson on OP edges, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | NRFKSU
 - At {C}, the U sticker of the buffer, is a red sticker. The piece also has white and blue: it belongs to UBR, on the R face: {N}.
 - At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.
@@ -56,14 +60,17 @@ Cycle breaks work as in OP. If the buffer piece turns up too early, go to any un
 @trace B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | TGEND HVH
 The first cycle is {TGEND}. The second starts at {H}, goes on to {V}, and comes back to {H}. Pairs do not care about cycles: {VH} is one pair, with {H} backwards.
 If UBR is not solved, start a new cycle there, at {B}. It costs nothing.
+---
 A **twisted corner** is two letters, as in OP: any sticker of the corner, and then the letter where that sticker belongs.
 ## parity: Parity
 If the number of targets is odd, the last one has no partner. Do its algorithm as for a first target, as if {B} came after it. Then UFR and UBR have changed places. The number of edge targets is odd too, and what comes next depends on your method for edges.
 @basic
 **With OP edges**, solve the corners first and the edges after them. Every T-perm swaps UFR and UBR, so after an odd number of them they are back in their places. You need no parity algorithm.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | HQWVAIG
+---
 **With M2 edges**, do as the lesson on M2 says. Solve the edges, do the parity algorithm of M2, and solve the corners. Then UFR and UBR are swapped, together with UB and UL, and the parity algorithm that you know from OP swaps both back.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHINB | HQWVAIG | parity | m2
+---
 **With 3-style edges** and the buffer UF, trace the edges as if UF and UR had changed places. At the end UF and UR are swapped, and so are UFR and UBR. This J-perm swaps both:
 `R U R' F' R U R' U' R' F R2 U' R' U'`
 @advanced
@@ -76,6 +83,7 @@ The number of edge targets is even now, and you need no parity algorithm for M2.
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
 - With OP edges, solve the corners first. With M2 edges, solve the edges first.
 - Each pair: the first target with its algorithm, the second backwards.
+---
 If exactly three corners are wrong at the end, you probably forgot to do a second target backwards. With {N} or {Q} as the second target, two corners are twisted instead. If UFR and UBR are swapped, together with UB and UL, you forgot the parity algorithm of OP.
 Begin with the corners only, eyes open. Learn the special algorithms last, and use the two steps until then.
 ## tip-cancel: Pairs in fewer moves

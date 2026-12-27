@@ -59,6 +59,24 @@ describe('the texts', () => {
     expect(getLesson('edge/op', 'en')!.all.at(-1)!.id).toBe('practice')
   })
 
+  test.each(['en', 'bg'])('link to other pages only when a solve fails and at the end: %s', (language) => {
+    const linked = [...Object.values(TEXTS).map(({ content }) => content), 'letters', 'notation'].flatMap((name) =>
+      getLesson(name, language)!.all.flatMap(({ id, blocks }) => {
+        const inside = blocks.flatMap((block) => (block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => item.blocks) : [block]))
+        return inside.some(({ kind }) => kind === 'links') ? [`${name} ${id}`] : []
+      }),
+    )
+    expect(linked).toEqual(['first fails', 'next next'])
+  })
+
+  test('the lesson on corners does not need the one on edges: no parity, and no letters of edges', () => {
+    for (const [language, word] of [['en', /parity|T-perm/i], ['bg', /parity|T-perm|паритет/i]] as const) {
+      const text = JSON.stringify(getLesson('corner/op', language)).replaceAll('"parity":""', '')
+      expect(text).not.toMatch(word)
+      expect(text).not.toContain('"type":"edge"')
+    }
+  })
+
   test('the three texts that share the progress of "Start here" have no chapter twice', () => {
     const ids = (Object.keys(TEXTS) as TextStep[]).flatMap((step) => getLesson(TEXTS[step].content, 'en')!.all.map(({ id }) => chapterId(TEXTS[step].name, id)))
     expect(new Set(ids).size).toBe(ids.length)
@@ -73,9 +91,10 @@ const PLACE = 'solves/1-place'
 describe('the current step', () => {
   test.each<[string, History, Step | null]>([
     ['nothing', {}, 'start'],
-    ['read the first chapter', { now: ['start/idea'] }, 'start'],
+    ['read the only chapter of step 1', { now: ['start/idea'] }, 'letters'],
     ['looked something up in the OP lessons before the first "Next"', { now: ['edge/op/idea'] }, 'start'],
-    ['the same in step 1, and read a whole lesson', { now: ['start/idea', EDGES] }, 'start'],
+    ['the same, and read a whole lesson', { now: [EDGES] }, 'start'],
+    ['the same after step 1', { now: ['start/idea', EDGES] }, 'letters'],
     ['looked something up, then went on', { now: ['edge/op/idea', passed('start')] }, 'letters'],
     ['and on', { now: ['edge/op/idea', 'corner/op/idea', passed('start', 'letters', 'notation')] }, 'corners'],
     ['skipped Notation', { now: [passed('start', 'letters', 'notation')] }, 'corners'],
@@ -100,14 +119,15 @@ describe('the current step', () => {
     // Peeks and returns.
     ["finishes What's next first", { now: [passed('next'), 'start/next'] }, 'start'],
     ['the same in step 4', { now: [until('corners'), passed('next'), 'start/next'] }, 'corners'],
-    ['reads "When a solve fails"', { now: ['start/idea', 'start/fails'] }, 'start'],
+    ['reads "When a solve fails"', { now: ['start/fails'] }, 'start'],
     ["finished What's next first, and is now through with step 7", { now: [until('next'), passed('next'), 'start/next'] }, null],
   ])('of a new user: %s', (_, history, step) => {
     expect(stepOf(history)).toBe(step)
   })
 
   test.each<[string, History, Step | null]>([
-    ['Start here partly read', { old: ['start/idea'] }, 'start'],
+    ['only its chapter on memorizing read, which is in the lessons now', { old: ['start/memo'] }, 'start'],
+    ['its first chapter read', { old: ['start/idea'] }, 'letters'],
     ['guide read', { old: [GUIDE] }, 'letters'],
     ['guide read, edges started', { old: [GUIDE, EDGES.slice(0, 3)] }, 'edges'],
     ['edges read, no guide', { old: [EDGES] }, 'edges'],
@@ -159,7 +179,7 @@ describe('the current step', () => {
 
   test('the card is for new users only before the first chapter is read', () => {
     expect(continueCard(set(), set())).toEqual({ step: 'start', isNew: true })
-    expect(continueCard(set('start/idea'), set())).toEqual({ step: 'start', isNew: false })
+    expect(continueCard(set('start/idea'), set())).toEqual({ step: 'letters', isNew: false })
     expect(continueCard(set('start/closed'), set('start/closed'))).toBeNull()
   })
 })
@@ -190,7 +210,7 @@ test('the addresses of the old guide lead to the matching step', () => {
   const to = (chapter: string | null, stage: string | null = null, finished = set()) => oldGuideAddress(chapter, stage, finished)
   expect(to(null)).toBe('/learn/path/start')
   expect(to('idea')).toBe('/learn/path/start?chapter=idea')
-  expect(to('memo')).toBe('/learn/path/start?chapter=memo')
+  expect(to('memo')).toBe('/learn/path/corners?chapter=memo')
   expect(to('fails')).toBe('/learn/path/first?chapter=fails')
   expect(to('next')).toBe('/learn/path/next?chapter=next')
   expect(to('first', 'edgesBlind')).toBe('/learn/path/edges?chapter=practice&stage=edgesBlind')

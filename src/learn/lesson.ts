@@ -5,6 +5,7 @@
 //   {corner:C} is a letter of another piece type.
 //   - list item
 //   > remark
+//   ---                        a thin line, where a new thought starts
 //   @basic / @advanced / @end  two ways to do the same
 //   @case C | setup | alg      an alg for a target
 //   @row R2 | text             a term and what it means
@@ -37,6 +38,7 @@ export type Span =
   | { kind: 'letters'; type: PieceType; letters: string }
 export type Block =
   | { kind: 'text' | 'remark'; spans: Span[] }
+  | { kind: 'divider' }
   | { kind: 'list'; items: Span[][] }
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
@@ -146,7 +148,8 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
           ...(cornerMethod && { cornerMethod: cornerMethod as MethodId }),
         })
       } else throw new Error(`Unknown line in a lesson: ${line}`)
-    } else if (line.startsWith('- ')) {
+    } else if (line === '---') blocks.push({ kind: 'divider' })
+    else if (line.startsWith('- ')) {
       const last = blocks.at(-1)
       const item = readSpans(line.slice(2), type)
       if (last?.kind === 'list') last.items.push(item)

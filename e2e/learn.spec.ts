@@ -57,7 +57,7 @@ test('lessons and algs use the letters of the user', async ({ page }) => {
   await page.goto('/learn/edge/op?chapter=tracing')
   const memo = page.getByText('DP SH KI LN ZQ')
   // Only the scramble is there until the last step. The memo of the corners is not there at all.
-  await expect(page.locator('dl')).toHaveText("ScrambleR2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U")
+  await expect(page.locator('dl')).toHaveText("ScrambleR2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U'")
   await expect(memo).toHaveCount(0)
   for (let step = 2; step <= 11; step++) await page.getByRole('button', { name: 'Next' }).click()
   await expect(memo).toBeVisible()
@@ -138,7 +138,7 @@ test('the chapter stays open while looking at algs and tips', async ({ page }) =
   await page.getByRole('link', { name: 'Back' }).click()
   await expect(setup(page, 'FL')).toBeFocused()
   await views.getByRole('link', { name: 'Lesson' }).click()
-  await expect(page.getByText('Chapter 5 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 6 of 8')).toBeVisible()
 })
 
 test('the letter picture: tap, turn and use the arrow keys', async ({ page, context }) => {
@@ -390,7 +390,7 @@ test('unknown lessons and letters are not found', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Page not found' }), address).toBeVisible()
   }
   await page.goto('/learn/edge/op?chapter=nothing&view=nothing')
-  await expect(page.getByText('Chapter 1 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 1 of 8')).toBeVisible()
 })
 
 test('Orozco: inserts, special targets, and the second target backwards', async ({ page }) => {
@@ -509,6 +509,9 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   await expect(page.getByText(/^Corner UFR: C on/)).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Corners' })).toBeChecked()
+  // Not as a step of the path.
+  await expect(page.getByRole('link', { name: '+-centers' })).toHaveCount(0)
+  await page.goto('/learn/letters')
   await page.getByRole('link', { name: '+-centers' }).click()
   await expect(page).toHaveURL('/learn/tcenter/u2?chapter=letters')
   await page.goto('/learn/letters')

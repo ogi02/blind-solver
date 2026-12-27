@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Chips, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
@@ -32,6 +32,7 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   const type = step ? LESSON_TYPES[step] : (address.type ?? '')
   const method = step ? 'op' : (address.method ?? '')
   const [params] = useSearchParams()
+  const { state } = useLocation()
   const { from } = useOrigin()
   const set = findCaseSet(type, method)
   const lesson = getLesson(`${type}/${method}`, i18n.language)
@@ -40,6 +41,10 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   if (!set || !lesson) return <NotFoundPage />
 
   const view: View = VIEWS.find((name) => name === params.get('view')) ?? 'lesson'
+  // Both lessons on OP explained parity before #101.
+  if (set.id === 'corner/op' && view === 'lesson' && params.get('chapter') === 'parity') {
+    return <Navigate to={`${step ? pathOf('edges') : '/learn/edge/op'}?chapter=parity`} replace state={state} />
+  }
   const chapter = chapters[index].id
   return (
     <Page
@@ -68,7 +73,7 @@ export function LessonPage({ step }: { step?: LessonStep }) {
       </nav>
       {view === 'lesson' && (
         <ChapterView name={set.id} chapters={chapters} index={index} type={set.type} set={set} step={step}>
-          {chapter === 'letters' && <LettersLink type={set.type}>{t('learn.allLetters')}</LettersLink>}
+          {chapter === 'letters' && !step && <LettersLink type={set.type}>{t('learn.allLetters')}</LettersLink>}
         </ChapterView>
       )}
       {view === 'algs' && (set.byPair ? <PairAlgs set={set} chapter={chapter} /> : <Algs set={set} chapter={chapter} base={step ? pathOf(step) : `/learn/${set.id}`} />)}

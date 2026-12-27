@@ -3,12 +3,15 @@ On a 4x4 and a 5x5, every face has four **x-centers**: the center pieces at its 
 U2 works like M2: one piece at a time, with a setup, a swap and the undoing. The swap is a single move:
 `U2`
 The **buffer** is Ubl, at the back left of the U face. `U2` swaps it with Ufr, at the front right, the **helper**. To solve a piece, bring the place where it belongs to Ufr, do `U2`, and undo what you did.
+---
 `U2` also swaps the other two x-centers of the U face and turns the whole U layer. The next `U2` turns it back. So after an even number of targets the U layer is as it was, and after an odd number it is half turned.
+---
 The four x-centers of one colour look the same. A piece can go to any place of its colour, and that makes memorizing a little different, but also easier.
 > This lesson assumes that you know M2 or OP for the edges of a 3x3: setups, memorizing and cycle breaks work the same way here. The algorithms also work on a 5x5.
 ## letters: Letters, buffer and helper
 The x-centers have their letters as the corners: on every face clockwise, from the top left as you look at the face, which is the back left on the U face. On the U face that is {A} at Ubl, {B} at Ubr, {C} at Ufr and {D} at Ufl.
 @letters 5
+---
 The buffer is {A}. You never go to it, so there are 23 targets.
 The helper is {C}. It needs no setup: just do `U2`.
 {B} and {D} are special, because they share a slice with the buffer or the helper. The chapter about them comes after the setups.
@@ -18,6 +21,7 @@ On a 4x4 and a 5x5, a lowercase letter turns only the slice next to that face, n
 @row u d | The slices next to U and D
 @row f b l | The same for F, B and L
 @row Rw | R and r together, a wide move
+---
 Setups for U2 use these slices and R, F and D, but no U: a U turn would move the U layer itself. More on this is on the Notation page.
 ## setups: Setup moves
 A setup brings the target to Ufr. Everything else in the U layer has to stay where it is: the other x-centers of the U face, and also the corners and edges. Take {E}, the x-center at Lub, with the setup `r u r'`:
@@ -29,6 +33,7 @@ Then undo with `r u' r'`. The other places work in the same way:
 - Most x-centers on the L, F, R and B faces need three moves: a slice out, `u` or `d`, the slice back. {J} (Fur) needs `f' u f`, and {G} (Ldf) needs `r' d r`.
 - {F}, {K}, {P} and {Q} need four, such as `f r f' r'` for {F}.
 - The D face needs five or six, such as `f R2 u2 R2 f'` for {U}.
+---
 All setups are in the Algorithms tab. Try to find them on a solved cube before you look.
 > Say what happens while you practice: out, in, back, U2. In the undoing it is the same backwards.
 ## special: B and D
@@ -36,6 +41,7 @@ All setups are in the Algorithms tab. Try to find them on a solved cube before y
 @case B | | U2 [r: [f u f', U']]
 @case D | | U2 [f': [r' u' r, U]]
 Both start with `U2`. Then a commutator, which moves three x-centers and nothing else, brings the target piece to the buffer. Like every other target, each of them leaves the U layer half turned.
+---
 After the first target of a pair the U layer is half turned: the place Ubr is at Ufl, and Ufl is at Ubr. So if {B} or {D} is the **second** target of a pair, use the algorithm of the other one:
 - {B} and {D} change places.
 For {EB}, solve {E} and then do the algorithm of {D}. For {BE}, do the algorithm of {B} as usual. {C} and the other 20 targets are not affected.
@@ -49,6 +55,7 @@ Hold the cube with white on top and green in front. The colour of a place is the
 - At {J} is a yellow piece. Of the D face, {U} already has a yellow one, so take {V}.
 - At {V} is a blue piece: {Q}. At {Q} is a white one: it belongs on the U face, and {C} has no white piece yet.
 Go on in the same way. After {M} the piece in the buffer is white again, and every place on the U face has a white piece. You then have {JVQCKWTM}, in pairs {JV}, {QC}, {KW}, {TM}.
+---
 - A piece goes to a place of its colour that does not have that colour yet. If there are several, take the first in letter order, so that you never have to think about it.
 - A place that you have chosen gets the right colour, so you go there only once, except at a cycle break.
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
@@ -68,6 +75,7 @@ On a 5x5 the x-centers come after the +-centers; on both cubes, before the wings
 - Memorize the x-centers. Count the letters, and add {C} if their number is odd.
 - Go through the pairs once more, and notice where {B} or {D} comes second. Then put on the blindfold.
 - Solve the x-centers pair by pair.
+---
 If the U layer is half turned at the end, you did one target too many or too few. If two or three x-centers are wrong, you probably forgot to swap a {B} or {D} that was the second of its pair.
 Begin with eyes open, and check after every pair: the U layer is then as before.
 ## tip-memo: Swap while you memorize
