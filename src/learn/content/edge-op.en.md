@@ -44,6 +44,7 @@ The first cycle is {ERLCK}. At {K} is the buffer piece. UB is not solved, so go 
 You may come back to the other sticker of the edge you started from. If you broke in at {A} and the last piece belongs at {Q}, the cycle ends with {Q}.
 ---
 A **flipped edge** is in its place, but the wrong way round. Like a twisted corner, it is a cycle of its own with two letters. For a flipped UF write {CI}: go there once with each sticker.
+If the buffer piece is in the buffer from the start, solved or flipped, begin with a cycle break here too. A flipped buffer needs no letters of its own.
 > When you look for a cycle break, count what you have. Edges that are already solved are the easiest to overlook.
 ## parity: Parity
 So far only the corners or only the edges were mixed, and the number of letters was always even. When the whole cube is mixed, it can be odd. If it is odd for the edges, it is odd for the corners too. This is called **parity**, and it happens in half of all solves.

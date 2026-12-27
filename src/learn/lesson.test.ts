@@ -4,6 +4,7 @@ import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometr
 import { applyMoves, formatAlg, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_EDGES, OP_PARITY } from '../methods/op'
+import { opMoves, opSolve } from '../methods/opSolve'
 import { R2_PARITY } from '../methods/r2'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
@@ -312,6 +313,47 @@ test('corners alone, after an odd number of letters: all of them are solved, onl
   const solved = applyMoves(solvedCube(3), [...parseMoves(scramble, 3), ...solveMemo('corner', 'FLMXNOK')])
   expect(isSolved(solved, 'corner')).toBe(true)
   expect(permutesExactly(3, solveMemo('corner', 'V'), [{ type: 'corner', letters: ['E', 'V'] }, { type: 'edge', letters: ['A', 'D'] }])).toBe(true)
+})
+
+test('with the buffer piece in the buffer from the start, a cycle break first solves the cube, without letters for the buffer', () => {
+  const pieceOf = (type: PieceType, letter: string) => [...stickerName(3, type, letter)].sort().join()
+  /** As the lessons on OP explain it. */
+  const trace = (state: ReturnType<typeof solvedCube>, type: 'corner' | 'edge', buffer: string) => {
+    const seen = new Set([pieceOf(type, buffer)])
+    let memo = ''
+    let next = letterAt(state, type, buffer)
+    for (; !seen.has(pieceOf(type, next)); next = letterAt(state, type, next)) {
+      memo += next
+      seen.add(pieceOf(type, next))
+    }
+    for (const start of SPEFFZ) {
+      if (seen.has(pieceOf(type, start)) || pieceStatus(state, type, start) === 'solved') continue
+      memo += start
+      for (let at = start; ; at = next) {
+        next = letterAt(state, type, at)
+        memo += next
+        seen.add(pieceOf(type, next))
+        if (pieceOf(type, next) === pieceOf(type, start)) break
+      }
+    }
+    return memo
+  }
+  // Always the same scrambles.
+  let seed = 1
+  const below = (limit: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * limit)
+  const found = new Set<string>()
+  for (let count = 0; count < 400; count++) {
+    const scramble = Array.from({ length: 25 }, () => `${FACES[below(6)]}${['', "'", '2'][below(3)]}`).join(' ')
+    const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
+    const statuses = [pieceStatus(state, 'corner', 'E'), pieceStatus(state, 'edge', 'B')]
+    if (statuses.every((status) => status === 'elsewhere')) continue
+    statuses.forEach((status, index) => found.add(`${['corner', 'edge'][index]} ${status}`))
+    const memo = { corners: trace(state, 'corner', 'E'), edges: trace(state, 'edge', 'B') }
+    expect(memo.corners).not.toMatch(/[EAR]/)
+    expect(memo.edges).not.toMatch(/[BM]/)
+    expect(isSolved(applyMoves(state, opMoves(opSolve(memo)))), scramble).toBe(true)
+  }
+  expect([...found].filter((one) => !one.endsWith('elsewhere')).sort()).toEqual(['corner solved', 'corner twisted-ccw', 'corner twisted-cw', 'edge flipped', 'edge solved'])
 })
 
 test('the setups that the lessons on OP name are those of the app, and are undone as written', () => {

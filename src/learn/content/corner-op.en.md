@@ -41,7 +41,7 @@ Picture the scene. The stranger it is, the easier it comes back.
 While you solve, go through the story and turn every word back into its two letters.
 ---
 **A single last letter**
-With an odd number of letters, the last one has no pair. End the story with a word that starts with that letter.
+The number of letters is even here, but in other scrambles it can be odd. Then the last letter has no pair. End the story with a word that starts with it.
 ---
 This is a common way to start. If something else works better for you, do that. You don't need a list of words before you begin: make them up as you go.
 ## breaks: Cycle breaks and twisted corners
@@ -54,7 +54,8 @@ When you solve, the first letter of a new cycle does not finish a corner yet. Th
 For the story, the cycles do not matter. Just take the letters in pairs from the beginning: {ND}, {CT}, {GH}, {VH}.
 ---
 A **twisted corner** is in its place, but turned. It is a cycle with two letters: any sticker of the corner, and then the letter where that sticker belongs. If you see at {C} the sticker that belongs to {J}, write {CJ}.
-> Before you stop tracing, look at every corner once more. Each one is either solved or in your memo.
+The buffer piece can also be in the buffer from the start, solved or twisted. Then begin with a cycle break. A twisted buffer needs no letters of its own: it is solved together with the others.
+> Before you stop tracing, look at every corner once more. Except for the buffer, each one is either solved or in your memo.
 ## practice: Practice
 Take a cube, and as many days as you like. Tick a stage when you are ready for the next one. A 2x2 works too, and there is more about it below.
 @stage cornersOpen | Corners, eyes open
