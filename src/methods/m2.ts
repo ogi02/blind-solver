@@ -1,5 +1,6 @@
 // M2: every target is brought to UB, swapped with the buffer DF by an M2, and brought back.
 import type { CaseSet } from './cases.ts'
+import { EDGE_FLIP } from './op.ts'
 
 /** After an odd number of targets: turns the M slice back, and leaves only UB and UL swapped. */
 export const M2_PARITY = "D' L2 D M2 D' L2 D"
@@ -13,6 +14,7 @@ export const M2_EDGES: CaseSet = {
   special: 'CISW',
   secondTarget: { C: 'W', W: 'C', I: 'S', S: 'I' },
   parity: M2_PARITY,
+  inPlace: [EDGE_FLIP],
   leaves: 'M2',
   effect: (letter) => {
     if (letter === 'A') return []

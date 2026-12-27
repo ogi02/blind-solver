@@ -1,30 +1,35 @@
-// How cases are named: in the user's letters, with the positions if the setting is on.
+// How sets and cases are named.
 import { useTranslation } from 'react-i18next'
-import { stickerName, toDisplay } from '../cube'
+import { toDisplay } from '../cube'
 import type { CaseSet } from '../methods/cases.ts'
+import { methodName, pieceHeading } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { caseToken, type TrainCase } from './deck.ts'
+import type { TrainCase } from './deck.ts'
 
-/** The name of a case in the user's letters, with the positions if the setting is on. */
+export function useSetName() {
+  const { t } = useTranslation()
+  return ({ type, method }: CaseSet) => `${methodName(type, method)} · ${pieceHeading(t, type)}`
+}
+
+/** The name of a case, in the user's letters if it has any, and what to say above and below it. */
 export function useCaseName() {
   const { t } = useTranslation()
-  const [{ letters: scheme, showPositions }] = useUserSettings()
-  return (item: TrainCase, { set }: { set: CaseSet }, withPositions = showPositions) => {
-    if (item.kind === 'parity') return set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, scheme) }) : t('train.parity')
-    const parts = [...item.letters].map((letter) => {
-      const shown = toDisplay(letter, scheme)
-      return withPositions ? `${shown} (${stickerName(set.size, set.type, letter)})` : shown
-    })
-    return parts.join(withPositions ? ' → ' : '')
+  const [{ letters: scheme }] = useUserSettings()
+  return (set: CaseSet, { kind, letters, inPlace }: TrainCase): { name: string; tag?: string; note?: string } => {
+    const isEdge = set.type === 'edge'
+    if (inPlace) {
+      const [first, second] = inPlace.pieces
+      return {
+        name: t(isEdge ? 'train.flipPieces' : 'train.twistPieces', { first, second }),
+        note: inPlace.turn && t(`train.${inPlace.turn}`, { first, second }),
+      }
+    }
+    if (kind === 'parity') {
+      return { name: set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, scheme) }) : t('train.parity') }
+    }
+    return {
+      name: toDisplay(letters, scheme),
+      tag: kind === 'second' ? t('train.second') : kind === 'flip' ? t(isEdge ? 'train.flip' : 'train.twist') : undefined,
+    }
   }
 }
-
-/** Reads what was typed into a list: cases in the user's letters, separated by spaces or commas. */
-export function parseCaseList(text: string, cases: readonly TrainCase[], scheme: string) {
-  const byToken = new Map(cases.map((item) => [caseToken(item, scheme).toUpperCase(), item.key]))
-  const tokens = text.toUpperCase().split(/[\s,;]+/).filter(Boolean)
-  const keys = [...new Set(tokens.filter((token) => byToken.has(token)).map((token) => byToken.get(token)!))]
-  const unknown = [...new Set(tokens.filter((token) => !byToken.has(token)))]
-  return { keys, unknown }
-}
-

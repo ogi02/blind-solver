@@ -1,11 +1,26 @@
 // Old Pochmann: every target is brought to one spot, swapped with the buffer, and brought back.
 import type { Cycle, PieceType } from '../cube'
-import type { CaseSet } from './cases.ts'
+import type { CaseSet, InPlace } from './cases.ts'
 
 const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'"
 const Y_PERM = "R U' R' U' R U R' F' R U R' U' R' F R"
 /** Undoes what an odd number of both swaps leaves: UB and UL, and UBR and UFR, have changed places. */
 export const OP_PARITY = "R U R' F' R U2 R' U2 R' F R U R U2 R' U'"
+
+/** These flip or twist two pieces and move nothing else. The lessons of M2 and Orozco use them too. */
+export const EDGE_FLIP: InPlace = { id: 'flip', pieces: ['UF', 'UB'], alg: "M' U M' U M' U2 M U M U M U2" }
+export const CORNER_TWIST: InPlace = {
+  id: 'twist-clockwise',
+  pieces: ['UFR', 'UFL'],
+  turn: 'clockwise',
+  alg: "R' D R D' R' D R U' R' D' R D R' D' R U",
+}
+const CORNER_TWIST_BACK: InPlace = {
+  id: 'twist-counterclockwise',
+  pieces: ['UFR', 'UFL'],
+  turn: 'counterclockwise',
+  alg: "U' R' D R D' R' D R U R' D' R D R' D' R",
+}
 
 const SIDE_EFFECTS = {
   edge: { type: 'corner', letters: ['B', 'C'] },
@@ -24,6 +39,7 @@ export const OP_EDGES: CaseSet = {
   size: 3,
   swap: { name: 'T-perm', alg: T_PERM },
   parity: OP_PARITY,
+  inPlace: [EDGE_FLIP],
   effect: swaps('edge', 'B'),
   cases: {
     A: "Lw2 D' L2",
@@ -58,6 +74,7 @@ export const OP_CORNERS: CaseSet = {
   size: 3,
   swap: { name: 'Y-perm', alg: Y_PERM },
   parity: OP_PARITY,
+  inPlace: [CORNER_TWIST, CORNER_TWIST_BACK],
   effect: swaps('corner', 'E'),
   cases: {
     B: 'R2',

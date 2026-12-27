@@ -4,15 +4,18 @@ import { liveQuery } from 'dexie'
 import type { DeviceSettings } from '../settings/schema.ts'
 import type { Store } from '../settings/store.ts'
 import { createBackup } from './backup.ts'
-import type { Database, RecordKind } from './db.ts'
+import type { Database, RecordKind, StoredRecord } from './db.ts'
 import { download } from './download.ts'
 
 /** What would hurt to lose. Settings and lesson progress are quickly redone. */
-export const REAL_DATA: readonly RecordKind[] = ['pair', 'alg', 'reviewLog', 'algList']
+export const REAL_DATA: readonly RecordKind[] = ['pair', 'alg', 'reviewLog']
 export const REMIND_MS = 30 * 86_400_000
 
+/** Grades of algs, from the trainer before #99. Nothing uses them any more. */
+const isOldAlgReview = ({ kind, id }: StoredRecord) => kind === 'reviewLog' && /^(alg|drill)\//.test(id)
+
 export const hasRealData = async (db: Database) =>
-  (await db.records.where('kind').anyOf(REAL_DATA).filter((record) => !record.deleted).first()) !== undefined
+  (await db.records.where('kind').anyOf(REAL_DATA).filter((record) => !record.deleted && !isOldAlgReview(record)).first()) !== undefined
 
 /** Asks the browser not to clear the database when space runs low. Firefox may ask the user. Never throws. */
 export async function persistStorage(storage: StorageManager | undefined) {

@@ -10,15 +10,16 @@ type FrameProps = {
   title: string
   /** Where "End session" goes. */
   closeTo: string
-  done: number
-  total: number
+  /** Without them there is no progress to show, as in the drill of the alg trainer, which has no end. */
+  done?: number
+  total?: number
   onUndo?: () => void
   tags: string[]
   children: ReactNode
 }
 
 /** The whole screen, without the navigation. */
-export function SessionFrame({ title, closeTo, done, total, onUndo, tags, children }: FrameProps) {
+export function SessionFrame({ title, closeTo, done = 0, total, onUndo, tags, children }: FrameProps) {
   const { t } = useTranslation()
   return (
     <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -27,7 +28,7 @@ export function SessionFrame({ title, closeTo, done, total, onUndo, tags, childr
         <Link to={closeTo} aria-label={t('review.close')} className="flex size-11 items-center justify-center rounded-chip">
           <Icon name="close" />
         </Link>
-        <p className="text-sm text-muted">{t('review.position', { position: Math.min(done + 1, total), total })}</p>
+        {total !== undefined && <p className="text-sm text-muted">{t('review.position', { position: Math.min(done + 1, total), total })}</p>}
         {onUndo ? (
           <button
             type="button"
@@ -41,9 +42,11 @@ export function SessionFrame({ title, closeTo, done, total, onUndo, tags, childr
           <span className="size-11" />
         )}
       </header>
-      <div aria-hidden="true" className="mx-5 mt-1 h-1 rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
-      </div>
+      {total !== undefined && (
+        <div aria-hidden="true" className="mx-5 mt-1 h-1 rounded-full bg-surface-2">
+          <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
+        </div>
+      )}
       <main className="flex flex-1 flex-col gap-4 px-5 pt-3 pb-7">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <h1 className="rounded-full bg-surface-2 px-3 py-1.5">{title}</h1>
