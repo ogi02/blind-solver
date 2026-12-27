@@ -6,6 +6,7 @@ import { primaryButton, Section, SegmentedControl } from '../components/controls
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, toDisplay, type PieceType } from '../cube'
 import { findCaseSet, useCaseSet, type CaseSet, type Overrides } from '../methods/cases.ts'
+import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
@@ -66,11 +67,10 @@ export function ChoicePage({ method }: { method: string }) {
   const set = useCaseSet(type, method)
   const found = findCaseSet(type, method)
   const name = useSetName()
-  const { t } = useTranslation()
   if (!found) return <NotFoundPage />
   return (
     <Page title={name(found)} back="/train">
-      {set ? <Choice set={set} /> : <p className="text-muted">{t('train.loading')}</p>}
+      {set ? <Choice set={set} /> : <LoadingCases set={found} />}
     </Page>
   )
 }

@@ -236,6 +236,8 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
             <Spans spans={block.spans} size={set?.size} />
           </p>
         )
+      case 'divider':
+        return <hr key={index} aria-hidden="true" className="my-1 border-border" />
       case 'list':
         return (
           <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">

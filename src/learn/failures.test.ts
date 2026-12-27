@@ -35,8 +35,8 @@ const TURNED = forMemo({ edges: 'DPCISH', corners: 'VXCJLT' })
 const solves = [EVEN, ODD, BREAKS].map((solve) => ({ ...solve, state: applyMoves(solvedCube(3), parseMoves(solve.scramble, 3)) }))
 const after = (state: CubeState, steps: readonly OpStep[]) => applyMoves(state, opMoves(steps))
 
-const start = (language: string) => getLesson('start', language)!.chapters
-const failureTexts = () => start('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
+const first = (language: string) => getLesson('first', language)!.chapters
+const failureTexts = () => first('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
 
 /** Every way to make one mistake with the letters of these pieces, the parity alg being right for the whole memo. */
 function mistakes(solve: (typeof solves)[number], kind: Kind) {
@@ -169,14 +169,18 @@ test('an overlooked flipped edge or twisted corner leaves two of them', () => {
   expect(summary(after(state, opSolve({ ...TURNED, corners: 'VXLT' })))).toEqual({ ...NONE, twisted: 2 })
 })
 
-test('the memos in the guide are those of the lessons on memorizing, and of the cube model', () => {
+test('the words and sounds are those of the example before them in the lesson, and the whole solve has both memos', () => {
   for (const language of ['en', 'bg']) {
-    const words = start(language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'words' ? [block] : [])))
-    expect(words.map(({ type, memo }) => [type, memo])).toEqual([['corner', EVEN.corners], ['edge', EVEN.edges]])
-    for (const { type, memo } of words) {
-      const [example] = getLesson(`${type}/op`, language)!.chapters.find(({ id }) => id === 'tracing')!.blocks.filter((block) => block.kind === 'solve')
-      expect(example).toMatchObject({ scramble: EVEN.scramble, edges: EVEN.edges, corners: EVEN.corners })
+    for (const [type, memo] of [['corner', EVEN.corners], ['edge', EVEN.edges]] as const) {
+      const { chapters } = getLesson(`${type}/op`, language)!
+      const words = chapters.flatMap(({ id, blocks }) => blocks.flatMap((block) => (block.kind === 'words' ? [[id, block.type, block.memo]] : [])))
+      expect(words).toEqual([['memo', type, memo]])
+      expect(chapters.findIndex(({ id }) => id === 'memo')).toBe(chapters.findIndex(({ id }) => id === 'tracing') + 1)
+      const [example] = chapters.find(({ id }) => id === 'tracing')!.blocks.filter((block) => block.kind === 'solve')
+      expect(example).toMatchObject({ edges: type === 'edge' ? memo : '', corners: type === 'corner' ? memo : '' })
       expect(memoSteps(cubeAfter(example.scramble, { edges: '', corners: '' }), type, 'op', memo).at(-1)!.memo).toBe(memo)
     }
+    const [whole] = getLesson('edge/op', language)!.chapters.find(({ id }) => id === 'solve')!.blocks.filter((block) => block.kind === 'solve')
+    expect(whole).toMatchObject(EVEN)
   }
 })

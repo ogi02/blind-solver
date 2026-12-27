@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometry'
 import { applyMoves, formatAlg, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
-import { OP_PARITY } from '../methods/op'
+import { OP_EDGES, OP_PARITY } from '../methods/op'
+import { opMoves, opSolve } from '../methods/opSolve'
 import { R2_PARITY } from '../methods/r2'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
@@ -16,8 +17,8 @@ beforeAll(loadAllCaseSets)
 const files = Object.keys(import.meta.glob('./content/*.md'))
 const names = [...new Set(files.map((file) => file.replace(/^.*\/|\.(en|bg)\.md$/g, '').replace('-', '/')))]
 const chaptersOf = (name: string, language: string): Chapter[] => {
-  const { chapters, tips } = getLesson(name, language)!
-  return [...chapters, ...tips]
+  const { all, tips } = getLesson(name, language)!
+  return [...all, ...tips]
 }
 const flatten = (blocks: Block[]): Block[] =>
   blocks.flatMap((block) => {
@@ -108,6 +109,32 @@ describe.each(names)('%s', (name) => {
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
   })
+})
+
+test('dividers are only between parts of a text', () => {
+  const lists = (blocks: Block[]): Block[][] => [
+    blocks,
+    ...blocks.flatMap((block) => {
+      if (block.kind === 'choice') return [...lists(block.basic), ...lists(block.advanced)]
+      return block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => lists(item.blocks)) : []
+    }),
+  ]
+  const withDividers = new Set<string>()
+  for (const name of names) {
+    for (const { id, blocks } of chaptersOf(name, 'en')) {
+      for (const list of lists(blocks)) {
+        const at = list.flatMap(({ kind }, index) => (kind === 'divider' ? [index] : []))
+        if (at.length > 0) withDividers.add(name)
+        for (const index of at) {
+          expect(index, `${name} ${id}`).toBeGreaterThan(0)
+          expect(list[index + 1], `${name} ${id}`).toBeDefined()
+          expect(list[index + 1].kind, `${name} ${id}`).not.toBe('divider')
+        }
+      }
+    }
+  }
+  // The pages on letters and notation show their short chapters below each other, each with a heading.
+  expect(names.filter((name) => !withDividers.has(name)).sort()).toEqual(['letters', 'notation'])
 })
 
 test('the rule on the letters page is the one of the cube model', () => {
@@ -265,10 +292,109 @@ test('the flip and twist algs do what the tips say', () => {
   for (const letter of 'ABGHKLOPQST') expect(letterAt(twisted, 'corner', letter)).toBe(letter)
 })
 
+const opExamples = (type: 'corner' | 'edge') =>
+  ['tracing', 'breaks'].map((chapter) => {
+    const example = chaptersOf(`${type}/op`, 'en').find(({ id }) => id === chapter)!.blocks.find((block) => block.kind === 'solve')
+    if (example?.kind !== 'solve') throw new Error('No example')
+    return { memo: (type === 'edge' ? example.edges : example.corners).replaceAll(' ', ''), state: applyMoves(solvedCube(3), parseMoves(example.scramble, 3)) }
+  })
+
+test('the examples to follow in the lessons on OP mix only the pieces of the lesson, with an even number of letters', () => {
+  for (const [type, other] of [['corner', 'edge'], ['edge', 'corner']] as const) {
+    for (const { state, memo } of opExamples(type)) {
+      expect(isSolved(state, other)).toBe(true)
+      expect(memo.length % 2).toBe(0)
+    }
+  }
+})
+
+test('corners alone, after an odd number of letters: all of them are solved, only UB and UL are swapped', () => {
+  const scramble = "R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2"
+  const solved = applyMoves(solvedCube(3), [...parseMoves(scramble, 3), ...solveMemo('corner', 'FLMXNOK')])
+  expect(isSolved(solved, 'corner')).toBe(true)
+  expect(permutesExactly(3, solveMemo('corner', 'V'), [{ type: 'corner', letters: ['E', 'V'] }, { type: 'edge', letters: ['A', 'D'] }])).toBe(true)
+})
+
+test('with the buffer piece in the buffer from the start, a cycle break first solves the cube, without letters for the buffer', () => {
+  const pieceOf = (type: PieceType, letter: string) => [...stickerName(3, type, letter)].sort().join()
+  /** As the lessons on OP explain it. */
+  const trace = (state: ReturnType<typeof solvedCube>, type: 'corner' | 'edge', buffer: string) => {
+    const seen = new Set([pieceOf(type, buffer)])
+    let memo = ''
+    let next = letterAt(state, type, buffer)
+    for (; !seen.has(pieceOf(type, next)); next = letterAt(state, type, next)) {
+      memo += next
+      seen.add(pieceOf(type, next))
+    }
+    for (const start of SPEFFZ) {
+      if (seen.has(pieceOf(type, start)) || pieceStatus(state, type, start) === 'solved') continue
+      memo += start
+      for (let at = start; ; at = next) {
+        next = letterAt(state, type, at)
+        memo += next
+        seen.add(pieceOf(type, next))
+        if (pieceOf(type, next) === pieceOf(type, start)) break
+      }
+    }
+    return memo
+  }
+  // Always the same scrambles.
+  let seed = 1
+  const below = (limit: number) => Math.floor(((seed = (seed * 48271) % 2147483647) / 2147483647) * limit)
+  const found = new Set<string>()
+  for (let count = 0; count < 400; count++) {
+    const scramble = Array.from({ length: 25 }, () => `${FACES[below(6)]}${['', "'", '2'][below(3)]}`).join(' ')
+    const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
+    const statuses = [pieceStatus(state, 'corner', 'E'), pieceStatus(state, 'edge', 'B')]
+    if (statuses.every((status) => status === 'elsewhere')) continue
+    statuses.forEach((status, index) => found.add(`${['corner', 'edge'][index]} ${status}`))
+    const memo = { corners: trace(state, 'corner', 'E'), edges: trace(state, 'edge', 'B') }
+    expect(memo.corners).not.toMatch(/[EAR]/)
+    expect(memo.edges).not.toMatch(/[BM]/)
+    expect(isSolved(applyMoves(state, opMoves(opSolve(memo)))), scramble).toBe(true)
+  }
+  expect([...found].filter((one) => !one.endsWith('elsewhere')).sort()).toEqual(['corner solved', 'corner twisted-ccw', 'corner twisted-cw', 'edge flipped', 'edge solved'])
+})
+
+test('the setups that the lessons on OP name are those of the app, and are undone as written', () => {
+  for (const type of ['corner', 'edge'] as const) {
+    const set = findCaseSet(type, 'op')!
+    for (const language of ['en', 'bg']) {
+      const { blocks } = chaptersOf(`${type}/op`, language).find(({ id }) => id === 'setups')!
+      const items = blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
+      expect(items).toHaveLength(type === 'corner' ? 4 : 3)
+      for (const item of items) {
+        const letter = item.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))[0]
+        const algs = item.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+        const setup = parseMoves(set.cases[letter], 3)
+        expect(algs[0] ?? '', letter).toBe(set.cases[letter])
+        expect(parseMoves(algs.at(-1) ?? '', 3), letter).toEqual(algs.length ? invert(setup) : [])
+      }
+    }
+  }
+  expect(algsIn('corner/op', 'tracing')).toEqual([parseMoves("F R'", 3), parseMoves("F R'", 3), parseMoves("R F'", 3)])
+  expect(findCaseSet('corner', 'op')!.cases.I).toBe("F R'")
+})
+
+test('the slices tip: E for Dw and M for Lw work in every setup for the edges', () => {
+  const asSlices = (setup: string) => setup.replaceAll('Dw', 'E').replaceAll('Lw', 'M')
+  const wide = Object.entries(OP_EDGES.cases).filter(([, setup]) => setup.includes('w'))
+  expect(wide.map(([letter]) => letter).join('')).toBe('ACEFGHIJKNOPQST')
+  for (const [letter, setup] of wide) {
+    expect(checkAlg(OP_EDGES, letter, asSlices(setup)), letter).toMatchObject({ alg: { isSetup: true } })
+  }
+  const items = chaptersOf('edge/op', 'en').find(({ id }) => id === 'tip-slices')!.blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
+  expect(items).toHaveLength(3)
+  for (const item of items) {
+    const [letter] = item.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
+    const algs = item.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+    expect(algs).toEqual([asSlices(OP_EDGES.cases[letter]), OP_EDGES.cases[letter]])
+  }
+})
+
 test('the examples are traced as the lessons explain', () => {
-  const scramble = "R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U"
-  const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
-  const trace = (type: PieceType, buffer: string) => {
+  const trace = (type: 'corner' | 'edge', buffer: string) => {
+    const [{ state }] = opExamples(type)
     let memo = ''
     let letter = letterAt(state, type, buffer)
     const piece = (l: string) => [...stickerName(3, type, l)].sort().join()

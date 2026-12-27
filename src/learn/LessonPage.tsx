@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Chips, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
 import { download } from '../data/download.ts'
+import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
 import { sheetFileName, toSheetCsv } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
@@ -17,34 +18,45 @@ import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
-import { START_PATH } from './start.ts'
+import { LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
+import { StepBar } from './PathParts.tsx'
 import { useChapterIndex } from './useChapterIndex.ts'
 
 const VIEWS = ['lesson', 'algs', 'tips'] as const
 type View = (typeof VIEWS)[number]
 
-export function LessonPage() {
+/** With `step` it is part of the learning path: with practice at the end, and the way to the next step. */
+export function LessonPage({ step }: { step?: LessonStep }) {
   const { t, i18n } = useTranslation()
-  const { type = '', method = '' } = useParams()
+  const address = useParams()
+  const type = step ? LESSON_TYPES[step] : (address.type ?? '')
+  const method = step ? 'op' : (address.method ?? '')
   const [params] = useSearchParams()
+  const { state } = useLocation()
   const { from } = useOrigin()
   const set = findCaseSet(type, method)
   const lesson = getLesson(`${type}/${method}`, i18n.language)
-  const index = useChapterIndex(`${type}/${method}`, lesson?.chapters ?? [])
+  const chapters = (step ? lesson?.all : lesson?.chapters) ?? []
+  const index = useChapterIndex(`${type}/${method}`, chapters, step)
   if (!set || !lesson) return <NotFoundPage />
 
   const view: View = VIEWS.find((name) => name === params.get('view')) ?? 'lesson'
-  const chapter = lesson.chapters[index].id
+  // Both lessons on OP explained parity before #101.
+  if (set.id === 'corner/op' && view === 'lesson' && params.get('chapter') === 'parity') {
+    return <Navigate to={`${step ? pathOf('edges') : '/learn/edge/op'}?chapter=parity`} replace state={state} />
+  }
+  const chapter = chapters[index].id
   return (
     <Page
-      title={`${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
-      back={from?.startsWith(START_PATH) ? from : '/learn'}
+      title={step ? t(`path.steps.${step}`) : `${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
+      back={!step && from?.startsWith(PATH) ? from : '/learn'}
       actions={
         <LettersLink type={set.type} className="flex min-h-11 items-center rounded-chip px-2 text-sm font-semibold text-accent-text">
           {t('learn.letters')}
         </LettersLink>
       }
     >
+      {step && <StepBar step={step} />}
       <nav aria-label={t('learn.views')} className="-mt-2 flex border-b border-border">
         {VIEWS.map((name) => (
           <Link
@@ -60,11 +72,11 @@ export function LessonPage() {
         ))}
       </nav>
       {view === 'lesson' && (
-        <ChapterView name={set.id} chapters={lesson.chapters} index={index} type={set.type} set={set}>
-          {chapter === 'letters' && <LettersLink type={set.type}>{t('learn.allLetters')}</LettersLink>}
+        <ChapterView name={set.id} chapters={chapters} index={index} type={set.type} set={set} step={step}>
+          {chapter === 'letters' && !step && <LettersLink type={set.type}>{t('learn.allLetters')}</LettersLink>}
         </ChapterView>
       )}
-      {view === 'algs' && (set.byPair ? <PairAlgs set={set} chapter={chapter} /> : <Algs set={set} chapter={chapter} />)}
+      {view === 'algs' && (set.byPair ? <PairAlgs set={set} chapter={chapter} /> : <Algs set={set} chapter={chapter} base={step ? pathOf(step) : `/learn/${set.id}`} />)}
       {view === 'tips' &&
         lesson.tips.map(({ id, title, blocks }) => (
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
@@ -76,7 +88,8 @@ export function LessonPage() {
   )
 }
 
-function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
+/** `base` is the address of the lesson. */
+function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: string }) {
   const { t } = useTranslation()
   const [{ letters, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
@@ -121,7 +134,7 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
             <li key={letter}>
               <Link
                 id={`case-${letter}`}
-                to={`/learn/${set.id}/${letter}?chapter=${chapter}`}
+                to={`${base}/${letter}?chapter=${chapter}`}
                 state={{ from }}
                 className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
               >
@@ -147,10 +160,10 @@ function Algs({ set, chapter }: { set: CaseSet; chapter: string }) {
   )
 }
 
-/** The algs of a pair set come in a file of their own: nothing until it is there. */
+/** The algs of a pair set come in a file of their own. */
 function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const loaded = useCaseSet(set.type, set.method)
-  return loaded ? <PairList set={loaded} chapter={chapter} /> : null
+  return loaded ? <PairList set={loaded} chapter={chapter} /> : <LoadingCases set={set} />
 }
 
 /** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */

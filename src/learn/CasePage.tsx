@@ -7,6 +7,7 @@ import { db } from '../data/db.ts'
 import {
   checkAlg,
   defaultAlg,
+  findCaseSet,
   useCaseSet,
   overrideId,
   revertOverride,
@@ -16,6 +17,7 @@ import {
   type CaseAlg,
   type CaseSet,
 } from '../methods/cases.ts'
+import { LoadingCasesPage } from '../methods/LoadingCases.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { AlgPicture } from '../picture/AlgPicture.tsx'
 import { caseSteps } from '../picture/algSteps.ts'
@@ -24,26 +26,28 @@ import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
+import { LESSON_TYPES, pathOf, type LessonStep } from './path.ts'
 
 const MAX_ALG = 300
 /** The chapter stays in the address, so that the lesson opens there again. */
-const algsAddress = (set: CaseSet, chapter: string) => `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter })}`
+const algsAddress = (lesson: string, chapter: string) => `${lesson}?${new URLSearchParams({ view: 'algs', chapter })}`
 const backTo = (letters: string, from: string | null) => ({ opened: letters, keepFocus: true, from })
 
-/** One target: its alg, and a field for the user's own. */
-export function CasePage() {
+/** One target: its alg, and a field for the user's own. `step` is the lesson of the learning path that it was opened from. */
+export function CasePage({ step }: { step?: LessonStep }) {
   const { t } = useTranslation()
-  const { type = '', method = '', letters = '' } = useParams()
+  const { letters = '', ...address } = useParams()
+  const type = step ? LESSON_TYPES[step] : (address.type ?? '')
+  const method = step ? 'op' : (address.method ?? '')
   const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
   const overrides = useOverrides()
   const [params] = useSearchParams()
   const { from } = useOrigin()
   const set = useCaseSet(type, method)
-  // A big set is still loading: a moment without anything.
-  if (set === undefined) return null
+  if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
   const name = toDisplay(letters, scheme)
-  const list = algsAddress(set, params.get('chapter') ?? '')
+  const list = algsAddress(step ? pathOf(step) : `/learn/${set.id}`, params.get('chapter') ?? '')
   const own = overrides?.get(overrideId(set, letters)) ?? null
   const used = own ?? defaultAlg(set, letters)
   const picture = overrides && caseSteps(set, letters, used)

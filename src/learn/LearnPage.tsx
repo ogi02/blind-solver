@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { SegmentedControl } from '../components/controls.tsx'
+import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, type MethodId, type PieceType } from '../cube'
 import { longMethodName } from '../settings/labels.ts'
@@ -11,42 +11,37 @@ import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
-import { chapterId, useFinishedChapters } from './progress.ts'
-import { START } from './start.ts'
-import { progressOf, useSolveRecords } from '../solves/progress.ts'
-import { SOLVES } from '../solves/solves.ts'
+import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
+import { NextStep, StepBar } from './PathParts.tsx'
+import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
 
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
-  const startStatus = useChapterStatus(START)
   const multiblindStatus = useChapterStatus('multiblind')
-  const records = useSolveRecords() ?? []
-  const solved = SOLVES.filter((_, index) => progressOf(records, index + 1).isFinished).length
   const [show, setShow] = useState<'learning' | 'all'>('learning')
-  const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => show === 'all' || learning[type].includes(id))
+  // The lessons on OP are steps of the path.
+  const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => id !== 'op' && (show === 'all' || learning[type].includes(id)))
+  const types = ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)
   return (
-    <Page
-      title={t('pages.learn.title')}
-      actions={
-        <SegmentedControl
-          label={t('learn.show')}
-          options={[
-            { value: 'learning', label: t('learn.learning') },
-            { value: 'all', label: t('learn.all') },
-          ]}
-          value={show}
-          onChange={setShow}
-        />
-      }
-    >
-      <div className="flex flex-col gap-2.5">
-        <PageCard to="/learn/start" sign="1" title={t('start.title')} meta={startStatus ?? t('start.meta')} />
-        <PageCard to="/learn/solves" sign="10" title={t('solves.title')} meta={solved ? t('solves.count', { done: solved, total: SOLVES.length }) : t('solves.meta')} />
-        <PageCard to="/learn/letters" sign="A" title={t('learn.letters')} meta={t('learn.lettersMeta')} />
-        <PageCard to="/learn/notation" sign="R'" title={t('learn.notation')} meta={t('learn.notationMeta')} />
+    <Page title={t('pages.learn.title')}>
+      <Path />
+      <div className="mt-2 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h2 className="font-semibold">{t('path.otherMethods')}</h2>
+          <SegmentedControl
+            label={t('learn.show')}
+            options={[
+              { value: 'learning', label: t('learn.learning') },
+              { value: 'all', label: t('learn.all') },
+            ]}
+            value={show}
+            onChange={setShow}
+          />
+        </div>
+        {types.length === 0 && <p className="text-sm text-muted">{t('path.noOthers')}</p>}
       </div>
-      <PieceGroups types={ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)}>
+      <PieceGroups types={types}>
         {(type) => (
           <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
             {methodsOf(type).map(({ id }) => (
@@ -60,6 +55,69 @@ export function LearnPage() {
       <PageCard to="/learn/multiblind" sign="×3" title={t('multiblind.title')} meta={multiblindStatus ?? t('multiblind.meta')} />
     </Page>
   )
+}
+
+const NOTHING: ReadonlySet<string> = new Set()
+
+/** The eight steps to the first blind solve. */
+function Path() {
+  const { t } = useTranslation()
+  const finished = useFinishedChapters() ?? NOTHING
+  const old = useOldChapters()
+  // Not marked until both are known.
+  const current = old && currentStep(finished, old)
+  return (
+    <section aria-labelledby="path" className="flex flex-col gap-2">
+      <h2 id="path" className="font-semibold">
+        {t('path.title')}
+      </h2>
+      <ol className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+        {STEPS.map((step, index) => {
+          const { isPassed, isFinished } = stepProgress(finished, step)
+          const dot = isFinished ? 'border-accent bg-accent text-on-accent' : step === current ? 'border-accent-strong' : 'border-border text-muted'
+          return (
+            <li key={step}>
+              <Link
+                to={resumeAddress(finished, step)}
+                aria-current={step === current ? 'step' : undefined}
+                className="flex min-h-15 items-center gap-3 rounded-card px-3.5 py-2.5 -outline-offset-2"
+              >
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold ${dot}`}>
+                  {isFinished ? <Icon name="check" size={16} /> : index + 1}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-semibold">{t(`path.steps.${step}`)}</span>
+                  <span className="text-[13px] leading-[19px] text-muted">
+                    <StepStatus finished={finished} step={step} />
+                  </span>
+                </span>
+                {isPassed && !isFinished && <span className="text-[13px] font-semibold text-accent-text">{t('path.open')}</span>}
+                <Icon name="forward" size={16} />
+              </Link>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+/** How far a step is, or what it is about. */
+function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: Step }) {
+  const { t } = useTranslation()
+  const { parts, practice, isPassed, isFinished } = stepProgress(finished, step)
+  if (isFinished) return t('start.done')
+  if (step === 'letters') return t('learn.lettersMeta')
+  if (step === 'notation') return `${t('learn.notationMeta')} · ${t('path.optional')}`
+  if (step === 'solves') return parts.done ? t('solves.count', parts) : t('solves.meta')
+  const isRead = parts.done === parts.total
+  return [
+    !isRead && (parts.done ? t('learn.progress', { percent: Math.round((100 * parts.done) / parts.total) }) : t('path.notStarted')),
+    // From the start it would only be one more thing to read.
+    practice.total > 0 && (isRead || isPassed || practice.done > 0) && t('path.practice', practice),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 function PageCard({ to, sign, title, meta }: { to: string; sign: string; title: string; meta: string }) {
@@ -115,16 +173,25 @@ function MethodRow({ type, method }: { type: PieceType; method: MethodId }) {
   )
 }
 
-export function NotationPage() {
+/** `isStep`: as a step of the learning path. */
+export function NotationPage({ isStep = false }: { isStep?: boolean }) {
   const { t, i18n } = useTranslation()
   return (
     <Page title={t('learn.notation')} back="/learn">
+      {isStep && <StepBar step="notation" />}
+      {isStep && (
+        <div className="flex items-center justify-between gap-3">
+          <p>{t('path.known')}</p>
+          <NextStep step="notation" label={t('path.skip')} className={secondaryButton} />
+        </div>
+      )}
       {getLesson('notation', i18n.language)!.chapters.map(({ id, title, blocks }) => (
         <section key={id} className="flex flex-col gap-2">
           <h2 className="text-[13px] font-semibold text-muted">{title}</h2>
           <Blocks blocks={blocks} type="edge" />
         </section>
       ))}
+      {isStep && <NextStep step="notation" />}
     </Page>
   )
 }

@@ -109,7 +109,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       </button>
     )
     const continueButton = <ContinueButton queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
-    const countdown = { what: 'card', queue, progress, now: clock, onTick: tick } as const
+    const countdown = { queue, progress, now: clock, onTick: tick } as const
     if (isDoneForNow(queue)) {
       return (
         <DoneForNow {...countdown}>

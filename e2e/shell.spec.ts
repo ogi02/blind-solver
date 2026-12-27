@@ -10,11 +10,19 @@ const startWith = (page: Page, settings: { language?: string; theme?: string; se
 const ROUTES = [
   '/',
   '/learn',
-  '/learn/start',
-  '/learn/start?chapter=memo',
-  '/learn/start?chapter=first',
-  '/learn/start?chapter=fails',
-  '/learn/start?chapter=next',
+  '/learn/path/start',
+  '/learn/path/letters',
+  '/learn/path/notation',
+  '/learn/path/corners',
+  '/learn/path/corners?chapter=memo',
+  '/learn/path/corners?chapter=practice',
+  '/learn/path/edges?chapter=memo',
+  '/learn/path/edges?view=algs',
+  '/learn/path/edges/C',
+  '/learn/path/solves',
+  '/learn/path/first',
+  '/learn/path/first?chapter=fails',
+  '/learn/path/next',
   '/learn/multiblind',
   '/learn/multiblind?chapter=palace',
   '/learn/multiblind?chapter=cubes',
@@ -24,7 +32,7 @@ const ROUTES = [
   '/learn/notation',
   '/learn/edge/op',
   '/learn/edge/op?chapter=tracing',
-  '/learn/corner/op?chapter=parity',
+  '/learn/edge/op?chapter=parity',
   '/learn/edge/op?view=algs',
   '/learn/edge/op?view=tips',
   '/learn/corner/op/C',
@@ -104,7 +112,9 @@ test('without methods for big cubes, Learn and Train show them only under "All m
   const wings = page.getByRole('heading', { name: 'Wings' })
   for (const path of ['/learn', '/train']) {
     await page.goto(path)
-    await expect(page.getByRole('heading', { name: '3x3 edges' })).toBeVisible()
+    // The OP lessons are steps of the path in Learn, so there is nothing else to show there.
+    if (path === '/learn') await expect(page.getByText(/^You are learning only OP/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: '3x3 edges' })).toHaveCount(path === '/learn' ? 0 : 1)
     await expect(bigCubes).toHaveCount(0)
     await expect(wings).toHaveCount(0)
     await page.getByRole('radio', { name: 'All methods' }).check()

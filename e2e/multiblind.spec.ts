@@ -58,8 +58,8 @@ test('from the MBLD scrambler and back, also after other chapters', async ({ pag
 })
 
 test('the way back to a stage of the first solve stays known', async ({ page }) => {
-  const toStage = page.getByRole('link', { name: 'Back to stage 3' })
-  await page.goto('/learn/start?chapter=first&stage=corners')
+  const toStage = page.getByRole('link', { name: 'Back to practice' })
+  await page.goto('/learn/path/corners?chapter=practice&stage=cornersBlind')
   await page.getByRole('link', { name: 'Open the scrambler' }).click()
   await page.getByRole('link', { name: 'MBLD' }).click()
   await guide(page).click()
@@ -78,7 +78,7 @@ test('the way back to a stage of the first solve stays known', async ({ page }) 
   await mbldIsStored(page)
   await back(page).click()
   await toStage.click()
-  await expect(page).toHaveURL('/learn/start?chapter=first&stage=corners')
+  await expect(page).toHaveURL('/learn/path/corners?chapter=practice&stage=cornersBlind')
 })
 
 for (const language of ['en', 'bg']) {

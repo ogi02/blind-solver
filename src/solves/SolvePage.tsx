@@ -7,21 +7,26 @@ import { db } from '../data/db.ts'
 import { useStorageFailed } from '../data/live.ts'
 import { Alg } from '../learn/Blocks.tsx'
 import { textLink } from '../learn/LettersLink.tsx'
+import { SOLVES_PATH } from '../learn/path.ts'
+import { useNextStep } from '../learn/useNextStep.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { PairWords } from '../pairs/PairWords.tsx'
 import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
+import { useTapGuard } from '../review/useTapGuard.ts'
 import { useWakeLock } from '../scramble/useWakeLock.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
-import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { Help } from './Help.tsx'
 import { finishSolve, progressOf, savePlace, useSolveRecords, type SolveProgress } from './progress.ts'
 import { SOLVES, scrambledCube } from './solves.ts'
-import { SOLVES_PATH, type SolveNumber } from './SolvesPage.tsx'
+import type { SolveNumber } from './SolvesPage.tsx'
 import { SolvingText, TallPair } from './SolvingStep.tsx'
 import { findStep, PARTS, solvedPlaces, solveSteps, type Part } from './steps.ts'
+
+/** The button that was used is gone, so its place takes the focus. */
+const focusOnMount = (element: HTMLElement | null) => element?.focus({ preventScroll: true })
 
 export function SolvePage() {
   const { number: text = '' } = useParams()
@@ -38,7 +43,6 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const [{ scramble: { keepAwake } }] = useDeviceSettings()
-  const { from } = useOrigin()
   const { pieceOf } = usePlaceNames(3)
   useWakeLock(keepAwake)
 
@@ -55,6 +59,8 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const helpButton = useRef<HTMLButtonElement>(null)
   const step = steps[index]
   const isLast = index === steps.length - 1
+  const nextStep = useNextStep('solves')
+  const guard = useTapGuard(isLast)
   const goTo = (next: number) => {
     setHelpOpen(false)
     setIndex(next)
@@ -118,7 +124,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const shown = content()
 
   const move = (text: string, next: number, look: string) => {
-    const isEnd = next < 0 || next >= steps.length
+    const isEnd = next < 0
     return (
       <button
         type="button"
@@ -137,7 +143,6 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
       <Page
         title={t('solves.solve', { number, name: t(`solves.names.${`${number}` as SolveNumber}`) })}
         back={SOLVES_PATH}
-        backState={{ from }}
         actions={
           index > 0 && (
             <button type="button" onClick={startAgain} className="min-h-11 shrink-0 rounded-chip px-2 text-sm font-semibold text-accent-text">
@@ -183,8 +188,8 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
                 </button>
               )}
               {isLast && (
-                <Link to={number < SOLVES.length ? `${SOLVES_PATH}/${number + 1}` : SOLVES_PATH} state={{ from }} className={`${textLink} text-sm`}>
-                  {number < SOLVES.length ? t('solves.nextSolve', { number: number + 1 }) : t('solves.allSolves')}
+                <Link to={SOLVES_PATH} className={`${textLink} text-sm`}>
+                  {t('solves.allSolves')}
                 </Link>
               )}
             </div>
@@ -205,7 +210,23 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
           ) : (
             <>
               {move(t('algPicture.back'), index - 1, secondaryButton)}
-              {move(t('algPicture.next'), index + 1, primaryButton)}
+              {isLast ? (
+                <Link
+                  ref={focusOnMount}
+                  to={number < SOLVES.length ? `${SOLVES_PATH}/${number + 1}` : nextStep.to}
+                  onClick={(event) => {
+                    let isMeant = false
+                    guard(() => (isMeant = true))(event)
+                    if (!isMeant) event.preventDefault()
+                    else if (number === SOLVES.length) nextStep.pass()
+                  }}
+                  className={`${primaryButton} text-center`}
+                >
+                  {number < SOLVES.length ? t('solves.nextSolve', { number: number + 1 }) : nextStep.label}
+                </Link>
+              ) : (
+                move(t('algPicture.next'), index + 1, primaryButton)
+              )}
             </>
           )}
         </div>

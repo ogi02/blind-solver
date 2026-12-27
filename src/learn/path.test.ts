@@ -1,0 +1,350 @@
+// @vitest-environment node
+import { afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { createBackup, parseBackup, restoreBackup } from '../data/backup'
+import { Database } from '../data/db'
+import { hasRealData } from '../data/protect'
+import { finishSolve } from '../solves/progress'
+import { SOLVES } from '../solves/solves'
+import { claimDevice, sync } from '../sync/engine'
+import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
+import { getLesson } from './lesson'
+import {
+  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
+  type Stage, type Step, type TextStep,
+} from './path'
+import { chapterId, finishChapter } from './progress'
+
+let accounts: FakeAccounts
+beforeAll(async () => {
+  accounts = await createFakeAccounts()
+}, 30_000)
+
+let count = 0
+const open: Database[] = []
+const device = () => {
+  const db = new Database(`path-${++count}`)
+  open.push(db)
+  return db
+}
+afterEach(() => {
+  for (const db of open.splice(0)) db.close()
+})
+const finishedOn = async (db: Database) => new Set((await db.list('lesson')).map(({ id }) => id))
+const oldOn = async (db: Database) => new Set((await db.list('lesson')).flatMap(({ id, data }) => (data === true ? [id] : [])))
+const stepOn = async (db: Database) => continueCard(await finishedOn(db), await oldOn(db))?.step ?? null
+
+const lessonChapters = (name: string) => getLesson(name, 'en')!.chapters.map(({ id }) => chapterId(name, id))
+const EDGES = lessonChapters('edge/op')
+const CORNERS = lessonChapters('corner/op')
+/** What the guide "Start here" stored before there was a path. */
+const GUIDE = ['idea', 'memo', 'first', 'fails', 'next'].map((id) => `start/${id}`)
+const ticks = (...stages: string[]) => stages.map((stage) => `start/stage-${stage}`)
+const passed = (...steps: Step[]) => steps.map((step) => `path/${step}`)
+const set = (...ids: (string | string[])[]) => new Set(ids.flat())
+const until = (step: Step) => passed(...STEPS.slice(0, STEPS.indexOf(step)))
+
+describe('the texts', () => {
+  test('every step has its practice, in a lesson only when it is part of the path', () => {
+    for (const step of Object.keys(TEXTS) as TextStep[]) {
+      for (const language of ['en', 'bg']) {
+        const { all, chapters } = getLesson(TEXTS[step].content, language)!
+        const stagesIn = (list: typeof all) => list.flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'stages' ? block.items.map(({ id }) => id) : [])))
+        expect(stagesIn(all)).toEqual(PRACTICE[step] ?? [])
+        expect(stagesIn(chapters)).toEqual([])
+      }
+    }
+    expect(Object.values(PRACTICE).flat()).toEqual(Object.keys(STAGE_EVENTS))
+    expect(getLesson('first', 'en')!.all.map(({ id }) => id)).toEqual(['practice', 'fails'])
+    expect(getLesson('corner/op', 'en')!.all.at(-1)!.id).toBe('practice')
+    expect(getLesson('edge/op', 'en')!.all.at(-1)!.id).toBe('practice')
+  })
+
+  test.each(['en', 'bg'])('link to other pages only when a solve fails and at the end: %s', (language) => {
+    const linked = [...Object.values(TEXTS).map(({ content }) => content), 'letters', 'notation'].flatMap((name) =>
+      getLesson(name, language)!.all.flatMap(({ id, blocks }) => {
+        const inside = blocks.flatMap((block) => (block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => item.blocks) : [block]))
+        return inside.some(({ kind }) => kind === 'links') ? [`${name} ${id}`] : []
+      }),
+    )
+    expect(linked).toEqual(['first fails', 'next next'])
+  })
+
+  test('the lesson on corners does not need the one on edges: no parity, and no letters of edges', () => {
+    for (const [language, word] of [['en', /parity|T-perm/i], ['bg', /parity|T-perm|паритет/i]] as const) {
+      const text = JSON.stringify(getLesson('corner/op', language)).replaceAll('"parity":""', '')
+      expect(text).not.toMatch(word)
+      expect(text).not.toContain('"type":"edge"')
+    }
+  })
+
+  test('the three texts that share the progress of "Start here" have no chapter twice', () => {
+    const ids = (Object.keys(TEXTS) as TextStep[]).flatMap((step) => getLesson(TEXTS[step].content, 'en')!.all.map(({ id }) => chapterId(TEXTS[step].name, id)))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+/** `old`: stored by an app from before the path. `now`: by this one. */
+type History = { old?: (string | string[])[]; now?: (string | string[])[] }
+const stepOf = ({ old = [], now = [] }: History) => currentStep(set(...old, ...now), set(...old))
+const PLACE = 'solves/1-place'
+
+describe('the current step', () => {
+  test.each<[string, History, Step | null]>([
+    ['nothing', {}, 'start'],
+    ['read the only chapter of step 1', { now: ['start/idea'] }, 'letters'],
+    ['looked something up in the OP lessons before the first "Next"', { now: ['edge/op/idea'] }, 'start'],
+    ['the same, and read a whole lesson', { now: [EDGES] }, 'start'],
+    ['the same after step 1', { now: ['start/idea', EDGES] }, 'letters'],
+    ['looked something up, then went on', { now: ['edge/op/idea', passed('start')] }, 'letters'],
+    ['and on', { now: ['edge/op/idea', 'corner/op/idea', passed('start', 'letters', 'notation')] }, 'corners'],
+    ['skipped Notation', { now: [passed('start', 'letters', 'notation')] }, 'corners'],
+    ['in the middle of corners', { now: [until('corners'), CORNERS.slice(0, 3)] }, 'corners'],
+    ['corners read, practice open, not left', { now: [until('corners'), CORNERS] }, 'corners'],
+    ['practice done, not left', { now: [until('corners'), CORNERS, ticks('cornersOpen', 'cornersBlind')] }, 'edges'],
+    ['tried an example solve too early', { now: [until('corners'), PLACE, 'solves/1'] }, 'corners'],
+    ['read an earlier step again', { now: [until('solves'), 'start/idea'] }, 'solves'],
+    ['half of the example solves', { now: [until('solves'), 'solves/1', 'solves/2'] }, 'solves'],
+    ['solved blindfolded', { now: [until('first'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['the end', { now: [passed(...STEPS), 'start/next'] }, null],
+    // Jumps ahead from Learn.
+    ['reads in the edges for a while', { now: [passed('start'), EDGES.slice(0, 4)] }, 'letters'],
+    ['one half of the practice', { now: [passed('start'), EDGES, ticks('edges')] }, 'letters'],
+    ['leaves the corners', { now: [passed('start', 'corners')] }, 'edges'],
+    ['leaves the edges without the corners', { now: [passed('start', 'edges')] }, 'corners'],
+    ['the same after a look at the corners lesson', { now: [passed('start', 'edges'), 'corner/op/idea'] }, 'corners'],
+    ['the same, by practice only', { now: [ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['then does the corners', { now: [passed('start', 'edges', 'corners')] }, 'solves'],
+    ['or skips them on purpose', { now: [passed('start', 'edges'), PLACE] }, 'solves'],
+    ['and leaves the solves', { now: [passed('start', 'edges', 'solves')] }, 'first'],
+    // Peeks and returns.
+    ["finishes What's next first", { now: [passed('next'), 'start/next'] }, 'start'],
+    ['the same in step 4', { now: [until('corners'), passed('next'), 'start/next'] }, 'corners'],
+    ['reads "When a solve fails"', { now: ['start/fails'] }, 'start'],
+    ["finished What's next first, and is now through with step 7", { now: [until('next'), passed('next'), 'start/next'] }, null],
+  ])('of a new user: %s', (_, history, step) => {
+    expect(stepOf(history)).toBe(step)
+  })
+
+  test.each<[string, History, Step | null]>([
+    ['only its chapter on memorizing read, which is in the lessons now', { old: ['start/memo'] }, 'start'],
+    ['its first chapter read', { old: ['start/idea'] }, 'letters'],
+    ['guide read', { old: [GUIDE] }, 'letters'],
+    ['guide read, edges started', { old: [GUIDE, EDGES.slice(0, 3)] }, 'edges'],
+    ['edges read, no guide', { old: [EDGES] }, 'edges'],
+    ['one stage of edges', { old: [GUIDE, EDGES, ticks('edges')] }, 'edges'],
+    ['edges done, corners not', { old: [GUIDE, EDGES, ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['edges done, corners started', { old: [GUIDE, EDGES, CORNERS.slice(0, 2), ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['both lessons started', { old: [EDGES, CORNERS, 'solves/1'] }, 'corners'],
+    ['three stages', { old: [ticks('edges', 'edgesBlind', 'corners')] }, 'solves'],
+    ['three stages and all example solves', { old: [ticks('edges', 'edgesBlind', 'corners'), SOLVES.map((_one, index) => `solves/${index + 1}`)] }, 'first'],
+    ['a whole solve', { old: [ticks('whole')] }, 'first'],
+    ['everything', { old: [GUIDE, ticks('edges', 'edgesBlind', 'corners', 'whole', 'wholeBlind')] }, null],
+    ['only the last stage', { old: [ticks('wholeBlind'), EDGES.slice(0, 2)] }, null],
+    ['only the lesson on M2', { old: [lessonChapters('edge/m2')] }, 'start'],
+    // And then in this app.
+    ['guide read, then a lesson looked up', { old: [GUIDE], now: [EDGES.slice(0, 3)] }, 'letters'],
+    ['in the edges, a look at Letters and "Next"', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('letters', 'notation')] }, 'edges'],
+    ['in the edges, then left them', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges')] }, 'corners'],
+    ['and then the corners', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges', 'corners')] }, 'solves'],
+    ['edges done, then the corners', { old: [ticks('edges', 'edgesBlind')], now: [passed('corners')] }, 'solves'],
+    ['edges done, skips the corners on purpose', { old: [ticks('edges', 'edgesBlind')], now: [PLACE] }, 'solves'],
+    ['guide read, goes to the end', { old: [GUIDE], now: [until('next')] }, 'next'],
+    ['everything, then looks at steps', { old: [ticks('wholeBlind')], now: [passed('letters', 'corners')] }, null],
+  ])('of someone from before the path: %s', (_, history, step) => {
+    expect(stepOf(history)).toBe(step)
+  })
+
+  test('"Next" always leads to the step of the card, and to the end, from wherever someone was', () => {
+    const starts: History[] = [{}, { now: ['edge/op/idea'] }, { now: passed('next') }, { old: [GUIDE] }, { old: [EDGES] }, { old: [ticks('edges', 'edgesBlind')] }, { old: [ticks('corners')] }, { old: [ticks('whole')] }, { now: passed('edges') }]
+    for (const { old = [], now = [] } of starts) {
+      const before = set(...old)
+      const finished = set(...old, ...now)
+      const seen: (Step | null)[] = []
+      for (let step = currentStep(finished, before); step; step = currentStep(finished, before)) {
+        expect(seen, `${[...seen]}`).not.toContain(step)
+        seen.push(step)
+        const next = stepAfter(finished, step)
+        finished.add(`path/${step}`)
+        const now = currentStep(finished, before)
+        // Whoever has done "What's next" already is at the end.
+        if (now) expect(next).toBe(now)
+      }
+      expect(seen.at(-1)).toBe(now.includes('path/next') ? 'first' : 'next')
+    }
+  })
+
+  test('"Next" leads to the following step for someone who reads a step again', () => {
+    for (const [index, step] of STEPS.entries()) expect(stepAfter(set(passed(...STEPS)), step)).toBe(STEPS[index + 1])
+  })
+
+  test('the card is for new users only before the first chapter is read', () => {
+    expect(continueCard(set(), set())).toEqual({ step: 'start', isNew: true })
+    expect(continueCard(set('start/idea'), set())).toEqual({ step: 'letters', isNew: false })
+    expect(continueCard(set('start/closed'), set('start/closed'))).toBeNull()
+  })
+})
+
+test('a step is finished once its chapters are read and its practice is done', () => {
+  expect(stepProgress(set(CORNERS), 'corners')).toMatchObject({ isFinished: false, practice: { done: 0, total: 2 } })
+  expect(stepProgress(set(CORNERS, passed('corners')), 'corners')).toMatchObject({ isPassed: true, isFinished: false })
+  // The old tick counts for both.
+  expect(stepProgress(set(CORNERS, ticks('corners')), 'corners')).toMatchObject({ isFinished: true, practice: { done: 2 } })
+  expect(stepProgress(set('solves/1', 'solves/2-place'), 'solves')).toMatchObject({ isFinished: false, parts: { done: 1, total: 10 } })
+  expect(stepProgress(set(SOLVES.map((_, index) => `solves/${index + 1}`)), 'solves').isFinished).toBe(true)
+  expect(stepProgress(set(passed('notation')), 'notation').isFinished).toBe(true)
+  expect(stepProgress(set(), 'letters').isFinished).toBe(false)
+})
+
+test('a step goes on where the reader stopped', () => {
+  expect(resumeAddress(set(), 'corners')).toBe('/learn/path/corners?chapter=idea')
+  expect(resumeAddress(set(CORNERS.slice(0, 2)), 'corners')).toBe('/learn/path/corners?chapter=setups')
+  expect(resumeAddress(set(CORNERS), 'corners')).toBe('/learn/path/corners?chapter=practice')
+  expect(resumeAddress(set(CORNERS, ticks('corners')), 'corners')).toBe('/learn/path/corners?chapter=idea')
+  // Practice left open with "Next", then the rest, then the practice again.
+  expect(resumeAddress(set('start/practice'), 'first')).toBe('/learn/path/first?chapter=fails')
+  expect(resumeAddress(set('start/practice', 'start/fails'), 'first')).toBe('/learn/path/first?chapter=practice')
+  expect(resumeAddress(set(), 'letters')).toBe('/learn/path/letters')
+})
+
+test('the addresses of the old guide lead to the matching step', () => {
+  const to = (chapter: string | null, stage: string | null = null, finished = set()) => oldGuideAddress(chapter, stage, finished)
+  expect(to(null)).toBe('/learn/path/start')
+  expect(to('idea')).toBe('/learn/path/start?chapter=idea')
+  expect(to('memo')).toBe('/learn/path/corners?chapter=memo')
+  expect(to('fails')).toBe('/learn/path/first?chapter=fails')
+  expect(to('next')).toBe('/learn/path/next?chapter=next')
+  expect(to('first', 'edgesBlind')).toBe('/learn/path/edges?chapter=practice&stage=edgesBlind')
+  expect(to('first', 'corners')).toBe('/learn/path/corners?chapter=practice&stage=cornersOpen')
+  expect(to('first', 'whole')).toBe('/learn/path/first?chapter=practice&stage=whole')
+  expect(to('first')).toBe('/learn/path/corners?chapter=practice')
+  expect(to('first', null, set(ticks('corners', 'edges')))).toBe('/learn/path/edges?chapter=practice')
+  expect(to('first', 'nothing', set(ticks('corners', 'edges', 'edgesBlind', 'whole', 'wholeBlind')))).toBe('/learn/path/first?chapter=practice')
+})
+
+test('undoing one half of the old corners tick keeps the other', async () => {
+  const db = device()
+  await db.save('lesson', [{ id: 'start/stage-corners', data: true }])
+  const done = async () => (Object.keys(STAGE_EVENTS) as Stage[]).filter((stage) => finished.has(stage))
+  let finished = new Set<string>()
+  const read = async () => {
+    const ids = await finishedOn(db)
+    finished = new Set((Object.keys(STAGE_EVENTS) as Stage[]).filter((stage) => isStageDone(ids, stage)))
+    return done()
+  }
+  expect(await read()).toEqual(['cornersOpen', 'cornersBlind'])
+  await setStageDone(db, 'cornersBlind', false)
+  expect(await read()).toEqual(['cornersOpen'])
+  await setStageDone(db, 'cornersOpen', false)
+  expect(await read()).toEqual([])
+  await setStageDone(db, 'cornersBlind', true)
+  expect(await read()).toEqual(['cornersBlind'])
+})
+
+test('the card stays closed for people who closed the old one, and a tick that is undone does not bring it back', async () => {
+  const db = device()
+  await db.save('lesson', ticks('edges', 'edgesBlind', 'whole', 'wholeBlind').map((id) => ({ id, data: true })))
+  expect(await stepOn(db)).toBeNull()
+  await setStageDone(db, 'wholeBlind', false)
+  expect(await stepOn(db)).toBe('first')
+  await closeCard(db)
+  expect(await finishedOn(db)).toContain('start/closed')
+  expect(await stepOn(db)).toBeNull()
+  await setStageDone(db, 'edges', false)
+  expect(await stepOn(db)).toBeNull()
+})
+
+test('steps, ticks, undone ticks, chapters and the closed card reach a second device', async () => {
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop] = [device(), device()]
+  const syncAll = async () => {
+    for (const db of [phone, laptop, phone]) {
+      await claimDevice(db, user)
+      await sync(db, accounts.remote(user), user)
+    }
+  }
+  // As an app from before the path stores it.
+  await phone.save('lesson', [{ id: 'start/stage-corners', data: true }])
+  await finishChapter(phone, 'start', 'idea')
+  await syncAll()
+  expect(stepProgress(await finishedOn(laptop), 'corners').practice.done).toBe(2)
+  await setStageDone(laptop, 'cornersOpen', false)
+  await passStep(laptop, 'corners', 'practice')
+  await syncAll()
+  expect(stepProgress(await finishedOn(phone), 'corners')).toMatchObject({ isPassed: true, practice: { done: 1 } })
+  expect(await finishedOn(phone)).toContain('corner/op/practice')
+  expect(await stepOn(phone)).toBe('edges')
+  await closeCard(laptop)
+  await syncAll()
+  expect(await stepOn(phone)).toBeNull()
+  expect(await finishedOn(phone)).toEqual(await finishedOn(laptop))
+})
+
+test('two devices that went on separately agree on the later step, and what was read before stays old', async () => {
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop] = [device(), device()]
+  const syncAll = async () => {
+    for (const db of [phone, laptop, phone]) {
+      await claimDevice(db, user)
+      await sync(db, accounts.remote(user), user)
+    }
+  }
+  await phone.save('lesson', [...GUIDE, 'edge/op/idea'].map((id) => ({ id, data: true })))
+  await syncAll()
+  // Read again, and another chapter, both to look something up.
+  await finishChapter(laptop, 'edge/op', 'idea')
+  await finishChapter(laptop, 'corner/op', 'idea')
+  await syncAll()
+  expect(await stepOn(phone)).toBe('edges')
+  await passStep(phone, 'letters')
+  await passStep(laptop, 'edges', 'practice')
+  await passStep(laptop, 'corners', 'practice')
+  await syncAll()
+  expect(await stepOn(phone)).toBe('solves')
+  expect(await stepOn(laptop)).toBe('solves')
+})
+
+test('the chapters of the multiblind guide reach a second device, and survive a restore', async () => {
+  const guide = getLesson('multiblind', 'en')!.chapters.map(({ id }) => id)
+  expect(guide).toEqual(['rules', 'palace', 'cubes', 'solving'])
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop, fresh] = [device(), device(), device()]
+  for (const chapter of guide) await finishChapter(phone, 'multiblind', chapter)
+  for (const db of [phone, laptop]) {
+    await claimDevice(db, user)
+    await sync(db, accounts.remote(user), user)
+  }
+  const finished = new Set(guide.map((chapter) => chapterId('multiblind', chapter)))
+  expect(await finishedOn(laptop)).toEqual(finished)
+  await restoreBackup(fresh, parseBackup(JSON.stringify(await createBackup(phone))), 'merge')
+  expect(await finishedOn(fresh)).toEqual(finished)
+})
+
+test('a restore brings back the steps, the ticks, the undone ones and the closed card', async () => {
+  const [phone, fresh] = [device(), device()]
+  await passStep(phone, 'start', 'idea')
+  await setStageDone(phone, 'edges', true)
+  await setStageDone(phone, 'cornersOpen', true)
+  await setStageDone(phone, 'cornersOpen', false)
+  await closeCard(phone)
+  const before = await finishedOn(phone)
+  expect([...before].sort()).toEqual(['path/start', 'start/closed', 'start/idea', 'start/stage-edges'])
+  const file = JSON.stringify(await createBackup(phone))
+  await restoreBackup(fresh, parseBackup(file), 'merge')
+  expect(await finishedOn(fresh)).toEqual(before)
+  expect(await stepOn(fresh)).toBeNull()
+  await setStageDone(phone, 'cornersOpen', true)
+  await restoreBackup(phone, parseBackup(file), 'replace')
+  expect(await finishedOn(phone)).toEqual(before)
+})
+
+test('none of it counts as real data', async () => {
+  const db = device()
+  await passStep(db, 'start', 'idea')
+  await setStageDone(db, 'edges', true)
+  await finishSolve(db, 1)
+  await closeCard(db)
+  expect(await hasRealData(db)).toBe(false)
+})

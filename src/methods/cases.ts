@@ -61,6 +61,7 @@ export const findCaseSet = (type: string, method: string) =>
 
 const loading = new Map<string, Promise<CaseSet>>()
 const loaded = new Set<string>()
+const failed = new Set<string>()
 const loadListeners = new Set<() => void>()
 export const isLoaded = (set: CaseSet) => !set.load || loaded.has(set.id)
 
@@ -69,6 +70,7 @@ export function loadCaseSet(set: CaseSet): Promise<CaseSet> {
   if (isLoaded(set)) return Promise.resolve(set)
   let promise = loading.get(set.id)
   if (!promise) {
+    setLoadFailed(set, false)
     promise = set.load!().then((cases) => {
       set.cases = cases
       loaded.add(set.id)
@@ -76,10 +78,20 @@ export function loadCaseSet(set: CaseSet): Promise<CaseSet> {
       return set
     })
     // Another try next time, such as after going offline before the file was cached.
-    promise.catch(() => loading.delete(set.id))
+    promise.catch(() => {
+      loading.delete(set.id)
+      setLoadFailed(set, true)
+    })
     loading.set(set.id, promise)
   }
   return promise
+}
+
+function setLoadFailed(set: CaseSet, hasFailed: boolean) {
+  if (failed.has(set.id) === hasFailed) return
+  if (hasFailed) failed.add(set.id)
+  else failed.delete(set.id)
+  loadListeners.forEach((notify) => notify())
 }
 
 export const loadAllCaseSets = () => Promise.all(CASE_SETS.map(loadCaseSet))
@@ -89,12 +101,15 @@ const subscribeToLoads = (listener: () => void) => {
   return () => void loadListeners.delete(listener)
 }
 
-/** The set, `null` if there is none, and `undefined` while its cases are loading. */
+/** Whether the last try to load the cases failed. */
+export const useLoadFailed = (set: CaseSet) => useSyncExternalStore(subscribeToLoads, () => failed.has(set.id))
+
+/** The set, `null` if there is none, and `undefined` while its cases are not there: see `LoadingCases`. */
 export function useCaseSet(type: string, method: string): CaseSet | null | undefined {
   const set = findCaseSet(type, method)
   const isReady = useSyncExternalStore(subscribeToLoads, () => !set || isLoaded(set))
   useEffect(() => {
-    if (set && !isLoaded(set)) void loadCaseSet(set)
+    if (set && !isLoaded(set)) loadCaseSet(set).catch(() => {})
   }, [set])
   if (!set) return null
   return isReady ? set : undefined

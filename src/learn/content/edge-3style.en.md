@@ -1,5 +1,6 @@
 ## idea: What a commutator is
 3-style solves two targets at a time. Every pair of letters has one algorithm, and these are **commutators**: short algorithms that move exactly three pieces and leave the rest of the cube as it was.
+---
 A commutator is written **[A, B]**. It means: do A, then B, then A backwards, then B backwards. So `[U', R' E R]` is `U' R' E R U R' E' R`.
 - One part is the **interchange**: one move that changes which piece is in one place of a layer. Here it is `U'`, in the U layer.
 - The other part is the **insert**: moves that take one piece out of that place and put another one in, and leave the rest of the layer as it was. Here it is `R' E R`.
@@ -20,11 +21,12 @@ Many algorithms use the M slice, because it moves UF, the buffer, together with 
 ## letters: Buffer and targets
 The **buffer** is UF, with its sticker on the U face: {C}. Its other side is {I}. You never go to these two, so there are 22 targets.
 @letters 3 | flat
+---
 Two targets on different edges make one of 440 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
 A pair backwards is the inverse: swap the two parts of the commutator. {FB} is `[R' E R, U']`.
 > Why UF: most 3-style solvers start the edges from UF. It is easy to reach with U, R and M moves, and most comm sheets are written for it. Some solvers use another buffer, such as DF, the buffer of M2. With another buffer every algorithm is different. The app teaches UF only, and all its algorithms are for UF.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UF. This is the scramble from the lesson on OP, with white on top and green in front:
+Memorize as in OP, but start from the buffer UF. This is the scramble of the whole solve in the lesson on OP edges, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | IVXLJQ
 - At {C}, the U sticker of the buffer, is an orange sticker. The edge also has green: it belongs to LF, on the L face: {F}.
 - At {F} is a blue sticker, with red. On the B face, at BR: {T}.
@@ -32,21 +34,25 @@ Memorize as in OP, but start from the buffer UF. This is the scramble from the l
 Go on until the buffer piece turns up: {FTGAMEJWRU}, in pairs {FT}, {GA}, {ME}, {JW} and {RU}. Each pair is one algorithm.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved edge and trace on until you come back to it. Write down the letter where you come back.
+---
 A **flipped edge** is two letters, as in OP: any sticker of the edge, and then the letter where that sticker belongs.
 @trace U2 R2 D' L' U F2 L' B R L' U2 D2 L U' B2 U D2 R B L2 B' L' | PMSAKHLTVG DE | DST BCKGQ
 The first cycle is {PMSAKHLTVG}. Then UL is still flipped: {DE}. Here both letters are one pair. A pair of two stickers of one edge has an algorithm of its own, which flips that edge and the buffer. These flips are in the Algorithms tab too, with the other pairs of the same first letter.
 If the two letters of a flipped edge fall into two pairs, each is a target like the others.
 ## parity: Parity
 If the number of edge targets is odd, the number of corner targets is odd too.
+---
 **With 3-style corners**, take {B} as the partner of the last edge target. Then UF and UR have changed places, as if you had traced the edges with UF and UR swapped. The last corner target goes with {corner:B}, which leaves UFR and UBR swapped. At the end this J-perm swaps both pairs back:
 `R U R' F' R U R' U' R' F R2 U' R' U'`
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KQFEVHMNG | GBPRWIS | | | 3style
 Here the last pair of the edges is {GB}, and that of the corners is {SB}. With Orozco corners it is the same, as the lesson on Orozco explains.
+---
 **With OP corners**, trace the edges as if UB and UL had changed places: {A} becomes {D}, {Q} becomes {E}, and the other way round. Then the number of edge targets is even. Solve the edges and then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KEVHMNG ALA | TDXJUNK
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
 - Solve the edges pair by pair, then the corners. With 3-style or Orozco corners, do the J-perm at the end if the number was odd. With OP corners, the memo swap of UB and UL is all you need.
+---
 If exactly three edges are wrong at the end, you probably did a pair backwards, such as {FB} instead of {BF}.
 Learn the algorithms one first letter at a time. For each one, find the insert and the interchange before you learn the moves.
 ## tip-learn: Learning 440 algorithms

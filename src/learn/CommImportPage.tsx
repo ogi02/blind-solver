@@ -4,7 +4,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
 import { METHODS, SPEFFZ, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
-import { saveImported, useCaseSet, useOverrides, type CaseSet, type Overrides } from '../methods/cases.ts'
+import { LoadingCasesPage } from '../methods/LoadingCases.tsx'
+import { findCaseSet, saveImported, useCaseSet, useOverrides, type CaseSet, type Overrides } from '../methods/cases.ts'
 import { previewSheet, sheetSource, type SheetChange, type SheetIssue, type SheetLetters, type SheetPreview } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { decodeText } from '../pairs/csv.ts'
@@ -22,7 +23,7 @@ export function CommImportPage() {
   const { type = '', method = '' } = useParams()
   const set = useCaseSet(type, method)
   const overrides = useOverrides()
-  if (set === undefined) return null
+  if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
   if (!set?.byPair) return <NotFoundPage />
   // Waits for the user's algs, which the preview compares with.
   return overrides && <SheetImport set={set} overrides={overrides} />

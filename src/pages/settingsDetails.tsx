@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { PieceType } from '../cube'
 import { Chips, MultiChips } from '../components/controls.tsx'
 import { LettersLink } from '../learn/LettersLink.tsx'
+import { PATH } from '../learn/path.ts'
 import { activeOptions, methodOptions, pieceHeading } from '../settings/labels.ts'
 import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { COLOURS, frontColours, NONE, setActive, toggleLearning, type ActiveMethod, type UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { LetterGrid } from './LetterGrid.tsx'
 
@@ -17,8 +19,10 @@ const Heading = ({ children }: { children: string }) => (
 
 export function LetterSchemePage() {
   const { t } = useTranslation()
+  const { from } = useOrigin()
   return (
-    <Page title={t('settings.letterScheme')} back="/settings">
+    // Opened from the learning path, it leads back there.
+    <Page title={t('settings.letterScheme')} back={from?.startsWith(PATH) ? from : '/settings'}>
       <Intro>{t('letters.intro')}</Intro>
       <LettersLink>{t('letters.see')}</LettersLink>
       <LetterGrid wide aboveNav />
