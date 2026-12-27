@@ -115,8 +115,8 @@ function Turn({ set, item, onNext }: { set: CaseSet; item: TrainCase; onNext: ()
         prompt={
           <div className="flex flex-col items-center gap-3">
             {tag && <span className="rounded-full bg-accent px-3.5 py-1 text-base font-semibold text-on-accent">{tag}</span>}
-            {item.letters ? <PairText>{name}</PairText> : <span className={`font-semibold ${set.closingTarget ? 'text-2xl' : 'text-4xl'}`}>{name}</span>}
-            {note && <span className="text-[17px]">{note}</span>}
+            {item.letters ? <PairText>{name}</PairText> : <span className={`font-semibold text-balance ${set.closingTarget ? 'text-2xl' : 'text-4xl'}`}>{name}</span>}
+            {note && <span className="text-[17px] text-balance">{note}</span>}
             {positions && <span className="font-mono text-sm text-muted">{positions}</span>}
           </div>
         }

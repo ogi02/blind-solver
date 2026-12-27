@@ -132,7 +132,7 @@ test('3-style: the choice of letters, also after reloading and going back', asyn
   await page.getByRole('radio', { name: 'All methods' }).check()
   await page.getByRole('link', { name: /^3-style · 3x3 edges/ }).click()
   await expect(page).toHaveURL('/train/edge/3style')
-  await expect(page.getByRole('link', { name: 'Drill 441 cases' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Drill 463 cases' })).toBeVisible()
   await expect(page.getByRole('combobox')).toHaveCount(2)
   await page.getByLabel('First letter').selectOption('D')
   await page.getByLabel('Second letter').selectOption('D')
