@@ -362,8 +362,8 @@ describe('the M2 lesson', () => {
       return { letter: letter.letters, isFirst: place === 'first', pattern: pattern.split(', ') }
     })
     const pairWith = ({ letter, isFirst }: (typeof rows)[number], other: string) => (isFirst ? letter + other : other + letter)
-    const solve = ({ pattern }: (typeof rows)[number], other: string) => {
-      const setup = parseMoves(m2.cases[other], 3)
+    const solve = ({ pattern }: (typeof rows)[number], other: string, own = m2.cases[other]) => {
+      const setup = parseMoves(own, 3)
       return pattern.flatMap((step) => (step === 'setup' ? setup : step === 'undo' ? invert(setup) : parseMoves(step, 3)))
     }
     return { rows, examples, pairWith, solve }
@@ -394,10 +394,31 @@ describe('the M2 lesson', () => {
     }
   })
 
+  test('the pair tips with the setups of the other tips: C and W do not work with those that turn the cube', () => {
+    const setups = (id: string) =>
+      tip(id).blocks.flatMap((block) => (block.kind === 'case' && block.setup ? [{ letter: block.letter, setup: block.setup }] : []))
+    const [turning, still] = [setups('tip-algs'), setups('tip-setups')]
+    expect(turning.map(({ letter }) => letter).join('')).toBe('MOEGNH')
+    // As the tip names them.
+    for (const { setup } of turning) expect(setup).toMatch(/^(x'|l|r') /)
+    expect(still.map(({ letter }) => letter).join('')).toBe('HN')
+    const works = (id: string, { letter, setup }: (typeof still)[number]) => {
+      const { rows, pairWith, solve } = pairTip(id)
+      return rows.map((row) => does(solve(row, letter, setup), edge(`U${pairWith(row, letter)}`)))
+    }
+    for (const one of [...turning, ...still]) expect(works('tip-comms', one), one.setup).toEqual([true, true, true, true])
+    for (const one of still) expect(works('tip-comms-short', one), one.setup).toEqual([true, true, true, true])
+    for (const one of turning) expect(works('tip-comms-short', one), one.setup).toEqual([false, false, false, false])
+  })
+
+  test('next to A, a second I is done as S', () => {
+    expect(does([...parseMoves('M2', 3), ...parseMoves(m2.cases.S, 3)], edge('UAI'))).toBe(true)
+  })
+
   test('the pair tips say where they do not work, and that a pair with swapped letters goes wrong', () => {
     const lettersIn = (id: string) => tip(id).blocks.flatMap((block) => (block.kind === 'text' || block.kind === 'remark' ? [spansOf(block)] : [])).slice(-2)
       .map((spans) => spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : [])).join(' '))
-    expect(lettersIn('tip-comms')).toEqual(['A Q C W I S', 'JI JS'])
+    expect(lettersIn('tip-comms')).toEqual(['A Q C W I S AI S', 'JI JS'])
     expect(lettersIn('tip-comms-short')).toEqual(['A Q A C W I S', 'JC JW'])
     for (const [id, traced, remembered] of [['tip-comms', 'JI', 'JS'], ['tip-comms-short', 'JC', 'JW']]) {
       expect([...traced].map((letter, index) => letterToSolve(m2, letter, index)).join('')).toBe(remembered)

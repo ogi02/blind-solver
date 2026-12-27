@@ -85,8 +85,8 @@ If {I} or {S} is first, you begin with `M2`. If it is second, you end with `M2`.
 - {SJ}: `M2`, `U R U'`, `M'`, `U R' U'`, `M'`
 - {JS}: `M`, `U R U'`, `M`, `U R' U'`, `M2`
 After the pair the M slice is as it was.
-Do the long algorithms if the other letter is {A} or {Q}, because they are on the helper itself. Do them also if both letters are from {C}, {W}, {I} and {S}, and for a last letter without a partner.
-> Use the letters as you traced them: nothing changes places in the second target. With the tip "Swap while you memorize" you remember {JI} as {JS}, and would do the wrong steps.
+Do the long algorithms if the other letter is {A} or {Q}, because they are on the helper itself. Do them also if both letters are from {C}, {W}, {I} and {S}, and for a last letter without a partner. There a second target changes places as usual: for {AI}, do `M2` and then the algorithm of {S}.
+> In the steps of this tip nothing changes places, so use the letters as you traced them. With the tip "Swap while you memorize" you remember {JI} as {JS}, and would do the wrong steps.
 ## tip-comms-short: Whole pairs with UF and DB
 This one is optional, because the algorithms of {C} and {W} are short anyway. Here you do the setup of the other letter, four moves, and the undoing:
 - {C} is first: setup, `U2 M' U2 M`, undo
@@ -98,7 +98,7 @@ With {J} it looks like this:
 - {JC}: `U R U'`, `M' U2 M U2`, `U R' U'`
 - {WJ}: `U R U'`, `M' D2 M D2`, `U R' U'`
 - {JW}: `U R U'`, `D2 M' D2 M`, `U R' U'`
-It works with {A} and {Q} too. {A} has no setup, so only the four moves are left. It does not work if both letters are from {C}, {W}, {I} and {S}.
+It works with {A} and {Q} too. {A} has no setup, so only the four moves are left. Use a setup that does not turn the cube: not the ones with `x'`, `l` or `r'` from "Other algorithms". It does not work if both letters are from {C}, {W}, {I} and {S}.
 > Here too, use the letters as you traced them. With the tip "Swap while you memorize" you remember {JC} as {JW}, and would do the wrong steps.
 ## tip-memo: Swap while you memorize
 You can also write the other letter down right away: whenever {C}, {W}, {I} or {S} comes second, memorize its partner. For {JC} you remember {JW}. Then every letter means just one algorithm, and there is nothing to think about with the blindfold on. Choose one way and stay with it.
