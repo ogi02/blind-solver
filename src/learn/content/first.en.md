@@ -1,18 +1,15 @@
 ## practice: Practice
-Take a cube, and as many days as you like. Tick a stage when you are ready for the next one.
+You have done whole solves with help. Now do them on your own, first with your eyes open and then with the blindfold.
 @stage whole | A whole solve, eyes open
-Memorize the corners first and the edges last. Solve the edges, then do the parity algorithm if their number of letters is odd, then solve the corners. Look at the cube, but not at notes.
+Scramble the whole cube. Memorize the corners first and the edges last. Solve the edges, then do the parity algorithm if their number of letters is odd, then solve the corners. Look at the cube, but not at notes.
 > **Ready for the next stage when** the cube is solved on two scrambles, one of them with an odd number of edge letters.
-@link /learn/edge/op?chapter=parity | Lesson: parity
-@link /learn/edge/op?chapter=solve | Lesson: a whole solve
 @stage wholeBlind | A whole solve, blindfolded
 The same with the blindfold on. Take all the time you need. A first solve can take a quarter of an hour, and most people need several tries.
 > **You have made it when** you take off the blindfold, and the cube is solved.
-@link /learn/edge/op?chapter=parity | Lesson: parity
-@link /learn/edge/op?chapter=solve | Lesson: a whole solve
 ## fails: When a solve fails
 You take off the blindfold and a few pieces are wrong. Find the picture that looks like your cube, and tap it. Solved pieces are grey.
 Which pieces are wrong can differ on your cube. Look at how many there are and how they sit.
+---
 Three or four edges are wrong, UB and UL among them, and all corners are right? Perhaps a letter was missing in your edge memo. Then the count was wrong too, and with it the choice about the parity algorithm.
 @fail parity | UB and UL swapped, and two corners
 - You had an odd number of edge letters and forgot the parity algorithm.
@@ -46,3 +43,9 @@ Three or four edges are wrong, UB and UL among them, and all corners are right? 
 - Somewhere in the middle you forgot to undo a setup, or turned it the wrong way.
 - You made a mistake inside a T-perm or Y-perm.
 > **How to check:** you can't tell from the cube where it was. Scramble again, do the same memo with open eyes, and check after every letter.
+@end
+---
+To read something again:
+@link /learn/edge/op?chapter=parity | Parity
+@link /learn/edge/op?chapter=breaks | Cycle breaks and flipped edges
+@link /learn/corner/op?chapter=breaks | Cycle breaks and twisted corners

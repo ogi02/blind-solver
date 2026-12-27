@@ -47,13 +47,13 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
           <h2 className="text-lg font-semibold">{title}</h2>
           <Blocks blocks={blocks} type="edge" />
           {id === 'rule' && <YourLetters isStep={isStep} />}
-          {id === 'apart' && (
+          {id === 'apart' && !isStep && (
             <div>
               <p>{t('learn.otherLetters')}</p>
               <ul className="flex flex-wrap gap-x-5">
                 {OTHER_LESSONS.map(([piece, lesson]) => (
                   <li key={piece}>
-                    <Link to={`${lesson}?chapter=letters`} state={isStep ? { from: pathOf('letters') } : null} className={textLink}>
+                    <Link to={`${lesson}?chapter=letters`} className={textLink}>
                       {t(`pieces.${piece}`)}
                     </Link>
                   </li>

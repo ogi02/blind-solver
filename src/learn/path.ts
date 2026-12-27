@@ -189,6 +189,8 @@ export function oldGuideAddress(chapter: string | null, stage: string | null, fi
     return `${pathOf(step)}?chapter=practice${known ? `&stage=${known}` : ''}`
   }
   if (!chapter) return pathOf('start')
+  // Since #101 each lesson on OP explains how to remember its own memo.
+  if (chapter === 'memo') return `${pathOf('corners')}?chapter=memo`
   const step = (['first', 'next'] as const).find((one) => chaptersOf(one).some(({ id }) => id === chapter)) ?? 'start'
   return `${pathOf(step)}?chapter=${chapter}`
 }
