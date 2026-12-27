@@ -53,14 +53,12 @@ test('from Home to the end of the path, only with "Next"', async ({ page }) => {
   await card(page).click()
   await title(page, 'Start here')
   await expect(page.getByText('Step 1 of 8')).toBeVisible()
-  await link(page, 'Next').click()
-  await expect(page.getByRole('heading', { name: 'Remembering the memo', level: 2 })).toBeFocused()
   await link(page, 'Next: Letters').click()
   await title(page, 'Letters')
   await link(page, 'Next: Notation').click()
   await title(page, 'Notation')
   await link(page, 'Skip').click()
-  for (const [name, count, next] of [['OP corners', 7, 'OP edges'], ['OP edges', 8, 'Example solves']] as const) {
+  for (const [name, count, next] of [['OP corners', 7, 'OP edges'], ['OP edges', 9, 'Example solves']] as const) {
     await title(page, name)
     for (let chapter = 1; chapter < count; chapter++) {
       await expect(page.getByText(`Chapter ${chapter} of ${count}`)).toBeVisible()
@@ -125,7 +123,7 @@ test('the card opens the chapter where the learner stopped, also after a reload,
 test('looking something up, or a peek at the last step, does not move the card', async ({ page }) => {
   await page.goto('/learn/edge/op')
   await link(page, 'Next').click()
-  await expect(page.getByText('Chapter 2 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 2 of 8')).toBeVisible()
   await page.getByRole('link', { name: 'Back', exact: true }).click()
   // Shown once it is stored.
   await expect(step(page, 'OP edges')).toContainText('In progress')
@@ -153,20 +151,20 @@ test('an algorithm opened from a lesson of the path leads back into the path', a
   await expect(page.locator('#case-D')).toBeFocused()
   await page.getByRole('link', { name: 'Lesson', exact: true }).click()
   await expect(page.getByText('Step 5 of 8')).toBeVisible()
-  await expect(page.getByText('Chapter 3 of 8')).toBeVisible()
+  await expect(page.getByText('Chapter 3 of 9')).toBeVisible()
 
-  // "Change letters" and the lessons on other pieces come back to the step too.
-  for (const name of ['Change letters', 'Wings']) {
-    await page.goto('/learn/path/letters')
-    await link(page, name).click()
-    await expect(page).not.toHaveURL('/learn/path/letters')
-    await back(page).click()
-    await expect(page).toHaveURL('/learn/path/letters')
-  }
+  // "Change letters" comes back to the step too. There are no links to lessons on other pieces.
+  await page.goto('/learn/path/letters')
+  await expect(link(page, 'Wings')).toHaveCount(0)
+  await link(page, 'Change letters').click()
+  await expect(page).not.toHaveURL('/learn/path/letters')
+  await back(page).click()
+  await expect(page).toHaveURL('/learn/path/letters')
   // Opened from elsewhere, the page of the letters is as before.
   await page.goto('/learn/letters')
   await expect(page.getByText('U V W X')).toBeVisible()
   await expect(link(page, 'Next: Notation')).toHaveCount(0)
+  await expect(link(page, 'Wings')).toBeVisible()
 })
 
 test('the practice: scrambler and back, tick and undo', async ({ page }) => {
@@ -217,7 +215,9 @@ test('progress and addresses from before the path', async ({ page }) => {
   await expect(step(page, 'Example solves')).toContainText('1 of 10 finished')
   for (const [old, address, name] of [
     ['/learn/start', '/learn/path/start', 'Start here'],
-    ['/learn/start?chapter=memo', '/learn/path/start?chapter=memo', 'Start here'],
+    ['/learn/start?chapter=memo', '/learn/path/corners?chapter=memo', 'OP corners'],
+    ['/learn/corner/op?chapter=parity', '/learn/edge/op?chapter=parity', 'OP: Edges'],
+    ['/learn/path/corners?chapter=parity', '/learn/path/edges?chapter=parity', 'OP edges'],
     ['/learn/start?chapter=first&stage=corners', '/learn/path/corners?chapter=practice&stage=cornersOpen', 'OP corners'],
     ['/learn/start?chapter=first', '/learn/path/first?chapter=practice', 'Getting your first solve'],
     ['/learn/start?chapter=fails', '/learn/path/first?chapter=fails', 'Getting your first solve'],
@@ -263,20 +263,22 @@ test('MBLD between the scrambler and the way back to the practice', async ({ pag
 })
 
 test('a lesson opened from the path leads back to it, also after other chapters and algs', async ({ page }) => {
-  await page.goto('/learn/path/first?chapter=practice&stage=whole')
-  const lesson = page.getByRole('link', { name: 'Lesson: a whole solve' })
-  const atStage = async () => {
-    await expect(page).toHaveURL('/learn/path/first?chapter=practice&stage=whole')
-    await expect(stage(page, 'A whole solve, eyes open')).toHaveAttribute('aria-expanded', 'true')
+  await page.goto('/learn/path/first?chapter=fails')
+  const lesson = page.getByRole('link', { name: 'Parity', exact: true })
+  const atFails = async () => {
+    await expect(page).toHaveURL('/learn/path/first?chapter=fails')
+    await expect(page.getByRole('heading', { name: 'When a solve fails', level: 2 })).toBeVisible()
   }
   await lesson.click()
-  await expect(page).toHaveURL('/learn/edge/op?chapter=solve')
+  await expect(page).toHaveURL('/learn/edge/op?chapter=parity')
   await back(page).click()
-  await atStage()
+  await atFails()
 
   await lesson.click()
   // To look something up: neither practice nor the path.
-  await expect(page.getByText('Chapter 7 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 7 of 8')).toBeVisible()
+  await page.getByRole('link', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Chapter 8 of 8')).toBeVisible()
   await expect(page.getByText(/^Step \d of 8$/)).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Finish' })).toBeVisible()
   await page.getByRole('link', { name: 'Previous', exact: true }).click()
@@ -290,7 +292,7 @@ test('a lesson opened from the path leads back to it, also after other chapters 
   await back(page).click()
   await expect(page.locator('#case-D')).toBeFocused()
   await back(page).click()
-  await atStage()
+  await atFails()
 
   // Not opened from the path: to Learn, as always.
   await page.goto('/learn')
@@ -304,13 +306,22 @@ test('words of the user, and none for changed letters', async ({ page }) => {
   await page.getByLabel('Word', { exact: true }).fill('ivory')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('link', { name: /^IV ?: ?ivory$/ })).toBeVisible()
-  await page.goto('/learn/path/start?chapter=memo')
-  const words = page.locator('dl').first()
+  await page.goto('/learn/path/corners?chapter=memo')
+  const words = page.locator('dl')
   await expect(words).toContainText('IVivoryyour word')
   // Z instead of X.
   await expect(words).toContainText('ZLMake your own word')
   await expect(words).toContainText('JQjack and queen')
-  await expect(page.locator('dl').nth(1)).toContainText('ZQMake your own sound or word')
+  await page.goto('/learn/path/edges?chapter=memo')
+  await expect(words).toContainText('ZQMake your own sound or word')
+})
+
+test('lines between the parts of a chapter are seen and not read out', async ({ page }) => {
+  for (const address of ['/learn/path/corners?chapter=setups', '/learn/edge/m2?chapter=slice', '/learn/multiblind?chapter=palace']) {
+    await page.goto(address)
+    await expect(page.locator('article hr').first()).toBeVisible()
+    await expect(page.getByRole('separator')).toHaveCount(0)
+  }
 })
 
 test('when a solve fails: pictures and causes, with the keyboard, offline, on a small phone', async ({ page, context }) => {
