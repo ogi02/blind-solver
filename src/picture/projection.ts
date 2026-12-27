@@ -77,13 +77,13 @@ export function placeAt(n: CubeSize, view: View, [x, y]: Point): number | null {
   return null
 }
 
-export function nearestPlace(n: CubeSize, view: View, places: readonly number[], [x, y]: Point): number {
-  const distance = (place: number) => {
-    const centre = stickerCentre(n, view, place)
-    return Math.hypot(centre[0] - x, centre[1] - y)
-  }
+function nearest(places: readonly number[], [x, y]: Point, centre: (place: number) => Point): number {
+  const distance = (place: number) => Math.hypot(centre(place)[0] - x, centre(place)[1] - y)
   return places.reduce((best, place) => (distance(place) < distance(best) ? place : best))
 }
+
+export const nearestPlace = (n: CubeSize, view: View, places: readonly number[], point: Point) =>
+  nearest(places, point, (place) => stickerCentre(n, view, place))
 
 /** Of a sticker on the flat cube. */
 export const FLAT_CELL = 30
@@ -119,3 +119,6 @@ export function flatPlaceAt(n: CubeSize, [x, y]: Point): number | null {
   }
   return null
 }
+
+export const nearestFlatPlace = (n: CubeSize, places: readonly number[], point: Point) =>
+  nearest(places, point, (place) => flatCentre(n, place))
