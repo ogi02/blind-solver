@@ -104,13 +104,13 @@ function Path() {
 function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: Step }) {
   const { t } = useTranslation()
   const { parts, practice, isPassed, isFinished } = stepProgress(finished, step)
-  if (isFinished) return t('learn.done')
+  if (isFinished) return t('start.done')
   if (step === 'letters') return t('learn.lettersMeta')
   if (step === 'notation') return `${t('learn.notationMeta')} · ${t('path.optional')}`
   if (step === 'solves') return parts.done ? t('solves.count', parts) : t('solves.meta')
   const isRead = parts.done === parts.total
   return [
-    !isRead && (parts.done ? t('learn.progress', { percent: Math.round((100 * parts.done) / parts.total) }) : t('learn.notStarted')),
+    !isRead && (parts.done ? t('learn.progress', { percent: Math.round((100 * parts.done) / parts.total) }) : t('path.notStarted')),
     // From the start it would only be one more thing to read.
     practice.total > 0 && (isRead || isPassed || practice.done > 0) && t('path.practice', practice),
   ]

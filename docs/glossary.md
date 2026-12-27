@@ -11,6 +11,8 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | commutator (in running text) | комутатор |
 | tutorial | урок |
 | guide | ръководство |
+| step (of the learning path) | стъпка |
+| practice | упражнение |
 | stage | етап |
 | blind solve | нареждане на сляпо |
 | blindfold | превръзка |

@@ -76,7 +76,7 @@ export function ChapterView({ name, chapters, index, type, set, step, children }
           </Link>
         )}
         {step && !next ? (
-          <NextStep step={step} chapter={id} />
+          <NextStep step={step} chapter={id} className={`${primaryButton} flex-2!`} />
         ) : (
           <Link
             to={next ? address(next) : '/learn'}

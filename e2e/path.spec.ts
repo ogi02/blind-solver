@@ -83,10 +83,10 @@ test('from Home to the end of the path, only with "Next"', async ({ page }) => {
 
   // What was left open can be found again.
   await expect(page).toHaveURL('/learn')
-  await expect(step(page, 'Notation')).toContainText('Completed')
+  await expect(step(page, 'Notation')).toContainText('Done')
   await expect(step(page, 'OP corners')).toContainText('Practice: 0 of 2 doneOpen')
   await expect(step(page, 'Example solves')).toContainText('Open')
-  await expect(step(page, "What's next")).toContainText('Completed')
+  await expect(step(page, "What's next")).toContainText('Done')
   await home(page)
   await expect(card(page)).toHaveCount(0)
   await page.goto('/learn')
@@ -189,7 +189,7 @@ test('progress and addresses from before the path', async ({ page }) => {
   await home(page)
   await expect(card(page)).toContainText('Step 6 of 8: Example solves')
   await page.goto('/learn')
-  await expect(step(page, 'Start here')).toContainText('Completed')
+  await expect(step(page, 'Start here')).toContainText('Done')
   await expect(step(page, 'OP corners')).toContainText('Practice: 2 of 2 done')
   await expect(step(page, 'Example solves')).toContainText('1 of 10 finished')
   for (const [old, address, name] of [

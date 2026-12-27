@@ -677,6 +677,7 @@
     "skip": "Skip",
     "known": "Do you know these moves already?",
     "open": "Open",
+    "notStarted": "Not started",
     "optional": "can be skipped",
     "practice": "Practice: {{done}} of {{total}} done",
     "otherMethods": "Lessons for other methods",
