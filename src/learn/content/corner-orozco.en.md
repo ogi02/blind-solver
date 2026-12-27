@@ -14,6 +14,7 @@ In a pair, the `U` at the end of the first target and the `U'` at the start of t
 The buffer is {C}, with {J} and {M} on its sides. You never go to these three, so there are 21 targets. All three stickers of UBR are among them:
 - {B} needs nothing. Just go on to the next target, in either place of a pair.
 - {N} and {Q} are the other sides of UBR. Their algorithms turn UBR and the buffer in place, and are in the chapter on special targets.
+@letters 3 | flat
 In OP you started from {E}. Now you start from {C}, and {E} is a target like the others.
 ## inserts: Inserts
 After the insert, the U layer must be as it was, with only the target at UBR. So inserts use R, B and D, and every R or B is undone before the `U'`.
@@ -50,7 +51,6 @@ Memorize as in OP, but start from the buffer UFR. This is the scramble from the 
 - At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.
 - At {R} is an orange sticker, with white and green. On the L face, at UFL: {F}.
 Go on until the buffer piece turns up: {NRFKSU}, in pairs {NR}, {FK} and {SU}. The first letter of each pair is solved with its algorithm, and the second with its algorithm backwards.
-> The example solves the corners before the edges. Why, you see in the chapter on parity.
 ## breaks: Cycle breaks and twisted corners
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
 @trace B2 U L F L' D' B2 D2 F' D2 B' U' F' R' F R | ERLCK AWNXPVA | TGEND HVH

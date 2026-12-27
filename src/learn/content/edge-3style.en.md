@@ -19,6 +19,7 @@ Here `M2 U` is the setup, and `[M, U2]` is a commutator with an insert of one mo
 Many algorithms use the M slice, because it moves UF, the buffer, together with UB, DF and DB.
 ## letters: Buffer and targets
 The **buffer** is UF, with its sticker on the U face: {C}. Its other side is {I}. You never go to these two, so there are 22 targets.
+@letters 3 | flat
 Two targets on different edges make one of 440 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
 A pair backwards is the inverse: swap the two parts of the commutator. {FB} is `[R' E R, U']`.
 > Why UF: most 3-style solvers start the edges from UF. It is easy to reach with U, R and M moves, and most comm sheets are written for it. Some solvers use another buffer, such as DF, the buffer of M2. With another buffer every algorithm is different. The app teaches UF only, and all its algorithms are for UF.
@@ -29,7 +30,6 @@ Memorize as in OP, but start from the buffer UF. This is the scramble from the l
 - At {F} is a blue sticker, with red. On the B face, at BR: {T}.
 - At {T} is an orange sticker, with yellow. On the L face, at LD: {G}.
 Go on until the buffer piece turns up: {FTGAMEJWRU}, in pairs {FT}, {GA}, {ME}, {JW} and {RU}. Each pair is one algorithm.
-> The corners are solved with OP here, from {corner:E}, as in the lesson on OP. Their memo {corner:IVXLJQ} is the same as there.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved edge and trace on until you come back to it. Write down the letter where you come back.
 A **flipped edge** is two letters, as in OP: any sticker of the edge, and then the letter where that sticker belongs.

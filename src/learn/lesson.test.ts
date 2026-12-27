@@ -153,6 +153,19 @@ const algsIn = (name: string, chapter: string) =>
     .flatMap(spansOf)
     .flatMap((span) => (span.kind === 'alg' ? [parseMoves(span.text, 3)] : []))
 
+test('the letters chapters of the 3x3 lessons have a flat letter picture, those for big cubes the large one', () => {
+  const pictures = names.flatMap((name) =>
+    chaptersOf(name, 'en').flatMap(({ id, blocks }) =>
+      flatten(blocks).flatMap((block) => (block.kind === 'letterPicture' ? [`${name} ${id}: ${block.size}${block.isFlat ? ' flat' : ''}`] : [])),
+    ),
+  )
+  expect(pictures.sort()).toEqual([
+    'corner/3style letters: 3 flat', 'corner/op letters: 3 flat', 'corner/orozco letters: 3 flat',
+    'edge/3style letters: 3 flat', 'edge/m2 letters: 3 flat', 'edge/op letters: 3 flat',
+    'tcenter/u2 letters: 5', 'wing/r2 letters: 5', 'xcenter/u2 letters: 5',
+  ])
+})
+
 describe('the memo pictures', () => {
   const lessons = names.filter((name) => name.includes('/'))
   const traced = lessons.flatMap((name) =>
@@ -173,6 +186,18 @@ describe('the memo pictures', () => {
     expect(traced.map(({ blocks }) => blocks.map(({ isTraced }) => isTraced))).toEqual(Array(18).fill([true]))
     const all = lessons.flatMap((name) => chaptersOf(name, 'en').flatMap(({ blocks }) => flatten(blocks)))
     expect(all.filter((block) => block.kind === 'solve' && block.isTraced)).toHaveLength(18)
+  })
+
+  test.each(['en', 'bg'])('nothing above them names the memo: %s', (language) => {
+    for (const { name, chapter, type, blocks: [example] } of traced) {
+      const memos = example.pieces ? [example.pieces.memo] : [example.edges, example.corners]
+      const { blocks } = chaptersOf(name, language).find(({ id }) => id === chapter)!
+      const above = blocks.slice(0, blocks.findIndex((block) => block.kind === 'solve'))
+      for (const span of above.flatMap(spansOf)) {
+        if (span.kind !== 'letters' || span.letters.length === 1) continue
+        for (const memo of memos) expect(memo.replaceAll(' ', ''), `${name} ${chapter}, ${type}`).not.toContain(span.letters)
+      }
+    }
   })
 
   test.each(traced)('$name, $chapter: the steps give the memo of the text', ({ type, method, chapter, blocks }) => {

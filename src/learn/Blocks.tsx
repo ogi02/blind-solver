@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { displayAlg, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
-import { findCaseSet, letterToSolve, type CaseSet } from '../methods/cases.ts'
+import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
+import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
+import { AdjustedLabel, AdjustedMemo } from '../picture/Memo.tsx'
 import { MemoPicture } from '../picture/MemoPicture.tsx'
 import { MovePicture } from '../picture/MovePicture.tsx'
 import { pairsOf } from '../pairs/examples.ts'
@@ -18,8 +19,6 @@ import { Checklist } from './Checklist.tsx'
 import { Failures } from './Failures.tsx'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
 import { textLink } from './LettersLink.tsx'
-
-const ADJUSTED_LABELS = { edges: 'learn.adjusted', corners: 'learn.adjusted', xcenters: 'learn.adjustedXcenters', tcenters: 'learn.adjustedTcenters', wings: 'learn.adjustedWings' } as const
 
 /**
  * Breaks between moves, and inside them only when nothing else fits. With the `size` of a big cube, the inner slices
@@ -66,26 +65,12 @@ export function CaseText({ type, size = 3, letter, children }: { type: PieceType
 
 const inPairs = (memo: string) => pairsOf(memo).join(' ')
 
-/** The memo as it is solved, with the letters marked that change places in the second target of a pair. */
-function AdjustedMemo({ memo, set }: { memo: string; set: CaseSet }) {
-  const [{ letters }] = useUserSettings()
-  return [...memo].map((letter, index) => {
-    const solved = letterToSolve(set, letter, index)
-    const text = toDisplay(solved, letters)
-    return (
-      <Fragment key={index}>
-        {index > 0 && index % 2 === 0 && ' '}
-        {solved === letter ? text : <mark className="rounded bg-accent px-1 text-on-accent">{text}</mark>}
-      </Fragment>
-    )
-  })
-}
-
+/** The scramble and what solves it. Above a memo picture only the scramble: the memo is for the reader to find. */
 function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
   const { t } = useTranslation()
   const [{ letters, showAdjustedLetters }] = useUserSettings()
   const memo = (text: string) => toDisplay(text.replaceAll(' ', ''), letters)
-  const steps = solveSteps(block, set ?? { type: 'edge', method: 'op' })
+  const steps = block.isTraced ? [] : solveSteps(block, set ?? { type: 'edge', method: 'op' })
   return (
     <dl className="flex flex-col gap-2.5 rounded-card border border-border bg-surface px-4 py-3.5">
       <div>
@@ -114,7 +99,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
             </div>
             {stepSet?.secondTarget && showAdjustedLetters && (
               <div>
-                <dt className="text-xs text-muted">{t(ADJUSTED_LABELS[step.kind])}</dt>
+                <dt className="text-xs text-muted"><AdjustedLabel type={stepSet.type} /></dt>
                 <dd lang="en" translate="no" className="font-mono text-lg font-bold">
                   <AdjustedMemo memo={step.memo.replaceAll(' ', '')} set={stepSet} />
                 </dd>
@@ -290,7 +275,12 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'moves':
         return block.small ? <SmallMoves key={index} block={block} /> : <Moves key={index} block={block} />
       case 'letterPicture':
-        return <LetterPicture key={index} size={block.size} type={type} />
+        return block.isFlat && set ? (
+          // The text next to it is about the buffer.
+          <LetterPicture key={index} size={block.size} type={type} start={methodOf(type, set.method).buffer} isFlat />
+        ) : (
+          <LetterPicture key={index} size={block.size} type={type} />
+        )
       case 'solve':
         return (
           <Fragment key={index}>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { applyMoves, parseMoves, solvedCube, stickerOfLetter, type CubeSize, type MethodId, type PieceType } from '../cube'
 import { traceCenters } from '../methods/u2Trace'
@@ -91,4 +91,21 @@ test('the letters of the user', () => {
   expect(picture.text()).toContain('Memo: Z')
   expect(picture.text()).toContain('belongs at Z (UL)')
   expect(picture.letters()).toBe('BZ')
+})
+
+test('the adjusted memo comes with the full memo at the last step, if the setting is on', () => {
+  const scramble = "D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D'"
+  for (const showAdjustedLetters of [true, false]) {
+    userStore.set((settings) => ({ ...settings, showAdjustedLetters }))
+    const picture = show(3, scramble, 'edge', 'm2', 'BPGIFVSREN')
+    for (let step = 1; step < 11; step++) {
+      expect(picture.text()).toContain(`Step ${step} of 11`)
+      expect(picture.text()).not.toContain('as you solve them')
+      picture.next()
+    }
+    expect(picture.text()).toContain('Memo: BP GI FV SR EN')
+    if (showAdjustedLetters) expect(picture.text()).toContain('Edges, as you solve themBP GS FV SR EN')
+    else expect(picture.text()).not.toContain('as you solve them')
+    cleanup()
+  }
 })

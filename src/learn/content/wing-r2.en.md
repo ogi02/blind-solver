@@ -49,7 +49,7 @@ Hold the cube with white on top and green in front. Every wing is a piece of its
 - At {G} is a green sticker, with white on the other side. Of the two white and green places, only FUr has its letter on the green F face: {I}.
 - Go on in the same way until you find the yellow and green piece of the buffer.
 You then have {GIRVSEDP}, in pairs {GI}, {RV}, {SE}, {DP}. When you solve, look out for {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SE} the {S} comes first, so do its own algorithm.
-> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked.
+> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
 Check with open eyes first, and always look after two targets. Then the r slice is as before, and two more wings are solved.
 ## breaks: Cycle breaks
 If the buffer piece turns up too early, the cycle ends. If some wings are still wrong, go to one of them and trace on until you come back to it. If UBr is not solved, take {A}: it costs only one move.

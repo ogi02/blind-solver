@@ -19,10 +19,11 @@ Here `D'` is the setup. Moves next to each other often merge: the last `D` of th
 A pair backwards is the inverse: swap the two parts of the commutator. {GB} is `[U, R' D R]`.
 ## letters: Buffer and targets
 The **buffer** is UFR, with its sticker on the U face: {C}. Its other sides are {J} and {M}. You never go to these three, so there are 21 targets.
+@letters 3 | flat
 Two targets on different corners make one of 378 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
 > Why UFR: most 3-style solvers start the corners from UFR. It is easy to reach with R, U and D moves, most comm sheets are written for it, and it is also the buffer of Orozco. Some solvers use another buffer, such as UBL, the buffer of OP. With another buffer every algorithm is different. The app teaches UFR only, and all its algorithms are for UFR.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UFR. This is the scramble from the lesson on OP, with white on top and green in front. The edges are solved with 3-style from UF:
+Memorize as in OP, but start from the buffer UFR. This is the scramble from the lesson on OP, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | NRFKSU | | 3style
 - At {C}, the U sticker of the buffer, is a red sticker. The piece also has white and blue: it belongs to UBR, on the R face: {N}.
 - At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.

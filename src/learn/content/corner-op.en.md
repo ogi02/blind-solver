@@ -7,6 +7,7 @@ Some tutorials start from {A} and swap it with {P}. The setups are then differen
 > New to this? Do the lesson for edges first. It explains memorizing step by step.
 ## letters: Letters
 A corner has three stickers, and so three letters. Each face again has four letters, clockwise from its top left corner: U has {ABCD}, L has {EFGH}, F has {IJKL}, R has {MNOP}, B has {QRST} and D has {UVWX}.
+@letters 3 | flat
 The buffer is {E}, with {A} and {R} on its sides. You never go to these three, so there are 21 targets.
 Edges and corners use the same letters. That is no problem, because you memorize them apart.
 ## setups: Setup moves

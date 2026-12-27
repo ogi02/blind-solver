@@ -51,7 +51,7 @@ Hold the cube with white on top and green in front. The colour of a place is the
 Go on in the same way. After {M} the piece in the buffer is white again, and every place on the U face has a white piece. You then have {JVQCKWTM}, in pairs {JV}, {QC}, {KW}, {TM}.
 - A piece goes to a place of its colour that does not have that colour yet. If there are several, take the first in letter order, so that you never have to think about it.
 - A place that you have chosen gets the right colour, so you go there only once, except at a cycle break.
-> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked.
+> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
 ## breaks: Cycle breaks
 If the piece in the buffer is white and {B}, {C} and {D} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them, and go on as before.
 @trace r' b' r | EXNHKOTH

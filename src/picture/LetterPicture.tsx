@@ -8,8 +8,11 @@ import { COLOURS } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 import { flatPlaceAt, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
 
-/** The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the large one. */
-export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; type: PieceType; start?: string }) {
+/**
+ * The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the
+ * large one. With `isFlat` there is only the flat cube.
+ */
+export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeSize; type: PieceType; start?: string; isFlat?: boolean }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const [selected, setSelected] = useState(start)
@@ -67,6 +70,7 @@ export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; typ
   }
 
   const state = solvedCube(size)
+  const flat = <FlatCube state={state} look={look} onTap={tapFlat} />
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
       <div
@@ -75,7 +79,7 @@ export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; typ
         aria-label={t('cube.letters')}
         className="relative rounded-card has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-strong"
       >
-        <Cube3D state={state} view={view} look={look} onTap={tapCube} />
+        {isFlat ? flat : <Cube3D state={state} view={view} look={look} onTap={tapCube} />}
         {/* Radio inputs underneath, so arrow keys and screen readers work as usual. */}
         {[...SPEFFZ].map((letter) => (
           <input
@@ -94,10 +98,14 @@ export function LetterPicture({ size, type, start = 'A' }: { size: CubeSize; typ
         ))}
       </div>
       <p className="min-h-[2lh] text-center text-[15px]">{describe(selected)}</p>
-      <button type="button" className={secondaryButton} onClick={() => setView(view === 'front' ? 'back' : 'front')}>
-        {t(view === 'front' ? 'cube.showBack' : 'cube.showFront')}
-      </button>
-      <FlatCube state={state} look={look} onTap={tapFlat} />
+      {!isFlat && (
+        <>
+          <button type="button" className={secondaryButton} onClick={() => setView(view === 'front' ? 'back' : 'front')}>
+            {t(view === 'front' ? 'cube.showBack' : 'cube.showFront')}
+          </button>
+          {flat}
+        </>
+      )}
       <details className="rounded-card border border-border bg-surface px-3.5">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t('cube.asText')}</summary>
         <dl className="flex flex-col gap-1.5 pb-3">

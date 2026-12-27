@@ -11,11 +11,13 @@
 //   @move 5 Rw | text          a picture of a move on a cube of that size, with a text that gives its layers and direction
 //   @face R | text             the same, small and on a 3x3: the text is only for screen readers
 //   @letters 5                 a picture of the letters of the lesson's pieces, on a cube of that size
+//   @letters 3 | flat          the same, only as a flat cube
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
 //   @solve scramble | memo     in a lesson for centers or wings: the scramble (4x4 for x-centers and wings, 5x5 for +-centers)
 //                              and their memo; for wings, an odd memo is followed by the parity alg
-//   @trace ...                 like @solve, with the memo of the lesson's pieces step by step on a picture
+//   @trace ...                 like @solve, but only the scramble is shown, and a picture builds the memo of the lesson's
+//                              pieces step by step
 //   @link /pairs | Text        a link, also to another website; those that follow each other are shown together
 //   @words corner | IVXL | text
 //                              a word for each pair of a memo, and a story of the example words, both in English in every
@@ -38,7 +40,7 @@ export type Block =
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
   | { kind: 'moves'; size: CubeSize; small: boolean; moves: { move: string; spans: Span[] }[] }
-  | { kind: 'letterPicture'; size: CubeSize }
+  | { kind: 'letterPicture'; size: CubeSize; isFlat: boolean }
   | SolveBlock
   | { kind: 'links'; links: { to: string; text: string }[] }
   | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string; isScene?: boolean }
@@ -56,7 +58,7 @@ export type SolveBlock = {
   cornerMethod?: MethodId
   /** In a lesson for centers or wings, which has only them. */
   pieces?: { type: BigCubeType; memo: string }
-  /** With a picture of the memo of the lesson's pieces. */
+  /** With a picture that builds the memo of the lesson's pieces, instead of the memos. */
   isTraced: boolean
 }
 export type Chapter = Item
@@ -98,7 +100,7 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
-      else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize })
+      else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize, isFlat: parts[1] === 'flat' })
       else if (name === 'move' || name === 'face') {
         const small = name === 'face'
         const [size, move] = small ? ['3', parts[0]] : parts[0].split(' ')
