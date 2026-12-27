@@ -24,7 +24,7 @@ export function Root() {
     <>
       <Outlet />
       <ScrollRestoration />
-      <UpdateToast atTop={/^\/(setup|login|review|drill\/)/.test(pathname)} />
+      <UpdateToast atTop={/^\/(setup|login|review|drill\/|train\/\w+\/(?!3style$))/.test(pathname)} />
     </>
   )
 }

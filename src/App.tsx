@@ -30,8 +30,10 @@ import { MbldPage } from './scramble/MbldPage.tsx'
 import { ScramblePage } from './scramble/ScramblePage.tsx'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
-import { DeckPage, ListPage, TrainPage } from './train/TrainPage.tsx'
-import { TrainSessionPage } from './train/TrainSession.tsx'
+import { DrillPage as TrainDrillPage, OldAddress } from './train/DrillPage.tsx'
+import { ChoicePage, TrainPage } from './train/TrainPage.tsx'
+
+const OLD_TRAIN = ['session', 'specials', 'specials/session', 'lists/:list', 'specials/lists/:list']
 
 const router = createBrowserRouter([
   {
@@ -41,8 +43,11 @@ const router = createBrowserRouter([
       { path: '/setup/:step?', element: <SetupPage /> },
       { path: '/review', element: <ReviewPage /> },
       { path: '/drill/cards', element: <DrillSessionPage /> },
-      { path: '/train/:type/:method/session', element: <TrainSessionPage part="algs" /> },
-      { path: '/train/:type/:method/specials/session', element: <TrainSessionPage part="specials" /> },
+      { path: '/train/:type/:method', element: <TrainDrillPage /> },
+      // Only 3-style has a choice before its drill.
+      { path: '/train/:type/3style/session', element: <TrainDrillPage method="3style" /> },
+      ...OLD_TRAIN.filter((path) => path !== 'session').map((path) => ({ path: `/train/:type/3style/${path}`, element: <OldAddress method="3style" /> })),
+      ...OLD_TRAIN.map((path) => ({ path: `/train/:type/:method/${path}`, element: <OldAddress /> })),
       {
         element: <Shell />,
         children: [
@@ -62,10 +67,7 @@ const router = createBrowserRouter([
           { path: '/learn/:type/:method/import', element: <CommImportPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <TrainPage /> },
-          { path: '/train/:type/:method', element: <DeckPage part="algs" /> },
-          { path: '/train/:type/:method/specials', element: <DeckPage part="specials" /> },
-          { path: '/train/:type/:method/lists/:list', element: <ListPage part="algs" /> },
-          { path: '/train/:type/:method/specials/lists/:list', element: <ListPage part="specials" /> },
+          { path: '/train/:type/3style', element: <ChoicePage method="3style" /> },
           { path: '/scramble', element: <ScramblePage /> },
           { path: '/scramble/mbld', element: <MbldPage /> },
           { path: '/scramble/history', element: <HistoryPage /> },

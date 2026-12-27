@@ -108,7 +108,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         {t('review.undo')}
       </button>
     )
-    const continueButton = <ContinueButton what="card" queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
+    const continueButton = <ContinueButton queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
     const countdown = { what: 'card', queue, progress, now: clock, onTick: tick } as const
     if (isDoneForNow(queue)) {
       return (

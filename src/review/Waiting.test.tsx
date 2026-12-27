@@ -12,17 +12,17 @@ const SECOND = 1000
 const cards: Card[] = ['a', 'b', 'c'].map((id) => ({ id, answer: id }))
 const review = (card: string, grade: Grade, at = NOON): Review => ({ id: `${card}/${at}/${grade}`, card, answer: card, grade, at })
 
-type Props = { reviews: Review[]; what?: 'card' | 'case'; isRest?: boolean }
-function Screen({ reviews, what = 'card', isRest }: Props) {
+type Props = { reviews: Review[]; isRest?: boolean }
+function Screen({ reviews, isRest }: Props) {
   const [now, tick] = useClock(reviews)
   const progress = getProgress(cards, reviews, 0.9)
   const queue = getQueue(cards, progress, now, 0)
   return (
     <>
       <p data-testid="text">
-        <Countdown what={what} queue={queue} progress={progress} now={now} onTick={tick} isRest={isRest} />
+        <Countdown queue={queue} progress={progress} now={now} onTick={tick} isRest={isRest} />
       </p>
-      <ContinueButton what={what} queue={queue} onContinue={() => {}} />
+      <ContinueButton queue={queue} onContinue={() => {}} />
     </>
   )
 }
@@ -65,12 +65,12 @@ test('several cards, in both languages', async () => {
   expect(text()).toBe('1 card ready, all 3 in 9 min')
   rerender(<Screen reviews={reviews} isRest />)
   expect(text()).toBe('2 more in 9 min')
-  rerender(<Screen reviews={reviews} what="case" />)
-  expect(text()).toBe('1 case ready, all 3 in 9 min')
+  rerender(<Screen reviews={reviews} />)
+  expect(text()).toBe('1 card ready, all 3 in 9 min')
   await act(() => i18n.changeLanguage('bg'))
-  expect(text()).toBe('1 случай е готов, всичките 3 след 9 мин')
+  expect(text()).toBe('1 карта е готова, всичките 3 след 9 мин')
   pass(9 * 60 * SECOND)
-  expect(text()).toBe('3 случая са готови')
+  expect(text()).toBe('3 карти са готови')
 })
 
 test('two cards, and several at the same time', () => {

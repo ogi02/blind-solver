@@ -13,126 +13,195 @@ const card = (page: Page) => page.getByTestId('card')
 const settle = (page: Page) => page.waitForTimeout(350)
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-const SCRAMBLE = /^([UDLRFBM]w?[2']? ?)+$/
+const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+/** The case on the card: what the Next button is described by. */
+const shown = (page: Page) =>
+  button(page, 'Next').evaluate((element) => document.getElementById(element.getAttribute('aria-describedby')!)!.textContent!)
+/** Goes on with the keyboard until this case comes. */
+async function goTo(page: Page, name: string) {
+  for (let i = 0; i < 60 && (await shown(page)) !== name; i++) await page.keyboard.press('ArrowRight')
+  expect(await shown(page)).toBe(name)
+}
 
-test('spaced repetition: a setup scramble, reveal, grade and undo', async ({ page }) => {
+test('one tap to the drill: tap to check, and Next, with or without looking', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/train')
   await expect(page.getByRole('heading', { name: 'Algorithm trainer', level: 1 })).toBeVisible()
-  await expect(page.getByRole('link', { name: /OP · 3x3 edges.*22 cases/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Specials · OP · 3x3 edges.*Parity/ })).toBeVisible()
+  await expect(page.getByRole('main')).not.toContainText(/Specials|to do|weak|new/i)
+  // Sets for wings and centers are below the heading of the big cubes.
+  await expect(page.locator('section', { has: page.getByRole('heading', { name: 'Big cubes (4x4 and 5x5)' }) }).getByRole('link')).toHaveCount(3)
   await isAccessible(page)
-  await page.getByRole('link', { name: /^OP · 3x3 edges/ }).click()
+  await page.getByRole('link', { name: 'OP · 3x3 edges' }).click()
   await expect(page).toHaveURL('/train/edge/op')
-  await expect(page.getByText('Not practised yet').first()).toBeVisible()
-  await isAccessible(page)
-  await page.getByRole('link', { name: 'Start: 0 due, 20 new' }).click()
-
+  await expect(button(page, 'Next')).toBeFocused()
+  await goTo(page, 'A')
   await expect(card(page)).toContainText('A')
   await expect(card(page)).not.toContainText('Lw2')
-  await expect(button(page, 'Show algorithm')).toBeFocused()
-  const setup = page.locator('section', { hasText: 'Setup scramble' }).locator('p')
-  await expect(setup).toHaveText(SCRAMBLE, { timeout: 30_000 })
+  await expect(page.getByRole('main')).not.toContainText(/scramble|success|seen/i)
   await isAccessible(page)
   await settle(page)
   await card(page).click()
   await expect(card(page)).toContainText("Lw2 D' L2")
   await expect(card(page)).toContainText('Setup, T-perm, undo the setup')
-  await expect(button(page, /^Good/)).toContainText('10m')
+  await expect(button(page, 'Show algorithm')).toHaveCount(0)
   await isAccessible(page)
-  await page.keyboard.press('4')
+  expect(await fits(page)).toBe(true)
 
-  // The next new case; undo brings back A.
-  await expect(card(page)).toContainText('C')
-  await button(page, 'Undo last grade').click()
-  await expect(card(page)).toContainText('A')
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('3')
-  await expect(card(page)).toContainText('C')
+  await settle(page)
+  await button(page, 'Next').click()
+  await expect(button(page, 'Show algorithm')).toBeVisible()
+  const second = await shown(page)
+  expect(second).not.toBe('A')
+  // A double tap does not skip a case.
+  await button(page, 'Next').click()
+  expect(await shown(page)).toBe(second)
+  await settle(page)
+  await button(page, 'Next').click()
+  await expect.poll(() => shown(page)).not.toBe(second)
+
   await page.getByRole('link', { name: 'End session' }).click()
-  await expect(page).toHaveURL('/train/edge/op')
-  await expect(page.getByRole('link', { name: /^A Seen/ })).toContainText('Seen 1× · 100% success')
+  await expect(page).toHaveURL('/train')
+  // Nothing was saved.
+  const count = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const open = indexedDB.open('blind-learner')
+          open.onsuccess = () => {
+            const all = open.result.transaction('records').objectStore('records').getAll()
+            all.onsuccess = () => resolve(all.result.filter(({ kind }) => kind === 'reviewLog' || kind === 'algList').length)
+          }
+        }),
+    )
+  expect(await count()).toBe(0)
 })
 
-test('drill with filters, Again brings the case back, and the missed cases become a list', async ({ page }) => {
-  await page.goto('/train/edge/op')
-  await page.getByRole('radio', { name: 'Drill' }).check()
-  await expect(page).toHaveURL(/mode=drill/)
-  await page.getByLabel('First letter').selectOption('L')
+test('with the keyboard: every case once a round, never twice in a row', async ({ page }) => {
+  await page.goto('/train/edge/m2')
+  await expect(button(page, 'Next')).toBeFocused()
+  const seen: string[] = []
+  for (let i = 0; i < 54; i++) {
+    seen.push(await shown(page))
+    await page.keyboard.press(['Space', 'Enter', 'ArrowRight'][i % 3])
+  }
+  const round = seen.slice(0, 27)
+  expect(new Set(round).size).toBe(27)
+  expect([...seen.slice(27)].sort()).toEqual([...round].sort())
+  expect(seen.some((name, i) => name === seen[i - 1])).toBe(false)
+  // A does nothing in M2. The others that are not letters are in the same drill.
+  expect(round).not.toContain('A')
+  expect(round).toEqual(expect.arrayContaining(['C', '2nd target, C', '2nd target, W', '2nd target, I', '2nd target, S', 'Parity', 'Flip UF UB']))
+
+  await goTo(page, 'Flip UF UB')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText("M' U M' U M' U2 M U M U M U2")
+  await page.keyboard.press('Space')
+  await goTo(page, '2nd target, C')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText('M U2 M U2')
+  await isAccessible(page)
+  // A key that is held down shows one more case, not many.
+  await page.keyboard.down('Enter')
+  const next = await shown(page)
+  for (let i = 0; i < 5; i++) await page.keyboard.down('Enter')
+  expect(await shown(page)).toBe(next)
+  await page.keyboard.up('Enter')
+})
+
+test('OP corners: twists by the pieces and their direction; own algorithms and positions', async ({ page }) => {
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Show sticker positions' }).click()
+  await page.goto('/learn/corner/op/K')
+  await page.getByRole('textbox', { name: 'Your algorithm' }).fill("R' D'")
+  await button(page, 'Save').click()
+  await expect(page).toHaveURL(/view=algs/)
+  await page.goto('/train/corner/op')
+  await goTo(page, 'K, FDR')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText("R' D'")
+  await expect(card(page)).toContainText('yours')
+  await goTo(page, 'Twist UFR UFL, UFR clockwise, UFL counterclockwise')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText("R' D R D' R' D R U' R' D' R D R' D' R U")
+  await goTo(page, 'Twist UFR UFL, UFR counterclockwise, UFL clockwise')
+  await goTo(page, 'Parity')
+})
+
+test('3-style: the choice of letters, also after reloading and going back', async ({ page }) => {
+  await page.goto('/train')
+  await page.getByRole('radio', { name: 'All methods' }).check()
+  await page.getByRole('link', { name: /^3-style · 3x3 edges/ }).click()
+  await expect(page).toHaveURL('/train/edge/3style')
+  await expect(page.getByRole('link', { name: 'Drill 463 cases' })).toBeVisible()
+  await expect(page.getByRole('combobox')).toHaveCount(2)
+  await page.getByLabel('First letter').selectOption('D')
+  await page.getByLabel('Second letter').selectOption('D')
+  await expect(page.getByText('No cases match.')).toBeVisible()
+  await page.getByLabel('Second letter').selectOption('E')
+  await isAccessible(page)
   await page.getByRole('link', { name: 'Drill 1 case' }).click()
+  await expect(page).toHaveURL('/train/edge/3style/session?first=D&second=E')
+  // One case: it comes again.
+  for (let i = 0; i < 3; i++) {
+    await expect.poll(() => shown(page)).toBe('Flip, DE')
+    await page.keyboard.press('ArrowDown')
+    await expect(card(page)).toContainText('[F E F2 E2 F')
+    await page.keyboard.press('Space')
+    await expect(button(page, 'Show algorithm')).toBeVisible()
+  }
+  await page.reload()
+  await expect.poll(() => shown(page)).toBe('Flip, DE')
+  await page.goBack()
+  await expect(page.getByLabel('Second letter')).toHaveValue('E')
+  await page.getByLabel('Second letter').selectOption('')
+  await page.getByRole('link', { name: /^Drill \d+ cases$/ }).click()
+  for (let i = 0; i < 25; i++) {
+    await expect(button(page, 'Next')).toBeVisible()
+    expect(await shown(page)).toMatch(/^(Flip, )?D[A-X]$/)
+    await page.keyboard.press('ArrowRight')
+  }
+  await page.getByRole('link', { name: 'End session' }).click()
+  await expect(page).toHaveURL('/train/edge/3style?first=D')
 
-  await expect(card(page)).toContainText('L')
-  await settle(page)
-  await card(page).click()
-  await expect(card(page)).toContainText("L'")
-  await page.keyboard.press('1')
-  await expect(card(page)).toContainText('L')
-  await expect(card(page)).toContainText('Seen 1× · 0% success')
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('2')
-  await expect(page.getByRole('heading', { name: 'Drill finished' })).toBeFocused()
+  // C is the buffer.
+  await page.goto('/train/edge/3style/session?first=C')
+  await expect(page.getByText('No cases match.')).toBeVisible()
   await isAccessible(page)
-
-  await page.getByRole('link', { name: 'Save the missed cases as a list' }).click()
-  await expect(page.getByLabel('Cases')).toHaveValue('L')
-  await page.getByLabel('Name').fill('Mix-ups')
-  await page.getByLabel('Cases').fill('L X Q2')
-  await expect(page.getByText('Not in this set: Q2')).toBeVisible()
-  await expect(button(page, 'Save list')).toBeDisabled()
-  await page.getByLabel('Cases').fill('L X')
-  await isAccessible(page)
-  await button(page, 'Save list').click()
-  await expect(page).toHaveURL(/\/train\/edge\/op\?mode=drill&list=/)
-  await expect(page.getByLabel('List')).toHaveValue(/.+/)
-  await expect(page.getByRole('heading', { name: '2 cases' })).toBeVisible()
-
-  // Weak: the last grade was Hard.
-  await page.getByRole('switch', { name: 'Weak only' }).click()
-  await expect(page.getByRole('heading', { name: '1 case' })).toBeVisible()
-  await expect(page.getByRole('link', { name: /^L Seen/ })).toContainText('Seen 2× · 50% success')
-  await expect(page.getByRole('link', { name: 'Drill 1 case' })).toBeVisible()
-
-  // Drilling did not schedule anything: the trainer still has 22 new cases.
-  await page.goto('/train')
-  await expect(page.getByRole('link', { name: /^OP · 3x3 edges/ })).toContainText('1 weak')
-  await expect(page.getByRole('link', { name: /^OP · 3x3 edges/ })).toContainText('20 to do')
+  await page.getByRole('link', { name: 'Choose other letters' }).click()
+  await expect(page).toHaveURL('/train/edge/3style')
 })
 
-test('cases in their learning steps wait: the set, the badge and the session', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 2, 10, 12) })
-  await page.goto('/train/edge/op?first=L')
-  await page.getByRole('link', { name: 'Start: 0 due, 1 new' }).click()
-  await expect(card(page)).toContainText('L')
-  await expect(button(page, 'Show algorithm')).toBeFocused()
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('1')
-  await expect(page.getByRole('heading', { name: 'Done for now' })).toBeFocused()
-  await expect(page.getByText(/^Next case in (1 min|\d+ s)$/)).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Drill' })).toHaveAttribute('href', '/train/edge/op/session?mode=drill&first=L')
-  await isAccessible(page)
-
-  await page.goto('/train')
-  await expect(page.getByRole('link', { name: /^OP · 3x3 edges/ })).toContainText('19 to do')
-  await page.goto('/train/edge/op?first=L')
-  await expect(page.getByText(/^Next case in \d+ s$/)).toBeVisible()
-  await expect(page.getByText('Nothing to do')).toHaveCount(0)
-  await page.goto('/train/edge/op/session?first=L')
-  await expect(page.getByRole('heading', { name: 'Done for now' })).toBeVisible()
-  await page.clock.fastForward('01:00')
-  await button(page, 'Continue').click()
-  await expect(card(page)).toContainText('L')
-  await page.goto('/train/edge/op?first=L')
-  await expect(page.getByRole('link', { name: 'Start: 1 due, 0 new' })).toBeVisible()
+test('old addresses open the drill, and unknown sets are not found', async ({ page }) => {
+  for (const old of ['specials', 'specials/session?mode=drill', 'session?mode=drill&weak=1', 'lists/abc', 'lists/new', 'specials/lists/abc']) {
+    await page.goto(`/train/edge/op/${old}`)
+    await expect(button(page, 'Next')).toBeVisible()
+    await expect(page).toHaveURL('/train/edge/op')
+  }
+  for (const [old, now] of [
+    ['specials?mode=drill', 'session'],
+    ['specials/session', 'session'],
+    ['lists/abc', 'session'],
+    ['session?mode=drill&first=D&list=abc', 'session?mode=drill&first=D&list=abc'],
+  ]) {
+    await page.goto(`/train/corner/3style/${old}`)
+    await expect(button(page, 'Next')).toBeVisible()
+    await expect(page).toHaveURL(`/train/corner/3style/${now}`)
+  }
+  for (const unknown of ['edge/nothing', 'wing/3style', 'wing/3style/session', 'edge/nothing/specials', 'nothing/op']) {
+    await page.goto(`/train/${unknown}`)
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  }
 })
 
-test('specials: parity, and a 3-style set with flips', async ({ page }) => {
-  await page.goto('/train/edge/3style/specials?mode=drill')
-  await expect(page.getByRole('heading', { name: 'Specials · 3-style · 3x3 edges', level: 1 })).toBeVisible()
-  await page.getByRole('link', { name: 'Drill 23 cases' }).click()
-  await expect(card(page)).toBeVisible()
-  await settle(page)
-  await card(page).click()
-  await expect(page.getByRole('button', { name: /^Easy/ })).toBeVisible()
-  await isAccessible(page)
+test('offline, also a 3-style set that was never opened', async ({ page, context }) => {
+  await page.goto('/train')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+  await context.setOffline(true)
+  await page.goto('/train/corner/3style/session')
+  await expect(button(page, 'Next')).toBeVisible()
+  await page.goto('/train/wing/r2')
+  await expect(page.getByText('Big cubes (4x4 and 5x5)')).toBeVisible()
+  await expect(button(page, 'Next')).toBeVisible()
 })
 
 test('2R slice style: the algs of the lessons, the Algs tab and the trainer', async ({ page }) => {
@@ -149,12 +218,8 @@ test('2R slice style: the algs of the lessons, the Algs tab and the trainer', as
   await expect(page.getByRole('main')).not.toContainText("r E r'")
 
   await page.goto('/train/tcenter/u2')
-  await page.getByRole('radio', { name: 'Drill' }).check()
-  await page.getByLabel('First letter').selectOption('P')
-  await page.getByRole('link', { name: 'Drill 1 case' }).click()
-  await expect(card(page)).toContainText('P')
-  await settle(page)
-  await card(page).click()
+  await goTo(page, 'P')
+  await page.keyboard.press('ArrowDown')
   await expect(card(page)).toContainText("2R E 2R'")
   await expect(card(page)).not.toContainText("r E r'")
 })

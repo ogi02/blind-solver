@@ -10,6 +10,15 @@ import { R2_WINGS } from './r2.ts'
 import { THREE_STYLE_CORNERS, THREE_STYLE_EDGES } from './threeStyle.ts'
 import { U2_TCENTERS, U2_XCENTERS } from './u2.ts'
 
+/** Two pieces that are in their places, but flipped or twisted. */
+export type InPlace = {
+  id: string
+  pieces: readonly [string, string]
+  /** How a corner alg turns the two pieces: the first clockwise and the second back, or the other way. */
+  turn?: 'clockwise' | 'counterclockwise'
+  alg: string
+}
+
 export type CaseSet = {
   /** Piece type and method, such as "edge/op". */
   id: string
@@ -30,6 +39,8 @@ export type CaseSet = {
   parity?: string
   /** Without pairs: the target added when their number is odd, whose alg `parity` is. Named so, not "parity". */
   closingTarget?: string
+  /** Flip or twist algs from the tips of the lesson, for the trainer. Sets of pairs have them among their cases. */
+  inPlace?: readonly InPlace[]
   /** The cases are pairs of targets, such as "AB", each solved by one alg. */
   byPair?: boolean
   /** With pairs: the target that the last one of an odd number is paired with. */

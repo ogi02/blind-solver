@@ -76,7 +76,7 @@ function PairReviews() {
   const progress = getProgress(cards, reviews, settings.retention)
   const queue = getQueue(cards, progress, now, settings.newPerDay)
   const ready = readyCards(queue).length
-  const countdown = { what: 'card', queue, progress, now, onTick: tick } as const
+  const countdown = { queue, progress, now, onTick: tick } as const
   const stats = getStats(progress, now)
   const upcoming = nextDay(cards, progress, now, settings.newPerDay)
   return (

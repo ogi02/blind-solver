@@ -1,5 +1,6 @@
 // Orozco: every target is inserted into UBR, the U layer interchanges UBR with the buffer UFR, and the insert is undone.
 import type { CaseSet } from './cases.ts'
+import { CORNER_TWIST } from './op.ts'
 
 /** The two corners of an Orozco pair that is only a twist: UBR and the buffer UFR. */
 const TWISTS: Readonly<Record<string, readonly [string, string]>> = { N: ['NBQ', 'CJM'], Q: ['QBN', 'CMJ'] }
@@ -11,6 +12,7 @@ export const OROZCO_CORNERS: CaseSet = {
   size: 3,
   swap: { name: "U'", alg: "U'", isInterchange: true },
   special: 'ADEFINQR',
+  inPlace: [CORNER_TWIST],
   effect: (letter) => {
     if (letter === 'B') return []
     if (TWISTS[letter]) return TWISTS[letter].map((letters) => ({ type: 'corner', letters: [...letters] }))

@@ -1,4 +1,4 @@
-// What is shown while cards or cases wait for their learning steps.
+// What is shown while cards wait for their learning steps.
 import type { TFunction } from 'i18next'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +19,6 @@ function formatWait(t: TFunction, wait: number) {
 const untilChange = (wait: number) => ((wait - 1) % (wait > MINUTE ? MINUTE : SECOND)) + 1
 
 type CountdownProps = {
-  what: 'card' | 'case'
   queue: Queue
   progress: ReadonlyMap<string, Progress>
   now: number
@@ -29,7 +28,7 @@ type CountdownProps = {
   isRest?: boolean
 }
 
-export function Countdown({ what, queue, progress, now, onTick, isRest = false }: CountdownProps) {
+export function Countdown({ queue, progress, now, onTick, isRest = false }: CountdownProps) {
   const { t } = useTranslation()
   const { waiting } = queue
   const ready = readyCards(queue).length
@@ -42,28 +41,28 @@ export function Countdown({ what, queue, progress, now, onTick, isRest = false }
     return () => clearTimeout(timer)
   }, [now, first, last, onTick])
 
-  if (first === null || last === null) return ready && !isRest ? t(`wait.${what}.ready`, { count: ready }) : null
+  if (first === null || last === null) return ready && !isRest ? t('wait.card.ready', { count: ready }) : null
   const next = formatWait(t, first)
   const end = formatWait(t, last)
   const all = ready + waiting.length
   const both = all === 2 ? 'Both' : 'All'
   if (isRest) return t('wait.more', { number: waiting.length, end })
-  if (ready) return t(`wait.${what}.ready${both}`, { count: ready, all, end })
-  if (all === 1) return t(`wait.${what}.next`, { next })
-  return next === end ? t(`wait.${what}.same`, { all, end }) : t(`wait.${what}.next${both}`, { next, all, end })
+  if (ready) return t(`wait.card.ready${both}`, { count: ready, all, end })
+  if (all === 1) return t('wait.card.next', { next })
+  return next === end ? t('wait.card.same', { all, end }) : t(`wait.card.next${both}`, { next, all, end })
 }
 
-type ContinueProps = { what: 'card' | 'case'; queue: Queue; onContinue: () => void }
+type ContinueProps = { queue: Queue; onContinue: () => void }
 
 /** For the end of a session: appears when something is ready again. */
-export function ContinueButton({ what, queue, onContinue }: ContinueProps) {
+export function ContinueButton({ queue, onContinue }: ContinueProps) {
   const { t } = useTranslation()
   const isReady = readyCards(queue).length > 0
   return (
     <>
       {/* Always the same words, so that they are read only once. */}
       <p role="status" className="sr-only">
-        {isReady && t(`wait.${what}.announce`)}
+        {isReady && t('wait.card.announce')}
       </p>
       {isReady && (
         <button type="button" onClick={onContinue} className={primaryButton}>

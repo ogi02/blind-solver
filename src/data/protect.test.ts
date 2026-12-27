@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_DEVICE_SETTINGS, parseDeviceSettings } from '../settings/schema'
 import { createLocalStore } from '../settings/store'
+import { createBackup, parseBackup, restoreBackup } from './backup'
 import { Database } from './db'
-import { backupDueAt, needsBackupReminder, persistStorage, REMIND_MS, watchRealData } from './protect'
+import { backupDueAt, hasRealData, needsBackupReminder, persistStorage, REMIND_MS, watchRealData } from './protect'
 
 let count = 0
 const open: Database[] = []
@@ -89,12 +90,38 @@ describe('real data', () => {
     expect(device.get().dataSince).toBe(dataSince)
   })
 
-  test.each(['alg', 'reviewLog', 'algList'] as const)('%s counts', async (kind) => {
+  test.each(['alg', 'reviewLog'] as const)('%s counts', async (kind) => {
     const db = database()
     const device = createLocalStore('protect-device', parseDeviceSettings)
     cleanups.push(watchRealData(db, device, undefined))
     await db.save(kind, [{ id: 'x', data: {} }])
     await vi.waitFor(() => expect(device.get()).toMatchObject({ persistAsked: true, dataSince: expect.any(Number) }))
+  })
+})
+
+describe('data of the old alg trainer (#99)', () => {
+  const review = (card: string) => ({ id: `${card}/1000/abc`, data: { card, answer: "R U R'", grade: 1, at: 1000 } })
+
+  test('its lists and grades are not real data, the reviews of letter pairs are', async () => {
+    const db = database()
+    await db.save('algList', [{ id: 'x', data: { deck: 'edge/op', name: 'Mix-ups', cases: ['L'] } }])
+    await db.save('reviewLog', [review('alg/op:edge:L'), review('drill/alg/op:edge:L')])
+    expect(await hasRealData(db)).toBe(false)
+    await db.save('reviewLog', [review('pair/AB')])
+    expect(await hasRealData(db)).toBe(true)
+  })
+
+  test('it stays in backups and comes back from them as it was', async () => {
+    const db = database()
+    await db.save('algList', [{ id: 'x', data: { deck: 'edge/op', name: 'Mix-ups', cases: ['L'] } }])
+    await db.save('reviewLog', [review('alg/op:edge:L')])
+    const backup = parseBackup(JSON.stringify(await createBackup(db)))
+    const other = database()
+    await restoreBackup(other, backup, 'merge')
+    for (const kind of ['algList', 'reviewLog'] as const) {
+      const [before] = await db.list(kind)
+      expect(await other.list(kind)).toMatchObject([{ id: before.id, data: before.data, updatedAt: before.updatedAt }])
+    }
   })
 })
 

@@ -92,11 +92,12 @@ All shown on the **Components** board of the prototype unless noted.
 | Event grid | Scrambler: 3×2 grid of all six events, no horizontal scrolling |
 | Switch | 52×32, track `accent-strong` when on, knob `on-accent`; `role="switch"` |
 | Radio row | ring + dot in `accent-strong` |
-| Badges | Active (filled), custom (outline `accent-text`), due count (pill) |
+| Badges | Active (filled), custom (outline `accent-text`) |
 | Progress bar | 4–6px, `surface-2` track, `accent-strong` fill |
 | Letter pad | 6-column grid of the user's display letters (A–W + Z), backspace, primary action; physical keyboard also works |
 | Pair cell | mono pair + word (ellipsis), doubles dimmed and disabled, selected = `accent-strong` outline |
 | Flashcard / trainer card | big mono target, tap anywhere to reveal |
+| Alg drill | No progress and no end. Card with the letter in 88px; "2nd target", "Flip" and "Twist" as an `accent` pill above it; parity and flips named by pieces in 36px, a longer sentence in 24px. Bottom: "Show algorithm" (`surface-2`) and "Next" (primary), equal width, 64px; once the alg is shown, "Next" has the whole width. With a mouse, a 13px line names the keys (#99) |
 | Grade bar | 4 buttons Again / Hard / Good / Easy with next interval |
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |
 | Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
@@ -129,7 +130,7 @@ Prototype boards (page **Prototype**), in canvas order:
 1. Login (email → 6-digit code, continue without account) · First-run setup (letter scheme, active methods, summary) · Home
 2. Letter pairs — **sections layout (chosen)** · ~~matrix layout (rejected)~~ · Edit pair · Import preview (pairs) · Flashcard review · Review done
 3. Learn · Notation (3x3 / big cubes) · Tutorial (M2: Lesson / Algorithms / Tips & tricks; Basic / Advanced parity) · Case table (3-style) · Override alg · Import preview (comm sheet)
-4. Algorithm trainer sets (spaced repetition / drill + filters) · Algorithm trainer case · Scrambler · MBLD
+4. Algorithm trainer sets · ~~spaced repetition, filters~~ (replaced by the alg drill, #99) · Algorithm trainer case · Scrambler · MBLD
 5. Settings · About & licenses · Components
 6. Desktop Home · Desktop Letter pairs
 
