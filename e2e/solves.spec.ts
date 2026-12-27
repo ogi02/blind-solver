@@ -14,7 +14,7 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const part = (page: Page, name: string) => page.getByRole('group', { name: 'Parts of the solve' }).getByRole('button', { name, exact: true })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 /** Waits until a record is in the database, since a page that is left at once does not save it. */
-const stored = (page: Page, id: string, data: unknown = true) =>
+const stored = (page: Page, id: string, data: unknown) =>
   expect
     .poll(() =>
       page.evaluate(
@@ -73,7 +73,7 @@ test('from the path to a solve, which is left, resumed, finished and marked', as
   // The way on takes the place of the button, and its focus.
   await expect(button(page, 'Next')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Go to solve 2' })).toBeFocused()
-  await stored(page, 'solves/1')
+  await stored(page, 'solves/1', 'path')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('2. One cycle each, but longer')
 

@@ -4,13 +4,14 @@ import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
 import { getLesson } from './lesson.ts'
 import { closeCard, continueCard, resumeAddress, resumeChapter, STEPS, TEXTS } from './path.ts'
-import { useFinishedChapters } from './progress.ts'
+import { useFinishedChapters, useOldChapters } from './progress.ts'
 
 /** The way back to the learning path, on Home. */
 export function ContinueCard() {
   const { t, i18n } = useTranslation()
   const finished = useFinishedChapters()
-  const card = finished && continueCard(finished)
+  const old = useOldChapters()
+  const card = finished && old && continueCard(finished, old)
   if (!card) return null
   const { step, isNew } = card
   const chapter = step in TEXTS && getLesson(TEXTS[step as keyof typeof TEXTS].content, i18n.language)!.all.find(({ id }) => id === resumeChapter(finished, step))

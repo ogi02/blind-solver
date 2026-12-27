@@ -9,7 +9,7 @@ import { claimDevice, sync } from '../sync/engine'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { getLesson } from './lesson'
 import {
-  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, resumeAddress, setStageDone, STAGE_EVENTS, stepProgress, STEPS, TEXTS,
+  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
   type Stage, type Step, type TextStep,
 } from './path'
 import { chapterId, finishChapter } from './progress'
@@ -30,7 +30,8 @@ afterEach(() => {
   for (const db of open.splice(0)) db.close()
 })
 const finishedOn = async (db: Database) => new Set((await db.list('lesson')).map(({ id }) => id))
-const stepOn = async (db: Database) => continueCard(await finishedOn(db))?.step ?? null
+const oldOn = async (db: Database) => new Set((await db.list('lesson')).flatMap(({ id, data }) => (data === true ? [id] : [])))
+const stepOn = async (db: Database) => continueCard(await finishedOn(db), await oldOn(db))?.step ?? null
 
 const lessonChapters = (name: string) => getLesson(name, 'en')!.chapters.map(({ id }) => chapterId(name, id))
 const EDGES = lessonChapters('edge/op')
@@ -64,46 +65,102 @@ describe('the texts', () => {
   })
 })
 
+/** `old`: stored by an app from before the path. `now`: by this one. */
+type History = { old?: (string | string[])[]; now?: (string | string[])[] }
+const stepOf = ({ old = [], now = [] }: History) => currentStep(set(...old, ...now), set(...old))
+const PLACE = 'solves/1-place'
+
 describe('the current step', () => {
-  test('of someone who goes from step to step with "Next", also with open practice', () => {
-    expect(continueCard(set())).toEqual({ step: 'start', isNew: true })
-    expect(continueCard(set('start/idea'))).toEqual({ step: 'start', isNew: false })
-    for (const [index, step] of STEPS.entries()) {
-      expect(currentStep(set(passed(...STEPS.slice(0, index)))), step).toBe(step)
+  test.each<[string, History, Step | null]>([
+    ['nothing', {}, 'start'],
+    ['read the first chapter', { now: ['start/idea'] }, 'start'],
+    ['looked something up in the OP lessons before the first "Next"', { now: ['edge/op/idea'] }, 'start'],
+    ['the same in step 1, and read a whole lesson', { now: ['start/idea', EDGES] }, 'start'],
+    ['looked something up, then went on', { now: ['edge/op/idea', passed('start')] }, 'letters'],
+    ['and on', { now: ['edge/op/idea', 'corner/op/idea', passed('start', 'letters', 'notation')] }, 'corners'],
+    ['skipped Notation', { now: [passed('start', 'letters', 'notation')] }, 'corners'],
+    ['in the middle of corners', { now: [until('corners'), CORNERS.slice(0, 3)] }, 'corners'],
+    ['corners read, practice open, not left', { now: [until('corners'), CORNERS] }, 'corners'],
+    ['practice done, not left', { now: [until('corners'), CORNERS, ticks('cornersOpen', 'cornersBlind')] }, 'edges'],
+    ['tried an example solve too early', { now: [until('corners'), PLACE, 'solves/1'] }, 'corners'],
+    ['read an earlier step again', { now: [until('solves'), 'start/idea'] }, 'solves'],
+    ['half of the example solves', { now: [until('solves'), 'solves/1', 'solves/2'] }, 'solves'],
+    ['solved blindfolded', { now: [until('first'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['the end', { now: [passed(...STEPS), 'start/next'] }, null],
+    // Jumps ahead from Learn.
+    ['reads in the edges for a while', { now: [passed('start'), EDGES.slice(0, 4)] }, 'letters'],
+    ['one half of the practice', { now: [passed('start'), EDGES, ticks('edges')] }, 'letters'],
+    ['leaves the corners', { now: [passed('start', 'corners')] }, 'edges'],
+    ['leaves the edges without the corners', { now: [passed('start', 'edges')] }, 'corners'],
+    ['the same after a look at the corners lesson', { now: [passed('start', 'edges'), 'corner/op/idea'] }, 'corners'],
+    ['the same, by practice only', { now: [ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['then does the corners', { now: [passed('start', 'edges', 'corners')] }, 'solves'],
+    ['or skips them on purpose', { now: [passed('start', 'edges'), PLACE] }, 'solves'],
+    ['and leaves the solves', { now: [passed('start', 'edges', 'solves')] }, 'first'],
+    // Peeks and returns.
+    ["finishes What's next first", { now: [passed('next'), 'start/next'] }, 'start'],
+    ['the same in step 4', { now: [until('corners'), passed('next'), 'start/next'] }, 'corners'],
+    ['reads "When a solve fails"', { now: ['start/idea', 'start/fails'] }, 'start'],
+    ["finished What's next first, and is now through with step 7", { now: [until('next'), passed('next'), 'start/next'] }, null],
+  ])('of a new user: %s', (_, history, step) => {
+    expect(stepOf(history)).toBe(step)
+  })
+
+  test.each<[string, History, Step | null]>([
+    ['Start here partly read', { old: ['start/idea'] }, 'start'],
+    ['guide read', { old: [GUIDE] }, 'letters'],
+    ['guide read, edges started', { old: [GUIDE, EDGES.slice(0, 3)] }, 'edges'],
+    ['edges read, no guide', { old: [EDGES] }, 'edges'],
+    ['one stage of edges', { old: [GUIDE, EDGES, ticks('edges')] }, 'edges'],
+    ['edges done, corners not', { old: [GUIDE, EDGES, ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['edges done, corners started', { old: [GUIDE, EDGES, CORNERS.slice(0, 2), ticks('edges', 'edgesBlind')] }, 'corners'],
+    ['both lessons started', { old: [EDGES, CORNERS, 'solves/1'] }, 'corners'],
+    ['three stages', { old: [ticks('edges', 'edgesBlind', 'corners')] }, 'solves'],
+    ['three stages and all example solves', { old: [ticks('edges', 'edgesBlind', 'corners'), SOLVES.map((_one, index) => `solves/${index + 1}`)] }, 'first'],
+    ['a whole solve', { old: [ticks('whole')] }, 'first'],
+    ['everything', { old: [GUIDE, ticks('edges', 'edgesBlind', 'corners', 'whole', 'wholeBlind')] }, null],
+    ['only the last stage', { old: [ticks('wholeBlind'), EDGES.slice(0, 2)] }, null],
+    ['only the lesson on M2', { old: [lessonChapters('edge/m2')] }, 'start'],
+    // And then in this app.
+    ['guide read, then a lesson looked up', { old: [GUIDE], now: [EDGES.slice(0, 3)] }, 'letters'],
+    ['in the edges, a look at Letters and "Next"', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('letters', 'notation')] }, 'edges'],
+    ['in the edges, then left them', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges')] }, 'corners'],
+    ['and then the corners', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges', 'corners')] }, 'solves'],
+    ['edges done, then the corners', { old: [ticks('edges', 'edgesBlind')], now: [passed('corners')] }, 'solves'],
+    ['edges done, skips the corners on purpose', { old: [ticks('edges', 'edgesBlind')], now: [PLACE] }, 'solves'],
+    ['guide read, goes to the end', { old: [GUIDE], now: [until('next')] }, 'next'],
+    ['everything, then looks at steps', { old: [ticks('wholeBlind')], now: [passed('letters', 'corners')] }, null],
+  ])('of someone from before the path: %s', (_, history, step) => {
+    expect(stepOf(history)).toBe(step)
+  })
+
+  test('"Next" always leads to the step of the card, and to the end, from wherever someone was', () => {
+    const starts: History[] = [{}, { now: ['edge/op/idea'] }, { now: passed('next') }, { old: [GUIDE] }, { old: [EDGES] }, { old: [ticks('edges', 'edgesBlind')] }, { old: [ticks('corners')] }, { old: [ticks('whole')] }, { now: passed('edges') }]
+    for (const { old = [], now = [] } of starts) {
+      const before = set(...old)
+      const finished = set(...old, ...now)
+      const seen: (Step | null)[] = []
+      for (let step = currentStep(finished, before); step; step = currentStep(finished, before)) {
+        expect(seen, `${[...seen]}`).not.toContain(step)
+        seen.push(step)
+        const next = stepAfter(finished, step)
+        finished.add(`path/${step}`)
+        const now = currentStep(finished, before)
+        // Whoever has done "What's next" already is at the end.
+        if (now) expect(next).toBe(now)
+      }
+      expect(seen.at(-1)).toBe(now.includes('path/next') ? 'first' : 'next')
     }
-    expect(currentStep(set(passed(...STEPS)))).toBeNull()
-    expect(continueCard(set(passed(...STEPS)))).toBeNull()
   })
 
-  test('stays where the learner is reading, and is not moved by a look at a later step', () => {
-    expect(currentStep(set('corner/op/idea'))).toBe('corners')
-    expect(currentStep(set(until('corners'), 'corner/op/idea', 'solves/1'))).toBe('corners')
-    expect(currentStep(set(until('corners'), 'corner/op/idea', 'start/fails'))).toBe('corners')
-    // Reading an earlier step again does not go back.
-    expect(currentStep(set(until('solves'), 'start/idea', 'path/start'))).toBe('solves')
-    // Only the last step is left after the first blind solve.
-    expect(currentStep(set(until('first'), ticks('whole', 'wholeBlind')))).toBe('next')
+  test('"Next" leads to the following step for someone who reads a step again', () => {
+    for (const [index, step] of STEPS.entries()) expect(stepAfter(set(passed(...STEPS)), step)).toBe(STEPS[index + 1])
   })
 
-  test('of someone who started before there was a path', () => {
-    // Only the guide.
-    expect(currentStep(set(GUIDE.slice(0, 1)))).toBe('start')
-    expect(currentStep(set(GUIDE))).toBe('letters')
-    // In the lesson on edges, which came first.
-    expect(currentStep(set(GUIDE, EDGES.slice(0, 3)))).toBe('edges')
-    expect(currentStep(set(EDGES, ticks('edges')))).toBe('edges')
-    expect(currentStep(set(EDGES, ticks('edges', 'edgesBlind')))).toBe('corners')
-    // A tick says more than chapters that were not read.
-    expect(currentStep(set(ticks('edges', 'edgesBlind', 'corners')))).toBe('solves')
-    expect(currentStep(set(ticks('whole')))).toBe('first')
-    expect(currentStep(set(EDGES, CORNERS, 'solves/1-place'))).toBe('corners')
-  })
-
-  test('of someone who had solved a cube blindfolded before: none, whatever they look up', () => {
-    const done = [...ticks('edges', 'edgesBlind', 'corners', 'whole', 'wholeBlind')]
-    expect(currentStep(set(done))).toBeNull()
-    expect(currentStep(set(ticks('wholeBlind'), EDGES.slice(0, 2)))).toBeNull()
-    expect(currentStep(set(done, passed('letters', 'notation')))).toBeNull()
+  test('the card is for new users only before the first chapter is read', () => {
+    expect(continueCard(set(), set())).toEqual({ step: 'start', isNew: true })
+    expect(continueCard(set('start/idea'), set())).toEqual({ step: 'start', isNew: false })
+    expect(continueCard(set('start/closed'), set('start/closed'))).toBeNull()
   })
 })
 
@@ -165,7 +222,7 @@ test('undoing one half of the old corners tick keeps the other', async () => {
 
 test('the card stays closed for people who closed the old one, and a tick that is undone does not bring it back', async () => {
   const db = device()
-  for (const stage of ['edges', 'edgesBlind', 'whole', 'wholeBlind'] as const) await setStageDone(db, stage, true)
+  await db.save('lesson', ticks('edges', 'edgesBlind', 'whole', 'wholeBlind').map((id) => ({ id, data: true })))
   expect(await stepOn(db)).toBeNull()
   await setStageDone(db, 'wholeBlind', false)
   expect(await stepOn(db)).toBe('first')
@@ -201,6 +258,31 @@ test('steps, ticks, undone ticks, chapters and the closed card reach a second de
   await syncAll()
   expect(await stepOn(phone)).toBeNull()
   expect(await finishedOn(phone)).toEqual(await finishedOn(laptop))
+})
+
+test('two devices that went on separately agree on the later step, and what was read before stays old', async () => {
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop] = [device(), device()]
+  const syncAll = async () => {
+    for (const db of [phone, laptop, phone]) {
+      await claimDevice(db, user)
+      await sync(db, accounts.remote(user), user)
+    }
+  }
+  await phone.save('lesson', [...GUIDE, 'edge/op/idea'].map((id) => ({ id, data: true })))
+  await syncAll()
+  // Read again, and another chapter, both to look something up.
+  await finishChapter(laptop, 'edge/op', 'idea')
+  await finishChapter(laptop, 'corner/op', 'idea')
+  await syncAll()
+  expect(await stepOn(phone)).toBe('edges')
+  await passStep(phone, 'letters')
+  await passStep(laptop, 'edges', 'practice')
+  await passStep(laptop, 'corners', 'practice')
+  await syncAll()
+  expect(await stepOn(phone)).toBe('solves')
+  expect(await stepOn(laptop)).toBe('solves')
 })
 
 test('the chapters of the multiblind guide reach a second device, and survive a restore', async () => {

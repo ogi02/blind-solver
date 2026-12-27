@@ -13,7 +13,7 @@ import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
 import { NextStep, StepBar } from './PathParts.tsx'
-import { chapterId, useFinishedChapters } from './progress.ts'
+import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
 
 export function LearnPage() {
   const { t } = useTranslation()
@@ -63,7 +63,9 @@ const NOTHING: ReadonlySet<string> = new Set()
 function Path() {
   const { t } = useTranslation()
   const finished = useFinishedChapters() ?? NOTHING
-  const current = currentStep(finished)
+  const old = useOldChapters()
+  // Not marked until both are known.
+  const current = old && currentStep(finished, old)
   return (
     <section aria-labelledby="path" className="flex flex-col gap-2">
       <h2 id="path" className="font-semibold">

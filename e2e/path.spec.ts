@@ -95,7 +95,9 @@ test('from Home to the end of the path, only with "Next"', async ({ page }) => {
 })
 
 test('the card opens the chapter where the learner stopped, also after a reload, and can be closed for good', async ({ page }) => {
-  await page.goto('/learn/path/corners')
+  await page.goto('/learn/path/notation')
+  await link(page, 'Skip').click()
+  await title(page, 'OP corners')
   await link(page, 'Next').click()
   await link(page, 'Next').click()
   await expect(page.getByRole('heading', { name: 'Setup moves', level: 2 })).toBeVisible()
@@ -118,6 +120,27 @@ test('the card opens the chapter where the learner stopped, also after a reload,
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await home(page)
   await expect(card(page)).toHaveCount(0)
+})
+
+test('looking something up, or a peek at the last step, does not move the card', async ({ page }) => {
+  await page.goto('/learn/edge/op')
+  await link(page, 'Next').click()
+  await expect(page.getByText('Chapter 2 of 7')).toBeVisible()
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  // Shown once it is stored.
+  await expect(step(page, 'OP edges')).toContainText('In progress')
+  await home(page)
+  await expect(card(page)).toContainText('Step 1 of 8: Start here')
+  await page.goto('/learn/path/next')
+  await link(page, 'Finish').click()
+  await expect(step(page, "What's next")).toContainText('Done')
+  await home(page)
+  await expect(card(page)).toContainText('Step 1 of 8: Start here')
+  await page.goto('/learn/path/edges?chapter=practice')
+  await link(page, 'Next: OP corners').click()
+  await title(page, 'OP corners')
+  await home(page)
+  await expect(card(page)).toContainText('Step 4 of 8: OP corners')
 })
 
 test('an algorithm opened from a lesson of the path leads back into the path', async ({ page }) => {

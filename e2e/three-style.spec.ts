@@ -153,9 +153,12 @@ test.describe('without the file of the algorithms', () => {
       await isAccessible(page)
       await again.click()
       await expect(again).toBeVisible()
+      // The button was gone for a moment.
+      await expect(page.locator('body')).not.toBeFocused()
       await page.unroute(/three-style-edges/)
       await again.click()
       await expect(page.getByLabel(there).or(page.getByRole('button', { name: there }))).toBeVisible()
+      await expect(address.startsWith('/train') ? page.getByRole('button', { name: 'Next' }) : page.getByRole('heading', { level: 1 })).toBeFocused()
     })
   }
 })

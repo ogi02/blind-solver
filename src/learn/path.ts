@@ -6,7 +6,7 @@ import type { SingleEvent } from '../scramble/events.ts'
 import { finishedId } from '../solves/progress.ts'
 import { SOLVES } from '../solves/solves.ts'
 import { getLesson, isPractice } from './lesson.ts'
-import { chapterId } from './progress.ts'
+import { chapterId, saveDone } from './progress.ts'
 
 export const STEPS = ['start', 'letters', 'notation', 'corners', 'edges', 'solves', 'first', 'next'] as const
 export type Step = (typeof STEPS)[number]
@@ -59,7 +59,7 @@ export const isStageDone = (finished: Finished, stage: Stage) =>
   finished.has(stageId(stage)) || (CORNERS.includes(stage) && finished.has(OLD_CORNERS))
 
 export async function setStageDone(database: Database, stage: Stage, isDone: boolean) {
-  if (isDone) return void (await database.save('lesson', [{ id: stageId(stage), data: true }]))
+  if (isDone) return saveDone(database, [stageId(stage)])
   if (CORNERS.includes(stage) && (await database.list('lesson')).some(({ id }) => id === OLD_CORNERS)) {
     // Only this half of the old tick is taken back.
     await database.save('lesson', CORNERS.filter((other) => other !== stage).map((other) => ({ id: stageId(other), data: true })))
@@ -72,10 +72,7 @@ export const closeCard = (database: Database) => database.save('lesson', [{ id: 
 
 /** "Next" at the end of a step, or "Skip". `chapter` is the one that ends with it. */
 export const passStep = (database: Database, step: Step, chapter?: string) =>
-  database.save('lesson', [
-    { id: passedId(step), data: true },
-    ...(chapter && hasTexts(step) ? [{ id: chapterId(TEXTS[step].name, chapter), data: true }] : []),
-  ])
+  saveDone(database, [passedId(step), ...(chapter && hasTexts(step) ? [chapterId(TEXTS[step].name, chapter)] : [])])
 
 const chapterCache = new Map<TextStep, { id: string; isPractice: boolean }[]>()
 /** The same in every language. */
@@ -107,33 +104,61 @@ export function stepProgress(finished: Finished, step: Step) {
 }
 
 const indexOf = (step: Step) => STEPS.indexOf(step)
-const FIRST_LESSON = indexOf('corners')
-const LAST_PRACTICE = indexOf('first')
+const isPractised = ({ practice }: ReturnType<typeof stepProgress>) => practice.total > 0 && practice.done === practice.total
+/** The learner is through with it: left with "Next", or everything in it is done, or at least its practice. */
+function isBehind(finished: Finished, step: Step) {
+  const progress = stepProgress(finished, step)
+  // Its text could be read at any time, also before there was a path.
+  return progress.isPassed || (step !== 'next' && (progress.isFinished || isPractised(progress)))
+}
+const hasTriedSolves = (finished: Finished) => [...finished].some((id) => id.startsWith('solves/'))
+/** Corners are needed for whole solves, but the lesson on edges came first before #100. */
+const lacksCorners = (finished: Finished) => isBehind(finished, 'edges') && !isBehind(finished, 'corners') && !hasTriedSolves(finished)
 
-/** Where the learner is. `null` at the end of the path. */
-export function currentStep(finished: Finished): Step | null {
-  const progress = STEPS.map((step) => ({ step, ...stepProgress(finished, step) }))
-  const lastPassed = progress.findLastIndex(({ isPassed }) => isPassed)
-  // Someone who had solved a cube blindfolded before there was a path does not need it, whatever they look up in it.
-  if (isStageDone(finished, 'wholeBlind') && lastPassed < FIRST_LESSON) return null
+/** The last step that the learner is through with. "What's next" is only looked at as long as the step before it is not. */
+const lastBehind = (finished: Finished) => STEPS.findLastIndex((step) => isBehind(finished, step) && (step !== 'next' || isBehind(finished, 'first')))
 
-  // The texts of the old guide could be read before the lessons, so for the last two steps only the practice says anything.
-  const isStarted = ({ step, parts, practice }: (typeof progress)[number]) =>
-    practice.done > 0 || (parts.done > 0 && indexOf(step) < LAST_PRACTICE) || (step === 'solves' && [...finished].some((id) => id.startsWith('solves/')))
-  const isBehind = (index: number) =>
-    index <= lastPassed ||
-    // Whoever is in the lessons does not go back to the pages before them, nor from a whole solve to its parts.
-    (index < FIRST_LESSON && progress.slice(FIRST_LESSON).some(isStarted)) ||
-    (index < LAST_PRACTICE && progress[LAST_PRACTICE].practice.done > 0)
-  const isDone = ({ isFinished, practice }: (typeof progress)[number]) => isFinished || (practice.total > 0 && practice.done === practice.total)
+/** Where someone was before there was a path. Then chapters were read only to learn from them, and in any order. */
+function oldStep(old: Finished): Step | null {
+  if (isStageDone(old, 'wholeBlind')) return null
+  if (isStageDone(old, 'whole')) return 'first'
+  const lessons = (['corners', 'edges', 'solves'] as const).map((step) => {
+    const { parts, practice } = stepProgress(old, step)
+    return { step, isStarted: parts.done > 0 || practice.done > 0, isDone: isBehind(old, step) }
+  })
+  const left = lessons.filter(({ isDone }) => !isDone)
+  // Without any of them: the first step, or the next one if "Start here" was read.
+  if (!lessons.some(({ isStarted }) => isStarted)) return isBehind(old, 'start') ? 'letters' : 'start'
+  return (left.find(({ isStarted }) => isStarted) ?? left[0])?.step ?? 'first'
+}
 
-  const left = progress.filter((one, index) => !isBehind(index) && !isDone(one))
-  return (left.find(isStarted) ?? left[0])?.step ?? null
+/**
+ * Where the learner is: the step after the last one they are through with. Reading, also in a lesson opened to look
+ * something up, does not move it. `old` is what was done before there was a path: it says where someone was then, which
+ * holds until they are through with that step or a later one. `null` at the end of the path.
+ */
+export function currentStep(finished: Finished, old: Finished): Step | null {
+  const before = oldStep(old)
+  // Whoever had solved a cube blindfolded does not need the path, whatever they look up in it.
+  if (!before) return null
+  const last = lastBehind(finished)
+  const isLeft = isBehind(finished, before) || last > Math.max(indexOf(before), lastBehind(old)) || (before === 'corners' && isBehind(finished, 'edges') && hasTriedSolves(finished))
+  if (!isLeft) return before
+  if (last === indexOf('edges') && lacksCorners(finished)) return 'corners'
+  return STEPS.at(last + 1) ?? null
+}
+
+/** Where "Next" at the end of a step leads: to the following one, except for those who did the edges before the corners. */
+export function stepAfter(finished: Finished, step: Step): Step | undefined {
+  const then = new Set([...finished, passedId(step)])
+  if (step === 'edges' && lastBehind(then) === indexOf('edges') && lacksCorners(then)) return 'corners'
+  if (step === 'corners' && !finished.has(passedId('corners')) && isBehind(finished, 'edges')) return 'solves'
+  return STEPS.at(indexOf(step) + 1)
 }
 
 /** What the card on Home leads to. `null` once it is closed or the path is done. */
-export function continueCard(finished: Finished): { step: Step; isNew: boolean } | null {
-  const step = finished.has(CLOSED) ? null : currentStep(finished)
+export function continueCard(finished: Finished, old: Finished): { step: Step; isNew: boolean } | null {
+  const step = finished.has(CLOSED) ? null : currentStep(finished, old)
   return step && { step, isNew: step === 'start' && stepProgress(finished, step).parts.done === 0 }
 }
 
