@@ -675,6 +675,7 @@
     "close": "Close for good. The steps stay in Learn.",
     "nextStep": "Next: {{step}}",
     "skip": "Skip",
+    "known": "Do you know these moves already?",
     "open": "Open",
     "optional": "can be skipped",
     "practice": "Practice: {{done}} of {{total}} done",
@@ -704,6 +705,7 @@
     "makeWord": "Make your own word",
     "makeSound": "Make your own sound or word",
     "ownStory": "Now make a short story of your words, in this order.",
+    "canWait": "You can also go on and practise later. What is still open stays marked in Learn.",
     "practiceDone": "Both done.",
     "solvedBlind": "Both done. You can solve a cube blindfolded.",
     "backToPractice": "Back to practice"

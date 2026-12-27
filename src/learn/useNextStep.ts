@@ -1,0 +1,18 @@
+import { useTranslation } from 'react-i18next'
+import { db } from '../data/db.ts'
+import { passStep, resumeAddress, STEPS, type Step } from './path.ts'
+import { useFinishedChapters } from './progress.ts'
+
+const NOTHING: ReadonlySet<string> = new Set()
+
+/** The way on at the end of a step. `pass` moves the card on Home forward, and marks `chapter` as read. */
+export function useNextStep(step: Step, chapter?: string) {
+  const { t } = useTranslation()
+  const finished = useFinishedChapters() ?? NOTHING
+  const next = STEPS.at(STEPS.indexOf(step) + 1)
+  return {
+    to: next ? resumeAddress(finished, next) : '/learn',
+    label: next ? t('path.nextStep', { step: t(`path.steps.${next}`) }) : t('learn.finish'),
+    pass: () => void passStep(db, step, chapter),
+  }
+}

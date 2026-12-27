@@ -10,41 +10,46 @@ test.beforeEach(async ({ page }) => {
   })
 })
 const J_PERM = "R U R' F' R U R' U' R' F R2 U' R' U'"
-const method = (page: Page) => page.getByRole('link', { name: /^Old Pochmann/ }).first()
+const method = (page: Page) => page.getByRole('link', { name: /^M2/ })
 const setup = (page: Page, position: string) => page.getByRole('main').getByRole('link', { name: position })
 const field = (page: Page) => page.getByRole('textbox', { name: 'Your algorithm' })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
 test('read a lesson, stop halfway, and finish it', async ({ page }) => {
+  const showAll = () => page.getByRole('radio', { name: 'All methods' }).check()
   await page.goto('/learn')
   await expect(page.getByText('M2')).toHaveCount(0)
-  await page.getByRole('radio', { name: 'All methods' }).check()
-  await expect(page.getByText('M2')).toBeVisible()
+  await showAll()
   await expect(method(page)).toContainText('Not started')
+  // OP is in the path above, and only there.
+  await expect(page.getByRole('link', { name: /Old Pochmann/ })).toHaveCount(0)
   await method(page).click()
-  await expect(page.getByText('Chapter 1 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 1 of 8')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Previous' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Next' }).click()
-  await expect(page.getByRole('heading', { name: 'Letters', level: 2 })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Buffer and helper', level: 2 })).toBeFocused()
   await page.getByRole('link', { name: 'Next' }).click()
   await expect(page.getByRole('heading', { name: 'Setup moves', level: 2 })).toBeInViewport()
 
   await page.getByRole('link', { name: 'Back' }).click()
-  await expect(method(page)).toContainText('In progress · 29%')
+  await showAll()
+  await expect(method(page)).toContainText('In progress · 25%')
   await page.reload()
+  await showAll()
   await method(page).click()
-  await expect(page.getByText('Chapter 3 of 7')).toBeVisible()
+  await expect(page.getByText('Chapter 3 of 8')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Chapters' }).selectOption({ label: '6. Parity' })
+  await page.getByRole('combobox', { name: 'Chapters' }).selectOption({ label: '7. Parity' })
   await expect(page.getByText('Then the parity algorithm')).toBeVisible()
   await page.getByRole('radio', { name: 'Advanced' }).check()
   await expect(page.getByText('Then the parity algorithm')).toHaveCount(0)
   await page.goBack()
-  for (const chapter of [4, 5, 6, 7]) {
+  for (const chapter of [4, 5, 6, 7, 8]) {
     await page.getByRole('link', { name: 'Next' }).click()
-    await expect(page.getByText(`Chapter ${chapter} of 7`)).toBeVisible()
+    await expect(page.getByText(`Chapter ${chapter} of 8`)).toBeVisible()
   }
   await page.getByRole('link', { name: 'Finish' }).click()
+  await showAll()
   await expect(method(page)).toContainText('Completed')
 })
 
@@ -315,6 +320,7 @@ test('the notation page shows the moves as pictures and follows the slice notati
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/learn')
   await page.getByRole('link', { name: 'Moves, rotations, commutators' }).click()
+  await expect(page).toHaveURL('/learn/path/notation')
   await expect(page.getByRole('img', { name: 'The right face, clockwise' })).toBeVisible()
   await expect(page.locator('main svg[viewBox] [data-arrow]').first()).toBeVisible()
   const slice = page.getByRole('listitem').filter({ hasText: 'Only the slice next to R' })
@@ -488,7 +494,7 @@ test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5',
 
 test('the letters page shows edges and corners in the letters of the user', async ({ page }) => {
   await page.goto('/learn')
-  await expect(page.getByRole('main').getByRole('link').nth(2)).toContainText('Which sticker has which letter')
+  await expect(page.getByRole('main').getByRole('link').nth(1)).toContainText('Which sticker has which letter')
   await page.getByRole('main').getByRole('link', { name: 'Which sticker has which letter' }).click()
   await expect(page.getByRole('heading', { name: 'Letters', level: 1 })).toBeFocused()
   await expect(page.getByText('Edge UF: C on the white sticker, I on the green sticker.')).toBeVisible()
@@ -499,7 +505,7 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   await expect(page.getByText('U V W Z')).toBeVisible()
   await isAccessible(page)
   await page.getByRole('radio', { name: 'Corners' }).check()
-  await expect(page).toHaveURL('/learn/letters?type=corner')
+  await expect(page).toHaveURL('/learn/path/letters?type=corner')
   await expect(page.getByText(/^Corner UFR: C on/)).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio', { name: 'Corners' })).toBeChecked()

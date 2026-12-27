@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
-import { pathOf } from '../learn/path.ts'
+import { SOLVES_PATH } from '../learn/path.ts'
 import { NextStep, StepBar } from '../learn/PathParts.tsx'
 import { Page } from '../shell/Page.tsx'
 import { progressOf, useSolveRecords } from './progress.ts'
 import { SOLVES } from './solves.ts'
 
-export const SOLVES_PATH = pathOf('solves')
 /** The number of a solve as the key of its texts. */
 export type SolveNumber = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10'
 

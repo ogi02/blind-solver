@@ -190,6 +190,7 @@ test('old addresses open the drill, and unknown sets are not found', async ({ pa
   for (const unknown of ['edge/nothing', 'wing/3style', 'wing/3style/session', 'edge/nothing/specials', 'nothing/op']) {
     await page.goto(`/train/${unknown}`)
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   }
 })
 

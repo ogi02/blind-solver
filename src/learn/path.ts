@@ -13,6 +13,7 @@ export type Step = (typeof STEPS)[number]
 export const PATH = '/learn/path'
 /** An address of its own, so that a lesson knows whether it is part of the path, also after a reload. */
 export const pathOf = (step: Step) => `${PATH}/${step}`
+export const SOLVES_PATH = pathOf('solves')
 
 /** The steps that show chapters: their file in `content`, and the name in the progress. */
 export const TEXTS = {

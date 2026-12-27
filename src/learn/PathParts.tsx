@@ -2,11 +2,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { primaryButton } from '../components/controls.tsx'
-import { db } from '../data/db.ts'
-import { passStep, resumeAddress, STEPS, type Step } from './path.ts'
-import { useFinishedChapters } from './progress.ts'
-
-const NOTHING: ReadonlySet<string> = new Set()
+import { STEPS, type Step } from './path.ts'
+import { useNextStep } from './useNextStep.ts'
 
 /** Where the reader is in the path, at the top of a step. */
 export function StepBar({ step }: { step: Step }) {
@@ -24,23 +21,11 @@ export function StepBar({ step }: { step: Step }) {
   )
 }
 
-/** The way on at the end of a step. `pass` moves the card on Home forward, and marks `chapter` as read. */
-export function useNextStep(step: Step, chapter?: string) {
-  const { t } = useTranslation()
-  const finished = useFinishedChapters() ?? NOTHING
-  const next = STEPS.at(STEPS.indexOf(step) + 1)
-  return {
-    to: next ? resumeAddress(finished, next) : '/learn',
-    label: next ? t('path.nextStep', { step: t(`path.steps.${next}`) }) : t('learn.finish'),
-    pass: () => void passStep(db, step, chapter),
-  }
-}
-
 /** With `label`, another word for the same. */
 export function NextStep({ step, chapter, label, className = primaryButton }: { step: Step; chapter?: string; label?: string; className?: string }) {
   const next = useNextStep(step, chapter)
   return (
-    <Link to={next.to} onClick={next.pass} className={`${className} text-center`}>
+    <Link to={next.to} onClick={next.pass} className={`${className} py-1.5 text-center`}>
       {label ?? next.label}
     </Link>
   )

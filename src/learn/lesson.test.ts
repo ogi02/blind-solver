@@ -16,8 +16,8 @@ beforeAll(loadAllCaseSets)
 const files = Object.keys(import.meta.glob('./content/*.md'))
 const names = [...new Set(files.map((file) => file.replace(/^.*\/|\.(en|bg)\.md$/g, '').replace('-', '/')))]
 const chaptersOf = (name: string, language: string): Chapter[] => {
-  const { chapters, tips } = getLesson(name, language)!
-  return [...chapters, ...tips]
+  const { all, tips } = getLesson(name, language)!
+  return [...all, ...tips]
 }
 const flatten = (blocks: Block[]): Block[] =>
   blocks.flatMap((block) => {

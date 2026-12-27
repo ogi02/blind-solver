@@ -177,7 +177,12 @@ export function NotationPage({ isStep = false }: { isStep?: boolean }) {
   return (
     <Page title={t('learn.notation')} back="/learn">
       {isStep && <StepBar step="notation" />}
-      {isStep && <NextStep step="notation" label={t('path.skip')} className={`${secondaryButton} self-start`} />}
+      {isStep && (
+        <div className="flex items-center justify-between gap-3">
+          <p>{t('path.known')}</p>
+          <NextStep step="notation" label={t('path.skip')} className={secondaryButton} />
+        </div>
+      )}
       {getLesson('notation', i18n.language)!.chapters.map(({ id, title, blocks }) => (
         <section key={id} className="flex flex-col gap-2">
           <h2 className="text-[13px] font-semibold text-muted">{title}</h2>

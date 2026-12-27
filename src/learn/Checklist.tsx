@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
-import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
 import { useDeviceSettings } from '../settings/store.ts'
@@ -79,7 +79,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   >
                     {t('start.scrambler')}
                   </Link>
-                  <button type="button" onClick={() => (isDone ? void setStageDone(db, stage, false) : tick(stage))} className={isDone ? secondaryButton : primaryButton}>
+                  <button type="button" onClick={() => (isDone ? void setStageDone(db, stage, false) : tick(stage))} className={secondaryButton}>
                     {t(isDone ? 'start.undo' : 'start.tick')}
                   </button>
                 </div>
@@ -88,6 +88,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
           )
         })}
       </ol>
+      {current && <p className="text-sm text-muted">{t('start.canWait')}</p>}
     </div>
   )
 }

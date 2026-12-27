@@ -67,7 +67,6 @@ export function ChoicePage({ method }: { method: string }) {
   const set = useCaseSet(type, method)
   const found = findCaseSet(type, method)
   const name = useSetName()
-  const { t } = useTranslation()
   if (!found) return <NotFoundPage />
   return (
     <Page title={name(found)} back="/train">

@@ -35,8 +35,8 @@ const TURNED = forMemo({ edges: 'DPCISH', corners: 'VXCJLT' })
 const solves = [EVEN, ODD, BREAKS].map((solve) => ({ ...solve, state: applyMoves(solvedCube(3), parseMoves(solve.scramble, 3)) }))
 const after = (state: CubeState, steps: readonly OpStep[]) => applyMoves(state, opMoves(steps))
 
-const start = (language: string) => getLesson('start', language)!.chapters
-const failureTexts = () => start('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
+const first = (language: string) => getLesson('first', language)!.chapters
+const failureTexts = () => first('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
 
 /** Every way to make one mistake with the letters of these pieces, the parity alg being right for the whole memo. */
 function mistakes(solve: (typeof solves)[number], kind: Kind) {
@@ -171,7 +171,7 @@ test('an overlooked flipped edge or twisted corner leaves two of them', () => {
 
 test('the memos in the guide are those of the lessons on memorizing, and of the cube model', () => {
   for (const language of ['en', 'bg']) {
-    const words = start(language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'words' ? [block] : [])))
+    const words = getLesson('start', language)!.chapters.flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'words' ? [block] : [])))
     expect(words.map(({ type, memo }) => [type, memo])).toEqual([['corner', EVEN.corners], ['edge', EVEN.edges]])
     for (const { type, memo } of words) {
       const [example] = getLesson(`${type}/op`, language)!.chapters.find(({ id }) => id === 'tracing')!.blocks.filter((block) => block.kind === 'solve')
