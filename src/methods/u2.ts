@@ -23,13 +23,14 @@ export const U2_XCENTERS: CaseSet = {
   closingTarget: 'C',
   leaves: 'U2',
   effect: u2Effect('xcenter', 'A', 'C'),
-  // Found by scripts/u2-centers.ts: the shortest clean setups, by move count and then ease (r u R first, l b last).
+  // Setups up to four moves are found by scripts/u2-centers.ts: the shortest clean ones, by move count and then ease
+  // (r u R first, l b last). On the D face, U, W and X are brought to V, with V's setup after it (#117).
   cases: {
-    // U2 first: the buffer piece is then at C and the piece from B at D. The commutator cycles C, D and A.
-    B: "U2 [r: [f u f', U']]",
+    // A commutator that cycles A, B and C, and the U2.
+    B: "[Rw' F': [U r U', l']] U2",
     C: '',
-    // The same, the other way round: it cycles C, B and A.
-    D: "U2 [f': [r' u' r, U]]",
+    // The alg of B backwards.
+    D: "U2 [Rw' F': [l', U r U']]",
     E: "r u r'",
     F: "f r f' r'",
     G: "r' d r",
@@ -46,10 +47,10 @@ export const U2_XCENTERS: CaseSet = {
     R: "f' u' f",
     S: "r' d2 r",
     T: "f d' f'",
-    U: "f R2 u2 R2 f'",
-    V: "f' R u2 R' f",
-    W: "r F2 u2 F2 r'",
-    X: "D f R2 u2 R2 f'",
+    U: "D r2 D' r2 D r2",
+    V: "r2 D' r2 D r2",
+    W: "D' r2 D' r2 D r2",
+    X: "D2 r2 D' r2 D r2",
   },
 }
 
@@ -72,11 +73,11 @@ export const U2_TCENTERS: CaseSet = {
   // Found by `scripts/u2-centers.ts tcenter`: the shortest clean setups, by move count and then ease
   // (r u R first, then F D d f M E, l b S last). None needs more than four moves.
   cases: {
-    // U2 first: the buffer piece is then at B and the piece from A at C. The commutator cycles B, C and D.
-    A: "U2 [r: [f E' f', U']]",
+    // M brings it to I. Then the swap for I, and U2 M' U2: together a commutator that cycles D, A and B, and the U2 (#117).
+    A: "[M: [S' u S, U2]] U2",
     B: '',
-    // The alg of A backwards: the commutator first, then the U2.
-    C: "[r: [U', f E' f']] U2",
+    // The same the other way: M' brings it to Q.
+    C: "[M': [S' u' S, U2]] U2",
     E: "S r S' r'",
     F: "r' E r",
     G: "d S d S'",

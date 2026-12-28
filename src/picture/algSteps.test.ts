@@ -162,6 +162,13 @@ describe('arrows and marks', () => {
     expect(arrowsOf(ofAlg('wing/r2', setOf('wing/r2').parity!))).toBe('I-S')
   })
 
+  test('a whole pair of centers: its cycle, and no text about the centers of a slice', () => {
+    const picture = ofAlg('xcenter/u2', "U r u r' U r u' r' U2")
+    expect(arrowsOf(picture)).toBe('A>E E>B B>A')
+    expect(picture.steps[0].captions.map(({ text }) => text)).toEqual(['cycle'])
+    expect(ofAlg('edge/m2', setOf('edge/m2').parity!).steps[0].captions.map(({ text }) => text)).toContain('centers')
+  })
+
   test('flips and twists', () => {
     expect(marksOf(ofAlg('edge/op', "M' U M' U M' U2 M U M U M U2"))).toBe('A flip C flip')
     expect(marksOf(ofAlg('corner/op', "R' D R D' R' D R U' R' D' R D R' D' R U"))).toBe('D ccw C cw')

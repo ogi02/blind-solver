@@ -3,6 +3,7 @@ import {
   applyMoves,
   invert,
   isSolved,
+  letterAt,
   letterTable,
   METHODS,
   PIECE_TYPES,
@@ -16,7 +17,8 @@ import {
   type Cycle,
 } from '../cube'
 import { stickersOf } from '../cube/geometry'
-import { checkAlg, defaultAlg, findCaseSet, letterToSolve, memoMoves, wholeAlg } from './cases'
+import { Database } from '../data/db'
+import { checkAlg, defaultAlg, findCaseSet, letterToSolve, memoMoves, readOverrides, saveOverride, wholeAlg } from './cases'
 import { M2_PARITY } from './m2'
 import { R2_PARITY } from './r2'
 import { searchU2Setups } from './u2Search'
@@ -35,14 +37,25 @@ function scramble(n: CubeSize, seed: number) {
   return Array.from({ length: 40 }, () => `${families[random(families.length)]}${["", "'", '2'][random(3)]}`).join(' ')
 }
 
+/** The algs before #117. */
+const OLD_XCENTERS = {
+  B: "U2 [r: [f u f', U']]",
+  D: "U2 [f': [r' u' r, U]]",
+  U: "f R2 u2 R2 f'",
+  V: "f' R u2 R' f",
+  W: "r F2 u2 F2 r'",
+  X: "D f R2 u2 R2 f'",
+}
+const OLD_TCENTERS = { A: "U2 [r: [f E' f', U']]", C: "[r: [U', f E' f']] U2" }
+
 const TYPES = [
   // Buffer Ubl, helper Ufr, specials Ubr and Ufl.
-  { type: 'xcenter', names: ['Ubl', 'Ubr', 'Ufr', 'Ufl'], buffer: 'A', helper: 'C', special: 'BD', sizes: [4, 5] },
+  { type: 'xcenter', names: ['Ubl', 'Ubr', 'Ufr', 'Ufl'], buffer: 'A', helper: 'C', special: 'BD', sizes: [4, 5], old: OLD_XCENTERS },
   // Buffer Ul, helper Ur, specials Ub and Uf.
-  { type: 'tcenter', names: ['Ub', 'Ur', 'Uf', 'Ul'], buffer: 'D', helper: 'B', special: 'AC', sizes: [5] },
+  { type: 'tcenter', names: ['Ub', 'Ur', 'Uf', 'Ul'], buffer: 'D', helper: 'B', special: 'AC', sizes: [5], old: OLD_TCENTERS },
 ] as const
 
-describe.each(TYPES)('U2 for $type', ({ type, names, buffer, helper, special, sizes }) => {
+describe.each(TYPES)('U2 for $type', ({ type, names, buffer, helper, special, sizes, old }) => {
   const u2 = findCaseSet(type, 'u2')!
   const targets = Object.keys(u2.cases)
   const cycles = (...letters: string[]): Cycle[] => letters.map((cycle) => ({ type, letters: [...cycle] }))
@@ -98,6 +111,27 @@ describe.each(TYPES)('U2 for $type', ({ type, names, buffer, helper, special, si
           pairs++
         }
     expect(pairs).toBe(sizes.length * 23 * 23)
+  })
+
+  test('the algs of #117 do exactly the same as the ones that they replace', () => {
+    for (const n of sizes)
+      for (const [letter, text] of Object.entries(old)) {
+        expect(u2.cases[letter], letter).not.toBe(text)
+        const after = (alg: string) => applyMoves(solvedCube(n), wholeAlg(u2, { ...defaultAlg(u2, letter), text: alg }, n)).stickers
+        expect(after(u2.cases[letter]), `${n} ${letter}`).toEqual(after(text))
+      }
+  })
+
+  test("own algs stay as they are, also those that were the app's own before #117", async () => {
+    const database = new Database(`u2-own-${type}`)
+    const own = Object.entries({ ...old, P: `u u' ${u2.cases.P}` })
+    for (const [letter, text] of own) {
+      const checked = checkAlg(u2, letter, text)
+      if (!('alg' in checked)) throw new Error(`${text} does not solve ${letter}`)
+      await saveOverride(database, u2, letter, checked.alg)
+    }
+    const expected = own.map(([letter, text]) => [`${u2.id}/${letter}`, { text, isSetup: !special.includes(letter) }])
+    expect(Object.fromEntries(await readOverrides(database))).toEqual(Object.fromEntries(expected))
   })
 
   test('without the other letter, a special goes wrong in the second place', () => {
@@ -164,12 +198,15 @@ describe('U2 for +-centers', () => {
     expect(checkAlg(u2, 'P', "2R E 2R'")).toEqual({ alg: { text: "r E r'", isSetup: true } })
   })
 
-  test('the alg of C is the alg of A backwards', () => {
-    expect(u2.cases.C).toBe("[r: [U', f E' f']] U2")
-    const a = parseMoves(u2.cases.A, 5)
-    expect(permutesExactly(5, [...a, ...parseMoves(u2.cases.C, 5)], [])).toBe(true)
-    // Neither leaves the l, b or S slice turned in between, and both are 11 moves.
-    for (const letter of 'AC') expect(parseMoves(u2.cases[letter], 5)).toHaveLength(11)
+  test('A and C are the swaps for I and Q, with M before them and U2, M back and U2 after them', () => {
+    for (const [letter, there, back, near] of [['A', 'M', "M'", 'I'], ['C', "M'", 'M', 'Q']]) {
+      expect(letterAt(applyMoves(solvedCube(5), parseMoves(there, 5)), 'tcenter', near)).toBe(letter)
+      const built = [...parseMoves(there, 5), ...wholeAlg(u2, defaultAlg(u2, near)), ...parseMoves(`U2 ${back} U2`, 5)]
+      expect(parseMoves(u2.cases[letter], 5), letter).toEqual(built)
+    }
+    expect([u2.cases.A, u2.cases.C]).toEqual(["[M: [S' u S, U2]] U2", "[M': [S' u' S, U2]] U2"])
+    // C is not A backwards.
+    expect(invert(parseMoves(u2.cases.A, 5))).not.toEqual(parseMoves(u2.cases.C, 5))
   })
 
   test('an odd number of M2 midge targets and the M2 parity alg leave the +-centers and x-centers solved by colour', () => {
@@ -206,6 +243,19 @@ describe('U2 for +-centers', () => {
 describe('U2 for x-centers', () => {
   const u2 = findCaseSet('xcenter', 'u2')!
   const xcenters = (...letters: string[]): Cycle[] => letters.map((cycle) => ({ type: 'xcenter', letters: [...cycle] }))
+
+  test('the alg of D is the alg of B backwards', () => {
+    expect([u2.cases.B, u2.cases.D]).toEqual(["[Rw' F': [U r U', l']] U2", "U2 [Rw' F': [l', U r U']]"])
+    for (const n of [4, 5] as const) expect(invert(parseMoves(u2.cases.B, n))).toEqual(parseMoves(u2.cases.D, n))
+  })
+
+  test('U, W and X go to V first, with one D turn and the setup of V after it', () => {
+    expect(u2.cases.V).toBe("r2 D' r2 D r2")
+    for (const [letter, move] of [['U', 'D'], ['W', "D'"], ['X', 'D2']]) {
+      expect(u2.cases[letter]).toBe(`${move} ${u2.cases.V}`)
+      for (const n of [4, 5] as const) expect(letterAt(applyMoves(solvedCube(n), parseMoves(move, n)), 'xcenter', 'V'), `${n}`).toBe(letter)
+    }
+  })
 
   test('the parity alg of r2 wings undoes itself', () => {
     for (const n of [4, 5] as const) expect(isSolved(applyMoves(solvedCube(n), [...parseMoves(R2_PARITY, n), ...invert(parseMoves(R2_PARITY, n))]))).toBe(true)
