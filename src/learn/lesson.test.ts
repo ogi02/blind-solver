@@ -193,13 +193,13 @@ const algsIn = (name: string, chapter: string) =>
 test('the letters chapters of the 3x3 lessons have a flat letter picture, those for big cubes the large one', () => {
   const pictures = names.flatMap((name) =>
     chaptersOf(name, 'en').flatMap(({ id, blocks }) =>
-      flatten(blocks).flatMap((block) => (block.kind === 'letterPicture' ? [`${name} ${id}: ${block.size}${block.isFlat ? ' flat' : ''}`] : [])),
+      flatten(blocks).flatMap((block) => (block.kind === 'letterPicture' ? [`${name} ${id}: ${block.sizes.join(' ')}${block.isFlat ? ' flat' : ''}`] : [])),
     ),
   )
   expect(pictures.sort()).toEqual([
     'corner/3style letters: 3 flat', 'corner/op letters: 3 flat', 'corner/orozco letters: 3 flat',
     'edge/3style letters: 3 flat', 'edge/m2 letters: 3 flat', 'edge/op letters: 3 flat',
-    'tcenter/u2 letters: 5', 'wing/r2 letters: 5', 'xcenter/u2 letters: 5',
+    'tcenter/u2 letters: 5', 'wing/r2 letters: 4 5', 'xcenter/u2 letters: 5',
   ])
 })
 
@@ -883,16 +883,21 @@ describe('the r2 wing lesson', () => {
   })
 
   test('the setups are the ones that the text names', () => {
-    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", C: "U b2 R2 b2 U'", K: "l2 B U' L B' U" }
+    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", Q: "U R' U' B' R2 B" }
     for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(r2, letter).text, letter).toBe(setup)
     const length = (letter: string) => parseMoves(r2.cases[letter], 4).length
     const setups = Object.keys(r2.cases).filter((letter) => !'AIS'.includes(letter))
     expect(setups.filter((letter) => length(letter) === 3).join('')).toBe('EFGJLMOPRTVX')
     expect(setups.filter((letter) => length(letter) === 4).join('')).toBe('BDHN')
-    expect(setups.filter((letter) => length(letter) === 5).join('')).toBe('CQW')
-    expect(setups.filter((letter) => length(letter) === 6).join('')).toBe('K')
+    expect(setups.filter((letter) => length(letter) === 6).join('')).toBe('Q')
+    expect(setups.filter((letter) => length(letter) === 7).join('')).toBe('CKW')
     // The three-move ones are those of M2.
     for (const letter of 'EFGJLMOPRTVX') expect(r2.cases[letter], letter).toBe(m2.cases[letter])
+    // The turns that bring the other three to Q first.
+    const list = chapters.find(({ id }) => id === 'setups')!.blocks.filter((block) => block.kind === 'list').at(-1)!
+    const first = list.items.map(([target, , move]) => [target.kind === 'letters' && target.letters, move.kind === 'alg' && move.text])
+    expect(first).toEqual([['C', "l'"], ['W', 'l'], ['K', 'l2']])
+    for (const [letter, move] of first) expect(r2.cases[letter as string]).toBe(`${move} ${r2.cases.Q}`)
     for (const letter of 'CQWK') expect(stickerName(4, 'wing', letter).endsWith('l'), letter).toBe(true)
     const cases = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
     for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(r2.cases[letter])
@@ -922,7 +927,7 @@ describe('the r2 wing lesson', () => {
       expect(other).not.toContain('x')
       expect(applyMoves(solvedCube(n), parseMoves(R2_PARITY, n)).stickers).toEqual(applyMoves(solvedCube(n), parseMoves(other, n)).stickers)
     }
-    expect(algTexts('parity')).toEqual(['r2', R2_PARITY, 'r2'])
+    expect(algTexts('parity')).toEqual(['r2', 'r', R2_PARITY, 'r2'])
   })
 
   test('one forgotten swap of I or S leaves exactly three wrong wings', () => {

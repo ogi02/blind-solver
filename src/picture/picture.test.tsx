@@ -5,7 +5,7 @@ import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometr
 import css from '../index.css?raw'
 import { deviceStore } from '../settings/store'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture'
-import { LetterPicture } from './LetterPicture'
+import { LetterPicture, LetterPictures } from './LetterPicture'
 import { flatCentre, flatPlaceAt, nearestPlace, onSticker, placeAt, stickerCentre, stickerCorners, visiblePlaces, type Point, type View } from './projection'
 
 const SIZES: CubeSize[] = [3, 4, 5]
@@ -266,6 +266,24 @@ describe('the letter picture', () => {
       tap(flat, point)
       expect(radios()[SPEFFZ.indexOf('U')]).toBeChecked()
     }
+  })
+
+  test('with several sizes, a switch that keeps the marked piece and the side', () => {
+    const { container } = render(<LetterPictures sizes={[4, 5]} type="wing" />)
+    const stickers = () => container.querySelectorAll('svg[viewBox^="-3 "] [data-place]').length
+    expect(screen.getByRole('radio', { name: '4x4' })).toBeChecked()
+    expect(stickers()).toBe(6 * 16)
+    fireEvent.click(screen.getByRole('button', { name: 'Show the back' }))
+    fireEvent.click(screen.getByRole('radio', { name: /^Wing DFr/ }))
+    fireEvent.click(screen.getByRole('radio', { name: '5x5' }))
+    expect(stickers()).toBe(6 * 25)
+    expect(screen.getByRole('radio', { name: /^Wing DFr/ })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Show the front' })).toBeInTheDocument()
+  })
+
+  test('with one size, there is no switch', () => {
+    render(<LetterPictures sizes={[5]} type="tcenter" />)
+    expect(screen.queryByRole('radio', { name: '5x5' })).toBeNull()
   })
 
   test('is in Bulgarian too', () => {

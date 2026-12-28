@@ -12,6 +12,7 @@
 //   @move 5 Rw | text          a small picture of a move on a cube of that size; the text gives its layers and direction to
 //                              screen readers. Those that follow each other are in one grid
 //   @letters 5                 a picture of the letters of the lesson's pieces, on a cube of that size
+//   @letters 4 5               the same, with a switch between the sizes; the first one is shown at first
 //   @letters 3 | flat          the same, only as a flat cube
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
@@ -43,7 +44,7 @@ export type Block =
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
   | { kind: 'moves'; size: CubeSize; moves: { move: string; spans: Span[] }[] }
-  | { kind: 'letterPicture'; size: CubeSize; isFlat: boolean }
+  | { kind: 'letterPicture'; sizes: CubeSize[]; isFlat: boolean }
   | SolveBlock
   | { kind: 'links'; links: { to: string; text: string }[] }
   | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string; isScene?: boolean }
@@ -103,7 +104,7 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
-      else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize, isFlat: parts[1] === 'flat' })
+      else if (name === 'letters') blocks.push({ kind: 'letterPicture', sizes: parts[0].split(' ').map(Number) as CubeSize[], isFlat: parts[1] === 'flat' })
       else if (name === 'move') {
         const [size, move] = parts[0].split(' ')
         const last = blocks.at(-1)

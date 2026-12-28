@@ -150,7 +150,7 @@ describe('arrows and marks', () => {
   test('with other moves around it, they are where the commutator starts', () => {
     const { steps } = ofCase('wing/r2', 'S')
     expect(steps.map(({ kind, moves }) => `${kind} ${moves}`.trim())).toEqual(
-      ['start', 'extra r2', "setup U'", "a b'", "b R' F' R", 'undoA b', "undoB R' F R", 'undoSetup U'],
+      ['start', 'extra r2', 'setup F', "a R U R'", 'b d', "undoA R U' R'", "undoB d'", "undoSetup F'"],
     )
     expect(steps.map(({ arrows }) => arrows.length)).toEqual([0, 3, 0, 0, 0, 0, 0, 0])
   })

@@ -415,6 +415,7 @@
   },
   "cube": {
     "letters": "Letters on the cube",
+    "size": "Size of the cube",
     "showBack": "Show the back",
     "showFront": "Show the front",
     "asText": "Letters of every face as text",
