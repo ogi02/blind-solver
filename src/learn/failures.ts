@@ -3,7 +3,7 @@ import { applyMoves, parseMoves, solvedCube, type CubeState } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
 import { opMoves, opSolve, type OpMemo, type OpStep } from '../methods/opSolve.ts'
 
-/** The examples of the OP lessons, with an even and an odd number of letters. */
+/** Whole solves with an even and an odd number of letters. The first has the memos of the OP lessons, the second is their example for parity. */
 export const EVEN = { scramble: "R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U", edges: 'DPSHKILNXQ', corners: 'IVXLJQ' }
 export const ODD = { scramble: "R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2", edges: 'UGOQEJSLHIN', corners: 'FLMXNOK' }
 

@@ -536,9 +536,11 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   await page.getByRole('main').getByRole('link', { name: 'Which sticker has which letter' }).click()
   await expect(page.getByRole('heading', { name: 'Letters', level: 1 })).toBeFocused()
   await expect(page.getByText('Edge UF: C on the white sticker, I on the green sticker.')).toBeVisible()
-  // Changed in Settings: the rule keeps X.
+  // Speffz is introduced before the picture.
+  const rule = (await page.getByRole('heading', { name: 'The standard letters' }).boundingBox())!
+  expect(rule.y).toBeLessThan((await page.getByRole('radiogroup', { name: 'Letters of', exact: true }).boundingBox())!.y)
+  // Changed in Settings.
   await expect(page.getByText('X → Z')).toBeVisible()
-  await expect(page.getByText('U V W X')).toBeVisible()
   await page.getByText('Letters of every face as text').click()
   await expect(page.getByText('U V W Z')).toBeVisible()
   await isAccessible(page)

@@ -1,6 +1,6 @@
 ## idea: How it works
 You start with the corners. There are only eight of them, so there is less to remember than with the edges.
-The buffer for the corners is UBL, with its sticker on the L face: {E}. The algorithm is a Y-perm without its first and last move:
+The **buffer** is the spot that holds the piece you are solving. For the corners it is UBL, with its sticker on the L face: {E}. The algorithm is a Y-perm without its first and last move:
 `R U' R' U' R U R' F' R U R' U' R' F R`
 It swaps UBL with DFR, sticker {E} with sticker {V}, which is on the D face. So a piece that belongs at {V} is solved with just this algorithm.
 ---

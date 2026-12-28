@@ -162,7 +162,7 @@ test('an algorithm opened from a lesson of the path leads back into the path', a
   await expect(page).toHaveURL('/learn/path/letters')
   // Opened from elsewhere, the page of the letters is as before.
   await page.goto('/learn/letters')
-  await expect(page.getByText('U V W X')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The standard letters' })).toBeVisible()
   await expect(link(page, 'Next: Notation')).toHaveCount(0)
   await expect(link(page, 'Wings')).toBeVisible()
 })
@@ -299,6 +299,32 @@ test('a lesson opened from the path leads back to it, also after other chapters 
   await page.goto('/learn/edge/op?chapter=solve')
   await back(page).click()
   await expect(page).toHaveURL('/learn')
+})
+
+test("the tips for OP are the first improvement in What's next, and lead back there", async ({ page }) => {
+  await page.goto('/learn/path/next')
+  const links = page.getByRole('article').getByRole('link')
+  await expect(links.nth(1)).toHaveText('Tips: OP corners')
+  await expect(links.nth(2)).toHaveText('Tips: OP edges')
+  await expect(links.nth(3)).toHaveText('Lesson: M2 edges')
+  for (const [name, address, tip] of [['Tips: OP corners', '/learn/corner/op?view=tips', 'Two twisted corners'], ['Tips: OP edges', '/learn/edge/op?view=tips', 'No parity algorithm']]) {
+    await link(page, name).click()
+    await expect(page).toHaveURL(address)
+    await expect(page.getByRole('heading', { name: tip, level: 2 })).toBeVisible()
+    // Also after a look at the lesson.
+    await page.getByRole('link', { name: 'Lesson', exact: true }).click()
+    await page.getByRole('link', { name: 'Tips & tricks', exact: true }).click()
+    await back(page).click()
+    await expect(page).toHaveURL('/learn/path/next')
+    await title(page, "What's next")
+  }
+  // The scramble of the parity chapter, without the algorithm.
+  await link(page, 'Tips: OP edges').click()
+  await expect(page.locator('dl')).toContainText('UG OE JS LH IN')
+  await expect(page.getByText('Then the parity algorithm')).toHaveCount(0)
+  await page.goto('/learn/edge/op?chapter=parity')
+  await expect(page.getByText('Then the parity algorithm')).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Advanced' })).toHaveCount(0)
 })
 
 test('words of the user, and none for changed letters', async ({ page }) => {

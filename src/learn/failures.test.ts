@@ -169,7 +169,7 @@ test('an overlooked flipped edge or twisted corner leaves two of them', () => {
   expect(summary(after(state, opSolve({ ...TURNED, corners: 'VXLT' })))).toEqual({ ...NONE, twisted: 2 })
 })
 
-test('the words and sounds are those of the example before them in the lesson, and the whole solve has both memos', () => {
+test('the words and sounds are those of the example before them in the lesson, and only step 6 has whole solves without parity', () => {
   for (const language of ['en', 'bg']) {
     for (const [type, memo] of [['corner', EVEN.corners], ['edge', EVEN.edges]] as const) {
       const { chapters } = getLesson(`${type}/op`, language)!
@@ -180,7 +180,7 @@ test('the words and sounds are those of the example before them in the lesson, a
       expect(example).toMatchObject({ edges: type === 'edge' ? memo : '', corners: type === 'corner' ? memo : '' })
       expect(memoSteps(cubeAfter(example.scramble, { edges: '', corners: '' }), type, 'op', memo).at(-1)!.memo).toBe(memo)
     }
-    const [whole] = getLesson('edge/op', language)!.chapters.find(({ id }) => id === 'solve')!.blocks.filter((block) => block.kind === 'solve')
-    expect(whole).toMatchObject(EVEN)
+    const whole = getLesson('edge/op', language)!.chapters.flatMap(({ id, blocks }) => blocks.flatMap((block) => (block.kind === 'solve' && !block.isTraced ? [[id, block]] : [])))
+    expect(whole).toEqual([['parity', expect.objectContaining({ ...ODD, parity: 'parity' })]])
   }
 })
