@@ -139,12 +139,19 @@ test('dividers are only between parts of a text', () => {
 
 test('the rule on the letters page is the one of the cube model', () => {
   for (const language of ['en', 'bg']) {
-    // The page shows it above the picture.
+    // The learning path shows it above the picture.
     const [{ id, blocks }, places] = chaptersOf('letters', language)
     expect(id).toBe('rule')
     const text = blocks.flatMap(spansOf).map((span) => ('text' in span ? span.text : '')).join('')
     expect([...text.matchAll(/\((\w)\)/g)].map(([, face]) => face)).toEqual([...FACES])
     expect(places.blocks.flatMap(spansOf).flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))).toEqual(['A', 'I', 'C'])
+    // The example says that it is about an edge, and its letters are the two stickers of one. As corners they are two pieces.
+    const example = places.blocks.map(spansOf).find((spans) => spans.some((span) => span.kind === 'letters' && span.letters === 'I'))!
+    expect(example.map((span) => ('text' in span ? span.text : `{${span.letters}}`)).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
+    const [to, same] = example.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
+    const sidesOf = (type: PieceType) => [...pieceStickers(3, stickerOfLetter(3, type, to))].sort()
+    expect(sidesOf('edge')).toEqual([stickerOfLetter(3, 'edge', to), stickerOfLetter(3, 'edge', same)].sort())
+    expect(sidesOf('corner')).not.toContain(stickerOfLetter(3, 'corner', same))
   }
   // The top is next to U; on U it is the back, on D the front.
   const top = { U: 'B', L: 'U', F: 'U', R: 'U', B: 'U', D: 'F' }

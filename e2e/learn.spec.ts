@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -536,9 +536,11 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   await page.getByRole('main').getByRole('link', { name: 'Which sticker has which letter' }).click()
   await expect(page.getByRole('heading', { name: 'Letters', level: 1 })).toBeFocused()
   await expect(page.getByText('Edge UF: C on the white sticker, I on the green sticker.')).toBeVisible()
-  // Speffz is introduced before the picture.
-  const rule = (await page.getByRole('heading', { name: 'The standard letters' }).boundingBox())!
-  expect(rule.y).toBeLessThan((await page.getByRole('radiogroup', { name: 'Letters of', exact: true }).boundingBox())!.y)
+  // In the path Speffz is introduced before the picture. To look up a letter, the picture comes first.
+  const top = async (locator: Locator) => (await locator.boundingBox())!.y
+  const rule = page.getByRole('heading', { name: 'The standard letters' })
+  const choice = page.getByRole('radiogroup', { name: 'Letters of', exact: true })
+  expect(await top(rule)).toBeLessThan(await top(choice))
   // Changed in Settings.
   await expect(page.getByText('X → Z')).toBeVisible()
   await page.getByText('Letters of every face as text').click()
@@ -552,6 +554,9 @@ test('the letters page shows edges and corners in the letters of the user', asyn
   // Not as a step of the path.
   await expect(page.getByRole('link', { name: '+-centers' })).toHaveCount(0)
   await page.goto('/learn/letters')
+  await expect(rule).toBeVisible()
+  expect(await top(rule)).toBeGreaterThan(await top(page.getByText('Letters of every face as text')))
+  expect(await top(choice)).toBeLessThan(await top(rule))
   await page.getByRole('link', { name: '+-centers' }).click()
   await expect(page).toHaveURL('/learn/tcenter/u2?chapter=letters')
   await page.goto('/learn/letters')

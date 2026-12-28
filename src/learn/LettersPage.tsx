@@ -31,7 +31,7 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
   return (
     <Page title={t('learn.letters')} back={isStep ? '/learn' : (from ?? '/learn')} backInHistory={!isStep && from !== null}>
       {isStep && <StepBar step="letters" />}
-      <TextSection chapter={rule} />
+      {isStep && <TextSection chapter={rule} />}
       <div className="self-center">
         <SegmentedControl
           label={t('learn.lettersOf')}
@@ -45,6 +45,8 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
       </div>
       {/* UF, the example in the text, and UFR. */}
       <LetterPicture key={type} size={3} type={type} start="C" />
+      {/* Opened to look up a letter: the picture comes first. */}
+      {!isStep && <TextSection chapter={rule} />}
       <YourLetters isStep={isStep} />
       {others.map((chapter) => (
         <TextSection key={chapter.id} chapter={chapter}>
@@ -87,9 +89,7 @@ function YourLetters({ isStep }: { isStep: boolean }) {
   const changed = changedPositions(letters)
   return (
     <div>
-      {changed.length === 0 ? (
-        <p>{t('learn.lettersSame')}</p>
-      ) : (
+      {changed.length > 0 && (
         <>
           <p>{t('learn.lettersChanged')}</p>
           <ul className="flex flex-wrap gap-x-5 font-mono font-bold text-accent-text">
