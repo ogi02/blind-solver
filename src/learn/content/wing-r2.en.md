@@ -74,7 +74,7 @@ It turns the r slice back and swaps DFr and UBr, so all wings are solved. Do not
 ---
 The algorithm moves no corners and, on a 5x5, no middle edges. It turns the centers of the r slice back, and swaps a few white centers on the U face among themselves, which you cannot see. So the x-centers and +-centers stay solved, as their lessons say.
 ## solve: A whole solve
-A common order on a 4x4 is centers, wings, corners. On a 5x5 it is +-centers, x-centers, wings, middle edges, corners. The centers come before the wings because the parity algorithm swaps white centers among themselves: you cannot see that once they are solved, but before that it would spoil your memo.
+A common order on a 4x4 is centers, wings, corners. On a 5x5 it is +-centers, x-centers, wings, middle edges, corners. The centers come before the wings because the parity algorithm of the wings also moves centers of the U face. If they were not solved yet, that would spoil your memo.
 @solve U2 r F2 r2 F2 r' F2 r' F2 r' U2 r U2 r' U2 r B d2 L2 d2 B' r2 B d2 L2 d2 B' F' L U L' u2 L U' L' u2 F R' F' R b R' F R b' F' R' D2 R u R' D2 R u' F U' B' R2 B r2 B' R2 B r2 U R L D' L' u L D L' u' R' U' F L F' r' F L' F' r U | QEOLBPGTVMHJW
 - Memorize the wings. Count the letters: here there are 13, so the parity algorithm comes at the end.
 - Go through the pairs once more, and notice where {I} or {S} comes second. Then put on the blindfold.
@@ -90,7 +90,7 @@ These are the algorithms of {I} and {S} without their `r2`, because {A} is just 
 ## tip-memo: Swap while you memorize
 You can also write the other letter down right away: whenever {I} or {S} comes second, memorize the other one. For {JI} you remember {JS}. Then every letter means just one algorithm. Choose one way and stay with it.
 ## tip-breaks: Good cycle breaks
-Start a new cycle at {A} if you can. Otherwise take a place with a short setup, such as {J}, {L}, {R} or {T}, rather than {C}, {K} or {W}.
+Start a new cycle at {A} if you can. Otherwise take a place with a short setup, such as {J}, {L}, {R} or {T}, rather than {C}, {K}, {Q} or {W}.
 ## tip-5x5: On a 5x5
 Every algorithm in this lesson works on a 5x5 too, with `r`, `l`, `u` and the other slices as the second layer. The middle edges are not wings: they come later, with M2, and the M of the M2 algorithms is then the middle slice.
 ## tip-algs: The parity algorithm without rotations
