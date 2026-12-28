@@ -42,19 +42,14 @@ For {JC}, solve {J} and then do the algorithm of {W}. For {CJ}, do the algorithm
 ## tracing: Memorizing
 Hold the cube with white on top and green in front, scramble it like this, and follow along:
 @trace D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
-- Look at the D sticker of the buffer DF. It is white, and the other side of the piece is red. That belongs to UR, with white on the U face: {B}.
-- At {B} is a red sticker, with green on the other side. It belongs to the R face, next to F: {P}.
-- At {P} is an orange sticker with yellow. It belongs to the L face, next to D: {G}.
-Go on until you find the yellow and green piece, which belongs in the buffer. You then have {BPGIFVSREN}, in pairs {BP}, {GI}, {FV}, {SR}, {EN}.
----
-Memorize the letters as you see them. When you solve, look out for {C}, {W}, {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SR} the {S} comes first, so do its own algorithm.
+Memorize the letters as you see them, in pairs: {BP}, {GI}, {FV}, {SR}, {EN}. When you solve, look out for {C}, {W}, {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SR} the {S} comes first, so do its own algorithm.
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
 ---
 Check with open eyes first, and always look after two targets. Then the M slice is as before, and two more edges are solved. In between the cube looks wrong, and that is fine.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved place, and trace on until you come back to it. If UB is not solved, take {A}. It costs only one move.
 @trace D' U B R F D U F R U' L' D2 U2 F2 L' R F2 U | GIRVN ASMLEJA | XIWLQM KP
-The first cycle is {GIRVN}. At {N} is the buffer piece. Go on with {A}, and trace until a piece belongs at {A} again. Pairs do not care about cycles: the third pair is {NA}, and {S} is the first letter of the fourth.
+Pairs do not care about cycles: the third pair is {NA}, and {S} is the first letter of the fourth.
 ---
 A **flipped edge** has two letters again. For a flipped UF write {CI}. If it falls into one pair, do the algorithm of {C} and then the one of {S}.
 The **buffer** can also be flipped in its place. It needs no letters of its own. Go to any unsolved place, as in a cycle break. Another edge is flipped too, or a cycle ends at the other sticker of the place where it started, and that turns the buffer as well.

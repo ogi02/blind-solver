@@ -21,11 +21,6 @@ Find the setups yourself again, on a solved cube, and compare with the Algorithm
 ## tracing: Memorizing
 Tracing works as with the corners, and it is easier, because an edge has only two stickers. In this scramble only the edges are mixed. Hold white on top and green in front again:
 @trace R2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U' | DPSHKILNXQ |
-- Look at the U sticker of the buffer. It is white, and the other side of the piece is orange. White and orange belongs to UL, with white on the U face: {D}.
-- Now look at {D}. The sticker there is red, with green on the other side. It belongs to the R face, next to F: {P}.
-- At {P} is a blue sticker with yellow. It belongs to the B face, next to D: {S}.
-Go on until you find the piece that belongs in the buffer. You then have {DPSHKILNXQ}.
----
 Now solve with your eyes open: the T-perm for {D}, then the setup for {P}, the T-perm, undo, and so on. After every letter one more edge is solved.
 ## memo: Sounds
 There are more edges than corners, so this memo is longer. Many people don't make words for it, but say each pair as a short sound, one after the other:
@@ -40,7 +35,6 @@ With an odd number of letters, the last one has no pair here either. Just say th
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as with the corners. If the buffer piece turns up too early, go to any unsolved edge, and trace on until you come back to it.
 @trace D' R B2 L2 F2 R U2 F2 D2 L' U2 R' F2 U' L2 R2 B F' L' U' | ERLCK AWNXPVA |
-The first cycle is {ERLCK}. At {K} is the buffer piece. UB is not solved, so go on with {A}, then {WNXPV}. The piece at {V} belongs back at {A}, so {A} comes again at the end.
 You may come back to the other sticker of the edge you started from. If you broke in at {A} and the last piece belongs at {Q}, the cycle ends with {Q}.
 ---
 A **flipped edge** is in its place, but the wrong way round. Like a twisted corner, it is a cycle of its own with two letters. For a flipped UF write {CI}: go there once with each sticker.

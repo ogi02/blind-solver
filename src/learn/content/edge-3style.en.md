@@ -28,16 +28,13 @@ A pair backwards is the inverse: swap the two parts of the commutator. {FB} is `
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UF. This is the scramble of the whole solve in the lesson on OP edges, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | IVXLJQ
-- At {C}, the U sticker of the buffer, is an orange sticker. The edge also has green: it belongs to LF, on the L face: {F}.
-- At {F} is a blue sticker, with red. On the B face, at BR: {T}.
-- At {T} is an orange sticker, with yellow. On the L face, at LD: {G}.
-Go on until the buffer piece turns up: {FTGAMEJWRU}, in pairs {FT}, {GA}, {ME}, {JW} and {RU}. Each pair is one algorithm.
+The pairs are {FT}, {GA}, {ME}, {JW} and {RU}. Each pair is one algorithm.
 ## breaks: Cycle breaks and flipped edges
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved edge and trace on until you come back to it. Write down the letter where you come back.
 ---
 A **flipped edge** is two letters, as in OP: any sticker of the edge, and then the letter where that sticker belongs.
 @trace U2 R2 D' L' U F2 L' B R L' U2 D2 L U' B2 U D2 R B L2 B' L' | PMSAKHLTVG DE | DST BCKGQ
-The first cycle is {PMSAKHLTVG}. Then UL is still flipped: {DE}. Here both letters are one pair. A pair of two stickers of one edge has an algorithm of its own, which flips that edge and the buffer. These flips are in the Algorithms tab too, with the other pairs of the same first letter.
+In this example UL is flipped, and its two letters are one pair: {DE}. A pair of two stickers of one edge has an algorithm of its own, which flips that edge and the buffer. These flips are in the Algorithms tab too, with the other pairs of the same first letter.
 If the two letters of a flipped edge fall into two pairs, each is a target like the others.
 ## parity: Parity
 If the number of edge targets is odd, the number of corner targets is odd too.

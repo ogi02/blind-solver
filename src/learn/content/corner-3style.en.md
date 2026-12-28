@@ -28,16 +28,12 @@ Two targets on different corners make one of 378 pairs, and the Algorithms tab h
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UFR. This is the scramble of the whole solve in the lesson on OP edges, with white on top and green in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | NRFKSU | | 3style
-- At {C}, the U sticker of the buffer, is a red sticker. The piece also has white and blue: it belongs to UBR, on the R face: {N}.
-- At {N} is a blue sticker, with white and orange. On the B face, at UBL: {R}.
-- At {R} is an orange sticker, with white and green. On the L face, at UFL: {F}.
-Go on until the buffer piece turns up: {NRFKSU}, in pairs {NR}, {FK} and {SU}. Each pair is one algorithm.
+The pairs are {NR}, {FK} and {SU}. Each pair is one algorithm.
 ## breaks: Cycle breaks and twisted corners
 Cycle breaks work as in OP. If the buffer piece turns up too early, go to any unsolved corner and trace on until you come back to it. Write down the letter where you come back.
 @trace F' D B' L2 U2 D2 R F L F' U' B' U2 F2 B' L B' D2 R' F2 R2 U | OXQSFJD BNRUM | L APQWE DI | | 3style
-After {L} the buffer piece turns up. The next cycle starts at {A} and comes back to UBL at {E}, another sticker of it. Then UFL is still twisted: {DI}.
 ---
-A **twisted corner** is two letters, as in OP: any sticker of the corner, and then the letter where that sticker belongs. Here both letters are one pair. A pair of two stickers of one corner has an algorithm of its own, which twists that corner and the buffer. These twists are in the Algorithms tab too, with the other pairs of the same first letter.
+A **twisted corner** is two letters, as in OP: any sticker of the corner, and then the letter where that sticker belongs. In the example UFL is twisted, and its two letters are one pair: {DI}. A pair of two stickers of one corner has an algorithm of its own, which twists that corner and the buffer. These twists are in the Algorithms tab too, with the other pairs of the same first letter.
 ## parity: Parity
 If the number of corner targets is odd, the last one goes as a pair with {B}, UBR. Then UFR and UBR have changed places. The number of edge targets is odd too, and what comes next depends on your method for edges.
 ---

@@ -55,7 +55,7 @@ test('read a lesson, stop halfway, and finish it', async ({ page }) => {
 
 test('lessons and algs use the letters of the user', async ({ page }) => {
   await page.goto('/learn/edge/op?chapter=tracing')
-  const memo = page.getByText('DP SH KI LN ZQ')
+  const memo = page.getByText('DP SH KI LN ZQ').filter({ visible: true })
   // Only the scramble is there until the last step. The memo of the corners is not there at all.
   await expect(page.locator('dl')).toHaveText("ScrambleR2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U'")
   await expect(memo).toHaveCount(0)
@@ -292,7 +292,7 @@ test('the memo picture: step by step with the keyboard, offline, on a small phon
   await next.focus()
   for (let step = 2; step <= 12; step++) await page.keyboard.press('Enter')
   await expect(memo.getByText('Step 11 of 11')).toBeVisible()
-  await expect(memo.getByText('DP SH KI LN ZQ')).toBeVisible()
+  await expect(memo.getByText('DP SH KI LN ZQ').filter({ visible: true })).toBeVisible()
   await expect(memo.getByText(/The memo is complete/)).toBeVisible()
   await expect(next).toBeFocused()
   expect(await fits()).toBe(true)
@@ -315,6 +315,44 @@ test('the memo picture: step by step with the keyboard, offline, on a small phon
   await expect(page.getByText('Then the parity algorithm')).toBeVisible()
   await expect(memo).toHaveCount(0)
 })
+
+for (const language of ['en', 'bg']) {
+  test(`steps: picture, text, buttons, which stay in place and fit between header and navigation: ${language}`, async ({ page, isMobile }) => {
+    if (isMobile) await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/learn')
+    await page.evaluate((language) => localStorage.setItem('blind-learner:device', `{"language":"${language}","theme":"dark","setupDone":true}`), language)
+    // The adjusted letters are on, so the last step of a memo has the most lines.
+    for (const address of ['corner/op?chapter=tracing', 'wing/r2?chapter=breaks', 'wing/r2?chapter=tracing', 'edge/3style/DE']) {
+      await page.goto(`/learn/${address}`)
+      const text = page.getByRole('group').locator('[aria-live]')
+      await expect(text).toBeVisible()
+      const steps = await text.evaluate(async (text) => {
+        await document.fonts.ready
+        const group = text.closest('[role=group]')!
+        const next = [...group.querySelectorAll('button')].at(-1)!
+        const found = []
+        for (let left = text.parentElement!.children.length; left > 0; left--) {
+          const boxes = [[...group.querySelectorAll('svg')].at(-1)!, text, next, group].map((element) => element.getBoundingClientRect())
+          const [picture, words, button, whole] = boxes
+          found.push({
+            text: text.textContent, height: Math.round(whole.height), buttonAt: Math.round(button.top - whole.top),
+            isInOrder: picture.bottom <= words.top && words.bottom <= button.top && button.bottom <= whole.bottom + 1,
+          })
+          next.click()
+          await new Promise(requestAnimationFrame)
+        }
+        return found
+      })
+      expect(new Set(steps.map((step) => step.text)).size, address).toBe(steps.length)
+      expect(steps.length, address).toBeGreaterThan(3)
+      for (const step of steps) {
+        expect(step, address).toMatchObject({ height: steps[0].height, buttonAt: steps[0].buttonAt, isInOrder: true })
+        // The header and the navigation are 60px high each.
+        if (isMobile) expect(step.height, address).toBeLessThanOrEqual(844 - 60 - 60)
+      }
+    }
+  })
+}
 
 test('the notation page shows the moves as pictures and follows the slice notation', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
@@ -348,8 +386,8 @@ test('works offline after the first visit', async ({ page, context }) => {
 
 test('M2 shows which letters change in the second place of a pair', async ({ page }) => {
   const memo = page.getByRole('group', { name: 'The memo, step by step' })
-  const raw = page.getByText('BP GI FV SR EN')
-  const adjusted = page.getByText('BP GS FV SR EN')
+  const raw = page.getByText('BP GI FV SR EN').filter({ visible: true })
+  const adjusted = page.getByText('BP GS FV SR EN').filter({ visible: true })
   const toLastStep = async () => {
     for (let step = 2; step <= 11; step++) await memo.getByRole('button', { name: 'Next' }).click()
   }
@@ -360,7 +398,7 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
   await toLastStep()
   await expect(raw).toBeVisible()
   await expect(adjusted).toBeVisible()
-  await expect(memo.locator('mark')).toHaveText('S')
+  await expect(memo.locator('mark').filter({ visible: true })).toHaveText('S')
   await isAccessible(page)
   await page.goto('/learn/edge/m2?view=algs')
   await expect(setup(page, 'FL')).toHaveText("LFLU' L' U")
@@ -380,7 +418,7 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
   await toLastStep()
   await expect(raw).toBeVisible()
   await expect(adjusted).toHaveCount(0)
-  await expect(memo.locator('mark')).toHaveCount(0)
+  await expect(memo.locator('mark').filter({ visible: true })).toHaveCount(0)
 })
 
 test('unknown lessons and letters are not found', async ({ page }) => {

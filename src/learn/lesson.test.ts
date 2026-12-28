@@ -827,15 +827,11 @@ describe('the r2 wing lesson', () => {
     expect(solves.filter(({ memo }) => memo.length % 2 === 1).map(({ memo }) => memo)).toEqual(['JXN', 'QEOLBPGTVMHJW'])
   })
 
-  test('the colours that the tracing chapter names', () => {
-    const { scramble } = solves[1]
-    const state = scrambled(4, scramble)
-    const colours = (letter: string) => pieceStickers(4, stickerOfLetter(4, 'wing', letter)).map((position) => faceOfIndex(4, state.stickers[position]))
-    // The buffer's D sticker first, then the other side.
-    expect(colours('U')).toEqual(['L', 'D'])
-    expect(colours('G')).toEqual(['F', 'U'])
-    expect(stickerName(4, 'wing', 'G')).toBe('LDb')
-    expect(stickerName(4, 'wing', 'I')).toBe('FUr')
+  test('the two places of orange and yellow that the tracing chapter names', () => {
+    const faces = (letter: string) => pieceStickers(4, stickerOfLetter(4, 'wing', letter)).map((position) => faceOfIndex(4, position))
+    // The sticker with the letter first.
+    expect([stickerName(4, 'wing', 'G'), ...faces('G')]).toEqual(['LDb', 'L', 'D'])
+    expect([stickerName(4, 'wing', 'X'), ...faces('X')]).toEqual(['DLf', 'D', 'L'])
   })
 
   test('the setups are the ones that the text names', () => {
