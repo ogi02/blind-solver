@@ -441,7 +441,7 @@ describe('backup', () => {
     await phone.save('setting', setting('letters', 'unfinished'))
     await put(phone, { AB: 'abbey' })
     await claimDevice(phone, user, '', true)
-    await syncAs(phone)
+    await sync(phone, accounts.remote(user), user)
     expect(await settings(phone)).toEqual({ letters: 'mine' })
     expect(await pairs(phone)).toEqual({ AB: 'abbey' })
     // After the first sync, a new login removes nothing.
@@ -456,7 +456,7 @@ describe('backup', () => {
     await syncAs(laptop)
     await phone.save('setting', setting('letters', 'unfinished'))
     await claimDevice(phone, user, '', true)
-    await syncAs(phone)
+    await sync(phone, accounts.remote(user), user)
     await syncAs(laptop)
     for (const db of [phone, laptop]) expect(await settings(db)).toEqual({})
   })
@@ -479,7 +479,7 @@ describe('backup', () => {
     const phone = device()
     await phone.save('setting', setting('letters', 'mine'))
     await claimDevice(phone, user, '', true)
-    await syncAs(phone)
+    await sync(phone, accounts.remote(user), user)
     expect(await phone.getMeta('firstStart')).toBe('own')
   })
 
@@ -525,6 +525,115 @@ describe('backup', () => {
     await releaseDevice(tablet)
     expect(await tablet.getMeta('owner')).toBe(user)
     expect(await tablet.getMeta('loggedOut')).toBe(true)
+  })
+
+  const offline = () => Promise.reject(new Error('offline'))
+  /** The exchange stops after the first page; what is asked before it gets through. */
+  const onePage = (remote: Remote): Remote => {
+    let pages = 0
+    return { ...remote, pull: async (after, limit) => (after > 0 && ++pages > 1 ? offline() : remote.pull(after, limit)) }
+  }
+  /** An account with letters, and a phone that got them just before the connection was lost. */
+  const interrupted = async () => {
+    const [laptop, phone] = [device(), device()]
+    await laptop.save('setting', setting('letters', 'account'))
+    await syncAs(laptop)
+    await claimDevice(phone, user, '', true)
+    await expect(sync(phone, onePage(accounts.remote(user)), user)).rejects.toThrow('offline')
+    expect(await settings(phone)).toEqual({ letters: 'account' })
+    await releaseDevice(phone)
+    setTime(Date.now() + 1000)
+    return phone
+  }
+
+  test('letters changed after an interrupted login do not hide the ones in the account', async () => {
+    const phone = await interrupted()
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await claimDevice(phone, user, '', true)
+    await sync(phone, accounts.remote(user), user)
+    expect(await settings(phone)).toEqual({ letters: 'account' })
+  })
+
+  test('a backup without letters, restored after such a change, does not hide them either', async () => {
+    const old = device()
+    await old.save('setting', setting('showPositions', true))
+    const backup = parseBackup(JSON.stringify(await createBackup(old)))
+    const phone = await interrupted()
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await restoreOnFirstStart(phone, backup)
+    await claimDevice(phone, user)
+    await sync(phone, accounts.remote(user), user)
+    expect(await settings(phone)).toEqual({ letters: 'account', showPositions: true })
+  })
+
+  test('letters of a setup finished after interrupted logins stay', async () => {
+    const phone = await interrupted()
+    await claimDevice(phone, user, '', true)
+    await expect(sync(phone, { ...accounts.remote(user), pull: offline }, user)).rejects.toThrow('offline')
+    await releaseDevice(phone)
+    await phone.save('setting', setting('letters', 'finished'))
+    await claimDevice(phone, user)
+    await sync(phone, accounts.remote(user), user)
+    expect(await settings(phone)).toEqual({ letters: 'finished' })
+  })
+
+  test.each(['nothing more', 'the answer', 'another login'])('a backup wins over letters that an unfinished setup has sent (lost: %s)', async (lost) => {
+    const [backup, phone, laptop] = [await backupWith('mine'), device(), device()]
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await claimDevice(phone, user, '', true)
+    const remote = accounts.remote(user)
+    let isSent = false
+    const failing: Remote = {
+      push: async (changes) => {
+        await remote.push(changes)
+        isSent = true
+        if (lost === 'the answer') await offline()
+      },
+      pull: (after, limit) => (isSent ? offline() : remote.pull(after, limit)),
+    }
+    await expect(sync(phone, failing, user)).rejects.toThrow('offline')
+    if (lost === 'another login') {
+      await claimDevice(phone, user, '', true)
+      await expect(sync(phone, failing, user)).rejects.toThrow('offline')
+    }
+    expect(await restoreOnFirstStart(phone, backup)).toBe(true)
+    await syncAs(phone)
+    await syncAs(laptop)
+    for (const db of [phone, laptop]) expect(await settings(db)).toEqual({ letters: 'mine' })
+  })
+
+  test('settings of a restored backup are not taken for those of the setup', async () => {
+    const [backup, laptop, phone] = [await backupWith('mine'), device(), device()]
+    await put(laptop, { EF: 'added' })
+    await syncAs(laptop)
+    await claimDevice(phone, user, '', true)
+    await restoreOnFirstStart(phone, backup)
+    await sync(phone, accounts.remote(user), user)
+    expect(await settings(phone)).toEqual({ letters: 'mine' })
+  })
+
+  test('an account where everything was deleted counts as empty', async () => {
+    const [laptop, phone] = [device(), device()]
+    await put(laptop, { AB: 'abbey' })
+    await laptop.remove('pair', ['AB'])
+    await syncAs(laptop)
+    await phone.save('setting', setting('letters', 'mine'))
+    await claimDevice(phone, user, '', true)
+    await sync(phone, accounts.remote(user), user)
+    expect(await settings(phone)).toEqual({ letters: 'mine' })
+    expect(await phone.getMeta('firstStart')).toBe('own')
+  })
+
+  test('methods merged with those of the account tie the device to it', async () => {
+    const [laptop, phone] = [device(), device()]
+    await laptop.saveFirst('setting', setting('active', { edge: 'm2' }))
+    await syncAs(laptop)
+    await phone.saveFirst('setting', setting('active', { corner: 'orozco' }))
+    await claimDevice(phone, user)
+    await expect(sync(phone, { ...accounts.remote(user), push: offline }, user)).rejects.toThrow('offline')
+    expect(await settings(phone)).toMatchObject({ active: { edge: 'm2', corner: 'orozco' } })
+    await releaseDevice(phone)
+    expect(await phone.getMeta('owner')).toBe(user)
   })
 
   test('refuses files that are not valid backups', () => {

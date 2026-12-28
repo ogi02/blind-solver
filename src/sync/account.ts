@@ -118,10 +118,12 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
   }
 
   /** `forget` changes the device first, so that nothing syncs any more, whatever the network does. */
-  async function leave(forget: () => Promise<unknown>) {
+  async function leaveOnDevice(forget: () => Promise<unknown>) {
     await forget()
     owner = null
     update({ email: null })
+  }
+  async function leaveService() {
     try {
       await (await load()).signOut()
     } catch {
@@ -197,10 +199,19 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       return user !== null
     },
 
-    logOut: (keepData: boolean) => leave(() => (keepData ? db.setMeta('loggedOut', true) : db.wipe())),
+    async logOut(keepData: boolean) {
+      await leaveOnDevice(() => (keepData ? db.setMeta('loggedOut', true) : db.wipe()))
+      await leaveService()
+    },
 
-    /** Logs out before the first sync is complete, and keeps what is on the device. */
-    skipFirstSync: () => leave(() => releaseDevice(db)),
+    /**
+     * Logs out before the first sync is complete, and keeps what is on the device. Does not wait for the
+     * service, which may be why the user goes on without it.
+     */
+    async skipFirstSync() {
+      await leaveOnDevice(() => releaseDevice(db))
+      void leaveService()
+    },
   }
 }
 

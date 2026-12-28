@@ -132,12 +132,13 @@ export function LoginPage() {
     void goOn()
   })
 
+  const isSkipping = useRef(false)
   const skip = async () => {
+    if (isSkipping.current) return
+    isSkipping.current = true
     // The setup would send them back here, also if the login has expired meanwhile.
-    // Telling the service can take long, so it goes on in the background.
-    if (loggedInAs !== null && lastSync === null && !setupDone) {
-      await Promise.race([account.skipFirstSync(), new Promise((r) => setTimeout(r, 500))])
-    }
+    if (loggedInAs !== null && lastSync === null && !setupDone) await account.skipFirstSync().catch(() => {})
+    isSkipping.current = false
     void navigate(setupDone ? '/' : '/setup')
   }
 

@@ -15,7 +15,7 @@ afterEach(() => {
 
 function setUp({ watch = true } = {}) {
   const db = new Database(`account-${++count}`)
-  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, next: USER }
+  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, signOut: null as Promise<void> | null, next: USER }
   const answer = async (userId: string) => {
     await server.gate
     if (server.failure) throw server.failure
@@ -25,7 +25,10 @@ function setUp({ watch = true } = {}) {
     session: async () => server.user,
     sendCode: async () => {},
     verify: async () => (server.user = server.next),
-    signOut: async () => void (server.user = null),
+    signOut: async () => {
+      await server.signOut
+      server.user = null
+    },
     remote: (userId) => ({
       push: async (changes) => {
         await answer(userId)
@@ -132,12 +135,16 @@ describe('account', () => {
     await vi.waitFor(() => expect(account.get()).toMatchObject({ email: USER.email, status: 'syncing' }))
     // Until it waits for the account's answer.
     await new Promise((resolve) => setTimeout(resolve, 50))
-    const skipped = account.skipFirstSync()
-    await vi.waitFor(async () => expect(await db.getMeta('owner')).toBeUndefined())
+    // Goes on at once, without waiting for the service.
+    let signOut!: () => void
+    server.signOut = new Promise((resolve) => (signOut = resolve))
+    await account.skipFirstSync()
+    expect(await db.getMeta('owner')).toBeUndefined()
     // Still logged in at the service, so that only the device can stop it.
-    server.user = USER
+    expect(server.user).toEqual(USER)
     open()
-    await Promise.all([login, skipped])
+    await login
+    signOut()
     expect(server.saved).toEqual([])
     expect(await db.getMeta('owner')).toBeUndefined()
     expect(await db.list('pair')).toMatchObject([{ id: 'AB', dirty: 1 }])

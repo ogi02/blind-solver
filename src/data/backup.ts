@@ -107,11 +107,11 @@ export function restoreOnFirstStart(db: Database, backup: Backup) {
   return db.transaction('rw', db.records, db.meta, async () => {
     const settings = backup.records.filter(({ kind }) => kind === 'setting')
     if (settings.length) {
-      if ((await db.getMeta('lastSync')) === undefined) {
+      // `own`: the account was empty, so also those that are not dirty are from the unfinished setup.
+      if ((await db.getMeta('lastSync')) === undefined && (await db.getMeta('firstStart')) !== 'own') {
         // Without a trace, so that nothing of them can win against an account later. Those that are not dirty
         // came from the account, in a first sync that was interrupted: between them and the backup the newer wins.
         await db.records.where('kind').equals('setting').and(({ dirty }) => dirty === 1).delete()
-        await db.meta.delete('firstStart')
       } else {
         // The account has them already, so it has to hear of the change.
         const kept = new Set(settings.map(({ id }) => id))
@@ -119,6 +119,8 @@ export function restoreOnFirstStart(db: Database, backup: Backup) {
         await db.remove('setting', others.map(({ id }) => id))
         await db.save('setting', settings)
       }
+      // The settings are not those of the setup any more.
+      await db.meta.delete('firstStart')
     }
     await restoreBackup(db, backup, 'merge')
     return settings.length > 0

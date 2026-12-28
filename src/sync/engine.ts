@@ -32,7 +32,10 @@ export function claimDevice(db: Database, userId: string, email = '', isFirstSta
       await db.records.clear()
       await db.meta.clear()
     }
-    if (isFirstStart && (await db.getMeta('lastSync')) === undefined) await db.setMeta('firstStart', 'undecided')
+    // Finished since an earlier login: the settings are the user's now.
+    if (!isFirstStart) await db.meta.delete('firstStart')
+    // `own` stays: what this device sent then is not a sign that the account is in use.
+    else if ((await db.getMeta('lastSync')) === undefined && !(await db.getMeta('firstStart'))) await db.setMeta('firstStart', 'undecided')
     await db.setMeta('owner', userId)
     await db.setMeta('email', email)
     await db.meta.delete('loggedOut')
@@ -52,7 +55,7 @@ export function releaseDevice(db: Database) {
     }
     await db.meta.clear()
     // Some may have been sent already, but the next account does not have them.
-    await db.records.toCollection().modify({ dirty: 1 })
+    await db.records.where('dirty').equals(0).modify({ dirty: 1 })
   })
 }
 
@@ -89,7 +92,8 @@ export async function sync(db: Database, remote: Remote, userId: string): Promis
 
   // After a long absence this device may have missed deletions, so it compares everything.
   const seen = lastSync !== undefined && startedAt - lastSync > FULL_SYNC_AFTER_MS ? new Set<string>() : null
-  let position = seen ? 0 : cursor
+  // So does the first sync: what arrived before an interruption may have been changed or removed here since.
+  let position = seen || lastSync === undefined ? 0 : cursor
   for (;;) {
     const page = await remote.pull(position, PULL_SIZE)
     if (!page.length) break
