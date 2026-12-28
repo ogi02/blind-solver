@@ -106,10 +106,10 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     return running
   }
 
-  async function enter(user: User) {
+  async function enter(user: User, isFirstStart: boolean) {
     // A sync of the previous owner must not continue with the new one.
     await running
-    await claimDevice(db, user.id, user.email)
+    await claimDevice(db, user.id, user.email, isFirstStart)
     owner = user.id
     failures = 0
     // One that started just before the change may have stopped early.
@@ -172,15 +172,15 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
 
     sendCode: async (email: string) => (await load()).sendCode(email),
 
-    /** Logs in and does the first sync. Its outcome is in `state`. */
-    async verify(email: string, code: string) {
-      await enter(await (await load()).verify(email, code))
+    /** Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` see `claimDevice`. */
+    async verify(email: string, code: string, isFirstStart = false) {
+      await enter(await (await load()).verify(email, code), isFirstStart)
     },
 
     /** For the link in the email. Returns whether it logged the user in. */
-    async finishLink() {
+    async finishLink(isFirstStart = false) {
       const user = await (await load()).session()
-      if (user) await enter(user)
+      if (user) await enter(user, isFirstStart)
       return user !== null
     },
 

@@ -117,14 +117,22 @@
   "setup": {
     "step": "Step {{step}} of {{total}}",
     "lettersTitle": "Your letters",
-    "lettersText": "Every sticker gets a letter. The app starts with Speffz, the standard. If you memo with other letters, change any of them here or later in Settings.",
+    "lettersText": "Every sticker gets a letter. The app starts with Speffz, the standard. If you don't know Speffz, leave the letters as they are. If you already memo with other letters, change them here or later in Settings.",
     "methodsTitle": "What do you solve with?",
-    "methodsText": "Choose your active method per piece type. Trainers and tutorials can still show the others.",
+    "methodsText": "If you are new to blind solving, leave 3x3 on OP: it is the method to start with, and the lessons begin with it. Choose your active method per piece type. Trainers and tutorials can still show the others.",
     "bigCubesNote": "Not solving big cubes yet? Leave these on “None”. You can choose later in Settings.",
+    "restored": "Backup restored. It has no settings, so choose your letters and methods here.",
     "doneTitle": "All set",
     "doneText": "You can change all of this later in Settings.",
     "continue": "Continue",
     "start": "Start learning"
+  },
+  "welcome": {
+    "what": "In a blindfolded solve you memorize the whole cube, put on a blindfold and solve it without looking.",
+    "app": "Blind Learner takes you from zero to your first blind solve, and then on to faster methods and big cubes. It works without an account.",
+    "start": "Get started",
+    "logIn": "I have an account",
+    "restore": "Restore a backup"
   },
   "login": {
     "title": "Log in",

@@ -20,6 +20,7 @@ import { AboutPage } from './pages/AboutPage.tsx'
 import { SettingsPage } from './pages/SettingsPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
 import { SetupPage } from './pages/SetupPage.tsx'
+import { WelcomePage } from './pages/WelcomePage.tsx'
 import { ImportPage } from './pairs/ImportPage.tsx'
 import { PairsPage } from './pairs/PairsPage.tsx'
 import { SolvePage } from './solves/SolvePage.tsx'
@@ -35,10 +36,14 @@ import { ChoicePage, TrainPage } from './train/TrainPage.tsx'
 
 const OLD_TRAIN = ['session', 'specials', 'specials/session', 'lists/:list', 'specials/lists/:list']
 
+// Reopened on the welcome page: Home decides again, because someone may be waiting for a code by now.
+if (/^\/welcome\/?$/.test(location.pathname)) history.replaceState(null, '', '/')
+
 const router = createBrowserRouter([
   {
     element: <Root />,
     children: [
+      { path: '/welcome', element: <WelcomePage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/setup/:step?', element: <SetupPage /> },
       { path: '/review', element: <ReviewPage /> },

@@ -28,14 +28,15 @@ export function StorageNotice() {
   )
 }
 
-type BackLinkProps = { to: string; inHistory?: boolean; state?: unknown; label?: string; className: string; children: ReactNode }
+type BackLinkProps = { to: string; inHistory?: boolean; replace?: boolean; state?: unknown; label?: string; className: string; children: ReactNode }
 
 /** With `inHistory`, `to` is the entry before this one. `label` is for screen readers. */
-export function BackLink({ to, inHistory, state, label, className, children }: BackLinkProps) {
+export function BackLink({ to, inHistory, replace, state, label, className, children }: BackLinkProps) {
   const navigate = useNavigate()
   return (
     <Link
       to={to}
+      replace={replace}
       state={state}
       onClick={(event) => {
         // With a key pressed, the browser opens the address in a new tab.

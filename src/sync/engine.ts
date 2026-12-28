@@ -23,13 +23,18 @@ export class OwnerChangedError extends Error {}
 /**
  * Ties the local data to the account before the first sync. Data that never had an account is
  * uploaded; data of another account is removed from this device first.
+ * `isFirstStart`: the setup is not finished, so the settings chosen in it give way to those of the account.
  */
-export function claimDevice(db: Database, userId: string, email = '') {
+export function claimDevice(db: Database, userId: string, email = '', isFirstStart = false) {
   return db.transaction('rw', db.records, db.meta, async () => {
     const owner = await db.getMeta<string>('owner')
     if (owner !== undefined && owner !== userId) {
       await db.records.clear()
       await db.meta.clear()
+    }
+    if (isFirstStart && (await db.getMeta('lastSync')) === undefined) {
+      // Those that are not dirty came from the account, in a first sync that was interrupted.
+      await db.records.where('kind').equals('setting').and(({ dirty }) => dirty === 1).delete()
     }
     await db.setMeta('owner', userId)
     await db.setMeta('email', email)

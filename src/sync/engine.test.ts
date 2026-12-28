@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import { createBackup, parseBackup, restoreBackup } from '../data/backup'
+import { createBackup, parseBackup, restoreBackup, restoreOnFirstStart } from '../data/backup'
 import { Database } from '../data/db'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { keepDefaultMethods } from '../settings/firstMethods'
@@ -382,6 +382,72 @@ describe('backup', () => {
     expect(await pairs(phone)).toEqual({ AB: 'changed', EF: 'added' })
     await restoreBackup(fresh, parseBackup(file), 'merge')
     expect(await pairs(fresh)).toEqual({ AB: 'abbey', CD: 'cd' })
+  })
+
+  const settings = async (db: Database) => Object.fromEntries((await db.list('setting')).map(({ id, data }) => [id, data]))
+  const setting = (id: string, data: unknown) => [{ id, data }]
+  const backupWith = async (letters?: string) => {
+    const old = device()
+    await put(old, { AB: 'abbey', CD: 'cd' })
+    if (letters) await old.save('setting', setting('letters', letters))
+    const backup = parseBackup(JSON.stringify(await createBackup(old)))
+    setTime(Date.now() + 1000)
+    return backup
+  }
+
+  test('on the first start, its settings replace those of an unfinished setup, and nothing else is lost', async () => {
+    const [backup, phone] = [await backupWith('mine'), device()]
+    await put(phone, { AB: 'newer', EF: 'added' })
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await phone.saveFirst('setting', setting('active', { edge: 'm2' }))
+    expect(await restoreOnFirstStart(phone, backup)).toBe(true)
+    expect(await pairs(phone)).toEqual({ AB: 'newer', CD: 'cd', EF: 'added' })
+    expect(await settings(phone)).toEqual({ letters: 'mine' })
+    // With the date of the backup, so that newer settings in an account win later.
+    const [stored] = await phone.list('setting')
+    expect(stored.updatedAt).toBe(backup.records.find(({ kind }) => kind === 'setting')!.updatedAt)
+  })
+
+  test('on the first start, a backup without settings keeps the choices made so far', async () => {
+    const [backup, phone] = [await backupWith(), device()]
+    await phone.save('setting', setting('letters', 'unfinished'))
+    expect(await restoreOnFirstStart(phone, backup)).toBe(false)
+    expect(await pairs(phone)).toEqual({ AB: 'abbey', CD: 'cd' })
+    expect(await settings(phone)).toEqual({ letters: 'unfinished' })
+  })
+
+  test('on the first start with an account, its settings reach the other devices too', async () => {
+    const [backup, phone, laptop] = [await backupWith('mine'), device(), device()]
+    await syncAs(phone)
+    await put(phone, { EF: 'added' })
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await phone.save('setting', setting('showPositions', true))
+    await syncAs(phone)
+    await syncAs(laptop)
+    await restoreOnFirstStart(phone, backup)
+    await syncAs(phone)
+    await syncAs(laptop)
+    for (const db of [phone, laptop]) {
+      expect(await settings(db)).toEqual({ letters: 'mine' })
+      expect(await pairs(db)).toEqual({ AB: 'abbey', CD: 'cd', EF: 'added' })
+    }
+  })
+
+  test('a login before the setup is finished takes the settings of the account', async () => {
+    const [laptop, phone] = [device(), device()]
+    await laptop.save('setting', setting('letters', 'mine'))
+    await syncAs(laptop)
+    setTime(Date.now() + 1000)
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await put(phone, { AB: 'abbey' })
+    await claimDevice(phone, user, '', true)
+    await syncAs(phone)
+    expect(await settings(phone)).toEqual({ letters: 'mine' })
+    expect(await pairs(phone)).toEqual({ AB: 'abbey' })
+    // After the first sync, a new login removes nothing.
+    await phone.save('setting', setting('letters', 'changed'))
+    await claimDevice(phone, user, '', true)
+    expect(await settings(phone)).toEqual({ letters: 'changed' })
   })
 
   test('refuses files that are not valid backups', () => {

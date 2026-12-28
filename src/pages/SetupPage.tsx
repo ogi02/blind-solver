@@ -90,7 +90,7 @@ function useStartsWithoutBigCubes(setupDone: boolean) {
   return [isNew, () => setNew(false)] as const
 }
 
-/** Shown once, on the first start. */
+/** After the welcome page, or the login. */
 export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -98,6 +98,7 @@ export function SetupPage() {
   const [stored] = useUserSettings()
   const [isNew, setChosen] = useStartsWithoutBigCubes(setupDone)
   const { email, lastSync } = useAccount()
+  const { state } = useLocation() as { state: { from?: string; isRestored?: boolean } | null }
   const params = useParams()
   const step = params.step ? STEPS.findIndex((name) => name === params.step) : 0
   // Choices made here would replace the ones in the account, so those have to be loaded first.
@@ -109,7 +110,7 @@ export function SetupPage() {
   const settings = start(stored)
 
   const next = () => {
-    if (!isLast) return void navigate(pathOf(step + 1))
+    if (!isLast) return void navigate(pathOf(step + 1), { state: { from: pathOf(step) } })
     if (isNew === null) return
     userStore.setFirst(start)
     setDevice((s) => ({ ...s, setupDone: true }))
@@ -117,6 +118,10 @@ export function SetupPage() {
     void navigator.storage?.persist?.()
     void navigate('/', { replace: true })
   }
+
+  const previous = step > 0 ? pathOf(step - 1) : '/welcome'
+  // Like the phone's back button, if the page before this one is the one that "Back" leads to.
+  const goBack = () => void (state?.from === previous ? navigate(-1) : navigate(previous, { replace: true }))
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
@@ -131,6 +136,7 @@ export function SetupPage() {
       <h1 tabIndex={-1} className="mt-1.5 text-[26px] leading-8 font-bold outline-none">
         {t(`setup.${name}Title`)}
       </h1>
+      {step === 0 && state?.isRestored && <p className="mt-1.5 text-accent-text">{t('setup.restored')}</p>}
       <p className="mt-1.5 mb-5 text-muted">{t(`setup.${name}Text`)}</p>
       <div className="flex flex-1 flex-col gap-3.5 pb-6">
         {name === 'letters' && <LettersStep />}
@@ -149,8 +155,8 @@ export function SetupPage() {
         {name === 'done' && isNew !== null && <Summary {...settings} />}
       </div>
       <div className="flex gap-2.5">
-        {step > 0 && (
-          <button type="button" className={`${secondaryButton} flex-1`} onClick={() => void navigate(pathOf(step - 1))}>
+        {(step > 0 || !setupDone) && (
+          <button type="button" className={`${secondaryButton} flex-1`} onClick={goBack}>
             {t('common.back')}
           </button>
         )}
