@@ -27,10 +27,6 @@ Do not learn a list by heart. Take a solved cube, choose a letter, and find out 
 Now you can go to any target. To find out which ones, you follow the pieces from place to place and note the letters. This is called **tracing**.
 Scramble a cube like this, with white on top and green in front. Only the corners are mixed:
 @trace F2 R2 B2 D' F2 D' U2 R2 D U2 L2 R2 B U' F' U B U' F | | IVXLJQ
-- Look at the L sticker of the buffer. It is green, and the piece also has white and orange. So it belongs on the F face, between U and L: {I}.
-- Now look at {I}. The sticker there is yellow, and the piece also has green and red. It belongs on the D face, between F and R: {V}.
-- At {V} is a yellow sticker, with blue and orange. It belongs on the D face, between B and L: {X}.
-Go on until you find the piece that belongs in the buffer. You then have {IVXLJQ}.
 > Look at all three stickers. The one you follow tells you the face, and the other two tell you the corner. One more is not enough: green and white are on both UFL and UFR.
 ---
 Now solve the corners in the same order, with your eyes open. For {I} the setup is `F R'`, so do `F R'`, the Y-perm, and `R F'`. {V} is just the Y-perm. After every letter one more corner is solved, and after the last one the whole cube.
@@ -48,7 +44,6 @@ This is a common way to start. If something else works better for you, do that. 
 In the last example, tracing took you through all the unsolved corners and back to the buffer. Such a round is called a **cycle**.
 Often the buffer piece turns up while other corners are still unsolved. Then you need a **cycle break**: go to any unsolved corner, and write down its letter. That sends the buffer piece there, and brings the piece from that corner into the buffer. Trace on until you come back to the same corner, and write down the letter there too.
 @trace L' R2 U2 L2 D B2 U B2 R2 F2 D' R2 U' R' U2 R' U F2 L' U' | | NDCTG HVH
-The first cycle is {NDCTG}. The second starts at {H}, goes on to {V}, and comes back to {H}.
 You may come back to another sticker of the same corner. Then that is the letter you write down.
 When you solve, the first letter of a new cycle does not finish a corner yet. The last one does.
 For the story, the cycles do not matter. Just take the letters in pairs from the beginning: {ND}, {CT}, {GH}, {VH}.

@@ -20,14 +20,14 @@ type CubePairProps = {
 export function CubePair({ state, look, arrows = [], marks, label }: CubePairProps) {
   const { n } = state
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-col gap-1">
       {/* A mark on a corner of the cube stands out a little. */}
-      <div className="mx-auto w-full max-w-60 *:overflow-visible">
+      <div className="mx-auto flex min-h-0 w-full max-w-60 flex-col *:min-h-0 *:overflow-visible">
         <Cube3D state={state} look={look} label={label}>
           <CubeArrows n={n} arrows={arrows} marks={marks} />
         </Cube3D>
       </div>
-      <div className="mx-auto w-full max-w-80">
+      <div className="mx-auto flex min-h-0 w-full max-w-80 flex-col *:min-h-0">
         <FlatCube state={state} look={look}>
           <FlatArrows n={n} arrows={arrows} marks={marks} />
         </FlatCube>
@@ -38,7 +38,11 @@ export function CubePair({ state, look, arrows = [], marks, label }: CubePairPro
 
 export type StepView = { picture: ReactNode; text: ReactNode }
 
-/** One step at a time, with Back and Next. The buttons stay where they are, and keep the focus at both ends. */
+/**
+ * One step at a time: picture, text, Back and Next. The buttons keep the focus at both ends, and stay where they are:
+ * the space for the text fits the longest step. All of it fits between header and navigation, with a smaller picture if
+ * needed. On very low screens the picture does not get smaller still, and the page scrolls.
+ */
 export function StepByStep({ steps, label }: { steps: readonly StepView[]; label: string }) {
   const { t } = useTranslation()
   const [chosen, setIndex] = useState(0)
@@ -52,17 +56,30 @@ export function StepByStep({ steps, label }: { steps: readonly StepView[]; label
       </button>
     )
   }
-  const { picture, text } = steps[index]
+  const textOf = (number: number) => (
+    <>
+      <p className="text-[13px] text-muted">{t('algPicture.count', { number: number + 1, count: steps.length })}</p>
+      {steps[number].text}
+    </>
+  )
+  const textClass = 'col-start-1 row-start-1 flex min-w-0 flex-col gap-1'
   return (
-    <div role="group" aria-label={label} className="mx-auto flex w-full max-w-sm flex-col gap-3">
-      {picture}
-      <div className="flex gap-2.5">
+    <div role="group" aria-label={label} className="mx-auto flex max-h-[max(34rem,calc(100svh-76px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-sm flex-col gap-3">
+      <div className="flex min-h-0 flex-col *:min-h-0">{steps[index].picture}</div>
+      <div className="grid shrink-0 text-center text-[15px]">
+        <div aria-live="polite" className={textClass}>
+          {textOf(index)}
+        </div>
+        {/* The other steps, unseen, only for the height. */}
+        {steps.map((_, other) => other !== index && (
+          <div key={other} aria-hidden="true" className={`${textClass} invisible`}>
+            {textOf(other)}
+          </div>
+        ))}
+      </div>
+      <div className="flex shrink-0 gap-2.5">
         {button(t('algPicture.back'), index - 1)}
         {button(t('algPicture.next'), index + 1)}
-      </div>
-      <div aria-live="polite" className="flex flex-col gap-1 text-center text-[15px]">
-        <p className="text-[13px] text-muted">{t('algPicture.count', { number: index + 1, count: steps.length })}</p>
-        {text}
       </div>
     </div>
   )

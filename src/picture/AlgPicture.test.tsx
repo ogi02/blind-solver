@@ -10,6 +10,9 @@ import { visiblePlaces } from './projection'
 
 afterEach(() => userStore.set(() => DEFAULT_USER_SETTINGS))
 
+/** The text of the step that is shown. The other steps are there too, unseen, for the height. */
+const shownText = () => document.querySelector('[aria-live]')
+
 const pictureOf = (id: string, letters: string, text?: string) => {
   const set = findCaseSet(...(id.split('/') as [string, string]))!
   return caseSteps(set, letters, text ? { text, isSetup: false } : defaultAlg(set, letters))!
@@ -37,14 +40,31 @@ test('one step at a time for a commutator: Back and Next keep the focus, also at
   const [back, next] = [screen.getByRole('button', { name: 'Back' }), screen.getByRole('button', { name: 'Next' })]
   expect(back).toHaveAttribute('aria-disabled', 'true')
   fireEvent.click(back)
-  expect(screen.getByText('Step 1 of 6')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Step 1 of 6')
   next.focus()
   for (let i = 0; i < 10; i++) fireEvent.click(next)
-  expect(screen.getByText('Step 6 of 6')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Step 6 of 6')
   expect(next).toHaveFocus()
   expect(next).toHaveAttribute('aria-disabled', 'true')
   fireEvent.click(back)
-  expect(screen.getByText('Undo B')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Undo B')
+})
+
+test('picture, text and buttons in this order, with unseen space for the other steps', () => {
+  render(<AlgPicture picture={pictureOf('edge/m2', 'B', "[D R2 D', M] M2")} />)
+  const text = shownText()!
+  expect(text.compareDocumentPosition(document.querySelector('svg')!)).toBe(Node.DOCUMENT_POSITION_PRECEDING)
+  expect(text.compareDocumentPosition(screen.getByRole('button', { name: 'Back' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  const others = [...text.parentElement!.children].filter((element) => element !== text)
+  expect(others.map((element) => element.firstElementChild!.textContent)).toEqual([2, 3, 4, 5, 6].map((step) => `Step ${step} of 6`))
+  for (const element of others) {
+    expect(element).toHaveAttribute('aria-hidden', 'true')
+    expect(element).toHaveClass('invisible')
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+  // Still the same element, so that the new text is announced.
+  expect(shownText()).toBe(text)
+  expect(text).toHaveTextContent('Step 2 of 6')
 })
 
 test('fewer steps while the last one is shown', () => {
@@ -52,9 +72,9 @@ test('fewer steps while the last one is shown', () => {
   const next = screen.getByRole('button', { name: 'Next' })
   for (let i = 0; i < 5; i++) fireEvent.click(next)
   rerender(<AlgPicture picture={pictureOf('wing/r2', 'J')} />)
-  expect(screen.getByText('Step 4 of 4')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Step 4 of 4')
   fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-  expect(screen.getByText('Step 3 of 4')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Step 3 of 4')
 })
 
 test('arrows to hidden places are only on the flat cube', () => {
@@ -69,13 +89,13 @@ test('arrows to hidden places are only on the flat cube', () => {
 test('the letters and the slice notation of the user', () => {
   userStore.set((settings) => ({ ...settings, letters: 'ABCDEFGHIZKLMNOPQRSTUVWX'.replace('X', 'J'), sliceStyle: '2R' }))
   render(<AlgPicture picture={pictureOf('wing/r2', 'J')} />)
-  expect(screen.getByText('The piece in the buffer U (DFr) belongs at Z (FRd).')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('The piece in the buffer U (DFr) belongs at Z (FRd).')
   const next = screen.getByRole('button', { name: 'Next' })
   fireEvent.click(next)
   fireEvent.click(next)
-  expect(screen.getByText('2R2')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('2R2')
   fireEvent.click(next)
-  expect(screen.getByText('Z (FRd) is solved. The 2R slice stays half turned until the next target.')).toBeInTheDocument()
+  expect(shownText()).toHaveTextContent('Z (FRd) is solved. The 2R slice stays half turned until the next target.')
 })
 
 test('closed pictures open with a button', () => {
