@@ -32,6 +32,23 @@ function wrongLetters(block: SolveBlock, type: PieceType, buffer: string, swap: 
   )
 }
 
+/** The pair and the alg that the chapter on setups gives as the inverse of its own example, checked on the cube. */
+function backwards(name: 'edge/3style' | 'corner/3style') {
+  const { blocks } = getLesson(name, 'en')!.chapters.find(({ id }) => id === 'setups')!
+  const [example, ...more] = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
+  expect(more).toEqual([])
+  const text = blocks.find((block) => block.kind === 'text' && block.spans[0].kind === 'text' && block.spans[0].text.startsWith('A pair backwards'))
+  if (text?.kind !== 'text') throw new Error('No text')
+  const pair = text.spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
+  const algs = text.spans.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+  expect([pair.length, algs.length]).toEqual([1, 1])
+  expect(pair[0]).toBe([...example.letter].reverse().join(''))
+  const [type] = name.split('/') as ['edge' | 'corner']
+  expect(permutesExactly(3, parseMoves(algs[0], 3), [{ type, letters: ['C', ...pair[0]] }])).toBe(true)
+  expect(state(`${example.alg} ${algs[0]}`).stickers).toEqual(solvedCube(3).stickers)
+  return [pair[0], algs[0]]
+}
+
 describe('the lesson on 3-style edges', () => {
   const edges = findCaseSet('edge', '3style')!
   const solves = solvesOf('edge/3style')
@@ -60,7 +77,7 @@ describe('the lesson on 3-style edges', () => {
   test('setups, merged moves and pairs backwards', () => {
     expect(edges.cases.BD).toBe("[M2 U: [M, U2]]")
     expect(formatAlg(simplify(parseMoves(edges.cases.BD, 3), 3), 3)).toBe("M2 U M U2 M' U M2")
-    expect(edges.cases.FB).toBe("[R' E R, U']")
+    expect(backwards('edge/3style')).toEqual(['DB', edges.cases.DB])
   })
 
   test('flips and parity as the text says', () => {
@@ -96,7 +113,7 @@ describe('the lesson on 3-style corners', () => {
   test('setups, merged moves and pairs backwards', () => {
     expect(corners.cases.DU).toBe("[D': [L2, D' R2 D]]")
     expect(formatAlg(simplify(parseMoves(corners.cases.DU, 3), 3), 3)).toMatch(/ D2$/)
-    expect(corners.cases.GB).toBe("[U, R' D R]")
+    expect(backwards('corner/3style')).toEqual(['UD', corners.cases.UD])
   })
 
   test('the twist algs twist as the tip says', () => {

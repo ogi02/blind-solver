@@ -18,12 +18,13 @@ If no insert and interchange reach the three pieces, a few **setup moves** bring
 @case DU | | [D': [L2, D' R2 D]]
 Here `D'` is the setup. Moves next to each other often merge: the last `D` of the commutator and the `D` that undoes the setup make `D2`.
 ---
-A pair backwards is the inverse: swap the two parts of the commutator. {GB} is `[U, R' D R]`.
+A pair backwards is the inverse: keep the setup, and swap the two parts of the commutator. {UD} is `[D': [D' R2 D, L2]]`.
 ## letters: Buffer and targets
 The **buffer** is UFR, with its sticker on the U face: {C}. Its other sides are {J} and {M}. You never go to these three, so there are 21 targets.
 @letters 3 | flat
 ---
 Two targets on different corners make one of 378 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
+A computer found these algorithms, and each one is checked to be correct. But nobody chose them for comfort or speed, so you can replace any of them with your own.
 > Why UFR: most 3-style solvers start the corners from UFR. It is easy to reach with R, U and D moves, most comm sheets are written for it, and it is also the buffer of Orozco. Some solvers use another buffer, such as UBL, the buffer of OP. With another buffer every algorithm is different. The app teaches UFR only, and all its algorithms are for UFR.
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UFR. Scramble a cube like this, with white on top and green in front:
@@ -56,7 +57,7 @@ Learn the algorithms one first letter at a time. For each one, find the insert a
 - Learn a pair and its reverse together: the reverse is the same two parts the other way round.
 - If you know Orozco, you already know many inserts into UBR and the buffer.
 ## tip-own: Your own algorithms
-Every pair can have your own algorithm. Open it in the Algorithms tab and type it, with brackets if you like. The app checks that it does exactly that pair and nothing else, and you can always go back to the algorithm from the app.
+Open a pair in the Algorithms tab and type your own algorithm, with brackets if you like. The app checks that it does exactly that pair and nothing else, and you can always go back to the algorithm from the app.
 ## tip-twists: Twist algorithms
 The three pairs that twist a corner the same way share one algorithm: {DI}, {IF} and {FD} all twist UFR counterclockwise and UFL clockwise. The one in the app is a commutator too:
 @case DI | | [R' D' R D R' D' R, U']

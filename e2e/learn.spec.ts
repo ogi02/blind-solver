@@ -41,8 +41,7 @@ test('read a lesson, stop halfway, and finish it', async ({ page }) => {
 
   await page.getByRole('combobox', { name: 'Chapters' }).selectOption({ label: '7. Parity' })
   await expect(page.getByText('Then the parity algorithm')).toBeVisible()
-  await page.getByRole('radio', { name: 'Advanced' }).check()
-  await expect(page.getByText('Then the parity algorithm')).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: 'Advanced' })).toHaveCount(0)
   await page.goBack()
   for (const chapter of [4, 5, 6, 7, 8]) {
     await page.getByRole('link', { name: 'Next' }).click()
@@ -453,6 +452,22 @@ test('Orozco: inserts, special targets, and the second target backwards', async 
   await isAccessible(page)
   await page.goto('/learn/corner/orozco?chapter=parity')
   await expect(page.getByText("D' L2 D M2 D' L2 D")).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Advanced' })).toHaveCount(0)
+  await isAccessible(page)
+})
+
+test('M2 and Orozco: the other ways for parity are tips, with an example', async ({ page }) => {
+  await page.goto('/learn/edge/m2?view=tips')
+  await expect(page.getByRole('heading', { name: 'No parity algorithm', level: 2 })).toBeVisible()
+  await expect(page.locator('dl').first()).toContainText('GO EJ SL HI NB')
+  await expect(page.getByText('Then the parity algorithm')).toHaveCount(0)
+  await isAccessible(page)
+  await page.goto('/learn/corner/orozco?view=tips')
+  await expect(page.getByRole('heading', { name: 'Only one parity algorithm with M2 edges', level: 2 })).toBeVisible()
+  const example = page.locator('dl').first()
+  await expect(example).toContainText('GO QE JS LH MC TI')
+  await expect(example).toContainText(`Then the parity algorithm${J_PERM}`)
+  await expect(page.getByText('Then the parity algorithm')).toHaveCount(1)
   await isAccessible(page)
 })
 

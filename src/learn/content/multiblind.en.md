@@ -12,9 +12,6 @@ Your points are the solved cubes minus the unsolved ones. Below 0 points, or wit
 @row 2/3 | 1 point: two solved, one not.
 @row 2/4 | 0 points. That still counts as a result.
 With the same points, the shorter time wins. If that is the same too, fewer unsolved cubes win.
-Checked against the regulations of April 1, 2026:
-@link https://www.worldcubeassociation.org/regulations/#article-H-multiple-blindfolded | WCA regulations: Article H
-@link https://www.worldcubeassociation.org/regulations/#9f12c | Scoring: 9f12c
 ---
 **What follows from that**
 - **Accuracy comes before speed.** A cube that fails costs 2 points compared with one that is solved. Your time only decides between equal points, as long as you finish within the limit.

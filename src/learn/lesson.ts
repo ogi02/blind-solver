@@ -205,10 +205,9 @@ export function solveSteps(block: SolveBlock, lesson: { type: PieceType; method:
   // The last T-perm swaps them back.
   if (edgeMethod === 'op') return [cornerStep, edgeStep]
   const isOdd = corners.replaceAll(' ', '').length % 2 === 1
-  // 3-style edges leave UF and UR swapped too, and the J-perm swaps both pairs back.
-  if (edgeMethod === '3style') return [edgeStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: J_PERM }] : [])]
-  // With UB and UL, which the parity alg of OP swaps back too.
-  return [edgeStep, ...parityStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: OP_PARITY }] : [])]
+  // M2's parity alg leaves UB and UL swapped too, and the parity alg of OP swaps both pairs back. Without it, UF and UR
+  // are swapped, by 3-style edges or by the memo for M2, and that takes the J-perm.
+  return [edgeStep, ...parityStep, cornerStep, ...(isOdd ? [{ kind: 'parity' as const, alg: parity ? OP_PARITY : J_PERM }] : [])]
 }
 
 /** The scrambled cube of an example, and its memo for the pieces of the lesson. */
