@@ -166,19 +166,21 @@ test('the rule on the letters page is the one of the cube model', () => {
   expect(['C', 'J', 'M'].map((letter) => stickerName(3, 'corner', letter))).toEqual(['UFR', 'FUR', 'RUF'])
 })
 
-test('the notation page explains every move on a cube that has it, with the right direction', () => {
-  const FACE_NAMES = { right: 'R', left: 'L', top: 'U', bottom: 'D', front: 'F', back: 'B' }
-  const groups = chaptersOf('notation', 'en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'moves' ? [block] : [])))
+test.each([
+  ['en', /^The (\w+) face, clockwise$/, /(?:Turns|They turn) like (\w)/, { right: 'R', left: 'L', top: 'U', bottom: 'D', front: 'F', back: 'B' }],
+  ['bg', /^(\S+) страна, по часовниковата стрелка$/, /(?:Върти|Въртят) се като (\w)/, { Дясната: 'R', Лявата: 'L', Горната: 'U', Долната: 'D', Предната: 'F', Задната: 'B' }],
+] as const)('the notation page explains every move on a cube that has it, with the right direction: %s', (language, clockwise, turnsLike, names) => {
+  const groups = chaptersOf('notation', language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'moves' ? [block] : [])))
   expect(groups.map(({ size, moves }) => `${size}: ${moves.map(({ move }) => move).join(' ')}`)).toEqual([
     '3: R U F L D B', '3: M E S', '3: Rw', '3: x y z', '5: r Rw 3R 3Rw',
   ])
-  for (const { size, small, moves } of groups) {
+  for (const [index, { size, moves }] of groups.entries()) {
     for (const { move, spans } of moves) {
       const text = spans.map((span) => ('text' in span ? span.text : '')).join('')
-      const face = small ? FACE_NAMES[/The (\w+) face, clockwise/.exec(text)![1] as keyof typeof FACE_NAMES] : /Turns like (\w)/.exec(text)![1]
+      const face = index === 0 ? (names as Record<string, string>)[clockwise.exec(text)![1]] : turnsLike.exec(text)![1]
       const [turn, like] = [move, face].map((one) => turnOf(size, parseMoves(one, size)[0]))
       expect({ ...turn, layers: [] }, move).toEqual({ ...like, layers: [] })
-      if (small) expect(face).toBe(move)
+      if (index === 0) expect(face).toBe(move)
     }
   }
 })

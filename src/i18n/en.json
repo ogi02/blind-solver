@@ -506,7 +506,6 @@
     "allLetters": "All letters of edges and corners",
     "notation": "Notation",
     "notationMeta": "Moves, rotations, commutators",
-    "alsoWritten": "Also written",
     "active": "Active",
     "done": "Completed",
     "progress": "In progress · {{percent}}%",

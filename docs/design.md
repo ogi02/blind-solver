@@ -105,7 +105,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Dialog | log-out "Keep data on this device?" (default off) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
-| Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. 136px wide beside its text (176px on wide screens), or small in a row of six with thicker arrows and a label for screen readers (#77) |
+| Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |
 | Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
 | Flat letter picture | The same without the 3D cube and its button: flat cube (max 384px), text about the marked piece, letters as text. In the 3x3 lessons (#97) |
 | Letters page | In the path a short text on Speffz first, elsewhere below the picture. The Edges / Corners switch, letter picture, the user's changed letters with "Change letters", and the key ideas. A text link in the header of every lesson leads here (#78, #113) |

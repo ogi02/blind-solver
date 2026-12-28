@@ -133,47 +133,13 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
   )
 }
 
-type MovesBlock = Extract<Block, { kind: 'moves' }>
-
-function Moves({ block: { size, moves } }: { block: MovesBlock }) {
-  const { t } = useTranslation()
-  const [{ sliceStyle }] = useUserSettings()
+function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
   return (
-    <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-      {moves.map(({ move, spans }) => {
-        const other = displayAlg(move, size, sliceStyle === 'r' ? '2R' : 'r')
-        return (
-          <li key={move} className="flex items-center gap-3.5 px-3.5 py-3">
-            {/* The text says the same, so the picture has no label. */}
-            <div className="w-34 shrink-0 md:w-44">
-              <MovePicture size={size} move={move} />
-            </div>
-            <div className="min-w-0 flex-1 text-[15px]">
-              <p className="text-lg">
-                <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
-              </p>
-              <p>
-                <Spans spans={spans} />
-              </p>
-              {other !== displayAlg(move, size, sliceStyle) && (
-                <p>
-                  {t('learn.alsoWritten')} <Alg className="font-semibold">{other}</Alg>
-                </p>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-function SmallMoves({ block: { size, moves } }: { block: MovesBlock }) {
-  return (
-    <ul className="grid max-w-xl grid-cols-6 gap-1">
+    // On a phone the thin layers of a big cube need larger pictures.
+    <ul className={`grid max-w-xl gap-1 ${size === 3 ? 'grid-cols-6' : 'grid-cols-4 md:grid-cols-6'}`}>
       {moves.map(({ move, spans }) => (
         <li key={move} className="text-center">
-          <MovePicture size={size} move={move} small label={spans.map((span) => ('text' in span ? span.text : span.letters)).join('')} />
+          <MovePicture size={size} move={move} label={spans.map((span) => ('text' in span ? span.text : span.letters)).join('')} />
           <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
         </li>
       ))}
@@ -275,7 +241,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
           </dl>
         )
       case 'moves':
-        return block.small ? <SmallMoves key={index} block={block} /> : <Moves key={index} block={block} />
+        return <Moves key={index} {...block} />
       case 'letterPicture':
         return block.isFlat && set ? (
           // The text next to it is about the buffer.
