@@ -43,11 +43,11 @@ export function Arrow({ points, width, edge = 6, both }: { points: readonly Poin
   )
 }
 
-/** A solved cube before a quarter turn: the layers that will turn in colour, each with an arrow. `small` has thicker arrows. */
-export function MovePicture({ size, move, small, label }: { size: CubeSize; move: string; small?: boolean; label?: string }) {
+/** A solved cube before a quarter turn: the layers that will turn in colour, each with an arrow. */
+export function MovePicture({ size, move, label }: { size: CubeSize; move: string; label?: string }) {
   const turn = turnOf(size, parseMoves(move, size)[0])
   const turns = (place: number) => turn.layers.includes((size + 1 - stickersOf(size)[place].piece[turn.axis]) / 2)
-  const width = small ? 15 : size === 3 ? 10 : 8
+  const width = size === 3 ? 15 : 10
   return (
     <Cube3D state={solvedCube(size)} look={(place) => ({ grey: !turns(place) })} label={label}>
       {turnPaths(size, turn, HEAD * width).map((path, index) => (

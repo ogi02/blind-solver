@@ -361,14 +361,20 @@ test('the notation page shows the moves as pictures and follows the slice notati
   await expect(page).toHaveURL('/learn/path/notation')
   await expect(page.getByRole('img', { name: 'The right face, clockwise' })).toBeVisible()
   await expect(page.locator('main svg[viewBox] [data-arrow]').first()).toBeVisible()
-  const slice = page.getByRole('listitem').filter({ hasText: 'Only the slice next to R' })
-  await expect(slice).toHaveText('rOnly the slice next to R. Turns like RAlso written 2R')
+  const slice = page.getByRole('listitem').filter({ has: page.getByRole('img', { name: 'Only the slice next to R. Turns like R' }) })
+  await expect(slice).toHaveText('r')
+  // Four of a 5x5 next to each other, large enough to read.
+  const row = page.getByRole('list').filter({ has: slice }).getByRole('img')
+  const boxes = await Promise.all((await row.all()).map(async (picture) => (await picture.boundingBox())!))
+  expect(boxes).toHaveLength(4)
+  expect(new Set(boxes.map(({ y }) => y)).size).toBe(1)
+  for (const { width } of boxes) expect(width).toBeGreaterThan(70)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   await isAccessible(page)
   await page.goto('/settings')
   await page.getByRole('radiogroup', { name: 'Slice notation' }).getByText('2R', { exact: true }).click()
   await page.goto('/learn/notation')
-  await expect(slice).toHaveText('2ROnly the slice next to R. Turns like RAlso written r')
+  await expect(slice).toHaveText('2R')
 })
 
 test('works offline after the first visit', async ({ page, context }) => {
@@ -376,7 +382,7 @@ test('works offline after the first visit', async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
   await page.goto('/learn/notation')
-  await expect(page.getByText('The middle slice between L and R. Turns like L')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'The middle slice between L and R. Turns like L' })).toBeVisible()
   await page.goto('/learn/corner/op')
   await page.getByRole('link', { name: 'Next' }).click()
   await expect(page.getByText('Chapter 2 of 6')).toBeVisible()
@@ -473,7 +479,7 @@ test('U2 x-centers: setups, B and D, and own algs that work on 4x4 and 5x5', asy
   await field(page).fill("r' u' r")
   await expect(page.getByText(/^This does not solve E/)).toBeVisible()
   await page.goto('/learn/notation')
-  await expect(page.getByText('Only the third layer from R. Turns like R: the same layer as M, the other way')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Only the third layer from R. Turns like R: the same layer as M, the other way' })).toBeVisible()
 })
 
 test('U2 +-centers: setups, A and C, and own algs on the 5x5', async ({ page }) => {
