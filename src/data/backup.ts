@@ -108,8 +108,10 @@ export function restoreOnFirstStart(db: Database, backup: Backup) {
     const settings = backup.records.filter(({ kind }) => kind === 'setting')
     if (settings.length) {
       if ((await db.getMeta('lastSync')) === undefined) {
-        // Without a trace, so that nothing of them can win against an account later.
-        await db.records.where('kind').equals('setting').delete()
+        // Without a trace, so that nothing of them can win against an account later. Those that are not dirty
+        // came from the account, in a first sync that was interrupted: between them and the backup the newer wins.
+        await db.records.where('kind').equals('setting').and(({ dirty }) => dirty === 1).delete()
+        await db.meta.delete('firstStart')
       } else {
         // The account has them already, so it has to hear of the change.
         const kept = new Set(settings.map(({ id }) => id))

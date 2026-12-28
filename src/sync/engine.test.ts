@@ -5,7 +5,7 @@ import { Database } from '../data/db'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { keepDefaultMethods } from '../settings/firstMethods'
 import { DEFAULT_USER_SETTINGS, withoutBigCubes } from '../settings/schema'
-import { claimDevice, OwnerChangedError, sync, type Change, type Remote } from './engine'
+import { claimDevice, OwnerChangedError, releaseDevice, sync, type Change, type Remote } from './engine'
 
 const DAY = 86_400_000
 let accounts: FakeAccounts
@@ -448,6 +448,83 @@ describe('backup', () => {
     await phone.save('setting', setting('letters', 'changed'))
     await claimDevice(phone, user, '', true)
     expect(await settings(phone)).toEqual({ letters: 'changed' })
+  })
+
+  test('a login before the setup is finished takes Speffz from an account in use that has no letters stored', async () => {
+    const [laptop, phone] = [device(), device()]
+    await put(laptop, { AB: 'abbey' })
+    await syncAs(laptop)
+    await phone.save('setting', setting('letters', 'unfinished'))
+    await claimDevice(phone, user, '', true)
+    await syncAs(phone)
+    await syncAs(laptop)
+    for (const db of [phone, laptop]) expect(await settings(db)).toEqual({})
+  })
+
+  test('a login before the setup is finished gives an empty account the letters, also after an interruption', async () => {
+    const [phone, laptop] = [device(), device()]
+    await phone.save('setting', setting('letters', 'mine'))
+    await claimDevice(phone, user, '', true)
+    const remote = accounts.remote(user)
+    // Sent, but the answer got lost.
+    const lost = { ...remote, push: (changes: Change[]) => remote.push(changes).then(() => Promise.reject(new Error('lost'))) }
+    await expect(sync(phone, lost, user)).rejects.toThrow('lost')
+    await claimDevice(phone, user, '', true)
+    await sync(phone, remote, user)
+    await syncAs(laptop)
+    for (const db of [phone, laptop]) expect(await settings(db)).toEqual({ letters: 'mine' })
+  })
+
+  test('an empty account is remembered, so that the setup is still finished', async () => {
+    const phone = device()
+    await phone.save('setting', setting('letters', 'mine'))
+    await claimDevice(phone, user, '', true)
+    await syncAs(phone)
+    expect(await phone.getMeta('firstStart')).toBe('own')
+  })
+
+  test('restoring an old backup after an interrupted first sync keeps the newer settings of the account', async () => {
+    const old = await backupWith('old')
+    const [laptop, phone] = [device(), device()]
+    await laptop.save('setting', setting('letters', 'account'))
+    await syncAs(laptop)
+    await claimDevice(phone, user, '', true)
+    const remote = accounts.remote(user)
+    let after = 0
+    const failing: Remote = {
+      ...remote,
+      // The first page of the exchange arrives, the second does not.
+      pull: async (from, limit) => {
+        if (from > 0 && ++after > 1) throw new Error('offline')
+        return remote.pull(from, limit)
+      },
+    }
+    await expect(sync(phone, failing, user)).rejects.toThrow('offline')
+    expect(await phone.getMeta('cursor')).toBeGreaterThan(0)
+    expect(await restoreOnFirstStart(phone, old)).toBe(true)
+    await sync(phone, remote, user)
+    expect(await settings(phone)).toEqual({ letters: 'account' })
+    expect(await pairs(phone)).toEqual({ AB: 'abbey', CD: 'cd' })
+  })
+
+  test('going on without the account forgets it, unless something has arrived from it', async () => {
+    const phone = device()
+    const strangers = accounts.remote(stranger)
+    await put(phone, { AB: 'abbey' })
+    await claimDevice(phone, stranger)
+    // Everything is sent, but nothing arrives.
+    await expect(sync(phone, { ...strangers, pull: () => Promise.reject(new Error('offline')) }, stranger)).rejects.toThrow('offline')
+    await releaseDevice(phone)
+    expect(await phone.meta.count()).toBe(0)
+    await syncAs(phone)
+    expect((await accounts.pull(user, 0, 10)).map(({ id }) => id)).toEqual(['AB'])
+
+    const tablet = device()
+    await claimDevice(tablet, user)
+    await tablet.setMeta('cursor', 1)
+    await releaseDevice(tablet)
+    expect(await tablet.getMeta('owner')).toBe(user)
+    expect(await tablet.getMeta('loggedOut')).toBe(true)
   })
 
   test('refuses files that are not valid backups', () => {

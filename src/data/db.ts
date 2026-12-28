@@ -20,7 +20,11 @@ export type StoredRecord = {
   dirty: 0 | 1
 }
 
-type Meta = { key: 'owner' | 'email' | 'cursor' | 'lastSync' | 'loggedOut'; value: unknown }
+/**
+ * `firstStart`: the login came before the setup was finished. `undecided` until the first sync knows whether
+ * the account is empty; if it is, `own`: the settings are those of the unfinished setup.
+ */
+type Meta = { key: 'owner' | 'email' | 'cursor' | 'lastSync' | 'loggedOut' | 'firstStart'; value: unknown }
 
 /** Below the account's limit of 20 000, because Postgres stores JSON with extra spaces. */
 const MAX_DATA_BYTES = 10_000

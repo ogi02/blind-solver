@@ -3,7 +3,7 @@ import { liveQuery } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { db, type Database } from '../data/db.ts'
 import type { Backend, User } from './backend.ts'
-import { claimDevice, OwnerChangedError, sync } from './engine.ts'
+import { claimDevice, OwnerChangedError, releaseDevice, sync } from './engine.ts'
 import { AUTH_KEY, errorCode } from './errors.ts'
 
 export type SyncStatus = 'syncing' | 'synced' | 'offline' | 'unavailable' | 'expired' | 'failed'
@@ -117,6 +117,19 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     await run()
   }
 
+  /** `forget` changes the device first, so that nothing syncs any more, whatever the network does. */
+  async function leave(forget: () => Promise<unknown>) {
+    await forget()
+    owner = null
+    update({ email: null })
+    try {
+      await (await load()).signOut()
+    } catch {
+      // The client could not be loaded: forget the login without it.
+      localStorage.removeItem(AUTH_KEY)
+    }
+  }
+
   return {
     get: () => state,
     subscribe(listener: () => void) {
@@ -184,19 +197,10 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       return user !== null
     },
 
-    async logOut(keepData: boolean) {
-      // First here, so that nothing syncs any more, whatever the network does.
-      if (keepData) await db.setMeta('loggedOut', true)
-      else await db.wipe()
-      owner = null
-      update({ email: null })
-      try {
-        await (await load()).signOut()
-      } catch {
-        // The client could not be loaded: forget the login without it.
-        localStorage.removeItem(AUTH_KEY)
-      }
-    },
+    logOut: (keepData: boolean) => leave(() => (keepData ? db.setMeta('loggedOut', true) : db.wipe())),
+
+    /** Logs out before the first sync is complete, and keeps what is on the device. */
+    skipFirstSync: () => leave(() => releaseDevice(db)),
   }
 }
 

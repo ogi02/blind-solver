@@ -199,6 +199,47 @@ test('letters from an unfinished setup do not replace the ones in the account', 
   expect(service.records.get('setting/letters')?.data).toBe(letters)
 })
 
+test('letters from an unfinished setup reach an empty account, and the setup goes on with them', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Change letters' }).click()
+  await page.getByRole('textbox', { name: 'Letter for Speffz X' }).fill('Z')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'I have an account' }).click()
+  await logIn(page)
+  await expect(page).toHaveURL('/setup')
+  await expect(page.getByText('Speffz, 1 letter changed')).toBeVisible()
+  await expect.poll(() => service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
+  // Also when the app is opened again before the setup is finished.
+  await page.goto('/')
+  await expect(page).toHaveURL('/setup')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'None' })).toBeChecked()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
+})
+
+test('a login that expired before the first data can be skipped', async ({ page, context }) => {
+  await fakeService().connect(context)
+  await context.route(/\/rest\/v1\//, (route) => route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) if (key !== 'blind-learner:device') localStorage.removeItem(key)
+  })
+  await page.goto('/')
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue without an account' }).click()
+  await expect(page).toHaveURL('/setup')
+  await page.goto('/')
+  await expect(page).toHaveURL('/welcome')
+})
+
 test('restored words stay when the first login cannot load the account and is skipped', async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)

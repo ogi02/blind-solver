@@ -74,7 +74,8 @@ export function LoginPage() {
 
   const goOn = async () => {
     writePending(null)
-    const hasSettings = (await db.list('setting')).length > 0
+    // Those of an unfinished setup do not count: it still has to be finished.
+    const hasSettings = (await db.getMeta('firstStart')) !== 'own' && (await db.list('setting')).length > 0
     if (hasSettings) deviceStore.set((s) => ({ ...s, setupDone: true }))
     void navigate(setupDone || hasSettings ? '/' : '/setup', { replace: true })
   }
@@ -132,11 +133,10 @@ export function LoginPage() {
   })
 
   const skip = async () => {
-    // The setup would send them back here. A backup may have been restored before, so that stays.
+    // The setup would send them back here, also if the login has expired meanwhile.
     // Telling the service can take long, so it goes on in the background.
-    if (needsFirstSync && !setupDone) {
-      const hasData = await db.records.count().then((count) => count > 0, () => true)
-      await Promise.race([account.logOut(hasData), new Promise((r) => setTimeout(r, 500))])
+    if (loggedInAs !== null && lastSync === null && !setupDone) {
+      await Promise.race([account.skipFirstSync(), new Promise((r) => setTimeout(r, 500))])
     }
     void navigate(setupDone ? '/' : '/setup')
   }
