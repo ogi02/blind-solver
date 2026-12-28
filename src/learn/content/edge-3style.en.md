@@ -46,7 +46,7 @@ If the number of edge targets is odd, the number of corner targets is odd too.
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KQFEVHMNG | GBPRWIS | | | 3style
 Here the last pair of the edges is {GB}, and that of the corners is {SB}. With Orozco corners it is the same, as the lesson on Orozco explains.
 ---
-**With OP corners**, trace the edges as if UB and UL had changed places: {A} becomes {D}, {Q} becomes {E}, and the other way round. Then the number of edge targets is even. Solve the edges and then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
+**With OP corners**, trace the edges as if UB and UL had changed places: {A} becomes {D}, {Q} becomes {E}, and the other way round. If UB or UL is in its place, it counts as unsolved now. Then the number of edge targets is even. Solve the edges and then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KEVHMNG ALA | TDXJUNK
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.

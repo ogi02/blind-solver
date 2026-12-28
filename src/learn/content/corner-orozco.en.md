@@ -66,7 +66,7 @@ If the number of targets is odd, the last one has no partner. Do its algorithm a
 **With M2 edges**, do as the lesson on M2 says. Solve the edges, do the parity algorithm of M2, and solve the corners. Then UFR and UBR are swapped, together with UB and UL, and the parity algorithm that you know from OP swaps both back.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHINB | HQWVAIG | parity | m2
 ---
-**With 3-style edges** and the buffer UF, trace the edges as if UF and UR had changed places. At the end UF and UR are swapped, and so are UFR and UBR. This J-perm swaps both:
+**With 3-style edges** and the buffer UF, trace the edges as if UF and UR had changed places. If UF or UR is in its place, it counts as unsolved now. At the end UF and UR are swapped, and so are UFR and UBR. This J-perm swaps both:
 `R U R' F' R U R' U' R' F R2 U' R' U'`
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
@@ -77,7 +77,7 @@ If exactly three corners are wrong at the end, you probably forgot to do a secon
 Begin with the corners only, eyes open. Learn the special algorithms last, and use the two steps until then.
 ## tip-swap: Only one parity algorithm with M2 edges
 With M2 edges, the way in the chapter on parity needs two algorithms, that of M2 and that of OP. Here you need only a J-perm at the end.
-Trace the corners first. If their number is odd, trace the edges as if UF and UR had changed places. A piece that belongs to {edge:C} goes to {edge:B} and the other way round, and the same for {edge:I} and {edge:M}. If UF or UR is in its place, it counts as unsolved now.
+Trace the corners first. If the number of corner letters is odd, trace the edges as if UF and UR had changed places. A piece that belongs to {edge:C} goes to {edge:B} and the other way round, and the same for {edge:I} and {edge:M}. If UF or UR is in its place, it counts as unsolved now.
 The number of edge targets is even now, so you don't need the parity algorithm of M2. Solve the edges, then the corners. Do the last corner target as usual, as if {B} came after it. At the end UF and UR are swapped, and so are UFR and UBR. This J-perm swaps both pairs back:
 `R U R' F' R U R' U' R' F R2 U' R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOQEJSLHM CTI | HQWVAIG | | m2
