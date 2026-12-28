@@ -138,12 +138,20 @@ test('dividers are only between parts of a text', () => {
 })
 
 test('the rule on the letters page is the one of the cube model', () => {
-  const rows = (language: string) =>
-    chaptersOf('letters', language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'table' ? block.rows : [])))
   for (const language of ['en', 'bg']) {
-    expect(rows(language)).toEqual(
-      FACES.map((face, index) => ({ term: face, spans: [{ kind: 'text', text: [...SPEFFZ.slice(index * 4, index * 4 + 4)].join(' ') }] })),
-    )
+    // The learning path shows it above the picture.
+    const [{ id, blocks }, places] = chaptersOf('letters', language)
+    expect(id).toBe('rule')
+    const text = blocks.flatMap(spansOf).map((span) => ('text' in span ? span.text : '')).join('')
+    expect([...text.matchAll(/\((\w)\)/g)].map(([, face]) => face)).toEqual([...FACES])
+    expect(places.blocks.flatMap(spansOf).flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))).toEqual(['A', 'I', 'C'])
+    // The example says that it is about an edge, and its letters are the two stickers of one. As corners they are two pieces.
+    const example = places.blocks.map(spansOf).find((spans) => spans.some((span) => span.kind === 'letters' && span.letters === 'I'))!
+    expect(example.map((span) => ('text' in span ? span.text : `{${span.letters}}`)).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
+    const [to, same] = example.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
+    const sidesOf = (type: PieceType) => [...pieceStickers(3, stickerOfLetter(3, type, to))].sort()
+    expect(sidesOf('edge')).toEqual([stickerOfLetter(3, 'edge', to), stickerOfLetter(3, 'edge', same)].sort())
+    expect(sidesOf('corner')).not.toContain(stickerOfLetter(3, 'corner', same))
   }
   // The top is next to U; on U it is the back, on D the front.
   const top = { U: 'B', L: 'U', F: 'U', R: 'U', B: 'U', D: 'F' }
@@ -274,6 +282,44 @@ test('the parity alg belongs between the edges and the corners, not at the end',
   const parity = parseMoves(OP_PARITY, 3)
   expect(isSolved(applyMoves(scrambled, [...edges, ...parity, ...corners]))).toBe(true)
   expect(isSolved(applyMoves(scrambled, [...edges, ...corners, ...parity]))).toBe(false)
+})
+
+test('the parity alg is an Ra perm, and not an Rb perm', () => {
+  expect(algsIn('edge/op', 'parity')).toEqual([parseMoves(OP_PARITY, 3)])
+  // The common ones, from any side and with any turn of U before and after.
+  const turns = ['', 'U', 'U2', "U'"].map((turn) => parseMoves(turn, 3))
+  const sides = ['', 'y', 'y2', "y'"].map((turn) => parseMoves(turn, 3))
+  const after = (moves: Move[]) => applyMoves(solvedCube(3), moves).stickers.join()
+  const isLike = (perm: string) =>
+    sides.some((side) => turns.some((first) => turns.some((last) => after([...side, ...first, ...parseMoves(perm, 3), ...last, ...invert(side)]) === after(parseMoves(OP_PARITY, 3)))))
+  expect(isLike("R U' R' U' R U R D R' U' R D' R' U2 R'")).toBe(true)
+  expect(isLike("R' U2 R U2 R' F R U R' U' R' F' R2")).toBe(false)
+  // That one is an Rb perm: its mirror image is an Ra perm.
+  expect(isLike("L U2 L' U2 L F' L' U' L U L F L2")).toBe(true)
+})
+
+test('the tip without a parity alg: the same scramble as in the parity chapter, traced as if UB and UL had changed places', () => {
+  const exampleIn = (chapter: string) => {
+    const found = chaptersOf('edge/op', 'en').find(({ id }) => id === chapter)!.blocks.filter((block) => block.kind === 'solve')
+    expect(found).toHaveLength(1)
+    return found[0]
+  }
+  const [basic, tip] = [exampleIn('parity'), exampleIn('tip-swap')]
+  expect({ ...tip, edges: '', parity: '' }).toEqual({ ...basic, edges: '', parity: '' })
+  expect([basic.parity, tip.parity]).toEqual(['parity', ''])
+  const state = applyMoves(solvedCube(3), parseMoves(tip.scramble, 3))
+  const swapped = (letter: string) => ({ A: 'D', D: 'A', Q: 'E', E: 'Q' })[letter] ?? letter
+  for (const [memo, homeOf] of [[basic.edges, (letter: string) => letter], [tip.edges, swapped]] as const) {
+    let at = 'B'
+    for (const letter of memo) {
+      expect(homeOf(letterAt(state, 'edge', at))).toBe(letter)
+      at = letter
+    }
+    // Back at the buffer: the memo is complete.
+    expect(homeOf(letterAt(state, 'edge', at))).toMatch(/[BM]/)
+  }
+  // What the text says about Q: the piece after O, and the one that is there.
+  expect([letterAt(state, 'edge', 'O'), letterAt(state, 'edge', 'Q')]).toEqual(['Q', 'E'])
 })
 
 test('the flip and twist algs do what the tips say', () => {

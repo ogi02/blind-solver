@@ -17,5 +17,5 @@ Twenty letters are hard to remember one by one. In pairs, they turn into words a
 - Then come the corners: how to solve them, how to remember them, and practice until you can do them blindfolded.
 - The edges work the same way, so they are quicker to learn.
 - In the example solves you put both together, with your eyes open and a picture after every letter.
-- After that you do your own first solve. If it fails, you can look up what probably happened.
+- After that you solve a whole cube on your own, first with your eyes open and then blindfolded. If some pieces are wrong at the end, pictures of typical mistakes help you find out why.
 Take as many days as you like. It all starts with the letters.

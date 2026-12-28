@@ -4,6 +4,11 @@ You can solve a cube blindfolded, or you are close to it. Stay with OP until mos
 - **Collect letter pairs.** Save a word for every pair that comes up. After a while you have a word for most of them, and memorizing gets faster.
 @link /pairs | Letter pairs
 ---
+**Tips for OP**
+The first thing to improve is OP itself. The tips in both lessons save moves and whole algorithms: shorter ways to some edges, solves without the parity algorithm, and one algorithm for two flipped edges or two twisted corners. Try them one at a time.
+@link /learn/corner/op?view=tips | Tips: OP corners
+@link /learn/edge/op?view=tips | Tips: OP edges
+---
 **M2 and Orozco**
 After that, change one method at a time and keep OP for the other pieces. Both of these still solve one letter at a time:
 - **M2** for the edges works like OP, but the swap is a single move. It has a parity algorithm of its own.

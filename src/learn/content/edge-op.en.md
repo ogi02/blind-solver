@@ -42,22 +42,15 @@ If the buffer piece is in the buffer from the start, solved or flipped, begin wi
 > When you look for a cycle break, count what you have. Edges that are already solved are the easiest to overlook.
 ## parity: Parity
 So far only the corners or only the edges were mixed, and the number of letters was always even. When the whole cube is mixed, it can be odd. If it is odd for the edges, it is odd for the corners too. This is called **parity**, and it happens in half of all solves.
-Then the last T-perm leaves UBR and UFR swapped, and the last Y-perm leaves UB and UL swapped. There are two ways to deal with that.
-@basic
-Solve the edges, do the parity algorithm, then solve the corners. The algorithm swaps both pairs:
+Then the last T-perm leaves UBR and UFR swapped, and the last Y-perm leaves UB and UL swapped.
+Solve the edges, do the parity algorithm, then solve the corners. This algorithm is an **Ra perm**, and it swaps both pairs:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOQEJSLHIN | FLMXNOK | parity
 > Always do it between the edges and the corners, not at the end. Your corner memo only works once UBR and UFR are back in their places.
-@advanced
-Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
-Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now. You need no parity algorithm.
-@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
-This is the same scramble. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
-@end
 ---
 A 2x2 has no edges, so it has no parity either.
 ## solve: A whole solve
-You learned the corners first. In a whole solve you still memorize them first, but **you solve the edges first**:
+Now both parts come together. You memorize the corners first, but **you solve the edges first**:
 - Trace the corners, and make a story.
 - Trace the edges, and say them as sounds.
 - Go through both in your head once more. Then put on the blindfold.
@@ -65,10 +58,7 @@ You learned the corners first. In a whole solve you still memorize them first, b
 - If the number of edge letters is odd, do the parity algorithm.
 - Solve the corners.
 ---
-Try it with your eyes open. You know both memos already, the corners from the last lesson and the edges from this one:
-@solve R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | IVXLJQ
-Both numbers are even, so there is no parity here.
-Before you do whole solves on your own, get to know the edges alone, as you did with the corners.
+Whole solves come in the next step, the example solves. First get to know the edges alone, as you did with the corners.
 ## practice: Practice
 Again, take as many days as you like, and tick a stage when you are ready for the next one.
 @stage edges | Edges, eyes open
@@ -96,7 +86,11 @@ In every setup you can do `E` in place of `Dw`, and `M` in place of `Lw`. The di
 - {J} works with `E2 L` in place of `Dw2 L`.
 Undo it with the same slice. Use whichever is easier for your hands.
 ## tip-swap: No parity algorithm
-With the advanced way in the parity chapter you never do a parity algorithm. It costs a little attention when you memorize, and saves an algorithm in half of your solves.
+You can do whole solves without the parity algorithm. That costs a little attention when you memorize, and saves an algorithm in half of your solves.
+Trace the corners first. If the number of corner letters is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
+Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now, so UBR and UFR are in their places too.
+@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
+This is the scramble from the chapter on parity. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
 ## tip-flips: Two flipped edges
 If UF and UB are both flipped, this algorithm flips them and moves nothing else. It replaces four targets:
 `M' U M' U M' U2 M U M U M U2`

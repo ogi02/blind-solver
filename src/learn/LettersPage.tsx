@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
@@ -8,7 +9,7 @@ import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { Blocks } from './Blocks.tsx'
-import { getLesson } from './lesson.ts'
+import { getLesson, type Chapter } from './lesson.ts'
 import { textLink } from './LettersLink.tsx'
 import { pathOf } from './path.ts'
 import { NextStep, StepBar } from './PathParts.tsx'
@@ -26,9 +27,11 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
   const { from } = useOrigin()
   const [params, setParams] = useSearchParams()
   const type = params.get('type') === 'corner' ? 'corner' : 'edge'
+  const [rule, ...others] = getLesson('letters', i18n.language)!.chapters
   return (
     <Page title={t('learn.letters')} back={isStep ? '/learn' : (from ?? '/learn')} backInHistory={!isStep && from !== null}>
       {isStep && <StepBar step="letters" />}
+      {isStep && <TextSection chapter={rule} />}
       <div className="self-center">
         <SegmentedControl
           label={t('learn.lettersOf')}
@@ -40,14 +43,14 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
           onChange={(value) => setParams({ type: value }, { replace: true, state, preventScrollReset: true, flushSync: true })}
         />
       </div>
-      {/* UF and UFR, the examples in the text. */}
+      {/* UF, the example in the text, and UFR. */}
       <LetterPicture key={type} size={3} type={type} start="C" />
-      {getLesson('letters', i18n.language)!.chapters.map(({ id, title, blocks }) => (
-        <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <Blocks blocks={blocks} type="edge" />
-          {id === 'rule' && <YourLetters isStep={isStep} />}
-          {id === 'apart' && !isStep && (
+      {/* Opened to look up a letter: the picture comes first. */}
+      {!isStep && <TextSection chapter={rule} />}
+      <YourLetters isStep={isStep} />
+      {others.map((chapter) => (
+        <TextSection key={chapter.id} chapter={chapter}>
+          {chapter.id === 'apart' && !isStep && (
             <div>
               <p>{t('learn.otherLetters')}</p>
               <ul className="flex flex-wrap gap-x-5">
@@ -61,10 +64,20 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
               </ul>
             </div>
           )}
-        </section>
+        </TextSection>
       ))}
       {isStep && <NextStep step="letters" />}
     </Page>
+  )
+}
+
+function TextSection({ chapter: { title, blocks }, children }: { chapter: Chapter; children?: ReactNode }) {
+  return (
+    <section className="flex max-w-prose flex-col gap-2.5 leading-6">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <Blocks blocks={blocks} type="edge" />
+      {children}
+    </section>
   )
 }
 
@@ -76,9 +89,7 @@ function YourLetters({ isStep }: { isStep: boolean }) {
   const changed = changedPositions(letters)
   return (
     <div>
-      {changed.length === 0 ? (
-        <p>{t('learn.lettersSame')}</p>
-      ) : (
+      {changed.length > 0 && (
         <>
           <p>{t('learn.lettersChanged')}</p>
           <ul className="flex flex-wrap gap-x-5 font-mono font-bold text-accent-text">
