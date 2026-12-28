@@ -22,33 +22,34 @@ export const R2_WINGS: CaseSet = {
   parity: R2_PARITY,
   leaves: 'r2',
   effect: (letter) => (letter === 'A' ? [] : [{ type: 'wing', letters: ['U', letter, 'A'] }]),
-  // Found by `scripts/r2-wings.ts`: the shortest setups (up to five moves) that leave every other piece and every
-  // center exactly as it was on 4x4 and 5x5, by move count and then ease. K, which needs six, is l2 and the setup of Q.
+  // Setups up to four moves are found by `scripts/r2-wings.ts`: the shortest that leave every other piece and every
+  // center exactly as it was on 4x4 and 5x5, by move count and then ease. Q is brought to P, with P's setup after it, and
+  // C, K and W are brought to Q (#116).
   cases: {
     A: '',
     B: "R U R' U'",
-    C: "U b2 R2 b2 U'",
+    C: "l' U R' U' B' R2 B",
     D: "L U' L' U",
     E: "B L' B'",
     F: "B L2 B'",
     G: "B L B'",
     H: "B' U B U'",
     // A commutator that cycles DFr, UFr and UBr, and the r2.
-    I: "[U': [R' F' R, b']] r2",
+    I: "[F: [d, R U R']] r2",
     J: "U R U'",
-    K: "l2 B U' L B' U",
+    K: "l2 U R' U' B' R2 B",
     L: "U' L' U",
     M: "B' R B",
     N: "B U B' U'",
     O: "B' R' B",
     P: "B' R2 B",
-    Q: "B U' L B' U",
+    Q: "U R' U' B' R2 B",
     R: "U' L U",
     // The alg of I backwards.
-    S: "r2 [U': [b', R' F' R]]",
+    S: "r2 [F: [R U R', d]]",
     T: "U R' U'",
     V: "U R2 U'",
-    W: "B d2 L2 d2 B'",
+    W: "l U R' U' B' R2 B",
     X: "U' L2 U",
   },
 }

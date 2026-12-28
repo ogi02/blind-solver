@@ -152,6 +152,11 @@ test('the letter picture: tap, turn and use the arrow keys', async ({ page, cont
   const flat = page.getByRole('main').locator('svg[viewBox^="-3 "]')
   const chosen = (text: string) => expect(cube.getByRole('radio', { name: text })).toBeChecked()
   const letter = (picture: typeof large, text: string) => picture.locator('g', { hasText: text })
+  // A 4x4 first.
+  await expect(page.getByRole('radio', { name: '4x4' })).toBeChecked()
+  await expect(flat.locator('[data-place]')).toHaveCount(96)
+  await page.getByRole('radio', { name: '5x5' }).check()
+  await expect(flat.locator('[data-place]')).toHaveCount(150)
   await chosen('Wing UBr: A on the white sticker. The blue sticker has no letter.')
 
   await letter(large, 'J').click()
@@ -518,6 +523,8 @@ test('r2 wings: setups, I and S, parity, and own algs that work on 4x4 and 5x5',
   await page.goto('/learn/wing/r2?view=algs')
   await expect(page.getByText('r2, after every setup')).toBeVisible()
   await expect(setup(page, 'FRd')).toContainText("U R U'")
+  await expect(setup(page, 'UFl')).toContainText("l' U R' U' B' R2 B")
+  await expect(setup(page, 'FUr')).toContainText("[F: [d, R U R']] r2")
   await expect(setup(page, 'FUr')).toContainText('A whole algorithm, without another r2')
   await expect(setup(page, 'FUr')).toContainText('Second in a pair: the algorithm for S')
   await expect(setup(page, 'UBr')).toContainText('No setup')

@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon.tsx'
 import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
-import { LetterPicture } from '../picture/LetterPicture.tsx'
+import { LetterPicture, LetterPictures } from '../picture/LetterPicture.tsx'
 import { AdjustedLabel, AdjustedMemo } from '../picture/Memo.tsx'
 import { MemoPicture } from '../picture/MemoPicture.tsx'
 import { MovePicture } from '../picture/MovePicture.tsx'
@@ -245,9 +245,9 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'letterPicture':
         return block.isFlat && set ? (
           // The text next to it is about the buffer.
-          <LetterPicture key={index} size={block.size} type={type} start={methodOf(type, set.method).buffer} isFlat />
+          <LetterPicture key={index} size={block.sizes[0]} type={type} start={methodOf(type, set.method).buffer} isFlat />
         ) : (
-          <LetterPicture key={index} size={block.size} type={type} />
+          <LetterPictures key={index} sizes={block.sizes} type={type} />
         )
       case 'solve':
         return (

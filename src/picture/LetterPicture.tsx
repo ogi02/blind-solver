@@ -1,12 +1,33 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { secondaryButton } from '../components/controls.tsx'
+import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
 import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerName, stickerOfLetter, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { faceOfIndex, FACES, pieceStickers } from '../cube/geometry.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { COLOURS } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
+
+/** The letters on cubes of several sizes, with a switch. The marked piece and the side that is shown stay. */
+export function LetterPictures({ sizes, type }: { sizes: readonly CubeSize[]; type: PieceType }) {
+  const { t } = useTranslation()
+  const [size, setSize] = useState(sizes[0])
+  return (
+    <>
+      {sizes.length > 1 && (
+        <div className="self-center">
+          <SegmentedControl
+            label={t('cube.size')}
+            options={sizes.map((one) => ({ value: `${one}`, label: `${one}x${one}` }))}
+            value={`${size}`}
+            onChange={(value) => setSize(Number(value) as CubeSize)}
+          />
+        </div>
+      )}
+      <LetterPicture size={size} type={type} />
+    </>
+  )
+}
 
 /**
  * The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the
