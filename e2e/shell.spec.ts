@@ -65,9 +65,10 @@ const ROUTES = [
 
 test('first start: setup saves the choices and opens Home', async ({ page }) => {
   await page.goto('/')
-  await expect(page).toHaveURL('/login')
-  await page.getByRole('button', { name: 'Continue without an account' }).click()
+  await expect(page).toHaveURL('/welcome')
+  await page.getByRole('link', { name: 'Get started' }).click()
   await expect(page).toHaveURL('/setup')
+  await expect(page.getByText("If you don't know Speffz, leave the letters as they are.")).toBeVisible()
   await page.getByRole('button', { name: 'Change letters' }).click()
   await page.getByRole('textbox', { name: 'Letter for Speffz X' }).fill('Z')
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -76,6 +77,7 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await page.goBack()
   await expect(page.getByRole('textbox', { name: 'Letter for Speffz X, changed' })).toHaveValue('Z')
   await page.goForward()
+  await expect(page.getByText('leave 3x3 on OP: it is the method to start with')).toBeVisible()
   // Arrow keys pass over M2; only the method chosen in the end counts as being learned.
   await page.getByRole('radiogroup', { name: '3x3 edges' }).getByRole('radio', { name: 'OP' }).focus()
   await page.keyboard.press('ArrowRight')
@@ -195,7 +197,7 @@ test.describe('with a Bulgarian browser', () => {
   test.use({ locale: 'bg-BG' })
   test('starts in Bulgarian', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('button', { name: 'Изпрати ми имейл' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Да започваме' })).toBeVisible()
   })
 })
 
@@ -243,42 +245,48 @@ test('the About page has the credits, and links all licenses', async ({ page }) 
   await expect(page.locator('body')).not.toContainText('@img/sharp-wasm32')
 })
 
+/** With a finished setup, the welcome page is not shown and the others have no way back to it. */
+const FIRST_ROUTES = ['/welcome', '/login', '/setup']
+
 for (const language of ['en', 'bg']) {
   for (const theme of ['dark', 'light']) {
-    test(`every page fits and is accessible: ${language}, ${theme}`, async ({ page, isMobile }) => {
-      // Many pages, each with a full check.
-      test.slow()
-      await startWith(page, { language, theme })
-      if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
-      for (const route of ROUTES) {
-        await page.goto(route)
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        const problems = await page.evaluate(async () => {
-          // The fallback font is wider.
-          await document.fonts.ready
-          const found: string[] = []
-          const { scrollWidth, clientWidth } = document.documentElement
-          if (scrollWidth > clientWidth) found.push(`scrolls sideways: ${scrollWidth} > ${clientWidth}`)
-          for (const element of document.querySelectorAll('a, button, select, input')) {
-            // The switch is 32px tall and extends its touch area with a pseudo-element.
-            if (element.getAttribute('role') === 'switch') continue
-            // Tapping anywhere on a label works.
-            const { width, height } = (element.closest('label') ?? element).getBoundingClientRect()
-            if (width && (height < 43.5 || width < 43.5)) {
-              found.push(`small target ${Math.round(width)}x${Math.round(height)}: ${element.outerHTML.slice(0, 120)}`)
+    for (const setupDone of [true, false]) {
+      test(`every page fits and is accessible: ${language}, ${theme}${setupDone ? '' : ', first start'}`, async ({ page, isMobile }) => {
+        // Many pages, each with a full check.
+        test.slow()
+        await startWith(page, { language, theme, setupDone })
+        if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
+        for (const route of setupDone ? ROUTES : FIRST_ROUTES) {
+          await page.goto(route)
+          await expect(page).toHaveURL(route)
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+          const problems = await page.evaluate(async () => {
+            // The fallback font is wider.
+            await document.fonts.ready
+            const found: string[] = []
+            const { scrollWidth, clientWidth } = document.documentElement
+            if (scrollWidth > clientWidth) found.push(`scrolls sideways: ${scrollWidth} > ${clientWidth}`)
+            for (const element of document.querySelectorAll('a, button, select, input')) {
+              // The switch is 32px tall and extends its touch area with a pseudo-element.
+              if (element.getAttribute('role') === 'switch') continue
+              // Tapping anywhere on a label works.
+              const { width, height } = (element.closest('label') ?? element).getBoundingClientRect()
+              if (width && (height < 43.5 || width < 43.5)) {
+                found.push(`small target ${Math.round(width)}x${Math.round(height)}: ${element.outerHTML.slice(0, 120)}`)
+              }
             }
-          }
-          for (const element of document.querySelectorAll('nav a, label, h1, button')) {
-            if (element.scrollWidth > element.clientWidth + 1 && element.clientWidth) {
-              found.push(`text cut off: ${element.textContent}`)
+            for (const element of document.querySelectorAll('nav a, label, h1, button')) {
+              if (element.scrollWidth > element.clientWidth + 1 && element.clientWidth) {
+                found.push(`text cut off: ${element.textContent}`)
+              }
             }
-          }
-          return found
-        })
-        expect.soft(problems, route).toEqual([])
-        const { violations } = await new AxeBuilder({ page }).analyze()
-        expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target).join(' | ')}`), route).toEqual([])
-      }
-    })
+            return found
+          })
+          expect.soft(problems, route).toEqual([])
+          const { violations } = await new AxeBuilder({ page }).analyze()
+          expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target).join(' | ')}`), route).toEqual([])
+        }
+      })
+    }
   }
 }

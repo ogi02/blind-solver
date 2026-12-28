@@ -97,3 +97,32 @@ export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'rep
     return changes.length
   })
 }
+
+/**
+ * On a device without a finished setup. Merges, but if the backup has settings, they take the place of all
+ * settings here, which come from an unfinished setup: a setting that the backup does not have was never changed.
+ * Everything else that is already here stays. Returns whether the backup had settings.
+ */
+export function restoreOnFirstStart(db: Database, backup: Backup) {
+  return db.transaction('rw', db.records, db.meta, async () => {
+    const settings = backup.records.filter(({ kind }) => kind === 'setting')
+    if (settings.length) {
+      // `own`: the account was empty, so also those that are not dirty are from the unfinished setup.
+      if ((await db.getMeta('lastSync')) === undefined && (await db.getMeta('firstStart')) !== 'own') {
+        // Without a trace, so that nothing of them can win against an account later. Those that are not dirty
+        // came from the account, in a first sync that was interrupted: between them and the backup the newer wins.
+        await db.records.where('kind').equals('setting').and(({ dirty }) => dirty === 1).delete()
+      } else {
+        // The account has them already, so it has to hear of the change.
+        const kept = new Set(settings.map(({ id }) => id))
+        const others = (await db.list('setting')).filter(({ id }) => !kept.has(id))
+        await db.remove('setting', others.map(({ id }) => id))
+        await db.save('setting', settings)
+      }
+      // The settings are not those of the setup any more.
+      await db.meta.delete('firstStart')
+    }
+    await restoreBackup(db, backup, 'merge')
+    return settings.length > 0
+  })
+}

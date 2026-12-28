@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// The first start opens the login; unknown addresses show the not-found page.
+// The first start opens the welcome page; unknown addresses show the not-found page.
 const setup = { name: 'Blind Learner', level: 1 }
 const notFound = { name: 'Page not found', level: 1 }
 
@@ -43,7 +43,7 @@ test('works offline after the first visit, deep links and fonts included', async
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', setup)).toBeVisible()
-  // The illustration on the login comes from the service worker too.
+  // The illustration on the welcome page comes from the service worker too.
   const illustration = page.locator('img[src="/icon-192.png"]')
   await expect.poll(() => illustration.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await page.goto('/some/deep/link')

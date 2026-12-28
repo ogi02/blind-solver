@@ -78,6 +78,42 @@ type Exchange = {
   isFirst: boolean
 }
 
+/** Everything in the account after this position. */
+async function pullAll(remote: Remote, after: number) {
+  const all: Change[] = []
+  for (;;) {
+    const page = await remote.pull(after, 500)
+    if (!page.length) return all
+    after = page.at(-1)!.rev
+    all.push(...page)
+  }
+}
+
+/** Without what this device sent itself, before the connection was lost. */
+async function fromOthers(db: Database, inAccount: Change[]) {
+  const local = await db.records.bulkGet(inAccount.map(({ kind, id }) => [kind, id]))
+  return inAccount.flatMap((theirs, i) => {
+    const mine = local[i]
+    return mine && !mine.dirty && mine.updatedAt === theirs.updatedAt ? [] : [{ mine, theirs }]
+  })
+}
+
+/**
+ * Before the first exchange, if the setup is not finished here: an account that is in use has its own
+ * settings, also where nothing is stored, so those of the setup go. An empty account gets them.
+ */
+export async function decideFirstStart(db: Database, remote: Remote, asOwner: Exchange['asOwner']) {
+  if ((await asOwner(() => db.getMeta('firstStart'))) !== 'undecided') return
+  const inAccount = await pullAll(remote, 0)
+  await asOwner(async () => {
+    // A backup was restored meanwhile.
+    if ((await db.getMeta('firstStart')) !== 'undecided') return
+    const isInUse = (await fromOthers(db, inAccount)).some(({ theirs }) => !theirs.deleted)
+    if (isInUse) await db.records.where('kind').equals('setting').and(({ dirty }) => dirty === 1).delete()
+    await (isInUse ? db.meta.delete('firstStart') : db.setMeta('firstStart', 'own'))
+  })
+}
+
 /**
  * Before an exchange with an account: decides between methods without a date here and there. Needed for
  * the first exchange, and when a device that has an account stored the defaults just now.
@@ -86,21 +122,12 @@ export async function yieldToAccount(db: Database, remote: Remote, { asOwner, cu
   const isUndecided = (record: StoredRecord) =>
     isMethods(record) && isUndated(record) && (isFirst || (isDefaults(record) && record.dirty === 1))
   if (!(await asOwner(() => db.records.where('kind').equals('setting').filter(isUndecided).first()))) return
-  const inAccount: Change[] = []
   // The first time from the start: an exchange that was interrupted may have moved the cursor.
-  for (let after = isFirst ? 0 : cursor; ; ) {
-    const page = await remote.pull(after, 500)
-    if (!page.length) break
-    after = page.at(-1)!.rev
-    inAccount.push(...page)
-  }
+  const inAccount = await pullAll(remote, isFirst ? 0 : cursor)
   await asOwner(async () => {
-    const local = await db.records.bulkGet(inAccount.map(({ kind, id }) => [kind, id]))
-    // Everything except what this device sent itself, before the connection was lost.
-    const others = inAccount.flatMap((theirs, i) => {
-      const mine = local[i]
-      return mine && !mine.dirty && mine.updatedAt === theirs.updatedAt ? [] : [{ mine, theirs }]
-    })
+    const others = await fromOthers(db, inAccount)
+    // From here on the device may have data of the account: see `releaseDevice`.
+    if (others.length) await db.setMeta('cursor', cursor)
     for (const { mine, theirs } of others) {
       if (!mine || !isUndecided(mine)) continue
       const merged = mine.id === 'active' ? mergeActive(mine, theirs) : null

@@ -23,7 +23,7 @@ function LogoutDialog({ onClose }: { onClose: () => void }) {
     if (!keep) forgetUnsavedSettings()
     await account.logOut(keep)
     if (keep) onClose()
-    else void navigate('/login', { replace: true })
+    else void navigate('/welcome', { replace: true })
   }
 
   return (

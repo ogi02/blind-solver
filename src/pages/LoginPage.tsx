@@ -1,39 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { Icon } from '../components/Icon.tsx'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
 import { isStandalone } from '../pwa/standalone.ts'
 import { Illustration } from '../shell/Logo.tsx'
+import { useOrigin } from '../shell/origin.ts'
+import { BackLink } from '../shell/Page.tsx'
 import { deviceStore } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { errorCode, type AccountErrorCode } from '../sync/errors.ts'
+import { readPending, writePending } from '../sync/pendingLogin.ts'
 
-const PENDING_KEY = 'blind-learner:login'
 const RESEND_MS = 60_000
-/** Codes work for an hour. */
-const CODE_MS = 3_600_000
-
-type Pending = { email: string; sentAt: number }
-
-/** Opening the mail app can make the phone close this one, so the entered address is kept. */
-function readPending(): Pending | null {
-  try {
-    const { email, sentAt } = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as Pending
-    return typeof email === 'string' && Date.now() - sentAt < CODE_MS ? { email, sentAt } : null
-  } catch {
-    return null
-  }
-}
-
-function writePending(pending: Pending | null) {
-  try {
-    if (pending) localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-    else localStorage.removeItem(PENDING_KEY)
-  } catch {
-    // Storage blocked: only a reload loses the address.
-  }
-}
 
 /** What the link in the email added to the address. */
 function readLink() {
@@ -63,6 +43,7 @@ export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { setupDone } = deviceStore.get()
+  const { from } = useOrigin()
   const [pending, setPending] = useState(readPending)
   const [email, setEmail] = useState(pending?.email ?? '')
   /** The link would open the browser, which does not share the login with the home-screen app. */
@@ -93,7 +74,8 @@ export function LoginPage() {
 
   const goOn = async () => {
     writePending(null)
-    const hasSettings = (await db.list('setting')).length > 0
+    // Those of an unfinished setup do not count: it still has to be finished.
+    const hasSettings = (await db.getMeta('firstStart')) !== 'own' && (await db.list('setting')).length > 0
     if (hasSettings) deviceStore.set((s) => ({ ...s, setupDone: true }))
     void navigate(setupDone || hasSettings ? '/' : '/setup', { replace: true })
   }
@@ -118,7 +100,7 @@ export function LoginPage() {
       void send()
     } else {
       void work(async () => {
-        await account.verify(pending.email, code)
+        await account.verify(pending.email, code, !setupDone)
         if (setupDone) await goOn()
       })
     }
@@ -130,7 +112,7 @@ export function LoginPage() {
     if (!link || checkedLink.current) return
     checkedLink.current = true
     const finish = async () => {
-      if (link === 'broken' || !(await account.finishLink())) return setError('link')
+      if (link === 'broken' || !(await account.finishLink(!setupDone))) return setError('link')
       if (setupDone) await goOn()
     }
     void finish()
@@ -150,10 +132,13 @@ export function LoginPage() {
     void goOn()
   })
 
+  const isSkipping = useRef(false)
   const skip = async () => {
-    // The setup would send them back here. There is nothing of theirs on this device yet.
-    // Telling the service can take long, so it goes on in the background.
-    if (needsFirstSync && !setupDone) await Promise.race([account.logOut(false), new Promise((r) => setTimeout(r, 500))])
+    if (isSkipping.current) return
+    isSkipping.current = true
+    // The setup would send them back here, also if the login has expired meanwhile.
+    if (loggedInAs !== null && lastSync === null && !setupDone) await account.skipFirstSync().catch(() => {})
+    isSkipping.current = false
     void navigate(setupDone ? '/' : '/setup')
   }
 
@@ -173,8 +158,19 @@ export function LoginPage() {
   const message = needsFirstSync ? (isWaiting ? null : 'first-sync') : error
   const errorId = message ? 'login-error' : undefined
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <title>{`${t('login.title')} · Blind Learner`}</title>
+      {!setupDone && (
+        <BackLink
+          to="/welcome"
+          inHistory={from === '/welcome'}
+          replace
+          className="absolute top-[calc(12px+env(safe-area-inset-top))] left-3 flex min-h-11 items-center gap-1 rounded-chip pr-3 pl-2 text-sm text-muted"
+        >
+          <Icon name="back" />
+          {t('common.back')}
+        </BackLink>
+      )}
       <div className="flex flex-col items-center text-center">
         <Illustration size={96} />
         <h1 tabIndex={-1} className="mt-5 text-[28px] leading-9 font-bold outline-none">

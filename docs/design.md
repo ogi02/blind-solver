@@ -3,7 +3,7 @@
 Approved by the owner on 2026-12-21 (issue #20). Every UI issue follows this document and the prototype.
 
 - **Prototype (source of truth for layout):** https://claude.ai/artifact/3vDdVwxAiEMdVGK7WB6qBX — approved version `1797808578-9908`, page **Prototype**. Every screen has tweaks for theme (dark / light) and language (en / bg); Play mode clicks through the links between screens.
-- **Direction:** Night Focus — dark-first, calm, for long memo sessions. One accent, no gradients, no decoration. The one exception is the owner's illustration on the large app icons (#61), also shown in the app on Login, Setup step 1, About and the unknown-URL page (#69).
+- **Direction:** Night Focus — dark-first, calm, for long memo sessions. One accent, no gradients, no decoration. The one exception is the owner's illustration on the large app icons (#61), also shown in the app on Welcome (#112), Login, Setup step 1, About and the unknown-URL page (#69).
 
 ## Colour tokens
 
@@ -124,6 +124,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Example solve | Uses the whole height, from 768px width at most 820px, without the bottom navigation: header with "Start again", parts, picture, text, a text link for help, Back and Next at the bottom. The picture takes the height that is left, at least 180px. At the last step the link to the next solve takes the place of Next (#100). Parts are 5 or 6 equal buttons of 44px with 11px labels under a 4px line, `accent-strong` up to the current one (#82) |
 | Moves of a letter | Setup, the name of the swap alg in `accent-text`, the undo; the swap alg itself below in 11px `muted` (#82) |
 | Likely mistakes | A card for each: 3D cube and flat cube on the left, title and moves on the right; two columns from 768px. "None of these?" on `surface-2` at the end, "My cube is right again" at the bottom (#82) |
+| Welcome page | Before the setup, without navigation: illustration (128px), name, two short paragraphs, centred. At the bottom "Get started" (primary), "I have an account" (secondary) and the text link "Restore a backup" in `accent-text`, with a possible error above it (#112) |
 | Empty state | dashed border, title, one line, one link |
 
 ## Screens

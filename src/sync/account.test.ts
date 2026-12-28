@@ -15,7 +15,7 @@ afterEach(() => {
 
 function setUp({ watch = true } = {}) {
   const db = new Database(`account-${++count}`)
-  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, next: USER }
+  const server = { user: null as User | null, saved: [] as RemoteRecord[], failure: null as Error | null, gate: null as Promise<void> | null, signOut: null as Promise<void> | null, next: USER }
   const answer = async (userId: string) => {
     await server.gate
     if (server.failure) throw server.failure
@@ -25,7 +25,10 @@ function setUp({ watch = true } = {}) {
     session: async () => server.user,
     sendCode: async () => {},
     verify: async () => (server.user = server.next),
-    signOut: async () => void (server.user = null),
+    signOut: async () => {
+      await server.signOut
+      server.user = null
+    },
     remote: (userId) => ({
       push: async (changes) => {
         await answer(userId)
@@ -121,6 +124,48 @@ describe('account', () => {
     expect(await db.list('pair')).toEqual([])
     expect(account.get().status).toBe('synced')
     await vi.waitFor(() => expect(account.get().email).toBe('other@example.com'))
+  })
+
+  test('going on without an account stops the first sync, and nothing is sent', async () => {
+    const { db, server, account } = setUp()
+    await put(db, 'AB')
+    let open!: () => void
+    server.gate = new Promise((resolve) => (open = resolve))
+    const login = account.verify(USER.email, '123456', true)
+    await vi.waitFor(() => expect(account.get()).toMatchObject({ email: USER.email, status: 'syncing' }))
+    // Until it waits for the account's answer.
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    // Goes on at once, without waiting for the service.
+    let signOut!: () => void
+    server.signOut = new Promise((resolve) => (signOut = resolve))
+    await account.skipFirstSync()
+    expect(await db.getMeta('owner')).toBeUndefined()
+    // Still logged in at the service, so that only the device can stop it.
+    expect(server.user).toEqual(USER)
+    open()
+    await login
+    signOut()
+    expect(server.saved).toEqual([])
+    expect(await db.getMeta('owner')).toBeUndefined()
+    expect(await db.list('pair')).toMatchObject([{ id: 'AB', dirty: 1 }])
+    expect(account.get().email).toBeNull()
+  })
+
+  test('logging out and keeping the data stops a running sync too', async () => {
+    const { db, server, account } = setUp()
+    await account.verify(USER.email, '123456')
+    let open!: () => void
+    server.gate = new Promise((resolve) => (open = resolve))
+    await db.save('pair', Array.from({ length: 450 }, (_, i) => ({ id: `P${i}`, data: 'word' })))
+    const syncing = account.run()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    await account.logOut(true)
+    server.user = USER
+    open()
+    await syncing
+    // Only the part that was on its way.
+    expect(server.saved.length).toBeLessThanOrEqual(200)
+    expect(await db.records.where('dirty').equals(1).count()).toBe(450)
   })
 
   test('logging out removes the data, or keeps it for the next login', async () => {

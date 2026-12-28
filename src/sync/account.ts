@@ -3,7 +3,7 @@ import { liveQuery } from 'dexie'
 import { useSyncExternalStore } from 'react'
 import { db, type Database } from '../data/db.ts'
 import type { Backend, User } from './backend.ts'
-import { claimDevice, OwnerChangedError, sync } from './engine.ts'
+import { claimDevice, OwnerChangedError, releaseDevice, sync } from './engine.ts'
 import { AUTH_KEY, errorCode } from './errors.ts'
 
 export type SyncStatus = 'syncing' | 'synced' | 'offline' | 'unavailable' | 'expired' | 'failed'
@@ -106,15 +106,30 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     return running
   }
 
-  async function enter(user: User) {
+  async function enter(user: User, isFirstStart: boolean) {
     // A sync of the previous owner must not continue with the new one.
     await running
-    await claimDevice(db, user.id, user.email)
+    await claimDevice(db, user.id, user.email, isFirstStart)
     owner = user.id
     failures = 0
     // One that started just before the change may have stopped early.
     await running
     await run()
+  }
+
+  /** `forget` changes the device first, so that nothing syncs any more, whatever the network does. */
+  async function leaveOnDevice(forget: () => Promise<unknown>) {
+    await forget()
+    owner = null
+    update({ email: null })
+  }
+  async function leaveService() {
+    try {
+      await (await load()).signOut()
+    } catch {
+      // The client could not be loaded: forget the login without it.
+      localStorage.removeItem(AUTH_KEY)
+    }
   }
 
   return {
@@ -172,30 +187,30 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
 
     sendCode: async (email: string) => (await load()).sendCode(email),
 
-    /** Logs in and does the first sync. Its outcome is in `state`. */
-    async verify(email: string, code: string) {
-      await enter(await (await load()).verify(email, code))
+    /** Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` see `claimDevice`. */
+    async verify(email: string, code: string, isFirstStart = false) {
+      await enter(await (await load()).verify(email, code), isFirstStart)
     },
 
     /** For the link in the email. Returns whether it logged the user in. */
-    async finishLink() {
+    async finishLink(isFirstStart = false) {
       const user = await (await load()).session()
-      if (user) await enter(user)
+      if (user) await enter(user, isFirstStart)
       return user !== null
     },
 
     async logOut(keepData: boolean) {
-      // First here, so that nothing syncs any more, whatever the network does.
-      if (keepData) await db.setMeta('loggedOut', true)
-      else await db.wipe()
-      owner = null
-      update({ email: null })
-      try {
-        await (await load()).signOut()
-      } catch {
-        // The client could not be loaded: forget the login without it.
-        localStorage.removeItem(AUTH_KEY)
-      }
+      await leaveOnDevice(() => (keepData ? db.setMeta('loggedOut', true) : db.wipe()))
+      await leaveService()
+    },
+
+    /**
+     * Logs out before the first sync is complete, and keeps what is on the device. Does not wait for the
+     * service, which may be why the user goes on without it.
+     */
+    async skipFirstSync() {
+      await leaveOnDevice(() => releaseDevice(db))
+      void leaveService()
     },
   }
 }

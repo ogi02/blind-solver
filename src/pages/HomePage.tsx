@@ -15,6 +15,7 @@ import { Countdown } from '../review/Waiting.tsx'
 import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { useAccount } from '../sync/account.ts'
+import { readPending } from '../sync/pendingLogin.ts'
 import { SyncButton } from '../sync/SyncStatus.tsx'
 
 function greeting() {
@@ -27,7 +28,9 @@ const box = 'rounded-[20px] border border-border bg-surface px-4.5 py-4'
 export function HomePage() {
   const { t } = useTranslation()
   const [{ setupDone }] = useDeviceSettings()
-  if (!setupDone) return <Navigate to="/login" replace />
+  const { email } = useAccount()
+  // Someone who waits for a code, or for the data of their account, goes on with the login.
+  if (!setupDone) return <Navigate to={email !== null || readPending() ? '/login' : '/welcome'} replace />
   return (
     <Page
       title={t(`home.${greeting()}`)}

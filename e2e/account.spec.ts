@@ -73,6 +73,7 @@ test('two devices share settings through an account', async ({ browser, contextO
     await service.connect(context)
     const page = await context.newPage()
     await page.goto('/')
+    await page.getByRole('link', { name: 'I have an account' }).click()
     return page
   }
 
@@ -81,7 +82,14 @@ test('two devices share settings through an account', async ({ browser, contextO
   await phone.getByLabel('Email').fill('cuber@example.com')
   await phone.getByRole('button', { name: 'Send me an email' }).click()
   await expect(phone.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeFocused()
+  // Opened again, also after a look at the welcome page.
+  await phone.goto('/')
+  await expect(phone).toHaveURL('/login')
+  await expect(phone.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeVisible()
+  await phone.getByRole('link', { name: 'Back' }).click()
+  await expect(phone.getByRole('link', { name: 'Get started' })).toBeVisible()
   await phone.reload()
+  await expect(phone).toHaveURL('/login')
   await expect(phone.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeVisible()
   await phone.getByLabel(/6-digit code/).fill('999999')
   await phone.getByRole('button', { name: 'Log in' }).click()
@@ -120,7 +128,7 @@ test('two devices share settings through an account', async ({ browser, contextO
   await expect(dialog.getByRole('checkbox', { name: 'Keep data on this device' })).not.toBeChecked()
   expect((await new AxeBuilder({ page: laptop }).analyze()).violations).toEqual([])
   await dialog.getByRole('button', { name: 'Log out' }).click()
-  await expect(laptop).toHaveURL('/login')
+  await expect(laptop).toHaveURL('/welcome')
   await laptop.goto('/settings')
   await expect(laptop.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz')
   await expect(laptop.getByRole('link', { name: 'Letter scheme' })).not.toContainText('changed')
@@ -161,13 +169,95 @@ test('a new device waits for the settings in the account before the setup', asyn
   await page.getByLabel(/6-digit code/).fill('123456')
   await page.getByRole('button', { name: 'Log in' }).click()
   await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
-  await page.goto('/setup')
-  await expect(page).toHaveURL('/login')
-  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  for (const path of ['/setup', '/']) {
+    await page.goto(path)
+    await expect(page).toHaveURL('/login')
+    await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  }
   isDataDown = false
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
   expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
+})
+
+test('letters from an unfinished setup do not replace the ones in the account', async ({ page, context }) => {
+  const service = fakeService()
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWZ'
+  service.records.set('setting/letters', { kind: 'setting', id: 'letters', data: letters, deleted: false, updatedAt: 1, rev: ++service.rev })
+  await service.connect(context)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Change letters' }).click()
+  await page.getByRole('textbox', { name: 'Letter for Speffz A' }).fill('Y')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'I have an account' }).click()
+  await logIn(page)
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
+  await page.goto('/settings')
+  await expect(status(page)).toContainText('Synced ·')
+  await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 1 letter changed')
+  expect(service.records.get('setting/letters')?.data).toBe(letters)
+})
+
+test('letters from an unfinished setup reach an empty account, and the setup goes on with them', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Get started' }).click()
+  await page.getByRole('button', { name: 'Change letters' }).click()
+  await page.getByRole('textbox', { name: 'Letter for Speffz X' }).fill('Z')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'I have an account' }).click()
+  await logIn(page)
+  await expect(page).toHaveURL('/setup')
+  await expect(page.getByText('Speffz, 1 letter changed')).toBeVisible()
+  await expect.poll(() => service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
+  // Also when the app is opened again before the setup is finished.
+  await page.goto('/')
+  await expect(page).toHaveURL('/setup')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('radiogroup', { name: 'Wings' }).getByRole('radio', { name: 'None' })).toBeChecked()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
+})
+
+test('a login that expired before the first data can be skipped', async ({ page, context }) => {
+  await fakeService().connect(context)
+  await context.route(/\/rest\/v1\//, (route) => route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) if (key !== 'blind-learner:device') localStorage.removeItem(key)
+  })
+  await page.goto('/')
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue without an account' }).click()
+  await expect(page).toHaveURL('/setup')
+  await page.goto('/')
+  await expect(page).toHaveURL('/welcome')
+})
+
+test('restored words stay when the first login cannot load the account and is skipped', async ({ page, context }) => {
+  const service = fakeService()
+  await service.connect(context)
+  await context.route(/\/rest\/v1\//, (route) => route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
+  await page.goto('/')
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Restore a backup' }).click()])
+  const records = [{ kind: 'pair', id: 'AB', data: { word: 'abbey' }, updatedAt: 5 }]
+  const backup = { app: 'blind-learner', schemaVersion: 1, exportedAt: '2026-01-01T00:00:00Z', records }
+  await chooser.setFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) })
+  await expect(page).toHaveURL('/setup')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'I have an account' }).click()
+  await logIn(page)
+  await expect(page.getByRole('alert')).toContainText('your data could not be loaded yet')
+  await page.getByRole('button', { name: 'Continue without an account' }).click()
+  await expect(page).toHaveURL('/setup')
+  await page.goto('/pairs')
+  await expect(page.getByText('abbey')).toBeVisible()
 })
 
 test('a new device reaches the setup when the account holds pairs but no settings', async ({ page, context }) => {
