@@ -11,6 +11,10 @@ type Change = { kind: string; id: string; data: unknown; deleted: boolean; updat
 function fakeService() {
   const service = {
     isDown: false,
+    /** Refuses to send emails, like the real service does for a minute after one. */
+    isLimited: false,
+    /** The account was deleted, and its address invited again. */
+    isReissued: false,
     emails: [] as string[],
     /** Accounts are invite-only: other addresses are refused like Supabase does with sign-ups off. */
     invited: new Set(['cuber@example.com']),
@@ -31,7 +35,7 @@ function fakeService() {
         const json = (body: unknown, status = 200) => route.fulfill({ status, json: body, headers })
         /** The token is the address, so that the fake knows whose data is asked for. */
         const session = (email: string) => {
-          const id = email === 'cuber@example.com' ? '11111111-1111-4111-8111-111111111111' : `id of ${email}`
+          const id = service.isReissued ? '22222222-2222-4222-8222-222222222222' : email === 'cuber@example.com' ? '11111111-1111-4111-8111-111111111111' : `id of ${email}`
           const user = { id, aud: 'authenticated', email }
           return json({ access_token: `a.${btoa(email)}.c`, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user })
         }
@@ -46,6 +50,7 @@ function fakeService() {
           if (!service.invited.has(email)) {
             return json({ code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' }, 422)
           }
+          if (service.isLimited) return json({ code: 429, error_code: 'over_email_send_rate_limit', msg: 'Too many' }, 429)
           service.emails.push(email)
           return json({})
         }
@@ -643,6 +648,77 @@ for (const way of ['code', 'link'] as const) {
     await expect.poll(() => stored(page)).not.toContain('acid')
   })
 }
+
+for (const way of ['code', 'link'] as const) {
+  test(`after an expired login, the answer survives a lost connection: ${way}`, async ({ page, context }) => {
+    const service = await keepData(page, context, {})
+    await logIn(page)
+    await expect(page).toHaveURL('/')
+    await page.goto('/settings')
+    await expect(status(page)).toContainText('Synced ·')
+    await page.evaluate(() => localStorage.removeItem('blind-learner:auth'))
+    await page.goto('/login')
+    await askFor(page, 'ben@example.com')
+    await question(page).getByRole('button', { name: 'Continue' }).click()
+    const code = page.getByLabel(/6-digit code/)
+    await expect(code).toBeVisible()
+    const waiting = () => page.evaluate(() => localStorage.getItem('blind-learner:login'))
+    const before = await waiting()
+    for (const isOffline of [true, false]) {
+      await context.setOffline(isOffline)
+      // Long enough for the page to have left.
+      await page.waitForTimeout(700)
+      await expect(page).toHaveURL('/login')
+      await expect(code).toBeVisible()
+      expect(await waiting()).toBe(before)
+    }
+    expect(await stored(page)).toContain('abbey')
+    if (way === 'code') {
+      await code.fill('123456')
+      await page.getByRole('button', { name: 'Log in' }).click()
+    } else {
+      await page.goto('/login?code=ben@example.com')
+    }
+    await expect(page).toHaveURL('/')
+    await expect.poll(() => stored(page)).not.toContain('abbey')
+    expect(await waiting()).toBeNull()
+    expect(service.emails.at(-1)).toBe('ben@example.com')
+  })
+}
+
+test('an address that belongs to a new account: nothing counts as saved', async ({ page, context }) => {
+  const service = await keepData(page, context, {})
+  service.isReissued = true
+  service.records.clear()
+  const total = (JSON.parse(await stored(page))[0] as unknown[]).length
+  await logIn(page)
+  await expect(question(page)).toContainText('This device has data of cuber@example.com.')
+  await expect(question(page)).toContainText(`${total} change`)
+  await expect(question(page)).not.toContainText('saved')
+  await question(page).getByRole('button', { name: 'Download backup' }).click()
+  await expect(question(page).getByRole('status')).toHaveText('To get it back, log in with cuber@example.com and restore the file with Merge.')
+  // The service refuses the next email at first. Trying again does not ask again.
+  service.isLimited = true
+  await question(page).getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Too many attempts. Wait a while, then try again.')
+  expect(await stored(page)).toContain('abbey')
+  service.isLimited = false
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => stored(page)).not.toContain('abbey')
+})
+
+test('a refused email after the question does not bring it back', async ({ page, context }) => {
+  const service = await keepData(page, context, {})
+  service.isLimited = true
+  await askFor(page, 'ben@example.com')
+  await question(page).getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Too many attempts. Wait a while, then try again.')
+  service.isLimited = false
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+  await expect(question(page)).toHaveCount(0)
+})
 
 test('after an expired login, another address is asked too', async ({ page, context }) => {
   const service = await keepData(page, context, {})

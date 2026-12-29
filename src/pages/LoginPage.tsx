@@ -57,6 +57,8 @@ export function LoginPage() {
   const [isBusy, setBusy] = useState(link !== null)
   /** The address whose login would remove the data of another account. */
   const [asking, setAsking] = useState<string | null>(null)
+  /** The last "Continue". The login checks whether it still fits the data. */
+  const answer = useRef(pending?.answer)
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
 
   const fail = (failure: unknown) => {
@@ -86,21 +88,19 @@ export function LoginPage() {
   const needsFirstSync = loggedInAs !== null && lastSync === null && status !== 'expired'
 
   const goOn = async () => {
-    writePending(null)
     // Those of an unfinished setup do not count: it still has to be finished.
     const hasSettings = (await db.getMeta('firstStart')) !== 'own' && (await db.list('setting')).length > 0
     if (hasSettings) deviceStore.set((s) => ({ ...s, setupDone: true }))
     void navigate(setupDone || hasSettings ? '/' : '/setup', { replace: true })
   }
 
-  /** `answer`: to the question about the data on the device. */
-  const send = (answer = pending?.answer) =>
+  const send = () =>
     work(async () => {
       const address = email.trim()
       const other = await account.findOtherData(address)
-      if (other && other.answer !== answer) return setAsking(address)
+      if (other && other.answer !== answer.current) return setAsking(address)
       await account.sendCode(address)
-      const sent = { email: address, sentAt: Date.now(), answer }
+      const sent = { email: address, sentAt: Date.now(), answer: answer.current }
       writePending(sent)
       setPending(sent)
       setCode('')
@@ -249,6 +249,7 @@ export function LoginPage() {
                 type="button"
                 className={textButton}
                 onClick={() => {
+                  answer.current = undefined
                   writePending(null)
                   setPending(null)
                   setError(null)
@@ -275,9 +276,10 @@ export function LoginPage() {
         <OtherDataDialog
           email={asking}
           onCancel={() => setAsking(null)}
-          onContinue={(answer) => {
+          onContinue={(given) => {
+            answer.current = given
             setAsking(null)
-            void send(answer)
+            void send()
           }}
         />
       )}

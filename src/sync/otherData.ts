@@ -4,9 +4,9 @@ import type { Database } from '../data/db.ts'
 export type OtherData = {
   /** The address of the account that the data belongs to. Empty if it is not known. */
   owner: string
-  /** Changes that are in no account. */
+  /** Changes that are in no account. All entries, if the account they were saved in is gone. */
   unsent: number
-  /** Something here is in the account too. */
+  /** Something here is in the owner's account too. */
   hasSaved: boolean
   /** Remembers "Continue" for exactly this data and the new address. Any change makes another one. */
   answer: string
@@ -38,20 +38,25 @@ function hash(text: string) {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36)
 }
 
-/** `null` if the device is not tied to an account, or if nothing would be lost. `email`: the new address. */
+/**
+ * `null` if the device is not tied to an account, or if nothing would be lost. `email`: the new address.
+ * For the address of the owner, only ask after the login was refused: then it belongs to a new account, and
+ * the old one was deleted with everything in it.
+ */
 export function readOtherData(db: Database, email: string): Promise<OtherData | null> {
   return db.transaction('r', db.records, db.meta, async () => {
     const id = await db.getMeta<string>('owner')
     if (id === undefined) return null
     const owner = (await db.getMeta<string>('email')) ?? ''
+    const isGone = normalize(owner) === normalize(email)
     // In the order of their keys.
     const records = await db.records.toArray()
     if (!records.some(({ deleted, dirty }) => !deleted || dirty)) return null
     const content = records.map(({ kind, id, data, deleted, updatedAt, dirty }) => [kind, id, data, deleted, updatedAt, dirty])
     return {
       owner,
-      unsent: records.filter(({ dirty }) => dirty).length,
-      hasSaved: records.some(({ deleted, dirty }) => !deleted && !dirty),
+      unsent: records.filter(({ deleted, dirty }) => dirty || (isGone && !deleted)).length,
+      hasSaved: !isGone && records.some(({ deleted, dirty }) => !deleted && !dirty),
       answer: hash(JSON.stringify([id, normalize(email), content])),
     }
   })

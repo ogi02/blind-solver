@@ -61,7 +61,8 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     lastRun = Date.now()
     const userId = await readOwner()
     if (!userId) return
-    update({ status: 'syncing' })
+    // An expired login stays expired until the check below says otherwise: the login page is open for it.
+    if (state.status !== 'expired') update({ status: 'syncing' })
     try {
       const backend = await load()
       const user = await backend.session()
@@ -69,6 +70,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
         update({ status: 'expired' })
         return
       }
+      update({ status: 'syncing' })
       await withLock(() => sync(db, backend.remote(userId), userId))
       failures = 0
       // Read here too: the liveQuery may not see the last write of the sync (#73).
@@ -85,7 +87,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       }
       console.error('Sync failed:', error)
       const code = navigator.onLine ? errorCode(error) : 'offline'
-      update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
+      if (state.status !== 'expired') update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
       if (code !== 'expired') runIn(Math.min(FIRST_RETRY_MS * 2 ** failures++, LAST_RETRY_MS))
     }
   }
@@ -120,6 +122,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     // The code and the answer are used now, also if the first sync does not get through.
     writePending(null)
     owner = user.id
+    update({ status: 'syncing' })
     failures = 0
     // One that started just before the change may have stopped early.
     await running
@@ -181,7 +184,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       const onVisible = () => {
         if (document.visibilityState === 'visible' && Date.now() - lastRun > FOCUS_PAUSE_MS) retryNow()
       }
-      const onOffline = () => owner && update({ status: 'offline' })
+      const onOffline = () => owner && state.status !== 'expired' && update({ status: 'offline' })
       window.addEventListener('online', retryNow)
       window.addEventListener('offline', onOffline)
       document.addEventListener('visibilitychange', onVisible)

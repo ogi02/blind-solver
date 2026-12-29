@@ -4,6 +4,7 @@ import { createAccount } from './account'
 import type { Backend, User } from './backend'
 import type { RemoteRecord } from './engine'
 import { AccountError } from './errors'
+import { readOtherData } from './otherData'
 import { readPending, writePending } from './pendingLogin'
 
 const USER: User = { id: 'user-1', email: 'me@example.com' }
@@ -281,6 +282,37 @@ describe('a login with another address (#123)', () => {
     const failing = createAccount(db, async () => backend)
     await expect(failing.verify(OTHER.email, '123456', false, answer)).rejects.toMatchObject({ code: 'offline' })
     expect(await content()).toEqual(before)
+  })
+
+  test('when the address belongs to a new account, everything here counts as lost', async () => {
+    const { db, server, account } = await keptData()
+    await put(db, 'EF')
+    await db.remove('pair', ['CD'])
+    server.next = { id: 'user-new', email: USER.email }
+    server.saved = []
+    expect(await account.findOtherData(USER.email)).toBeNull()
+    await expect(account.verify(USER.email, '123456')).rejects.toMatchObject({ name: 'UnansweredError', email: USER.email })
+    const other = (await readOtherData(db, 'Me@example.com'))!
+    // AB, which was synced, EF and the deletion of CD.
+    expect(other).toMatchObject({ owner: USER.email, unsent: 3, hasSaved: false })
+    await account.verify(USER.email, '123456', false, other.answer)
+    expect([await db.records.count(), await db.getMeta('owner')]).toEqual([0, 'user-new'])
+  })
+
+  test('an expired login stays expired without a connection', async () => {
+    const { server, account } = setUp()
+    await account.verify(USER.email, '123456')
+    await vi.waitFor(() => expect(account.get().isKnown).toBe(true))
+    server.user = null
+    await account.run()
+    const seen = new Set<string>()
+    const stop = account.subscribe(() => seen.add(account.get().status))
+    window.dispatchEvent(new Event('offline'))
+    window.dispatchEvent(new Event('online'))
+    await account.run()
+    stop()
+    expect(account.get().status).toBe('expired')
+    expect([...seen].filter((status) => status !== 'expired')).toEqual([])
   })
 
   test('an expired login stays as it was', async () => {
