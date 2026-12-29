@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
-import { applyMoves, isSolved, parseMoves, permutesExactly, pieceStatus, solvedCube, type Cycle } from '../cube'
+import { applyMoves, isSolved, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, type Cycle } from '../cube'
 import { checkAlg, findCaseSet, loadCaseSet, overrideId, type CaseAlg, type CaseSet, type Overrides } from '../methods/cases'
 import { getLesson } from '../learn/lesson'
-import { chooseCases, newRound, trainCases } from './deck'
+import { drillPath, readChoice } from './address'
+import { chooseCases, EVERYTHING, hasTargetChoice, newRound, trainCases, type TargetChoice } from './deck'
 
+const pieceOf = (letter: string) => [...stickerName(3, 'corner', letter)].sort().join('')
 const none: Overrides = new Map()
 const setOf = (id: string) => findCaseSet(...(id.split('/') as [string, string]))!
 const op = setOf('edge/op')
@@ -149,7 +151,7 @@ describe('own algs', () => {
 test('3-style by first letter, second letter or both: with flips and twists, without parity', async () => {
   const set = await loadCaseSet(setOf('corner/3style'))
   const all = cases(set)
-  const chosen = (first: string, second: string) => chooseCases(all, { first, second }).map(({ key }) => key)
+  const chosen = (first: string, second: string) => chooseCases(all, { ...EVERYTHING, first, second }).map(({ key }) => key)
   expect(chosen('', '')).toHaveLength(all.length)
   const withD = Object.keys(set.cases)
   expect(chosen('D', '').sort()).toEqual(withD.filter((pair) => pair[0] === 'D').sort())
@@ -161,6 +163,68 @@ test('3-style by first letter, second letter or both: with flips and twists, wit
   // The buffer, and a letter with itself.
   expect(chosen('C', '')).toEqual([])
   expect(chosen('D', 'D')).toEqual([])
+})
+
+describe('Orozco by 1st target, 2nd target or both', () => {
+  const LETTERS = [...'ADEFGHIKLNOPQRSTUVWX']
+  const chosen = (target: TargetChoice, overrides = none) => chooseCases(cases(orozco, overrides), { ...EVERYTHING, target })
+
+  test('20 letters each, without B; the twist with the 1st targets', () => {
+    const second = LETTERS.map((letter) => `${letter}2`)
+    expect(chosen('first').map(({ key }) => key).sort()).toEqual([...LETTERS, 'twist-clockwise'].sort())
+    expect(chosen('second').map(({ key }) => key).sort()).toEqual([...second].sort())
+    expect(chosen('both').map(({ key }) => key).sort()).toEqual([...LETTERS, ...second, 'twist-clockwise'].sort())
+  })
+
+  test('the moves on the cards are right, also with own algs', () => {
+    // An insert, a whole alg that is not an insert, and one for a special target.
+    const overrides: Overrides = new Map(
+      [['T', "D R D' R'"], ['G', "[U, R' D R]"], ['D', "[L: [R D2 R', U']]"]].map(([letter, text]) => {
+        const checked = checkAlg(orozco, letter, text)
+        if (!('alg' in checked)) throw new Error(text)
+        return [overrideId(orozco, letter), checked.alg]
+      }),
+    )
+    for (const algs of [none, overrides]) {
+      const first = chosen('first', algs).filter(({ letters }) => letters)
+      const second = chosen('second', algs)
+      expect(first.filter(({ isOwn }) => isOwn)).toHaveLength(algs.size)
+      expect(second.filter(({ isOwn }) => isOwn)).toHaveLength(algs.size)
+      expect(first.some(({ isBackwards }) => isBackwards)).toBe(false)
+      expect(second.every(({ isBackwards }) => isBackwards)).toBe(true)
+      const does = (moves: string, ...cycles: string[]) =>
+        permutesExactly(3, parseMoves(moves, 3), cycles.map((letters) => ({ type: 'corner', letters: [...letters] })))
+      for (const { letters, moves } of first) {
+        // N and Q turn UBR, where the helper is, and the buffer the other way.
+        const cycles = { N: ['NBQ', 'CJM'], Q: ['QBN', 'CMJ'] }[letters] ?? [`C${letters}B`]
+        expect(does(moves, ...cycles), letters).toBe(true)
+      }
+      for (const { letters, moves } of second) {
+        const cycles = { N: ['QBN', 'MJC'], Q: ['NBQ', 'JMC'] }[letters] ?? [`CB${letters}`]
+        expect(does(moves, ...cycles), `${letters} as 2nd`).toBe(true)
+      }
+      // Two cards, one after the other, are a pair.
+      for (const one of first)
+        for (const two of second) {
+          if ([...'BNQ'].includes(one.letters) || [...'BNQ'].includes(two.letters)) continue
+          if (pieceOf(one.letters) === pieceOf(two.letters)) continue
+          expect(does(`${one.moves} ${two.moves}`, `C${one.letters}${two.letters}`), one.letters + two.letters).toBe(true)
+        }
+    }
+  })
+
+  test('only Orozco has the choice, and an address can only choose what there is', () => {
+    const read = (id: string, search: string) => readChoice(setOf(id), new URLSearchParams(search))
+    expect(['edge/op', 'corner/op', 'edge/m2', 'edge/3style', 'corner/3style', 'wing/r2', 'xcenter/u2', 'tcenter/u2'].some((id) => hasTargetChoice(setOf(id)))).toBe(false)
+    expect(read('corner/orozco', 'target=second')).toEqual({ ...EVERYTHING, target: 'second' })
+    for (const search of ['', 'target=', 'target=both', 'target=SECOND', 'target=third', 'first=C&second=D', 'mode=drill&weak=1'])
+      expect(read('corner/orozco', search), search).toEqual(EVERYTHING)
+    expect(read('edge/m2', 'target=second&first=Z')).toEqual(EVERYTHING)
+    expect(read('corner/3style', 'target=second&first=D')).toEqual({ ...EVERYTHING, first: 'D' })
+    expect(drillPath(orozco, { ...EVERYTHING, target: 'first' })).toBe('/train/corner/orozco/session?target=first')
+    expect(drillPath(orozco, EVERYTHING)).toBe('/train/corner/orozco/session')
+    expect(drillPath(m2, { ...EVERYTHING, target: 'first' })).toBe('/train/edge/m2')
+  })
 })
 
 describe('rounds', () => {

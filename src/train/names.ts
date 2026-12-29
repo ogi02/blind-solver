@@ -4,7 +4,7 @@ import { toDisplay } from '../cube'
 import type { CaseSet } from '../methods/cases.ts'
 import { methodName, pieceHeading } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
-import type { TrainCase } from './deck.ts'
+import { hasTargetChoice, type TargetChoice, type TrainCase } from './deck.ts'
 
 export function useSetName() {
   const { t } = useTranslation()
@@ -15,7 +15,7 @@ export function useSetName() {
 export function useCaseName() {
   const { t } = useTranslation()
   const [{ letters: scheme }] = useUserSettings()
-  return (set: CaseSet, { kind, letters, inPlace }: TrainCase): { name: string; tag?: string; note?: string } => {
+  return (set: CaseSet, { kind, letters, inPlace }: TrainCase, target: TargetChoice): { name: string; tag?: string; note?: string } => {
     const isEdge = set.type === 'edge'
     if (inPlace) {
       const [first, second] = inPlace.pieces
@@ -27,9 +27,10 @@ export function useCaseName() {
     if (kind === 'parity') {
       return { name: set.closingTarget ? t('learn.oddTargets', { letter: toDisplay(set.closingTarget, scheme) }) : t('train.parity') }
     }
-    return {
-      name: toDisplay(letters, scheme),
-      tag: kind === 'second' ? t('train.second') : kind === 'flip' ? t(isEdge ? 'train.flip' : 'train.twist') : undefined,
-    }
+    const name = toDisplay(letters, scheme)
+    if (kind === 'flip') return { name, tag: t(isEdge ? 'train.flip' : 'train.twist') }
+    // Every card says which target it is, but only when both are drilled.
+    if (hasTargetChoice(set)) return { name, tag: target === 'both' ? t(kind === 'second' ? 'train.second' : 'train.first') : undefined }
+    return { name, tag: kind === 'second' ? t('train.second') : undefined }
   }
 }

@@ -40,7 +40,7 @@ export function trainCases(set: CaseSet, overrides: Overrides): TrainCase[] {
       letters,
       alg: algOf(solved),
       isOwn: own(solved) !== undefined,
-      isBackwards: index === 1 && set.swap?.isInterchange === true,
+      isBackwards: index === 1 && hasTargetChoice(set),
       moves: write(targetMoves(set, letters, index, algOf(solved))),
     }
   }
@@ -65,19 +65,27 @@ export function trainCases(set: CaseSet, overrides: Overrides): TrainCase[] {
     if (set.effect(letters).length === 0) continue
     list.push(target(letters, 'target', letters, 0))
     // The second target of a pair: another letter's alg (M2), or the alg backwards (Orozco).
-    if (letterToSolve(set, letters, 1) !== letters || set.swap?.isInterchange) list.push(target(`${letters}2`, 'second', letters, 1))
+    if (letterToSolve(set, letters, 1) !== letters || hasTargetChoice(set)) list.push(target(`${letters}2`, 'second', letters, 1))
   }
   if (set.parity) list.push(withoutLetters('parity', 'parity', set.parity))
   for (const inPlace of set.inPlace ?? []) list.push(withoutLetters(inPlace.id, 'inPlace', inPlace.alg, inPlace))
   return list
 }
 
-/** Speffz letters, or empty for any. */
-export type LetterChoice = { first: string; second: string }
+export type TargetChoice = 'first' | 'second' | 'both'
+/** What to drill: Speffz letters, or empty for any, and the place of the target in its pair. */
+export type Choice = { first: string; second: string; target: TargetChoice }
+export const EVERYTHING: Choice = { first: '', second: '', target: 'both' }
 
-/** With a letter chosen, only the pairs that have it: parity has none. */
-export const chooseCases = (cases: readonly TrainCase[], { first, second }: LetterChoice) =>
-  cases.filter(({ letters }) => (!first || letters[0] === first) && (!second || letters[1] === second))
+/** Whether every letter has an alg for both places in a pair, so that one of them can be drilled alone (#119). */
+export const hasTargetChoice = (set: CaseSet) => set.swap?.isInterchange === true
+
+/** With a letter chosen, only the pairs that have it: parity has none. A twist is not a 2nd target, so it comes with the 1st. */
+export const chooseCases = (cases: readonly TrainCase[], { first, second, target }: Choice) =>
+  cases.filter(
+    ({ letters, kind }) =>
+      (!first || letters[0] === first) && (!second || letters[1] === second) && (target === 'both' || (kind === 'second') === (target === 'second')),
+  )
 
 /** All keys in random order. The one that came last is not the first, so that no case comes twice in a row. */
 export function newRound(keys: readonly string[], last?: string, random: () => number = Math.random): string[] {

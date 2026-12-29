@@ -49,7 +49,8 @@ const router = createBrowserRouter([
       { path: '/review', element: <ReviewPage /> },
       { path: '/drill/cards', element: <DrillSessionPage /> },
       { path: '/train/:type/:method', element: <TrainDrillPage /> },
-      // Only 3-style has a choice before its drill.
+      // 3-style and Orozco have a choice before their drill.
+      { path: '/train/:type/orozco/session', element: <TrainDrillPage method="orozco" /> },
       { path: '/train/:type/3style/session', element: <TrainDrillPage method="3style" /> },
       ...OLD_TRAIN.filter((path) => path !== 'session').map((path) => ({ path: `/train/:type/3style/${path}`, element: <OldAddress method="3style" /> })),
       ...OLD_TRAIN.map((path) => ({ path: `/train/:type/:method/${path}`, element: <OldAddress /> })),
@@ -77,6 +78,7 @@ const router = createBrowserRouter([
           { path: '/learn/:type/:method/import', element: <CommImportPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <TrainPage /> },
+          { path: '/train/:type/orozco', element: <ChoicePage method="orozco" /> },
           { path: '/train/:type/3style', element: <ChoicePage method="3style" /> },
           { path: '/scramble', element: <ScramblePage /> },
           { path: '/scramble/mbld', element: <MbldPage /> },
