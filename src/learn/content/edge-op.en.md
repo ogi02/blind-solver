@@ -87,7 +87,7 @@ In every setup you can do `E` in place of `Dw`, and `M` in place of `Lw`. The di
 Undo it with the same slice. Use whichever is easier for your hands.
 ## tip-swap: No parity algorithm
 You can do whole solves without the parity algorithm. That costs a little attention when you memorize, and saves an algorithm in half of your solves.
-Trace the corners first. If the number of corner letters is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
+Trace the corners first. If the number of corner letters is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}. If UB or UL is in its place, it counts as unsolved now.
 Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and the number of edge targets is even now, so UBR and UFR are in their places too.
 @solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | UGOEJSLHIN | FLMXNOK
 This is the scramble from the chapter on parity. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.

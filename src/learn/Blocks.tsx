@@ -3,7 +3,7 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
-import { Icon } from '../components/Icon.tsx'
+import { ExternalLink } from '../components/ExternalLink.tsx'
 import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { capitalized } from '../i18n/colourWords.ts'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
@@ -161,7 +161,6 @@ function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
 }
 
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
-  const { t } = useTranslation()
   const { pathname, search } = useLocation()
   const { from, backState, own } = useOrigin()
   return (
@@ -169,11 +168,7 @@ function Links({ links }: Extract<Block, { kind: 'links' }>) {
       {links.map(({ to, text }) => (
         <li key={to}>
           {to.startsWith('https:') ? (
-            <a href={to} className={`${textLink} gap-1`}>
-              {text}
-              <Icon name="external" size={16} />
-              <span className="sr-only">{t('learn.external')}</span>
-            </a>
+            <ExternalLink to={to}>{text}</ExternalLink>
           ) : (
             // A link to where the reader came from is a way back.
             <Link to={to} state={to === from ? backState : { from: pathname + search, backState: own }} className={textLink}>

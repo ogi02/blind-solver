@@ -92,10 +92,7 @@ for (const language of ['en', 'bg']) {
       await page.goto(`/learn/multiblind?chapter=${id}`)
       await expect(main(page).getByRole('combobox')).toHaveValue(id)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
-      if (id === 'rules') {
-        const link = page.locator('a[href^="https://www.worldcubeassociation.org/"]').first()
-        await expect(link).toHaveAccessibleName(language === 'en' ? /\(opens another website\)$/ : /\(отваря друг сайт\)$/)
-      }
+      await expect(page.locator('a[href*="worldcubeassociation"]')).toHaveCount(0)
       if (id === 'cubes') await expect(page.locator('dl')).toContainText('LNlionPIpizza')
     }
   })

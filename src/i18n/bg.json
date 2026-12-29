@@ -283,6 +283,24 @@
     "version": "Версия {{version}} · работи офлайн",
     "text": "Научи слепото нареждане: методи, буквени двойки и алгоритми, с интервално повторение. Безплатно, а кодът е в GitHub.",
     "source": "Кодът в GitHub",
+    "methods": {
+      "title": "Методи",
+      "pochmann": { "name": "OP и M2", "credit": "Stefan Pochmann (2004 и 2006)" },
+      "orozco": {
+        "name": "Orozco",
+        "credit": "Gabriel Alejandro Orozco Casillas (2013). Урокът се основава на „Orozco tutorial“ на общността."
+      },
+      "threeStyle": {
+        "name": "3-style",
+        "credit": "Няколко души, сред които Hao Cheng, Joël van Noort, Chris Hardwick и Daniel Beyer (2005–2009)"
+      },
+      "r2": {
+        "name": "r2 за wings",
+        "credit": "По идея на Stefan Pochmann (2005), с известно ръководство от Erik Akkersdijk"
+      },
+      "u2": { "name": "U2 за центрове", "credit": "Разработен от общността на слепото нареждане" },
+      "speffz": { "name": "Буквите Speffz", "credit": "Ville Seppänen и Rob Holt (2010)" }
+    },
     "credits": "Благодарности и лицензи",
     "licenses": "Пълните текстове на лицензите",
     "license": "Blind Learner се разпространява под лиценза MIT.",

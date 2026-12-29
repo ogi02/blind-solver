@@ -18,12 +18,14 @@ Often the three pieces are not in places that one insert and one interchange can
 @case BD | | [M2 U: [M, U2]]
 Here `M2 U` is the setup, and `[M, U2]` is a commutator with an insert of one move. Moves next to each other often merge: at the end, `U2` and the `U'` that undoes the setup make `U`. So you do this algorithm as `M2 U M U2 M' U M2`.
 Many algorithms use the M slice, because it moves UF, the buffer, together with UB, DF and DB.
+---
+A pair backwards is the inverse: keep the setup, and swap the two parts of the commutator. {DB} is `[M2 U: [U2, M]]`.
 ## letters: Buffer and targets
 The **buffer** is UF, with its sticker on the U face: {C}. Its other side is {I}. You never go to these two, so there are 22 targets.
 @letters 3 | flat
 ---
 Two targets on different edges make one of 440 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
-A pair backwards is the inverse: swap the two parts of the commutator. {FB} is `[R' E R, U']`.
+A computer found these algorithms, and each one is checked to be correct. But nobody chose them for comfort or speed, so you can replace any of them with your own.
 > Why UF: most 3-style solvers start the edges from UF. It is easy to reach with U, R and M moves, and most comm sheets are written for it. Some solvers use another buffer, such as DF, the buffer of M2. With another buffer every algorithm is different. The app teaches UF only, and all its algorithms are for UF.
 ## tracing: Memorizing
 Memorize as in OP, but start from the buffer UF. Scramble a cube like this, with {colour:U} on top and {colour:F} in front:
@@ -44,7 +46,7 @@ If the number of edge targets is odd, the number of corner targets is odd too.
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KQFEVHMNG | GBPRWIS | | | 3style
 Here the last pair of the edges is {GB}, and that of the corners is {SB}. With Orozco corners it is the same, as the lesson on Orozco explains.
 ---
-**With OP corners**, trace the edges as if UB and UL had changed places: {A} becomes {D}, {Q} becomes {E}, and the other way round. Then the number of edge targets is even. Solve the edges and then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
+**With OP corners**, trace the edges as if UB and UL had changed places: {A} becomes {D}, {Q} becomes {E}, and the other way round. If UB or UL is in its place, it counts as unsolved now. Then the number of edge targets is even. Solve the edges and then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
 @solve U2 D2 R' D' L2 B D2 F U R2 L' B2 L U2 R2 L' U' R' U2 R2 F R2 | KEVHMNG ALA | TDXJUNK
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
@@ -57,7 +59,7 @@ Learn the algorithms one first letter at a time. For each one, find the insert a
 - Learn a pair and its reverse together: the reverse is the same two parts the other way round.
 - Practise with eyes open first, and say the pair while you do its algorithm.
 ## tip-own: Your own algorithms
-Every pair can have your own algorithm. Open it in the Algorithms tab and type it, with brackets if you like. The app checks that it does exactly that pair and nothing else, and you can always go back to the algorithm from the app.
+Open a pair in the Algorithms tab and type your own algorithm, with brackets if you like. The app checks that it does exactly that pair and nothing else, and you can always go back to the algorithm from the app.
 ## tip-flips: Flip algorithms
 A flip algorithm is the same for a pair and for its reverse: {DE} and {ED} both flip UF and UL. The one in the app is a commutator too:
 @case DE | | [F E F2 E2 F, U']

@@ -55,7 +55,6 @@ A **flipped edge** has two letters again. For a flipped UF write {CI}. If it fal
 The **buffer** can also be flipped in its place. It needs no letters of its own. Go to any unsolved place, as in a cycle break. Another edge is flipped too, or a cycle ends at the other sticker of the place where it started, and that turns the buffer as well.
 ## parity: Parity
 If the number of targets is odd, the last one has no partner, and the M slice stays half turned. The number of corner targets is odd then too. It happens in half of all solves.
-@basic
 Solve the edges, and do this algorithm before the corners:
 `D' L2 D M2 D' L2 D`
 It turns the M slice back, and leaves UB and UL swapped. **With OP corners** that is all you need, because an odd number of Y-perms swaps UB and UL back.
@@ -64,14 +63,8 @@ It turns the M slice back, and leaves UB and UL swapped. **With OP corners** tha
 **With Orozco or 3-style corners** and the buffer UFR, do the same algorithm after the edges. Solve the corners, and take {corner:B} as the partner of the last target. This leaves UBR and UFR swapped, together with UB and UL. The parity algorithm that you know from OP swaps both back:
 `R U R' F' R U2 R' U2 R' F R U R U2 R' U'`
 > If the last target is {corner:B} itself, leave it out and do the parity algorithm right away. With {corner:N} or {corner:Q} do the same, but then two twisted corners are left, for a twist algorithm.
-@advanced
-This way is for OP corners. Trace the corners first. If their number is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}.
-The number of edge targets is even now, so the M slice ends as it should. Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back, and you need no parity algorithm.
-@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOEJSLHINB | FLMXNOK
-This is the same scramble. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
-@end
 ## solve: A whole solve
-- Trace the corners, then the edges. With the advanced way for parity the order matters, because you have to know first if the number is odd.
+- Trace the corners, then the edges. For the tip "No parity algorithm" the order matters, because you have to know first if the number is odd.
 - Go through the edges in pairs once more, and notice where {C}, {W}, {I} or {S} comes second. Then put on the blindfold.
 - Solve the edges, do the parity algorithm if you need it, and solve the corners.
 ---
@@ -109,7 +102,11 @@ It works with {A} and {Q} too. {A} has no setup, so only the four moves are left
 ## tip-memo: Swap while you memorize
 You can also write the other letter down right away: whenever {C}, {W}, {I} or {S} comes second, memorize its partner. For {JC} you remember {JW}. Then every letter means just one algorithm, and there is nothing to think about with the blindfold on. Choose one way and stay with it.
 ## tip-swap: No parity algorithm
-With OP corners, the advanced way in the parity chapter saves the parity algorithm in half of your solves. It is the same trick as for OP edges, with the same letters.
+This works with OP corners, and saves the parity algorithm in half of your solves. It is the same trick as for OP edges, with the same letters.
+Trace the corners first. If the number of corner letters is odd, trace the edges as if UB and UL had changed places. A piece that belongs to {A} goes to {D} and the other way round, and the same for {Q} and {E}. If UB or UL is in its place, it counts as unsolved now.
+The number of edge targets is even now, so the M slice ends as it should. Solve the edges, then the corners. The odd number of Y-perms swaps UB and UL back.
+@solve R2 U' R B2 D2 L2 U2 R D' B2 U2 B' U R2 D2 B' L2 D2 | GOEJSLHINB | FLMXNOK
+This is the scramble from the chapter on parity. After {O} comes a piece that belongs to {Q}. Because of the swap, it goes to {E}. Later nothing goes to {Q}, because the piece there belongs to {E}, and so it counts as solved.
 ## tip-breaks: Good cycle breaks
 Start a new cycle at {A} if you can. Otherwise take a place with a short setup, such as {J}, {L}, {R} or {T}. You can also choose the start so that {I} or {S} is in a pair that you can solve as a whole.
 ## tip-flips: Flipped edges

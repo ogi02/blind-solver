@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, test } from 'vitest'
 import { faceOfIndex, FACES, pieceStickers, stickerIndex } from '../cube/geometry'
-import { applyMoves, formatAlg, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { applyMoves, formatAlg, invert, isSolved, letterTable, PIECE_TYPES, SPEFFZ, letterAt, parseMoves, permutesExactly, pieceStatus, solvedCube, stickerName, stickerOfLetter, turnOf, type CubeState, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { checkAlg, defaultAlg, findCaseSet, letterToSolve, loadAllCaseSets, memoMoves, targetMoves, wholeAlg } from '../methods/cases'
 import { OP_EDGES, OP_PARITY } from '../methods/op'
 import { opMoves, opSolve } from '../methods/opSolve'
 import { R2_PARITY } from '../methods/r2'
+import { J_PERM } from '../methods/threeStyle'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
 import { methodOf } from '../cube/methods'
@@ -167,10 +168,30 @@ test('the rule on the letters page is the one of the cube model', () => {
   expect(['C', 'J', 'M'].map((letter) => stickerName(3, 'corner', letter))).toEqual(['UFR', 'FUR', 'RUF'])
 })
 
+/** How the texts name the layers, counted from the face that the move turns like. `null` is the slice in the middle. */
+const LAYERS: Record<string, [RegExp, readonly number[] | null][]> = {
+  en: [
+    [/^The middle slice between (\w) and (\w)\./, null],
+    [/^The whole cube\./, [1, 2, 3]],
+    [/^The (R) face and the slice next to it\./, [1, 2]],
+    [/^Only the slice next to (R)\./, [2]],
+    [/^Only the third layer from (R)\./, [3]],
+    [/^The three layers nearest to (R)\./, [1, 2, 3]],
+  ],
+  bg: [
+    [/^Средният slice между (\w) и (\w)\./, null],
+    [/^Целият куб\./, [1, 2, 3]],
+    [/^Страната (R) и slice-ът до нея\./, [1, 2]],
+    [/^Само slice-ът до (R)\./, [2]],
+    [/^Само третият слой от (R)\./, [3]],
+    [/^Трите слоя откъм (R)\./, [1, 2, 3]],
+  ],
+}
+
 test.each([
   ['en', /^The (\w+) face, clockwise$/, /(?:Turns|They turn) like (\w)/, { right: 'R', left: 'L', top: 'U', bottom: 'D', front: 'F', back: 'B' }],
   ['bg', /^(\S+) страна, по часовниковата стрелка$/, /(?:Върти|Въртят) се като (\w)/, { Дясната: 'R', Лявата: 'L', Горната: 'U', Долната: 'D', Предната: 'F', Задната: 'B' }],
-] as const)('the notation page explains every move on a cube that has it, with the right direction: %s', (language, clockwise, turnsLike, names) => {
+] as const)('the notation page explains every move on a cube that has it, with the right layers and direction: %s', (language, clockwise, turnsLike, names) => {
   const groups = chaptersOf('notation', language).flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'moves' ? [block] : [])))
   expect(groups.map(({ size, moves }) => `${size}: ${moves.map(({ move }) => move).join(' ')}`)).toEqual([
     '3: R U F L D B', '3: M E S', '3: Rw', '3: x y z', '5: r Rw 3R 3Rw',
@@ -181,7 +202,24 @@ test.each([
       const face = index === 0 ? (names as Record<string, string>)[clockwise.exec(text)![1]] : turnsLike.exec(text)![1]
       const [turn, like] = [move, face].map((one) => turnOf(size, parseMoves(one, size)[0]))
       expect({ ...turn, layers: [] }, move).toEqual({ ...like, layers: [] })
-      if (index === 0) expect(face).toBe(move)
+      if (index === 0) {
+        expect(face).toBe(move)
+        continue
+      }
+      const named = LAYERS[language].flatMap(([pattern, layers]) => {
+        const found = pattern.exec(text)
+        return found ? [{ faces: found.slice(1), layers }] : []
+      })
+      expect(named, text).toHaveLength(1)
+      const [{ faces, layers }] = named
+      // Layers are counted from the positive side of the axis, such as R.
+      const fromFace = turn.layers.map((layer) => (like.layers[0] === 1 ? layer : size + 1 - layer)).sort()
+      expect(fromFace, `${move}: ${text}`).toEqual(layers ?? [(size + 1) / 2])
+      // The faces that the text names are on the axis of the move, those of a slice on both sides of it.
+      const sides = faces.map((one) => turnOf(size, parseMoves(one, size)[0]))
+      expect(sides.map(({ axis }) => axis)).toEqual(faces.map(() => turn.axis))
+      expect(new Set(sides.map((side) => side.layers[0])).size).toBe(faces.length)
+      if (layers) for (const one of faces) expect(one).toBe(face)
     }
   }
 })
@@ -301,9 +339,12 @@ test('the parity alg is an Ra perm, and not an Rb perm', () => {
   expect(isLike("L U2 L' U2 L F' L' U' L U L F L2")).toBe(true)
 })
 
-test('the tip without a parity alg: the same scramble as in the parity chapter, traced as if UB and UL had changed places', () => {
+test.each([
+  ['edge/op', 'B', /[BM]/],
+  ['edge/m2', 'U', /[UK]/],
+])('the tip without a parity alg for %s: the same scramble as in the parity chapter, traced as if UB and UL had changed places', (name, buffer, ends) => {
   const exampleIn = (chapter: string) => {
-    const found = chaptersOf('edge/op', 'en').find(({ id }) => id === chapter)!.blocks.filter((block) => block.kind === 'solve')
+    const found = chaptersOf(name, 'en').find(({ id }) => id === chapter)!.blocks.filter((block) => block.kind === 'solve')
     expect(found).toHaveLength(1)
     return found[0]
   }
@@ -313,13 +354,13 @@ test('the tip without a parity alg: the same scramble as in the parity chapter, 
   const state = applyMoves(solvedCube(3), parseMoves(tip.scramble, 3))
   const swapped = (letter: string) => ({ A: 'D', D: 'A', Q: 'E', E: 'Q' })[letter] ?? letter
   for (const [memo, homeOf] of [[basic.edges, (letter: string) => letter], [tip.edges, swapped]] as const) {
-    let at = 'B'
+    let at = buffer
     for (const letter of memo) {
       expect(homeOf(letterAt(state, 'edge', at))).toBe(letter)
       at = letter
     }
     // Back at the buffer: the memo is complete.
-    expect(homeOf(letterAt(state, 'edge', at))).toMatch(/[BM]/)
+    expect(homeOf(letterAt(state, 'edge', at))).toMatch(ends)
   }
   // What the text says about Q: the piece after O, and the one that is there.
   expect([letterAt(state, 'edge', 'O'), letterAt(state, 'edge', 'Q')]).toEqual(['Q', 'E'])
@@ -466,7 +507,7 @@ describe('the M2 lesson', () => {
   test('the examples are traced as it explains', () => {
     const blocks = chaptersOf('edge/m2', 'en').flatMap((chapter) => flatten(chapter.blocks))
     const solves = blocks.flatMap((block) => (block.kind === 'solve' ? [block] : []))
-    // The last one is the advanced way for parity. Every letter is where the piece at the letter before it belongs.
+    // The last one is the tip without a parity alg. Every letter is where the piece at the letter before it belongs.
     const broken = solves.map(({ scramble, edges }, number) => {
       const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
       const seen = (letter: string) => {
@@ -515,7 +556,8 @@ describe('the M2 lesson', () => {
   })
 
   test('an odd number of corners with Orozco or 3-style ends solved', () => {
-    const [parity, opParity] = algsIn('edge/m2', 'parity')
+    const [parity, opParity, ...more] = algsIn('edge/m2', 'parity')
+    expect(more).toEqual([])
     // One target of each kind is left: {A}, and {G} in the corners, which is solved as a pair with {B}.
     const comm = parseMoves("[U, R' D R]", 3)
     expect(does(comm, corner('CGB'))).toBe(true)
@@ -632,6 +674,36 @@ describe('the M2 lesson', () => {
   })
 })
 
+/** Every letter from the buffer on. A new cycle starts at the first unsolved place, and ends with the letter where it comes back. */
+function traceAll(state: CubeState, type: 'edge' | 'corner', buffer: string, swap: Record<string, string> = {}) {
+  const places = [...SPEFFZ]
+  const pieceOf = (letter: string) => [...pieceStickers(3, stickerOfLetter(3, type, letter))].sort().join()
+  const homeOf = (letter: string) => {
+    const home = letterAt(state, type, letter)
+    return swap[home] ?? home
+  }
+  const done = new Set([pieceOf(buffer)])
+  let cycles = ''
+  for (let at = homeOf(buffer); pieceOf(at) !== pieceOf(buffer); at = homeOf(at)) {
+    cycles += at
+    done.add(pieceOf(at))
+  }
+  for (const start of places) {
+    if (done.has(pieceOf(start)) || homeOf(start) === start) continue
+    cycles += ` ${start}`
+    done.add(pieceOf(start))
+    let at = homeOf(start)
+    for (; pieceOf(at) !== pieceOf(start); at = homeOf(at)) {
+      cycles += at
+      done.add(pieceOf(at))
+    }
+    cycles += at
+  }
+  return type === 'corner' ? cycles.replaceAll(' ', '') : cycles.trim()
+}
+/** For M2, as if UF and UR had changed places. */
+const traceSwapped = (state: CubeState) => traceAll(state, 'edge', 'U', { C: 'B', B: 'C', I: 'M', M: 'I' })
+
 describe('the Orozco lesson', () => {
   const orozco = findCaseSet('corner', 'orozco')!
   const blocks = chaptersOf('corner/orozco', 'en').flatMap((chapter) => flatten(chapter.blocks))
@@ -691,7 +763,9 @@ describe('the Orozco lesson', () => {
     expect([...'CBA'].map((letter) => letterAt(state, 'corner', letter)).join('')).toBe('BCA')
     expect([...SPEFFZ].filter((letter) => pieceStatus(state, 'corner', letter) !== 'solved').join('')).toBe('BCJMNQ')
     // 3-style: UF and UR swapped by the memo, and the J-perm.
-    const [jPerm, opParity] = algsIn('corner/orozco', 'parity')
+    const [jPerm, ...more] = algsIn('corner/orozco', 'parity')
+    expect(more).toEqual([])
+    const opParity = parseMoves(OP_PARITY, 3)
     expect(permutesExactly(3, jPerm, [edge('CB'), corner('CB')])).toBe(true)
     // M2: the alg of OP swaps UFR and UBR, and UB and UL.
     expect(permutesExactly(3, opParity, [edge('AD'), corner('CB')])).toBe(true)
@@ -701,6 +775,58 @@ describe('the Orozco lesson', () => {
       // The memo is just that letter: the piece at it belongs to the buffer.
       expect(letterAt(scrambled, 'corner', 'C')).toBe(last)
       expect('CJM').toContain(letterAt(scrambled, 'corner', last))
+    }
+  })
+
+  test('the tip for M2 edges: the scramble of the parity chapter, with UF and UR swapped in the memo and only the J-perm', () => {
+    const examplesIn = (chapter: string) => flatten(chaptersOf('corner/orozco', 'en').find(({ id }) => id === chapter)!.blocks).filter((block) => block.kind === 'solve')
+    const [tip, ...more] = examplesIn('tip-swap')
+    expect(more).toEqual([])
+    const basic = examplesIn('parity').find(({ edgeMethod }) => edgeMethod === 'm2')!
+    expect({ ...tip, edges: '', parity: '' }).toEqual({ ...basic, edges: '', parity: '' })
+    const kindsOf = (block: SolveBlock) => solveSteps(block, { type: 'corner', method: 'orozco' }).map((step) => (step.kind === 'parity' ? step.alg : step.kind))
+    expect(kindsOf(basic)).toEqual(['edges', findCaseSet('edge', 'm2')!.parity, 'corners', OP_PARITY])
+    expect(kindsOf(tip)).toEqual(['edges', 'corners', J_PERM])
+    expect(algsIn('corner/orozco', 'tip-swap')).toEqual([parseMoves(J_PERM, 3)])
+
+    const state = applyMoves(solvedCube(3), parseMoves(tip.scramble, 3))
+    expect(traceSwapped(state)).toBe(tip.edges)
+    // What the text says: the pieces at H and at the end belong to I and M, and the one at M is that of the buffer.
+    expect(['H', tip.edges.at(-2)!, 'M'].map((letter) => letterAt(state, 'edge', letter)).join('')).toBe('IMK')
+  })
+
+  test('the tip for M2 edges works for any scramble with parity', () => {
+    const m2 = findCaseSet('edge', 'm2')!
+    const jPerm = parseMoves(J_PERM, 3)
+    const faces = ['U', 'R', 'F', 'D', 'L', 'B']
+    let seed = 1
+    const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below
+    let odd = 0
+    let inPlace = 0
+    for (let count = 0; count < 200; count++) {
+      const scramble = Array.from({ length: 25 }, () => faces[random(6)] + ['', "'", '2'][random(3)]).join(' ')
+      const state = applyMoves(solvedCube(3), parseMoves(scramble, 3))
+      const corners = traceAll(state, 'corner', 'C')
+      if (corners.length % 2 === 0) continue
+      odd++
+      if (['C', 'B'].some((letter) => letterAt(state, 'edge', letter) === letter)) inPlace++
+      const edges = traceSwapped(state).replaceAll(' ', '')
+      expect(edges.length % 2, scramble).toBe(0)
+      const solved = applyMoves(state, [...memoMoves(m2, edges), ...memoMoves(orozco, corners), ...jPerm])
+      expect(isSolved(solved), scramble).toBe(true)
+    }
+    expect(odd).toBeGreaterThan(50)
+    // Also with UF or UR in its place, which then counts as unsolved.
+    expect(inPlace).toBeGreaterThan(5)
+  })
+
+  test('a pair does the same as in 3-style, so the two can be mixed', () => {
+    const threeStyle = findCaseSet('corner', '3style')!
+    const pairs = Object.keys(threeStyle.cases)
+    expect(pairs).toHaveLength(420)
+    for (const pair of pairs) {
+      const [own, other] = [memoMoves(orozco, pair), memoMoves(threeStyle, pair)].map((moves) => applyMoves(solvedCube(3), moves).stickers.join())
+      expect(own, pair).toBe(other)
     }
   })
 

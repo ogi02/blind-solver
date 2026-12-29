@@ -283,6 +283,24 @@
     "version": "Version {{version}} · works offline",
     "text": "Learn blindfolded solving: methods, letter pairs and algorithms, with spaced repetition. Free, and the source code is on GitHub.",
     "source": "Source code on GitHub",
+    "methods": {
+      "title": "Methods",
+      "pochmann": { "name": "OP and M2", "credit": "Stefan Pochmann (2004 and 2006)" },
+      "orozco": {
+        "name": "Orozco",
+        "credit": "Gabriel Alejandro Orozco Casillas (2013). The lesson is based on the community “Orozco tutorial”."
+      },
+      "threeStyle": {
+        "name": "3-style",
+        "credit": "Several people, among them Hao Cheng, Joël van Noort, Chris Hardwick and Daniel Beyer (2005–2009)"
+      },
+      "r2": {
+        "name": "r2 for wings",
+        "credit": "From an idea by Stefan Pochmann (2005), with a well-known guide by Erik Akkersdijk"
+      },
+      "u2": { "name": "U2 for centers", "credit": "Developed by the blindfold solving community" },
+      "speffz": { "name": "Speffz letters", "credit": "Ville Seppänen and Rob Holt (2010)" }
+    },
     "credits": "Credits and licenses",
     "licenses": "All license texts",
     "license": "Blind Learner is licensed under the MIT license.",
