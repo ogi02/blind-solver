@@ -125,7 +125,7 @@ test('"My cube looks different", with the keyboard, offline', async ({ page, con
   await expect(page.getByText(/^Hold the cube/)).toBeVisible()
 })
 
-test('changed letters and own words', async ({ page }) => {
+test('changed letters and own words', { tag: '@phone' }, async ({ page }) => {
   await setUp(page, {}, 'ABCDEFGHIJKLMNOPQRSTUVZX')
   await page.goto('/pairs/HI')
   await page.getByLabel('Word', { exact: true }).fill('hiccup')
@@ -173,7 +173,7 @@ test('every step fits a small phone, in Bulgarian and the light theme', async ({
 })
 
 for (const [address, keepAwake] of [['/learn/path/solves/2', true], ['/learn/path/solves/2', false], ['/learn/path/corners/compare', true]] as const) {
-  test(`the screen ${keepAwake ? 'stays on until the solve is left' : 'may turn off'}, like in the scrambler: ${address}`, async ({ page }) => {
+  test(`the screen ${keepAwake ? 'stays on until the solve is left' : 'may turn off'}, like in the scrambler: ${address}`, { tag: '@phone' }, async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'wakeLock', {
         value: {

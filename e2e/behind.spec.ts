@@ -83,7 +83,7 @@ test('who learns only OP keeps the steps', async ({ page }) => {
   await expect(row(page)).toHaveCount(0)
 })
 
-test('a sync changes nothing while Learn is on the screen', async ({ page }) => {
+test('a sync changes nothing while Learn is on the screen', { tag: '@phone' }, async ({ page }) => {
   await start(page)
   await home(page)
   await store(page, { 'path/corners': true })
@@ -121,7 +121,7 @@ test('"Finish" at the end of the path leads to the row', async ({ page }) => {
   await expect(row(page)).toHaveAccessibleName('The way to your first blind solve 8 steps')
 })
 
-test('neither the steps nor the row are shown before it is known which', async ({ page }) => {
+test('neither the steps nor the row are shown before it is known which', { tag: '@phone' }, async ({ page }) => {
   await start(page)
   await home(page)
   await store(page, { [CLOSED]: true })
@@ -161,7 +161,7 @@ for (const language of ['en', 'bg']) {
   })
 }
 
-test('if the database does not answer, the steps are open, and stay so when it does', async ({ page }) => {
+test('if the database does not answer, the steps are open, and stay so when it does', { tag: '@phone' }, async ({ page }) => {
   test.slow()
   await start(page)
   await home(page)

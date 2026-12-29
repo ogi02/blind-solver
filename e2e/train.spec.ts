@@ -275,7 +275,7 @@ test('old addresses open the drill, and unknown sets are not found', async ({ pa
   }
 })
 
-test('offline, also a 3-style set that was never opened', async ({ page, context }) => {
+test('offline, also a 3-style set that was never opened', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/train')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
@@ -290,7 +290,7 @@ test('offline, also a 3-style set that was never opened', async ({ page, context
   await expect(button(page, 'Next')).toBeVisible()
 })
 
-test('2R slice style: the algs of the lessons, the Algs tab and the trainer', async ({ page }) => {
+test('2R slice style: the algs of the lessons, the Algs tab and the trainer', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/settings')
   await page.getByRole('radio', { name: '2R' }).check()
   await page.goto('/learn/tcenter/u2?chapter=setups')
@@ -420,7 +420,7 @@ for (const language of ['en', 'bg']) {
   })
 }
 
-test('the screen stays on in a drill, not at the choice before it, and again after another app', async ({ page }) => {
+test('the screen stays on in a drill, not at the choice before it, and again after another app', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => {
     let locks: EventTarget[] = []
     const show = () => (document.documentElement.dataset.locks = `${locks.length}`)
@@ -476,7 +476,7 @@ test('the screen stays on in a drill, not at the choice before it, and again aft
   await expect(page.locator('html[data-locks]')).toHaveCount(0)
 })
 
-test('a phone that refuses to keep the screen on: the drill works', async ({ page }) => {
+test('a phone that refuses to keep the screen on: the drill works', { tag: '@phone' }, async ({ page }) => {
   const errors: Error[] = []
   page.on('pageerror', (error) => errors.push(error))
   await page.addInitScript(() => {

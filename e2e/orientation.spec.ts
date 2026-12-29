@@ -77,7 +77,7 @@ test('from the first setup, the setting has no navigation and leads back', async
   await expect(page.getByRole('navigation')).toHaveCount(0)
 })
 
-test('in Bulgarian, with the right preposition', async ({ page }) => {
+test('in Bulgarian, with the right preposition', { tag: '@phone' }, async ({ page }) => {
   await start(page, { language: 'bg' })
   await page.goto('/settings/orientation')
   await choose(page, 'Горе', 'Синьо')

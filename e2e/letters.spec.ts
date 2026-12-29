@@ -167,8 +167,7 @@ test('"Change letters" on the letters page opens the grid in the setup, or Setti
 
 for (const language of ['en', 'bg']) {
   for (const path of ['/settings/letters', '/setup']) {
-    test(`the letter being changed stays in view above the pad: ${path}, ${language}`, async ({ page, isMobile }) => {
-      test.skip(!isMobile, 'Only touch screens have the pad.')
+    test(`the letter being changed stays in view above the pad: ${path}, ${language}`, { tag: '@phone' }, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 })
       await start(page, { setupDone: path !== '/setup', language })
       await page.goto(path)

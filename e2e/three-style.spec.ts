@@ -82,7 +82,7 @@ test('3-style corners: the lesson, the twists and the parity alg', async ({ page
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(20)
 })
 
-test('the algs, which load separately, also work offline', async ({ page, context }) => {
+test('the algs, which load separately, also work offline', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
@@ -282,7 +282,7 @@ for (const [language, label, more, buffer, double, unknown] of [
   })
 }
 
-test('the letters are those of a changed scheme', async ({ page }) => {
+test('the letters are those of a changed scheme', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('blind-learner:settings', '{"letters":"ZWVUTSRQPONMLKJIHGFEDCBA"}'))
   await page.goto('/learn/corner/3style?view=algs')
   // B and F of Speffz.

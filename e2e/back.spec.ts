@@ -10,9 +10,8 @@ const setUp = (page: Page, { device, user }: { device?: object; user?: object } 
     },
     [JSON.stringify({ language: 'en', theme: 'dark', setupDone: true, ...device }), JSON.stringify({ letters: 'ABCDEFGHIJKLMNOPQRSTUVWZ', ...user })],
   )
-/** So that everything has to scroll. The same size on a computer would only repeat the test. */
+/** So that everything has to scroll. Only for tests with the tag `@phone`: the same size on a computer would only repeat them. */
 const small = async (page: Page) => {
-  test.skip(test.info().project.name === 'desktop', 'the size of a phone')
   await page.setViewportSize({ width: 360, height: 640 })
 }
 const arrow = (page: Page) => page.getByRole('link', { name: 'Back', exact: true })
@@ -66,7 +65,7 @@ const WAYS = {
 }
 
 for (const [way, back] of Object.entries(WAYS)) {
-  test(`a lesson is where it was, with every picture at its step: ${way}`, async ({ page }) => {
+  test(`a lesson is where it was, with every picture at its step: ${way}`, { tag: '@phone' }, async ({ page }) => {
     await setUp(page)
     await small(page)
     await page.goto('/learn/corner/orozco?chapter=special')
@@ -107,7 +106,7 @@ for (const [way, back] of Object.entries(WAYS)) {
     await isAt(page, y)
   })
 
-  test(`Learn and Train show all methods as before: ${way}`, async ({ page }) => {
+  test(`Learn and Train show all methods as before: ${way}`, { tag: '@phone' }, async ({ page }) => {
     await setUp(page)
     await small(page)
     for (const [address, lesson] of [['/learn', '/learn/edge/m2'], ['/train', '/train/edge/m2']]) {
@@ -141,7 +140,7 @@ for (const [way, back] of Object.entries(WAYS)) {
     }
   })
 
-  test(`Settings are at the row that was opened: ${way}`, async ({ page }) => {
+  test(`Settings are at the row that was opened: ${way}`, { tag: '@phone' }, async ({ page }) => {
     test.slow()
     await setUp(page)
     await small(page)
@@ -168,7 +167,7 @@ for (const [way, back] of Object.entries(WAYS)) {
     await expect(page).toHaveURL('/')
   })
 
-  test(`"I hold it differently" is where it was: ${way}`, async ({ page }) => {
+  test(`"I hold it differently" is where it was: ${way}`, { tag: '@phone' }, async ({ page }) => {
     await setUp(page)
     await small(page)
     const differently = link(page, 'I hold it differently')
@@ -188,7 +187,7 @@ for (const [way, back] of Object.entries(WAYS)) {
   })
 }
 
-test.describe('the list of pairs', () => {
+test.describe('the list of pairs', { tag: '@phone' }, () => {
   test.beforeEach(async ({ page }) => {
     await setUp(page)
     await small(page)
@@ -362,7 +361,7 @@ test.describe('the list of pairs', () => {
   })
 })
 
-test('a lesson opened without a chapter is at the chapter that was left, also when it is read by now', async ({ page }) => {
+test('a lesson opened without a chapter is at the chapter that was left, also when it is read by now', { tag: '@phone' }, async ({ page }) => {
   await setUp(page)
   await small(page)
   await page.goto('/learn')
@@ -387,7 +386,7 @@ test('a lesson opened without a chapter is at the chapter that was left, also wh
   await expect(page.getByRole('heading', { level: 2 }).first()).not.toHaveText('How it works')
 })
 
-test('a tab starts fresh, and a page opened by its address leads to its parent', async ({ page }) => {
+test('a tab starts fresh, and a page opened by its address leads to its parent', { tag: '@phone' }, async ({ page }) => {
   await setUp(page)
   await small(page)
   await page.goto('/learn')
@@ -429,7 +428,7 @@ test('a tab starts fresh, and a page opened by its address leads to its parent',
   await expect(page.getByRole('radio', { name: 'Learning', exact: true })).toBeChecked()
 })
 
-test('pages opened by their address in one tab do not share a place', async ({ page }) => {
+test('pages opened by their address in one tab do not share a place', { tag: '@phone' }, async ({ page }) => {
   await setUp(page)
   await small(page)
   await page.goto('/settings')
@@ -446,7 +445,7 @@ test('pages opened by their address in one tab do not share a place', async ({ p
   await isAt(page, 150)
 })
 
-test('in another language the row is still at the same place', async ({ page }) => {
+test('in another language the row is still at the same place', { tag: '@phone' }, async ({ page }) => {
   await setUp(page, { device: { language: 'bg' } })
   await small(page)
   await page.goto('/learn')
@@ -466,7 +465,7 @@ test('in another language the row is still at the same place', async ({ page }) 
   await isStill(row, before)
 })
 
-test('a method that is hidden meanwhile leaves the rest as it was', async ({ page, context }) => {
+test('a method that is hidden meanwhile leaves the rest as it was', { tag: '@phone' }, async ({ page, context }) => {
   await setUp(page)
   await small(page)
   await page.goto('/train')
@@ -493,7 +492,7 @@ test.describe('with content that comes late', () => {
   // Otherwise the service worker answers.
   test.use({ serviceWorkers: 'block' })
 
-  test('fonts: the lesson moves to its place when they are there', async ({ page }) => {
+  test('fonts: the lesson moves to its place when they are there', { tag: '@phone' }, async ({ page }) => {
     await setUp(page)
     await small(page)
     await page.goto('/learn/path/corners?chapter=tracing')
@@ -518,7 +517,7 @@ test.describe('with content that comes late', () => {
     await isAt(page, y)
   })
 
-  test('algorithms: the list waits for them, unless the user scrolls first', async ({ page }) => {
+  test('algorithms: the list waits for them, unless the user scrolls first', { tag: '@phone' }, async ({ page }) => {
     await setUp(page)
     await small(page)
     const address = '/learn/edge/3style?view=algs&first=F'
@@ -558,7 +557,7 @@ test.describe('with content that comes late', () => {
   })
 })
 
-test('the algorithms of a lesson, and the row with the import', async ({ page }) => {
+test('the algorithms of a lesson, and the row with the import', { tag: '@phone' }, async ({ page }) => {
   await setUp(page)
   await small(page)
   // A list of single letters, and of pairs.
@@ -776,7 +775,7 @@ test.describe('in a browser that does not say what is in its history', () => {
   })
 
   for (const delay of [0, null]) {
-    test(`unsaved words are asked about once: ${delay === null ? 'the page is gone' : 'the page is there'}`, async ({ page }) => {
+    test(`unsaved words are asked about once: ${delay === null ? 'the page is gone' : 'the page is there'}`, { tag: '@phone' }, async ({ page }) => {
       await small(page)
       await setUp(page)
       await page.goto('/pairs')
@@ -799,8 +798,7 @@ test.describe('in a browser that does not say what is in its history', () => {
   }
 })
 
-test('on a laptop the list next to the editor stays where it is', async ({ page }) => {
-  test.skip(test.info().project.name === 'phone', 'the size of a laptop')
+test('on a laptop the list next to the editor stays where it is', { tag: '@desktop' }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await setUp(page)
   await page.goto('/')

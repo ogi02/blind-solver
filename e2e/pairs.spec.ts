@@ -137,7 +137,7 @@ test('import a grid, and take it back', async ({ page, isMobile }) => {
   if (isMobile) await expect(message(page)).toHaveCount(0)
 })
 
-test('says when undoing fails, and can try again', async ({ page }) => {
+test('says when undoing fails, and can try again', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/pairs/import')
   await page.getByLabel(/Paste your list/).fill('AB abbey')
   await page.getByRole('button', { name: 'Import 1 pair' }).click()
@@ -197,8 +197,7 @@ for (const [name, address, link, label, list, same] of [
   })
 }
 
-test('says that it saved where it can be seen', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'phones go back to the list')
+test('says that it saved where it can be seen', { tag: '@desktop' }, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 650 })
   await page.goto('/pairs/BK')
   await page.getByLabel('Word', { exact: true }).fill('book')
@@ -217,8 +216,7 @@ test('keeps unsaved text when the screen gets wider or narrower', async ({ page 
   }
 })
 
-test('filling pairs one after another on a phone', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'wide screens keep the list')
+test('filling pairs one after another on a phone', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await page.goto('/pairs')
   await page.getByRole('button', { name: 'Only empty' }).click()
@@ -240,7 +238,7 @@ test('filling pairs one after another on a phone', async ({ page, isMobile }) =>
   await expect(page).toHaveURL('/')
 })
 
-test('says when the browser blocks the storage', async ({ page }) => {
+test('says when the browser blocks the storage', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => {
     IDBFactory.prototype.open = () => {
       throw new DOMException('blocked', 'SecurityError')
@@ -394,8 +392,7 @@ test.describe('several words in a row', () => {
     await expect(page).toHaveURL('/pairs/AE')
   })
 
-  test('on a wide screen the list marks the new pair, and moves only if it has to', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'phones do not show the list')
+  test('on a wide screen the list marks the new pair, and moves only if it has to', { tag: '@desktop' }, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 700 })
     await page.goto('/pairs')
     const marked = page.locator('[id^="pair-"][aria-current=true]')
