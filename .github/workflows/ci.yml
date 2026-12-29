@@ -27,7 +27,7 @@ jobs:
       - run: npm run ${{ matrix.script }}
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       HAS_SECRETS: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:

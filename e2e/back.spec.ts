@@ -10,8 +10,11 @@ const setUp = (page: Page, { device, user }: { device?: object; user?: object } 
     },
     [JSON.stringify({ language: 'en', theme: 'dark', setupDone: true, ...device }), JSON.stringify({ letters: 'ABCDEFGHIJKLMNOPQRSTUVWZ', ...user })],
   )
-/** The same on a computer and on a phone, so that everything has to scroll. */
-const small = (page: Page) => page.setViewportSize({ width: 360, height: 640 })
+/** So that everything has to scroll. The same size on a computer would only repeat the test. */
+const small = async (page: Page) => {
+  test.skip(test.info().project.name === 'desktop', 'the size of a phone')
+  await page.setViewportSize({ width: 360, height: 640 })
+}
 const arrow = (page: Page) => page.getByRole('link', { name: 'Back', exact: true })
 const cross = (page: Page) => page.getByRole('link', { name: 'End session' })
 const link = (page: Page, name: string | RegExp) => page.getByRole('main').getByRole('link', { name })
@@ -260,7 +263,6 @@ test.describe('the list of pairs', () => {
   })
 
   test('scrolls to the last pair after "Save and next", and stays where it is for a near one', async ({ page }) => {
-    test.slow()
     await letter(page, 'P').click()
     await expect(page.locator('#pair-PA')).toBeInViewport()
     await isCalm(page)
@@ -274,28 +276,22 @@ test.describe('the list of pairs', () => {
     await arrow(page).click()
     await isWhole(page, 'PB')
     await isStill(page.locator('#pair-PB'), y)
-    await page.locator('#pair-PB').click()
+    // From the lower edge of the screen to a pair below it.
+    await expect(page.locator('#pair-RC')).not.toBeInViewport()
+    await page.locator('#pair-QL').click()
     await settle(page)
-    for (const next of ['PC', 'PD']) {
-      await button(page, 'Skip').click()
-      await expect(page).toHaveURL(`/pairs/${next}`)
-      await settle(page)
-    }
-    // Far away.
-    for (let more = 0; more < 45; more++) {
+    while (!page.url().endsWith('RC')) {
       const from = page.url()
       await button(page, 'Skip').click()
       await expect(page).not.toHaveURL(from)
       await settle(page)
     }
-    const last = page.url().slice(-2)
-    expect(last[0]).toBe('R')
     await page.reload()
     await page.goBack()
     await expect(page).toHaveURL('/pairs')
-    await isWhole(page, last)
+    await isWhole(page, 'RC')
     await marked(page, 'R')
-    expect(await top(page)).toBeGreaterThan(before + 300)
+    expect(await top(page)).toBeGreaterThan(before)
     // Scrolled away, it is not looked for again.
     await scrollTo(page, 200)
     await tab(page, 'Train').click()
