@@ -11,6 +11,7 @@ import { SOLVES_PATH } from '../learn/path.ts'
 import { useNextStep } from '../learn/useNextStep.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { PairWords } from '../pairs/PairWords.tsx'
+import { useHoldText } from '../picture/colours.ts'
 import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
@@ -44,6 +45,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const [{ letters }] = useUserSettings()
   const [{ scramble: { keepAwake } }] = useDeviceSettings()
   const { pieceOf } = usePlaceNames(3)
+  const hold = useHoldText()
   useWakeLock(keepAwake)
 
   const solve = SOLVES[number - 1]
@@ -84,7 +86,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
           text: (
             <>
               <p className="text-[17px] leading-6"><Alg className="font-semibold">{solve.scramble}</Alg></p>
-              <p>{t('solves.hold')}</p>
+              <p>{hold} {t('solves.compare')}</p>
               <p>{t('solves.openEyes')}</p>
             </>
           ),

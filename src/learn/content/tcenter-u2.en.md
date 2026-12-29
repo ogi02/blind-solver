@@ -70,19 +70,19 @@ It does not work in two cases. Then do the basic algorithms:
 @end
 ## tracing: Memorizing
 The piece in the buffer goes to a place of its colour. For each colour, start with the first letter that is not solved yet. Every time that colour comes up again, go on with the next one, until all centers of that colour are solved.
-- White has only {A}, {B} and {C}, because {D} is the buffer.
+- {Colour:U} has only {A}, {B} and {C}, because {D} is the buffer.
 - A letter that is in your memo counts as solved.
 ---
-Hold the cube with white on top and green in front. The colour of a place is the colour of its face: white U, green F, red R, blue B, orange L and yellow D. Scramble a 5x5 like this, and follow along:
+Hold the cube with {colour:U} on top and {colour:F} in front. The colour of a place is the colour of its face: {colour:U} U, {colour:F} F, {colour:R} R, {colour:B} B, {colour:L} L and {colour:D} D. Scramble a 5x5 like this, and follow along:
 @trace U b' r | AHVTBJWN
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them the basic way, with the changed ones marked. In an example with a picture, they come at the last step.
 ## breaks: Cycle breaks
-If the piece in the buffer is white and {A}, {B} and {C} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them. The white piece goes there for now, so this place is not solved yet. When its colour comes up, go there again, before the other places of that colour: the new cycle ends with it.
+If the piece in the buffer is {colour:U} and {A}, {B} and {C} all have {colour:U} pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them. The {colour:U} piece goes there for now, so this place is not solved yet. When its colour comes up, go there again, before the other places of that colour: the new cycle ends with it.
 @trace r2 U2 b' | VAHWNJTJ
 Pairs do not care about cycles: here the third pair is {NJ}.
 ## parity: An odd number of targets
 If the number of targets is odd, the last one has no partner, and the U layer stays half turned. Add {B} at the end: it is a bare `U2`, and turns the U layer back.
-That works because the +-centers of a colour are interchangeable. At the end the buffer has a white piece, and so does Ur: `U2` only swaps them.
+That works because the +-centers of a colour are interchangeable. At the end the buffer has {colour:U a} piece, and so does Ur: `U2` only swaps them.
 @solve D2 F2 S' | MVEBOXGB
 The memo is {MVEBOXG}, seven letters, and {B} is added. {B} can also be an ordinary target, as in {EB}: then it is a bare `U2` too.
 ## parity-big: With wings and middle edges
@@ -105,7 +105,7 @@ You can also write the other letter down right away: whenever {A} or {C} comes s
 When several places of a colour are free, you do not have to take the first one:
 - Take a place with a three-move setup, such as {P} or {I}, rather than one with four.
 - If you solve {A} and {C} the basic way, avoid them when you can, or put them first in their pair.
-- Prefer a place whose piece is not white, so that the cycle goes on.
+- Prefer a place whose piece is not {colour:U}, so that the cycle goes on.
 Only do this when it comes easily. A memo that you trust is worth more than a few moves.
 ## tip-turn: Turn the cube
 `M` is easier to turn than `S`. Turn the whole cube with `y'`, so that the F face comes to the right. Do the setup with `M'` instead of `S`, and with `M` instead of `S'`, then `U2`, and undo the setup. Then turn the cube back with `y`.

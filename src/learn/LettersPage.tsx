@@ -5,6 +5,7 @@ import { SegmentedControl } from '../components/controls.tsx'
 import { SPEFFZ } from '../cube'
 import { LetterPicture } from '../picture/LetterPicture.tsx'
 import { changedPositions } from '../settings/letters.ts'
+import { OrientationLink } from '../settings/HoldCube.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
@@ -28,10 +29,15 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
   const [params, setParams] = useSearchParams()
   const type = params.get('type') === 'corner' ? 'corner' : 'edge'
   const [rule, ...others] = getLesson('letters', i18n.language)!.chapters
+  const ruleText = (
+    <TextSection chapter={rule}>
+      <OrientationLink className="-mt-2.5 self-start" />
+    </TextSection>
+  )
   return (
     <Page title={t('learn.letters')} back={isStep ? '/learn' : (from ?? '/learn')} backInHistory={!isStep && from !== null}>
       {isStep && <StepBar step="letters" />}
-      {isStep && <TextSection chapter={rule} />}
+      {isStep && ruleText}
       <div className="self-center">
         <SegmentedControl
           label={t('learn.lettersOf')}
@@ -46,7 +52,7 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
       {/* UF, the example in the text, and UFR. */}
       <LetterPicture key={type} size={3} type={type} start="C" />
       {/* Opened to look up a letter: the picture comes first. */}
-      {!isStep && <TextSection chapter={rule} />}
+      {!isStep && ruleText}
       <YourLetters isStep={isStep} />
       {others.map((chapter) => (
         <TextSection key={chapter.id} chapter={chapter}>

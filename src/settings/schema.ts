@@ -56,7 +56,7 @@ const OPPOSITE: Record<Colour, Colour> = {
   red: 'orange',
   orange: 'red',
 }
-type Orientation = { top: Colour; front: Colour }
+export type Orientation = { top: Colour; front: Colour }
 /** The colours that can be in front when `top` is up. */
 export const frontColours = (top: Colour) => COLOURS.filter((c) => c !== top && c !== OPPOSITE[top])
 

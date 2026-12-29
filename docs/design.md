@@ -27,12 +27,12 @@ Semantic CSS variables; components never use raw hex.
 | `easy` | `#5FD39A` | `#5FD39A` | grade Easy (green) |
 | `danger` | `#F2836B` | `#B3261E` | destructive actions, validation errors |
 | `info` | `#7CC4FF` | `#1D5FA8` | syncing state, info text |
-| `sticker-white` | `#F4F6F8` | `#F4F6F8` | cube pictures: U |
-| `sticker-orange` | `#FF8A1F` | `#FF8A1F` | L |
-| `sticker-green` | `#22B35E` | `#22B35E` | F |
-| `sticker-red` | `#E5484A` | `#E5484A` | R |
-| `sticker-blue` | `#3F7FF2` | `#3F7FF2` | B |
-| `sticker-yellow` | `#FFD92E` | `#FFD92E` | D |
+| `sticker-white` | `#F4F6F8` | `#F4F6F8` | cube pictures; which face has which colour follows the orientation setting (#120) |
+| `sticker-orange` | `#FF8A1F` | `#FF8A1F` | cube pictures |
+| `sticker-green` | `#22B35E` | `#22B35E` | cube pictures |
+| `sticker-red` | `#E5484A` | `#E5484A` | cube pictures |
+| `sticker-blue` | `#3F7FF2` | `#3F7FF2` | cube pictures |
+| `sticker-yellow` | `#FFD92E` | `#FFD92E` | cube pictures |
 | `sticker-grey` | `#3C4553` | `#AEB8C5` | stickers that the picture is not about; letters on them in `text` |
 | `on-sticker` | `#0B0E13` | `#0B0E13` | letters on the six colours |
 | `cube-body` | `#07090C` | `#07090C` | the cube between the stickers |
@@ -107,6 +107,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |
+| How to hold the cube | One sentence with the text link "I hold it differently" next to it, 13px `muted`: in the scrambler below the card, for multiblind and the previous scrambles above the list. On the Letters page only the link, below the text (#120) |
 | Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
 | Flat letter picture | The same without the 3D cube and its button: flat cube (max 384px), text about the marked piece, letters as text. In the 3x3 lessons (#97) |
 | Letters page | In the path a short text on Speffz first, elsewhere below the picture. The Edges / Corners switch, letter picture, the user's changed letters with "Change letters", and the key ideas. A text link in the header of every lesson leads here (#78, #113) |

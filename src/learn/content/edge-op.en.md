@@ -19,7 +19,7 @@ A setup brings the target sticker to {D}, on top of UL. Three examples:
 A setup must not move the buffer UR or the corners UBR and UFR. That leaves the moves L, D, Lw and Dw.
 Find the setups yourself again, on a solved cube, and compare with the Algorithms tab.
 ## tracing: Memorizing
-Tracing works as with the corners, and it is easier, because an edge has only two stickers. In this scramble only the edges are mixed. Hold white on top and green in front again:
+Tracing works as with the corners, and it is easier, because an edge has only two stickers. In this scramble only the edges are mixed. Hold {colour:U} on top and {colour:F} in front again:
 @trace R2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U' | DPSHKILNXQ |
 Now solve with your eyes open: the T-perm for {D}, then the setup for {P}, the T-perm, undo, and so on. After every letter one more edge is solved.
 ## memo: Sounds

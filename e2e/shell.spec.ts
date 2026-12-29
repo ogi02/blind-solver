@@ -234,6 +234,7 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 2 letters changed')
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('6 methods')
   await expect(page.getByRole('link', { name: 'Reference orientation' })).toContainText('Top: Green · Front: White')
+  await expect(page.getByRole('heading', { name: 'Big cubes' })).toHaveCount(0)
   // Buffers are fixed: there is no row or page to choose one.
   await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Buffers' })).toHaveCount(0)

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { chip, primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { HoldCube } from '../settings/HoldCube.tsx'
 import { useDeviceSettings } from '../settings/store.ts'
 import { BackLink, Page } from '../shell/Page.tsx'
 import { SINGLE_EVENTS, type SingleEvent } from './events.ts'
@@ -111,6 +112,7 @@ function Scramble({ event }: { event: SingleEvent }) {
         )}
         {hasFailed && <MakingFailed onRetry={() => makeNew(1)} />}
       </div>
+      <HoldCube className="justify-center text-center" />
       <p className="text-center text-xs text-muted">{t('scramble.note')}</p>
       <BottomBar>
         <button

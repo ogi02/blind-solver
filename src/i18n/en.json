@@ -40,14 +40,6 @@
     "big": "Big cubes (4x4 and 5x5)",
     "only5": "{{pieces}} (5x5 only)"
   },
-  "colours": {
-    "white": "White",
-    "yellow": "Yellow",
-    "green": "Green",
-    "blue": "Blue",
-    "red": "Red",
-    "orange": "Orange"
-  },
   "settings": {
     "title": "Settings",
     "app": "App",
@@ -62,7 +54,7 @@
     "learning": "Learning",
     "learningCount_one": "{{count}} method",
     "learningCount_other": "{{count}} methods",
-    "bigCubes": "Big cubes",
+    "cube": "Cube",
     "orientation": "Reference orientation",
     "orientationValue": "Top: {{top}} · Front: {{front}}",
     "algs": "Algorithms",
@@ -112,7 +104,9 @@
   "orientation": {
     "intro": "How you hold the cube when you memorize.",
     "top": "Top",
-    "front": "Front"
+    "front": "Front",
+    "hold": "Hold the cube {{withTop}} on top and {{front}} in front.",
+    "differently": "I hold it differently"
   },
   "setup": {
     "step": "Step {{step}} of {{total}}",
@@ -428,15 +422,7 @@
     "edge": "Edge {{name}}: {{stickers}}.",
     "wing": "Wing {{name}}: {{stickers}}. The {{other}} sticker has no letter.",
     "xcenter": "x-center {{name}}: {{stickers}}, the only one on this piece.",
-    "tcenter": "+-center {{name}}: {{stickers}}, the only one on this piece.",
-    "colours": {
-      "white": "white",
-      "yellow": "yellow",
-      "green": "green",
-      "blue": "blue",
-      "red": "red",
-      "orange": "orange"
-    }
+    "tcenter": "+-center {{name}}: {{stickers}}, the only one on this piece."
   },
   "algPicture": {
     "label": "What the algorithm does on the cube",
@@ -775,7 +761,7 @@
       "solveCorners": "Solve corners"
     },
     "scrambled": "The scrambled cube",
-    "hold": "Hold the cube with white on top and green in front. Do the scramble and compare.",
+    "compare": "Do the scramble and compare.",
     "openEyes": "Keep your eyes open for the whole solve.",
     "solvedCorners": "First look for corners that are solved already. Here they are {{pieces}}. They need no letter.",
     "solvedEdges": "Look for solved edges too. Here they are {{pieces}}. They need no letter.",

@@ -53,7 +53,7 @@ const skeleton = (chapters: Chapter[]) =>
       basic: undefined,
       advanced: undefined,
       facts: spansOf(block)
-        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : []))
+        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : span.kind === 'colour' ? [`colour of ${span.face}`] : []))
         .sort(),
     })),
   }))
@@ -148,7 +148,7 @@ test('the rule on the letters page is the one of the cube model', () => {
     expect(places.blocks.flatMap(spansOf).flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))).toEqual(['A', 'I', 'C'])
     // The example says that it is about an edge, and its letters are the two stickers of one. As corners they are two pieces.
     const example = places.blocks.map(spansOf).find((spans) => spans.some((span) => span.kind === 'letters' && span.letters === 'I'))!
-    expect(example.map((span) => ('text' in span ? span.text : `{${span.letters}}`)).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
+    expect(example.map((span) => ('text' in span ? span.text : 'letters' in span ? `{${span.letters}}` : '')).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
     const [to, same] = example.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
     const sidesOf = (type: PieceType) => [...pieceStickers(3, stickerOfLetter(3, type, to))].sort()
     expect(sidesOf('edge')).toEqual([stickerOfLetter(3, 'edge', to), stickerOfLetter(3, 'edge', same)].sort())

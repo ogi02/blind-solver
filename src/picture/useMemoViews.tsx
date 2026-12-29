@@ -4,7 +4,7 @@ import { faceOfIndex, pieceStickers } from '../cube/geometry.ts'
 import { findCaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { FlatArrows } from './Arrows.tsx'
-import { COLOURS } from './colours.ts'
+import { useColourWord } from './colours.ts'
 import { FlatCube, type StickerLook } from './CubePicture.tsx'
 import { AdjustedLabel, AdjustedMemo, Memo } from './Memo.tsx'
 import { isCenter, memoSteps, type MemoStep } from './memoSteps.ts'
@@ -21,7 +21,8 @@ export function useMemoViews({ state, type, method, memo }: TracedMemo): StepVie
   const set = findCaseSet(type, method)
   const { n, stickers } = state
   const { letterAt, nameOf, pieceOf } = usePlaceNames(n)
-  const colourOf = (home: number) => t(`colours.${COLOURS[faceOfIndex(n, home)]}`).toLowerCase()
+  const colourWord = useColourWord()
+  const colourOf = (home: number) => colourWord(faceOfIndex(n, home))
 
   /** In colour: the centers, and the piece to look at. `before` is the memo before this step. */
   const isInColour = ({ at }: MemoStep, before: string, place: number) => {

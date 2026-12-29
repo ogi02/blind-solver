@@ -51,10 +51,10 @@ For {JI}, solve {J} and then do the algorithm of {S}. For {IJ}, do the algorithm
 @solve F' R' F r' F' R F r U' D R' D' r2 D R D' r2 U | JBMI
 In this example, {MI} needs the algorithm of {S} for its {I}.
 ## tracing: Memorizing
-Hold the cube with white on top and green in front. Every wing is a piece of its own, with its two colours in a fixed order, so the piece in a place always tells you where it belongs. Scramble a 4x4 like this, and follow along:
+Hold the cube with {colour:U} on top and {colour:F} in front. Every wing is a piece of its own, with its two colours in a fixed order, so the piece in a place always tells you where it belongs. Scramble a 4x4 like this, and follow along:
 @trace U B' R2 B r2 B' R2 B r2 U' D L2 D' r' D L2 D' r F L' D2 L d' L' D2 L d L' F' r' F L F' r | GIRVSEDP
 > The example scrambles start from a solved cube and move only the wings, as if the centers were already solved. That is why they are long.
-Two colours that share an edge have two places, such as LDb and DLf for orange and yellow. The sticker you follow tells you which one it is: if it is orange, the wing belongs at LDb, on the orange L face. If it is yellow, it belongs at DLf, on the yellow D face.
+Two colours that share an edge have two places, such as LDb and DLf for {colour:L} and {colour:D}. The sticker you follow tells you which one it is: if it is {colour:L}, the wing belongs at LDb, on the {colour:L} L face. If it is {colour:D}, it belongs at DLf, on the {colour:D} D face.
 ---
 The pairs are {GI}, {RV}, {SE}, {DP}. When you solve, look out for {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SE} the {S} comes first, so do its own algorithm.
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
@@ -72,7 +72,7 @@ Right after the last target, do this algorithm:
 It turns the r slice back and swaps DFr and UBr, so all wings are solved. Do not add another `r2` before it.
 @solve U2 r F2 r2 F2 r' F2 r' F2 r' U2 r U2 r' U2 r B U B' U' r2 U B U' B' D' L d2 L' D L d2 L' | JXN
 ---
-The algorithm moves no corners and, on a 5x5, no middle edges. It turns the centers of the r slice back, and swaps a few white centers on the U face among themselves, which you cannot see. So the x-centers and +-centers stay solved, as their lessons say.
+The algorithm moves no corners and, on a 5x5, no middle edges. It turns the centers of the r slice back, and swaps a few {colour:U} centers on the U face among themselves, which you cannot see. So the x-centers and +-centers stay solved, as their lessons say.
 ## solve: A whole solve
 A common order on a 4x4 is centers, wings, corners. On a 5x5 it is +-centers, x-centers, wings, middle edges, corners. The centers come before the wings because the parity algorithm of the wings also moves centers of the U face. If they were not solved yet, that would spoil your memo.
 @solve U2 r F2 r2 F2 r' F2 r' F2 r' U2 r U2 r' U2 r B d2 L2 d2 B' r2 B d2 L2 d2 B' F' L U L' u2 L U' L' u2 F R' F' R b R' F R b' F' R' D2 R u R' D2 R u' F U' B' R2 B r2 B' R2 B r2 U R L D' L' u L D L' u' R' U' F L F' r' F L' F' r U | QEOLBPGTVMHJW
