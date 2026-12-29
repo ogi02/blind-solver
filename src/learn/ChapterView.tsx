@@ -1,11 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useNavigationType } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import type { CubeSize, PieceType } from '../cube'
 import { db } from '../data/db.ts'
 import type { CaseSet } from '../methods/cases.ts'
 import { useOrigin } from '../shell/origin.ts'
+import { PlaceScope } from '../shell/PlaceScope.tsx'
 import { Blocks } from './Blocks.tsx'
 import type { Chapter } from './lesson.ts'
 import type { Step } from './path.ts'
@@ -42,11 +43,13 @@ export function ChapterView({ name, chapters, index, type, set, size, step, chil
   // A new chapter starts at its heading, also for screen readers.
   const heading = useRef<HTMLHeadingElement>(null)
   const shown = useRef(id)
+  const isBack = useNavigationType() === 'POP'
   useEffect(() => {
     if (shown.current === id) return
     shown.current = id
-    heading.current?.focus()
-  }, [id])
+    // Back in the history, the page is where it was.
+    heading.current?.focus({ preventScroll: isBack })
+  }, [id, isBack])
 
   return (
     <article className="flex max-w-prose flex-col gap-4 leading-6">
@@ -69,7 +72,9 @@ export function ChapterView({ name, chapters, index, type, set, size, step, chil
         {title}
       </h2>
       {/* The key starts every chapter with the basic way. */}
-      <Blocks key={id} blocks={blocks} type={type} set={set} size={size} />
+      <PlaceScope key={id} name={id}>
+        <Blocks blocks={blocks} type={type} set={set} size={size} />
+      </PlaceScope>
       {children}
       <div className="mt-2 flex gap-2.5 *:flex-1">
         {index > 0 && (

@@ -1,5 +1,5 @@
 // How the parts of a lesson look.
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
@@ -18,6 +18,8 @@ import { pairsOf } from '../pairs/examples.ts'
 import { PairWords } from '../pairs/PairWords.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
+import { PlaceScope } from '../shell/PlaceScope.tsx'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { Checklist } from './Checklist.tsx'
 import { CompareLink } from './CompareLink.tsx'
 import { Failures } from './Failures.tsx'
@@ -141,7 +143,7 @@ function Solve({ block, set }: { block: SolveBlock; set?: CaseSet }) {
 
 function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>; type: PieceType; set?: CaseSet; opened?: Block }) {
   const { t } = useTranslation()
-  const [way, setWay] = useState<'basic' | 'advanced'>('basic')
+  const [way, setWay] = usePlaceState<'basic' | 'advanced'>('way', 'basic')
   return (
     <>
       <div className="self-start">
@@ -155,14 +157,16 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
           onChange={setWay}
         />
       </div>
-      <Blocks blocks={block[way]} {...rest} />
+      <PlaceScope key={way} name={way}>
+        <Blocks blocks={block[way]} {...rest} />
+      </PlaceScope>
     </>
   )
 }
 
 /** Closed at first. */
 function More({ title, children }: { title: string; children: ReactNode }) {
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setOpen] = usePlaceState('open', false)
   return (
     <Disclosure title={title} isOpen={isOpen} onToggle={setOpen}>
       <div className="flex flex-col gap-3 px-3.5 py-3">{children}</div>
@@ -216,30 +220,30 @@ function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; ope
  * is open from the start: the first one of the chapter. `size` is the cube that the algs are for.
  */
 export function Blocks({ blocks, type, set, size = set?.size, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; size?: CubeSize; opened?: Block }) {
-  return blocks.map((block, index) => {
+  const show = (block: Block) => {
     switch (block.kind) {
       case 'text': {
         const isAlgAlone = block.spans.length === 1 && block.spans[0].kind === 'alg'
         return (
-          <Fragment key={index}>
+          <>
             <p className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
               <Spans spans={block.spans} size={size} />
             </p>
             <BlockPicture block={block} set={set} opened={opened} />
-          </Fragment>
+          </>
         )
       }
       case 'remark':
         return (
-          <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
+          <p className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
             <Spans spans={block.spans} size={size} />
           </p>
         )
       case 'divider':
-        return <hr key={index} aria-hidden="true" className="my-1 border-border" />
+        return <hr aria-hidden="true" className="my-1 border-border" />
       case 'list':
         return (
-          <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">
+          <ul className="flex list-disc flex-col gap-1.5 pl-5">
             {block.items.map((spans, item) => (
               <li key={item}>
                 <Spans spans={spans} size={size} />
@@ -249,7 +253,7 @@ export function Blocks({ blocks, type, set, size = set?.size, opened = set && fi
         )
       case 'case':
         return (
-          <Fragment key={index}>
+          <>
             <div className="rounded-card border border-border bg-surface px-3.5 py-2.5">
               <div className="flex items-center gap-3">
                 <CaseText type={type} size={size} letter={block.letter}>
@@ -259,23 +263,23 @@ export function Blocks({ blocks, type, set, size = set?.size, opened = set && fi
               <UseThisOne letter={block.letter} text={caseText(block)} />
             </div>
             <BlockPicture block={block} set={set} opened={opened} />
-          </Fragment>
+          </>
         )
       case 'setup': {
         const picture = set && setupPicture(set, block.letter)
-        return picture && <AlgPicture key={index} picture={picture} />
+        return picture && <AlgPicture picture={picture} />
       }
       case 'compare':
-        return <CompareLink key={index} step={type === 'corner' ? 'corners' : 'edges'} />
+        return <CompareLink step={type === 'corner' ? 'corners' : 'edges'} />
       case 'more':
         return (
-          <More key={index} title={block.title}>
+          <More title={block.title}>
             <Blocks blocks={block.blocks} type={type} set={set} />
           </More>
         )
       case 'table':
         return (
-          <dl key={index} className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+          <dl className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
             {block.rows.map(({ term, spans }) => (
               <div key={term} className="flex gap-3.5 px-3.5 py-3">
                 <dt className="w-26 shrink-0">
@@ -289,32 +293,37 @@ export function Blocks({ blocks, type, set, size = set?.size, opened = set && fi
           </dl>
         )
       case 'moves':
-        return <Moves key={index} {...block} />
+        return <Moves {...block} />
       case 'letterPicture':
         return block.isFlat && set ? (
           // The text next to it is about the buffer.
-          <LetterPicture key={index} size={block.sizes[0]} type={type} start={methodOf(type, set.method).buffer} isFlat />
+          <LetterPicture size={block.sizes[0]} type={type} start={methodOf(type, set.method).buffer} isFlat />
         ) : (
-          <LetterPictures key={index} sizes={block.sizes} type={type} />
+          <LetterPictures sizes={block.sizes} type={type} />
         )
       case 'solve':
         return (
-          <Fragment key={index}>
+          <>
             <Solve block={block} set={set} />
             {block.isTraced && set && <MemoPicture {...tracedMemo(block, set)} />}
-          </Fragment>
+          </>
         )
       case 'links':
-        return <Links key={index} {...block} />
+        return <Links {...block} />
       case 'words':
-        return <PairWords key={index} type={block.type} memo={block.memo} story={block.story} isScene={block.isScene} />
+        return <PairWords type={block.type} memo={block.memo} story={block.story} isScene={block.isScene} />
       case 'stages':
       case 'failures': {
         const List = block.kind === 'stages' ? Checklist : Failures
-        return <List key={index} items={block.items.map(({ id, title, blocks }) => ({ id, title, body: <Blocks blocks={blocks} type={type} set={set} /> }))} />
+        return <List items={block.items.map(({ id, title, blocks }) => ({ id, title, body: <PlaceScope name={id}><Blocks blocks={blocks} type={type} set={set} /></PlaceScope> }))} />
       }
       case 'choice':
-        return <Choice key={index} block={block} type={type} set={set} opened={opened} />
+        return <Choice block={block} type={type} set={set} opened={opened} />
     }
-  })
+  }
+  return blocks.map((block, index) => (
+    <PlaceScope key={index} name={index}>
+      {show(block)}
+    </PlaceScope>
+  ))
 }

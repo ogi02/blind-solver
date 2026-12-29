@@ -31,6 +31,7 @@ import { ReviewPage } from './review/ReviewPage.tsx'
 import { HistoryPage } from './scramble/HistoryPage.tsx'
 import { MbldPage } from './scramble/MbldPage.tsx'
 import { ScramblePage } from './scramble/ScramblePage.tsx'
+import { followPlaces, preparePlaces } from './shell/place.ts'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
 import { DrillPage as TrainDrillPage, OldAddress } from './train/DrillPage.tsx'
@@ -40,6 +41,7 @@ const OLD_TRAIN = ['session', 'specials', 'specials/session', 'lists/:list', 'sp
 
 // Reopened on the welcome page: Home decides again, because someone may be waiting for a code by now.
 if (/^\/welcome\/?$/.test(location.pathname)) history.replaceState(null, '', '/')
+preparePlaces()
 
 const router = createBrowserRouter([
   {
@@ -100,6 +102,7 @@ const router = createBrowserRouter([
     ],
   },
 ])
+followPlaces(router)
 
 export default function App() {
   return <RouterProvider router={router} />

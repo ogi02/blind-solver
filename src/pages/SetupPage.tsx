@@ -11,6 +11,7 @@ import { lettersSummary } from '../settings/letters.ts'
 import { ALL_PIECE_TYPES, setOnlyMethod, withoutBigCubes, type UserSettings } from '../settings/schema.ts'
 import { useDeviceSettings, userStore, useUserSettings } from '../settings/store.ts'
 import { Illustration } from '../shell/Logo.tsx'
+import { useGoBack } from '../shell/usePlace.ts'
 import { useAccount } from '../sync/account.ts'
 import { LetterGrid } from './LetterGrid.tsx'
 import { ActiveMethodChips } from './settingsDetails.tsx'
@@ -94,11 +95,12 @@ function useStartsWithoutBigCubes(setupDone: boolean) {
 export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const [{ setupDone }, setDevice] = useDeviceSettings()
   const [stored] = useUserSettings()
   const [isNew, setChosen] = useStartsWithoutBigCubes(setupDone)
   const { email, lastSync } = useAccount()
-  const { state } = useLocation() as { state: { from?: string; isRestored?: boolean } | null }
+  const { state } = useLocation() as { state: { isRestored?: boolean } | null }
   const params = useParams()
   const step = params.step ? STEPS.findIndex((name) => name === params.step) : 0
   // Choices made here would replace the ones in the account, so those have to be loaded first.
@@ -110,7 +112,7 @@ export function SetupPage() {
   const settings = start(stored)
 
   const next = () => {
-    if (!isLast) return void navigate(pathOf(step + 1), { state: { from: pathOf(step) } })
+    if (!isLast) return void navigate(pathOf(step + 1))
     if (isNew === null) return
     userStore.setFirst(start)
     setDevice((s) => ({ ...s, setupDone: true }))
@@ -120,8 +122,6 @@ export function SetupPage() {
   }
 
   const previous = step > 0 ? pathOf(step - 1) : '/welcome'
-  // Like the phone's back button, if the page before this one is the one that "Back" leads to.
-  const goBack = () => void (state?.from === previous ? navigate(-1) : navigate(previous, { replace: true }))
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
@@ -156,7 +156,7 @@ export function SetupPage() {
       </div>
       <div className="flex gap-2.5">
         {(step > 0 || !setupDone) && (
-          <button type="button" className={`${secondaryButton} flex-1`} onClick={goBack}>
+          <button type="button" className={`${secondaryButton} flex-1`} onClick={() => goBack(previous, { replace: true })}>
             {t('common.back')}
           </button>
         )}

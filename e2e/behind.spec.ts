@@ -66,7 +66,11 @@ test('after closing the card, the steps are one row that stays open once it was 
   await step(page, 'OP corners').getByRole('link').click()
   await page.getByRole('link', { name: 'Back', exact: true }).click()
   await expect(row(page)).toHaveAttribute('aria-expanded', 'true')
+  // A reload keeps the place (#134). Opened again after it, Learn starts with the row closed.
   await page.reload()
+  await expect(row(page)).toHaveAttribute('aria-expanded', 'true')
+  await home(page)
+  await learn(page)
   await expect(row(page)).toHaveAttribute('aria-expanded', 'false')
 })
 

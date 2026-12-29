@@ -9,6 +9,7 @@ import { OrientationLink } from '../settings/HoldCube.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
+import { PlaceScope } from '../shell/PlaceScope.tsx'
 import { Blocks } from './Blocks.tsx'
 import { getLesson, type Chapter } from './lesson.ts'
 import { textLink } from './LettersLink.tsx'
@@ -35,7 +36,7 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
     </TextSection>
   )
   return (
-    <Page title={t('learn.letters')} back={isStep ? '/learn' : (from ?? '/learn')} backInHistory={!isStep && from !== null}>
+    <Page title={t('learn.letters')} back={isStep ? '/learn' : (from ?? '/learn')}>
       {isStep && <StepBar step="letters" />}
       {isStep && ruleText}
       <div className="self-center">
@@ -50,7 +51,9 @@ export function LettersPage({ isStep = false }: { isStep?: boolean }) {
         />
       </div>
       {/* UF, the example in the text, and UFR. */}
-      <LetterPicture key={type} size={3} type={type} start="C" />
+      <PlaceScope key={type} name={type}>
+        <LetterPicture size={3} type={type} start="C" />
+      </PlaceScope>
       {/* Opened to look up a letter: the picture comes first. */}
       {!isStep && ruleText}
       <YourLetters isStep={isStep} />

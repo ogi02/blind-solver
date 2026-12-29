@@ -235,8 +235,9 @@ test('filling pairs one after another on a phone', async ({ page, isMobile }) =>
   await page.getByLabel('Word', { exact: true }).fill('taco')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(cell(page, 'TD: empty')).toBeFocused()
+  // Nor is there an entry for every pair (#134).
   await page.goBack()
-  await expect(page).toHaveURL('/pairs')
+  await expect(page).toHaveURL('/')
 })
 
 test('says when the browser blocks the storage', async ({ page }) => {

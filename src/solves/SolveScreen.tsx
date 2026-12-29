@@ -11,7 +11,7 @@ import { Help } from './Help.tsx'
 import type { SolveStep } from './steps.ts'
 
 export type StepContent = { picture: ReactNode; text: ReactNode } | { words: ReactNode; text: ReactNode }
-type Way = { to: string; inHistory?: boolean; state?: unknown }
+type Way = { to: string; state?: unknown }
 
 type SolveScreenProps = {
   title: string
@@ -97,7 +97,6 @@ export function SolveScreen({ title, back, steps, index, onStep, content, hasSta
       <Page
         title={title}
         back={back.to}
-        backInHistory={back.inHistory}
         backState={back.state}
         actions={
           hasStartAgain && index > 0 && (
@@ -148,7 +147,7 @@ export function SolveScreen({ title, back, steps, index, onStep, content, hasSta
             <>
               {move(t('algPicture.back'), index - 1, secondaryButton)}
               {isLast ? (
-                <BackLink ref={focusOnMount} to={wayOn.to} inHistory={wayOn.inHistory} state={wayOn.state} onClick={leave} className={`${primaryButton} text-center`}>
+                <BackLink ref={focusOnMount} to={wayOn.to} state={wayOn.state} onClick={leave} className={`${primaryButton} text-center`}>
                   {wayOn.label}
                 </BackLink>
               ) : (

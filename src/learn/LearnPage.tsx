@@ -11,6 +11,7 @@ import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useStorageFailed } from '../data/live.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
@@ -46,13 +47,13 @@ function useIsPathBehind() {
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
-  const [show, setShow] = useState<'learning' | 'all'>('learning')
+  const [show, setShow] = usePlaceState<'learning' | 'all'>('show', 'learning')
   // The lessons on OP are steps of the path.
   const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => id !== 'op' && (show === 'all' || learning[type].includes(id)))
   const isPathBehind = useIsPathBehind()
   const types = ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)
-  // For a moment. As high as the page can be, so that a reload finds its place again.
-  if (isPathBehind === null) return <Page title={t('pages.learn.title')}><div className="h-[3000px]" /></Page>
+  // For a moment.
+  if (isPathBehind === null) return <Page title={t('pages.learn.title')}>{null}</Page>
   return (
     <Page title={t('pages.learn.title')}>
       {isPathBehind ? <FoldedPath /> : <Path />}
@@ -109,13 +110,13 @@ function Path() {
   )
 }
 
-/** How the learner left the row, until the app is reloaded. */
+/** How the learner left the row, for the next time that Learn is opened, until the app is reloaded. */
 let wasOpened = false
 
 /** The steps as one row, which opens them. */
 function FoldedPath() {
   const { t } = useTranslation()
-  const [isOpen, setOpen] = useState(wasOpened)
+  const [isOpen, setOpen] = usePlaceState('steps', wasOpened)
   const finished = useFinishedChapters()
   const old = useOldChapters()
   const current = finished && old && currentStep(finished, old)

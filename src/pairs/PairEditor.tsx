@@ -14,6 +14,7 @@ import { getProgress } from '../review/schedule.ts'
 import { useNow } from '../review/useNow.ts'
 import { useTapGuard } from '../review/useTapGuard.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useGoBack } from '../shell/usePlace.ts'
 import { PairFields, SaveMessage } from './PairFields.tsx'
 import { clearPair, nextEmpty, usePairs, type Pairs } from './pairs.ts'
 import { ignoreHeldEnter, usePairDraft } from './usePairDraft.ts'
@@ -33,6 +34,7 @@ export function PairEditor(props: PairEditorProps) {
 function LoadedEditor({ pair, pairs, onSavedToNext }: PairEditorProps & { pairs: Pairs }) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const isWide = useIsWide()
   const [{ letters, cards: cardSettings }] = useUserSettings()
   const reviews = useReviews()
@@ -57,7 +59,7 @@ function LoadedEditor({ pair, pairs, onSavedToNext }: PairEditorProps & { pairs:
 
   const leave = () => {
     mayLeave.current = true
-    void navigate('/pairs', { replace: true, state: { edited: pair, keepFocus: true } })
+    goBack('/pairs', { replace: true, state: { opened: pair, keepFocus: true } })
   }
   /** Phones go back to the list. Wide screens show it already. */
   const finish = (hasWord: boolean) => {

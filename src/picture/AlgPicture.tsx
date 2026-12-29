@@ -1,7 +1,8 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { displayAlg } from '../cube'
 import { useUserSettings } from '../settings/store.ts'
+import { usePlaceState } from '../shell/usePlace.ts'
 import type { AlgPicture as Picture, AlgStep, Caption } from './algSteps.ts'
 import type { StickerLook } from './CubePicture.tsx'
 import { CubePair, StepByStep, StillSteps } from './Steps.tsx'
@@ -78,7 +79,7 @@ export function AlgPicture({ picture }: { picture: Picture }) {
 /** Open from the start, or behind a button. */
 export function AlgPictureToggle({ picture, isOpen: startsOpen }: { picture: Picture; isOpen: boolean }) {
   const { t } = useTranslation()
-  const [isOpen, setOpen] = useState(false)
+  const [isOpen, setOpen] = usePlaceState('open', false)
   const id = useId()
   if (startsOpen) return <AlgPicture picture={picture} />
   return (

@@ -12,7 +12,7 @@ export function CompareLink({ step }: { step: LessonStep }) {
   return (
     <Link
       to={comparePath(step)}
-      state={{ from: address, isBefore: true }}
+      state={{ from: address }}
       // A lesson opened without a chapter shows the one where the reader stopped. The way back needs this one, also after a reload.
       onClick={() => history.replaceState(history.state, '', address)}
       className={secondaryButton}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { AlgError, displayAlg, formatAlg, invert, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
@@ -25,7 +25,9 @@ import { caseSteps } from '../picture/algSteps.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
-import { Page } from '../shell/Page.tsx'
+import { BackLink, Page } from '../shell/Page.tsx'
+import { PlaceScope } from '../shell/PlaceScope.tsx'
+import { useGoBack, useTellOpened } from '../shell/usePlace.ts'
 import { Alg } from './Blocks.tsx'
 import { LESSON_TYPES, pathOf, type LessonStep } from './path.ts'
 
@@ -48,10 +50,12 @@ export function CasePage({ step }: { step?: LessonStep }) {
   const [params] = useSearchParams()
   const origin = useOrigin()
   const set = useCaseSet(type, method)
+  const lesson = step ? pathOf(step) : `/learn/${type}/${method}`
+  useTellOpened(lesson, letters)
   if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
   const name = toDisplay(letters, scheme)
-  const list = algsAddress(step ? pathOf(step) : `/learn/${set.id}`, params)
+  const list = algsAddress(lesson, params)
   const own = overrides?.get(overrideId(set, letters)) ?? null
   const used = own ?? defaultAlg(set, letters)
   const picture = overrides && caseSteps(set, letters, used)
@@ -76,7 +80,9 @@ export function CasePage({ step }: { step?: LessonStep }) {
         <section className="flex flex-col gap-3 rounded-card border border-border bg-surface px-3 py-3.5">
           <h2 className="px-1 text-[13px] text-muted">{t(own ? 'algPicture.headingOwn' : 'algPicture.heading')}</h2>
           {/* Another alg starts at its first step. */}
-          <AlgPicture key={`${letters} ${used.isSetup} ${used.text}`} picture={picture} />
+          <PlaceScope key={`${letters} ${used.isSetup} ${used.text}`} name={`${used.isSetup} ${used.text}`}>
+            <AlgPicture picture={picture} />
+          </PlaceScope>
         </section>
       )}
       {set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
@@ -149,7 +155,7 @@ type OwnAlgProps = { set: CaseSet; letters: string; name: string; own: CaseAlg |
 
 function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const goBack = useGoBack()
   const origin = useOrigin()
   const [{ sliceStyle }] = useUserSettings()
   // In the user's slice style; checkAlg stores it in r style again.
@@ -173,7 +179,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
     const found = /^[^\s[\](),:;]+/.exec(text.slice(position))?.[0] ?? text.charAt(position)
     return t(`learn.errors.${code}`, { found })
   }
-  const back = () => navigate(list, { state: backTo(letters, origin) })
+  const back = () => goBack(list, { state: backTo(letters, origin) })
   const change = (work: Promise<unknown>) => void work.then(back, () => setFailed(true))
 
   return (
@@ -226,9 +232,9 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         </button>
       )}
       <div className="mt-2 flex gap-2.5 *:flex-1 *:last:flex-2">
-        <Link to={list} state={backTo(letters, origin)} className={secondaryButton}>
+        <BackLink to={list} state={backTo(letters, origin)} className={secondaryButton}>
           {t('common.cancel')}
-        </Link>
+        </BackLink>
         <button type="submit" disabled={!canSave} className={`${primaryButton} disabled:bg-surface-2 disabled:text-muted`}>
           {t('pairs.save')}
         </button>

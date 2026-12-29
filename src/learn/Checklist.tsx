@@ -76,7 +76,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   {body}
                   <Link
                     to="/scramble"
-                    state={{ from: address, isPractice: true, isBefore: true }}
+                    state={{ from: address, isPractice: true }}
                     onClick={() => setDevice((s) => withEvent(s, STAGE_EVENTS[stage]))}
                     className={secondaryButton}
                   >

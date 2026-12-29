@@ -93,7 +93,7 @@ export function OrientationPage() {
   const options = (colours: typeof COLOURS | ReturnType<typeof frontColours>) =>
     colours.map((value) => ({ value, label: capitalized(colourWord(i18n.language, value)) }))
   return (
-    <Page title={t('settings.orientation')} back={from ?? '/settings'} backInHistory={from !== null}>
+    <Page title={t('settings.orientation')} back={from ?? '/settings'}>
       <Intro>{t('orientation.intro')}</Intro>
       <div>
         <Heading>{t('orientation.top')}</Heading>

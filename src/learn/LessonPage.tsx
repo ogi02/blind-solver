@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Chips, secondaryButton } from '../components/controls.tsx'
@@ -15,6 +15,8 @@ import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
+import { PlaceScope } from '../shell/PlaceScope.tsx'
+import { usePlaceState, useShowOpened } from '../shell/usePlace.ts'
 import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
@@ -92,13 +94,17 @@ export function LessonPage({ step }: { step?: LessonStep }) {
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
             <h2 className="text-lg font-semibold">{title}</h2>
             <TipAlgs value={{ set, choices, setChoices }}>
-              <Blocks blocks={blocks} type={set.type} set={set} />
+              <PlaceScope name={`tips/${id}`}>
+                <Blocks blocks={blocks} type={set.type} set={set} />
+              </PlaceScope>
             </TipAlgs>
           </section>
         ))}
     </Page>
   )
 }
+
+const findCase = (letters: string) => document.getElementById(`case-${letters}`)
 
 /** `base` is the address of the lesson. */
 function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: string }) {
@@ -109,16 +115,8 @@ function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: str
   const display = (letter: string) => toDisplay(letter, letters)
   const cases = Object.keys(set.cases).sort((a, b) => (display(a) < display(b) ? -1 : 1))
 
-  // Back from one of them: to the same place in the list.
   const { from, backState } = useOrigin()
-  const { state } = useLocation() as { state: { opened?: string } | null }
-  const opened = state?.opened
-  useEffect(() => {
-    if (!opened) return
-    const link = document.getElementById(`case-${opened}`)
-    link?.scrollIntoView({ block: 'center' })
-    link?.focus({ preventScroll: true })
-  }, [opened])
+  useShowOpened(findCase)
 
   return (
     <>
@@ -178,16 +176,13 @@ function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
   return loaded ? <PairList set={loaded} chapter={chapter} /> : <LoadingCases set={set} />
 }
 
-/** The pair that was opened from an entry of the history. The phone's back button leads to that entry. */
-let lastOpened: { key: string; pair: string } | null = null
-
 /** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
 function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const overrides = useOverrides()
   const [params, setParams] = useSearchParams()
-  const [isMoreOpen, setMoreOpen] = useState(false)
+  const [isMoreOpen, setMoreOpen] = usePlaceState('more', false)
   const display = (pair: string) => toDisplay(pair, letters)
   const byDisplay = (a: string, b: string) => (display(a) < display(b) ? -1 : 1)
   const pairs = Object.keys(set.cases).sort(byDisplay)
@@ -207,21 +202,11 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const found = typed ? findPairs(set, typed, letters) : null
   const problem = found && 'problem' in found ? found : null
 
-  // Back from one of them: its first letter, and the same place in the list. After a reload, the pair that is typed.
+  // Back from one of them. After a reload, the pair that is typed.
   const opened = state?.opened
-  const [typedBefore] = useState(() => {
-    if (!found || !('pairs' in found)) return undefined
-    return lastOpened?.key === key ? lastOpened.pair : typed.length === 2 ? found.pairs[0] : undefined
-  })
-  const returned = opened ?? typedBefore
+  useShowOpened(findCase, true, found && 'pairs' in found && typed.length === 2 ? found.pairs[0] : undefined)
   const asked = params.get('first') ?? ''
   const first = opened?.[0] ?? (firsts.includes(asked) ? asked : firsts[0])
-  useEffect(() => {
-    if (!returned) return
-    const link = document.getElementById(`case-${returned}`)
-    link?.scrollIntoView({ block: 'center' })
-    link?.focus({ preventScroll: true })
-  }, [returned])
 
   const shown = problem ? [] : pairs.filter((pair) => (found && 'pairs' in found ? found.pairs.includes(pair) : pair[0] === first))
   const choose = (letter: string) =>
@@ -255,12 +240,8 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
           <li key={pair}>
             <Link
               id={`case-${pair}`}
-              data-return={pair === returned || undefined}
               to={`/learn/${set.id}/${pair}?${new URLSearchParams({ chapter, ...(typed && { pair: typed }) })}`}
               state={{ from, backState }}
-              onClick={() => {
-                lastOpened = { key, pair }
-              }}
               className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
             >
               <CaseText type={set.type} size={set.size} letter={pair}>

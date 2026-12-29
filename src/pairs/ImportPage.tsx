@@ -10,6 +10,7 @@ import { setLastImport } from '../data/lastImport.ts'
 import { useReviews } from '../review/logs.ts'
 import { countStartingOver } from '../review/pairCards.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { decodeText, previewImport, toCsv, type GridProblem, type LettersUsed, type Preview } from './csv.ts'
 import { importPairs, usePairs } from './pairs.ts'
@@ -23,6 +24,7 @@ const GRID_EXAMPLE = '    A     B\nA   -     abbey\nB   bait  -'
 export function ImportPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { from } = useOrigin()
   const [{ letters, cards }] = useUserSettings()
   const pairs = usePairs()
   const reviews = useReviews()
@@ -64,7 +66,7 @@ export function ImportPage() {
   }
 
   return (
-    <Page title={t('import.title')} back="/pairs">
+    <Page title={t('import.title')} back={from ?? '/pairs'}>
       <div className="flex flex-col gap-2">
         <label htmlFor="rows" className="text-sm font-medium">
           {t('import.paste')}
