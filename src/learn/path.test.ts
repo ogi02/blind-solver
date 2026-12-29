@@ -305,18 +305,21 @@ test('two devices that went on separately agree on the later step, and what was 
   expect(await stepOn(laptop)).toBe('solves')
 })
 
-test('the chapters of the multiblind guide reach a second device, and survive a restore', async () => {
-  const guide = getLesson('multiblind', 'en')!.chapters.map(({ id }) => id)
-  expect(guide).toEqual(['rules', 'palace', 'cubes', 'solving'])
+test.each([
+  ['multiblind', ['rules', 'palace', 'cubes', 'solving']],
+  ['bigblind', ['pieces', 'four', 'five', 'start']],
+])('the chapters of the %s guide reach a second device, and survive a restore', async (name, chapters) => {
+  const guide = getLesson(name, 'en')!.chapters.map(({ id }) => id)
+  expect(guide).toEqual(chapters)
   const user = crypto.randomUUID()
   await accounts.addUser(user)
   const [phone, laptop, fresh] = [device(), device(), device()]
-  for (const chapter of guide) await finishChapter(phone, 'multiblind', chapter)
+  for (const chapter of guide) await finishChapter(phone, name, chapter)
   for (const db of [phone, laptop]) {
     await claimDevice(db, user)
     await sync(db, accounts.remote(user), user)
   }
-  const finished = new Set(guide.map((chapter) => chapterId('multiblind', chapter)))
+  const finished = new Set(guide.map((chapter) => chapterId(name, chapter)))
   expect(await finishedOn(laptop)).toEqual(finished)
   await restoreBackup(fresh, parseBackup(JSON.stringify(await createBackup(phone))), 'merge')
   expect(await finishedOn(fresh)).toEqual(finished)
