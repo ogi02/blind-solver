@@ -1,6 +1,6 @@
 # Deployment
 
-GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build and browser tests. Only if all pass does it upload the tested build to Cloudflare Pages.
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck and unit tests, builds the app once, and runs the browser tests against that build in 4 parallel parts. Only if all pass does it upload the tested build to Cloudflare Pages. If a part fails, its report is kept with the run for 7 days as `playwright-report-<part>`.
 
 | Trigger | Address |
 |---|---|

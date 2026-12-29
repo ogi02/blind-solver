@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: [lint, typecheck, test, build]
+        script: [lint, typecheck, test]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,9 +25,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.script }}
-  e2e:
+  # The only build of a run. The browser tests use it, and it is deployed as is,
+  # so production runs exactly what was tested.
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     env:
       HAS_SECRETS: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:
@@ -46,30 +48,50 @@ jobs:
           SUPABASE_TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
         run: node scripts/supabase.mjs env
       - run: npm ci
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - run: npm run e2e
-      # Deployed as is, so production runs exactly what was tested.
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist
           if-no-files-found: error
           retention-days: 7
+  # The browser tests in 4 parts. Needs no secrets.
+  e2e:
+    name: e2e ${{ matrix.part }}/4
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npm run e2e -- --shard=${{ matrix.part }}/4 --workers=2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report
           retention-days: 7
   # Pull requests go to https://pr-<number>.blind-learner.pages.dev, main to production.
   # Forks and Dependabot get no secrets, so their pull requests are only checked.
   deploy:
-    needs: [check, e2e]
+    needs: [check, build, e2e]
     if: >-
       github.event_name == 'push' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
@@ -159,14 +181,15 @@ jobs:
   # The one check that branch protection requires. Deploy is skipped for forks and Dependabot.
   ci:
     if: always()
-    needs: [check, e2e, deploy]
+    needs: [check, build, e2e, deploy]
     runs-on: ubuntu-latest
     env:
       CHECK: ${{ needs.check.result }}
+      BUILD: ${{ needs.build.result }}
       E2E: ${{ needs.e2e.result }}
       DEPLOY: ${{ needs.deploy.result }}
     steps:
       - name: Everything passed
         run: |
-          echo "check: $CHECK, e2e: $E2E, deploy: $DEPLOY"
-          [ "$CHECK" = success ] && [ "$E2E" = success ] && { [ "$DEPLOY" = success ] || [ "$DEPLOY" = skipped ]; }
+          echo "check: $CHECK, build: $BUILD, e2e: $E2E, deploy: $DEPLOY"
+          [ "$CHECK" = success ] && [ "$BUILD" = success ] && [ "$E2E" = success ] && { [ "$DEPLOY" = success ] || [ "$DEPLOY" = skipped ]; }
