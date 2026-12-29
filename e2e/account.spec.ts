@@ -1236,6 +1236,8 @@ test('the grades are not explained while reviews of another device may still arr
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Synced', exact: true }).filter({ visible: true })).toBeVisible()
   await page.getByRole('link', { name: 'Start review' }).click()
+  // The review looks for stored reviews once more when it opens, faster than anybody can answer. Nothing shows when it is through.
+  await page.waitForTimeout(500)
   await showAnswer()
   await expect(line).toBeVisible()
 
