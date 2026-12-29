@@ -5,7 +5,7 @@ import { letterOfSticker, pieceName, type CubeState } from '../cube'
 import type { StickerLook } from '../picture/CubePicture.tsx'
 import { CubePair } from '../picture/Steps.tsx'
 import { FailsScrambler } from './FailsLink.tsx'
-import { FAILURES, wrongPlaces } from './failures.ts'
+import { getFailures, wrongPlaces } from './failures.ts'
 
 function FailurePicture({ state }: { state: CubeState }) {
   const wrong = wrongPlaces(state)
@@ -24,6 +24,7 @@ const wrongPieces = (state: CubeState) => {
 /** Pictures of what can be left after a solve. The one that is tapped opens below its row. It is in the address, so that the way back leads to it. */
 export function Failures({ items }: { items: readonly { id: string; title: string; body: ReactNode }[] }) {
   const { t } = useTranslation()
+  const failures = getFailures()
   const { state } = useLocation()
   const [params, setParams] = useSearchParams()
   const open = params.get('picture')
@@ -61,7 +62,7 @@ export function Failures({ items }: { items: readonly { id: string; title: strin
               }}
               className={`flex scroll-mt-[calc(8px+env(safe-area-inset-top))] flex-col gap-2 rounded-card border-2 bg-surface p-2.5 ${isOpen ? 'border-accent-strong' : 'border-border'}`}
             >
-              <FailurePicture state={FAILURES[id]} />
+              <FailurePicture state={failures[id]} />
               <span className="text-center text-sm leading-[19px] font-semibold">{title}</span>
             </button>
             {isOpen && (
@@ -71,7 +72,7 @@ export function Failures({ items }: { items: readonly { id: string; title: strin
                 aria-label={title}
                 className="col-span-full flex flex-col gap-3 rounded-card border border-border bg-surface p-4 [&_li]:scroll-mb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+8px)] lg:[&_li]:scroll-mb-2"
               >
-                <p className="sr-only">{t('start.wrongPieces', { pieces: wrongPieces(FAILURES[id]) })}</p>
+                <p className="sr-only">{t('start.wrongPieces', { pieces: wrongPieces(failures[id]) })}</p>
                 <h2 className="font-semibold">{t('start.causes')}</h2>
                 {body}
                 <FailsScrambler />

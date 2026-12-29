@@ -13,8 +13,7 @@ export const cubeAfter = (scramble: string, memo: OpMemo, steps: readonly OpStep
 
 const forgetUndo = (steps: OpStep[], index: number) => steps.map((step, i) => (i === index ? { ...step, undo: [] } : step))
 
-/** By the id in the guide. */
-export const FAILURES: Record<string, CubeState> = {
+const calculate = (): Record<string, CubeState> => ({
   parity: cubeAfter(ODD.scramble, ODD, opSolve(ODD, false)),
   // H is in the memo, which has an even number of letters, but was not solved.
   edges: cubeAfter(EVEN.scramble, EVEN, opSolve(EVEN).filter((_, index) => index !== 3)),
@@ -28,7 +27,11 @@ export const FAILURES: Record<string, CubeState> = {
   twist: cubeAfter(EVEN.scramble, { ...EVEN, corners: 'IVXLMQ' }),
   layers: cubeAfter(EVEN.scramble, EVEN, forgetUndo(opSolve(EVEN), 15)),
   many: cubeAfter(EVEN.scramble, EVEN, forgetUndo(opSolve(EVEN), 6)),
-}
+})
+
+let failures: ReturnType<typeof calculate> | undefined
+/** By the id in the guide. Eight whole solves take a while, so they are calculated when they are first shown, and not when the app starts. */
+export const getFailures = () => (failures ??= calculate())
 
 /** The places of every piece that is not solved, with all its stickers. */
 export function wrongPlaces({ n, stickers }: CubeState): ReadonlySet<number> {
