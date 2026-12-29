@@ -11,6 +11,10 @@ import { chapterId, saveDone } from './progress.ts'
 export const STEPS = ['start', 'letters', 'notation', 'corners', 'edges', 'solves', 'first', 'next'] as const
 export type Step = (typeof STEPS)[number]
 export const PATH = '/learn/path'
+/** The guide on big cubes, which leads to their lessons. */
+export const BIG_BLIND = '/learn/bigblind'
+/** "When a solve fails": pictures of what can be left, and why (#124). */
+export const FAILS = '/learn/fails'
 /** An address of its own, so that a lesson knows whether it is part of the path, also after a reload. */
 export const pathOf = (step: Step) => `${PATH}/${step}`
 export const SOLVES_PATH = pathOf('solves')
@@ -69,6 +73,8 @@ export async function setStageDone(database: Database, stage: Stage, isDone: boo
 }
 
 export const closeCard = (database: Database) => database.save('lesson', [{ id: CLOSED, data: true }])
+/** Takes the closing back, on every device. */
+export const reopenCard = (database: Database) => database.remove('lesson', [CLOSED])
 
 /** "Next" at the end of a step, or "Skip". `chapter` is the one that ends with it. */
 export const passStep = (database: Database, step: Step, chapter?: string) =>
@@ -96,32 +102,42 @@ export function stepProgress(finished: Finished, step: Step) {
       ? { done: SOLVES.filter((_, index) => finished.has(finishedId(index + 1))).length, total: SOLVES.length }
       : { done: texts.filter(({ id }) => isRead(finished, step, id)).length, total: texts.length }
   const practice = { done: stages.filter((stage) => isStageDone(finished, stage)).length, total: stages.length }
-  /** Left with "Next": the card on Home has gone on. */
+  /** Left with "Next": the card on Home has gone on, except from step 7. */
   const isPassed = finished.has(passedId(step))
-  // Letters and Notation have nothing to count.
-  const isFinished = parts.total > 0 ? parts.done === parts.total && practice.done === practice.total : isPassed
+  // Letters and Notation have nothing to count, and step 7 only its practice.
+  const isFinished = parts.total + practice.total > 0 ? parts.done === parts.total && practice.done === practice.total : isPassed
   return { parts, practice, isPassed, isFinished }
 }
 
 const indexOf = (step: Step) => STEPS.indexOf(step)
 const isPractised = ({ practice }: ReturnType<typeof stepProgress>) => practice.total > 0 && practice.done === practice.total
 /** The learner is through with it: left with "Next", or everything in it is done, or at least its practice. */
-function isBehind(finished: Finished, step: Step) {
+function isBehind(finished: Finished, step: Step): boolean {
   const progress = stepProgress(finished, step)
+  // The first solve is the goal of the path, so only its practice counts, and nothing comes after it before that.
+  if (step === 'first') return isPractised(progress)
   // Its text could be read at any time, also before there was a path.
-  return progress.isPassed || (step !== 'next' && (progress.isFinished || isPractised(progress)))
+  if (step === 'next') return progress.isPassed && isBehind(finished, 'first')
+  return progress.isPassed || progress.isFinished || isPractised(progress)
 }
 const hasTriedSolves = (finished: Finished) => [...finished].some((id) => id.startsWith('solves/'))
-/** Corners are needed for whole solves, but the lesson on edges came first before #100. */
-const lacksCorners = (finished: Finished) => isBehind(finished, 'edges') && !isBehind(finished, 'corners') && !hasTriedSolves(finished)
+/** Closing the card is stored in the same way today, and says nothing about when someone began. */
+const beganBeforePath = (old: Finished) => [...old].some((id) => id !== CLOSED)
+/**
+ * Corners are needed for whole solves, but the lesson on edges came first before #100. An example solve shows that
+ * someone skips them on purpose, except for those who began then: they were led to the solves without the corners.
+ */
+const lacksCorners = (finished: Finished, old: Finished) =>
+  isBehind(finished, 'edges') &&
+  !isBehind(finished, 'corners') &&
+  !finished.has(passedId('solves')) &&
+  (beganBeforePath(old) || !hasTriedSolves(finished))
 
-/** The last step that the learner is through with. "What's next" is only looked at as long as the step before it is not. */
-const lastBehind = (finished: Finished) => STEPS.findLastIndex((step) => isBehind(finished, step) && (step !== 'next' || isBehind(finished, 'first')))
+/** The last step that the learner is through with. */
+const lastBehind = (finished: Finished) => STEPS.findLastIndex((step) => isBehind(finished, step))
 
 /** Where someone was before there was a path. Then chapters were read only to learn from them, and in any order. */
-function oldStep(old: Finished): Step | null {
-  if (isStageDone(old, 'wholeBlind')) return null
-  if (isStageDone(old, 'whole')) return 'first'
+function oldStep(old: Finished): Step {
   const lessons = (['corners', 'edges', 'solves'] as const).map((step) => {
     const { parts, practice } = stepProgress(old, step)
     return { step, isStarted: parts.done > 0 || practice.done > 0, isDone: isBehind(old, step) }
@@ -138,26 +154,34 @@ function oldStep(old: Finished): Step | null {
  * holds until they are through with that step or a later one. `null` at the end of the path.
  */
 export function currentStep(finished: Finished, old: Finished): Step | null {
-  const before = oldStep(old)
   // Whoever had solved a cube blindfolded does not need the path, whatever they look up in it.
-  if (!before) return null
+  if (isStageDone(old, 'wholeBlind')) return null
   const last = lastBehind(finished)
-  const isLeft = isBehind(finished, before) || last > Math.max(indexOf(before), lastBehind(old)) || (before === 'corners' && isBehind(finished, 'edges') && hasTriedSolves(finished))
-  if (!isLeft) return before
-  if (last === indexOf('edges') && lacksCorners(finished)) return 'corners'
-  return STEPS.at(last + 1) ?? null
+  if (isBehind(finished, 'first')) return STEPS.at(last + 1) ?? null
+  // Whoever has solved a whole cube is at the first solve, also after a tick is taken back.
+  if (PRACTICE.first!.some((stage) => isStageDone(finished, stage))) return 'first'
+  if (lacksCorners(finished, old)) return 'corners'
+  const before = oldStep(old)
+  const isLeft =
+    isBehind(finished, before) ||
+    last > Math.max(indexOf(before), lastBehind(old)) ||
+    // The corners were skipped on purpose.
+    (before === 'corners' && isBehind(finished, 'edges'))
+  return isLeft ? STEPS[last + 1] : before
 }
 
 /** Where "Next" at the end of a step leads: to the following one, except for those who did the edges before the corners. */
-export function stepAfter(finished: Finished, step: Step): Step | undefined {
+export function stepAfter(finished: Finished, old: Finished, step: Step): Step | undefined {
   const then = new Set([...finished, passedId(step)])
-  if (step === 'edges' && lastBehind(then) === indexOf('edges') && lacksCorners(then)) return 'corners'
-  if (step === 'corners' && !finished.has(passedId('corners')) && isBehind(finished, 'edges')) return 'solves'
+  if (step === 'edges' && !isBehind(then, 'first') && lacksCorners(then, old)) return 'corners'
+  if (step === 'corners' && !finished.has(passedId('corners')) && isBehind(finished, 'edges'))
+    return beganBeforePath(old) && isBehind(finished, 'solves') ? 'first' : 'solves'
   return STEPS.at(indexOf(step) + 1)
 }
 
+export type Card = { step: Step; isNew: boolean }
 /** What the card on Home leads to. `null` once it is closed or the path is done. */
-export function continueCard(finished: Finished, old: Finished): { step: Step; isNew: boolean } | null {
+export function continueCard(finished: Finished, old: Finished): Card | null {
   const step = finished.has(CLOSED) ? null : currentStep(finished, old)
   return step && { step, isNew: step === 'start' && stepProgress(finished, step).parts.done === 0 }
 }
@@ -168,8 +192,8 @@ export function resumeChapter(finished: Finished, step: Step): string | null {
   const { practice } = stepProgress(finished, step)
   const isOpen = practice.done < practice.total
   const next =
-    chapters.find(({ id, isPractice }) => !isRead(finished, step, id) && (!isPractice || isOpen)) ??
-    chapters.find(({ isPractice }) => isPractice && isOpen) ??
+    chapters.find(({ id, isPractice }) => !isRead(finished, step, id) && (!isPractice || isOpen)) ||
+    chapters.find(({ isPractice }) => isPractice && isOpen) ||
     chapters.at(0)
   return next?.id ?? null
 }
@@ -189,6 +213,7 @@ export function oldGuideAddress(chapter: string | null, stage: string | null, fi
     return `${pathOf(step)}?chapter=practice${known ? `&stage=${known}` : ''}`
   }
   if (!chapter) return pathOf('start')
+  if (chapter === 'fails') return FAILS
   // Since #101 each lesson on OP explains how to remember its own memo.
   if (chapter === 'memo') return `${pathOf('corners')}?chapter=memo`
   const step = (['first', 'next'] as const).find((one) => chaptersOf(one).some(({ id }) => id === chapter)) ?? 'start'

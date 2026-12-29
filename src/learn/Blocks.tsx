@@ -5,9 +5,11 @@ import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
 import { ExternalLink } from '../components/ExternalLink.tsx'
 import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
+import { capitalized } from '../i18n/colourWords.ts'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
-import { LetterPicture } from '../picture/LetterPicture.tsx'
+import { useColourWord } from '../picture/colours.ts'
+import { LetterPicture, LetterPictures } from '../picture/LetterPicture.tsx'
 import { AdjustedLabel, AdjustedMemo } from '../picture/Memo.tsx'
 import { MemoPicture } from '../picture/MemoPicture.tsx'
 import { MovePicture } from '../picture/MovePicture.tsx'
@@ -33,7 +35,16 @@ export function Alg({ children, className = '', size = 3 }: { children: string; 
   )
 }
 
+function useColourText() {
+  const colourWord = useColourWord()
+  return ({ face, form, isCapital }: Extract<Span, { kind: 'colour' }>) => {
+    const word = colourWord(face, form)
+    return isCapital ? capitalized(word) : word
+  }
+}
+
 function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
+  const colourText = useColourText()
   const [{ letters }] = useUserSettings()
   return spans.map((span, index) => {
     if (span.kind === 'letters') {
@@ -43,6 +54,7 @@ function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
         </Alg>
       )
     }
+    if (span.kind === 'colour') return <Fragment key={index}>{colourText(span)}</Fragment>
     if (span.kind === 'bold') return <strong key={index}>{span.text}</strong>
     if (span.kind === 'alg') return <Alg key={index} className="font-semibold" size={size}>{span.text}</Alg>
     return <Fragment key={index}>{span.text}</Fragment>
@@ -134,12 +146,13 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
 }
 
 function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
+  const colourText = useColourText()
   return (
     // On a phone the thin layers of a big cube need larger pictures.
     <ul className={`grid max-w-xl gap-1 ${size === 3 ? 'grid-cols-6' : 'grid-cols-4 md:grid-cols-6'}`}>
       {moves.map(({ move, spans }) => (
         <li key={move} className="text-center">
-          <MovePicture size={size} move={move} label={spans.map((span) => ('text' in span ? span.text : span.letters)).join('')} />
+          <MovePicture size={size} move={move} label={spans.map((span) => (span.kind === 'colour' ? colourText(span) : 'text' in span ? span.text : span.letters)).join('')} />
           <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
         </li>
       ))}
@@ -149,7 +162,7 @@ function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
 
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
   const { pathname, search } = useLocation()
-  const { from, backState } = useOrigin()
+  const { from, backState, own } = useOrigin()
   return (
     <ul className="flex flex-wrap gap-x-5">
       {links.map(({ to, text }) => (
@@ -158,7 +171,7 @@ function Links({ links }: Extract<Block, { kind: 'links' }>) {
             <ExternalLink to={to}>{text}</ExternalLink>
           ) : (
             // A link to where the reader came from is a way back.
-            <Link to={to} state={to === from ? backState : { from: pathname + search }} className={textLink}>
+            <Link to={to} state={to === from ? backState : { from: pathname + search, backState: own }} className={textLink}>
               {text}
             </Link>
           )}
@@ -175,9 +188,9 @@ function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; ope
 
 /**
  * `type` is what the letters without a piece type stand for, `set` the method of the lesson. The alg picture of `opened`
- * is open from the start: the first one of the chapter.
+ * is open from the start: the first one of the chapter. `size` is the cube that the algs are for.
  */
-export function Blocks({ blocks, type, set, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; opened?: Block }) {
+export function Blocks({ blocks, type, set, size = set?.size, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; size?: CubeSize; opened?: Block }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
       case 'text': {
@@ -185,7 +198,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
         return (
           <Fragment key={index}>
             <p className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
-              <Spans spans={block.spans} size={set?.size} />
+              <Spans spans={block.spans} size={size} />
             </p>
             <BlockPicture block={block} set={set} opened={opened} />
           </Fragment>
@@ -194,7 +207,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'remark':
         return (
           <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
-            <Spans spans={block.spans} size={set?.size} />
+            <Spans spans={block.spans} size={size} />
           </p>
         )
       case 'divider':
@@ -204,7 +217,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
           <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">
             {block.items.map((spans, item) => (
               <li key={item}>
-                <Spans spans={spans} size={set?.size} />
+                <Spans spans={spans} size={size} />
               </li>
             ))}
           </ul>
@@ -213,8 +226,8 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
         return (
           <Fragment key={index}>
             <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
-              <CaseText type={type} size={set?.size} letter={block.letter}>
-                <Alg className="font-semibold" size={set?.size}>{caseText(block)}</Alg>
+              <CaseText type={type} size={size} letter={block.letter}>
+                <Alg className="font-semibold" size={size}>{caseText(block)}</Alg>
               </CaseText>
             </div>
             <BlockPicture block={block} set={set} opened={opened} />
@@ -226,10 +239,10 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
             {block.rows.map(({ term, spans }) => (
               <div key={term} className="flex gap-3.5 px-3.5 py-3">
                 <dt className="w-26 shrink-0">
-                  <Alg className="font-bold text-accent-text" size={set?.size}>{term}</Alg>
+                  <Alg className="font-bold text-accent-text" size={size}>{term}</Alg>
                 </dt>
                 <dd className="min-w-0 flex-1 text-[15px]">
-                  <Spans spans={spans} size={set?.size} />
+                  <Spans spans={spans} size={size} />
                 </dd>
               </div>
             ))}
@@ -240,9 +253,9 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'letterPicture':
         return block.isFlat && set ? (
           // The text next to it is about the buffer.
-          <LetterPicture key={index} size={block.size} type={type} start={methodOf(type, set.method).buffer} isFlat />
+          <LetterPicture key={index} size={block.sizes[0]} type={type} start={methodOf(type, set.method).buffer} isFlat />
         ) : (
-          <LetterPicture key={index} size={block.size} type={type} />
+          <LetterPictures key={index} sizes={block.sizes} type={type} />
         )
       case 'solve':
         return (

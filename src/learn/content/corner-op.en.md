@@ -25,9 +25,9 @@ A setup must not move the buffer UBL or the edges UB and UL, so it uses only R, 
 Do not learn a list by heart. Take a solved cube, choose a letter, and find out how its sticker gets to {V}. All setups are in the Algorithms tab, if you want to compare.
 ## tracing: Memorizing
 Now you can go to any target. To find out which ones, you follow the pieces from place to place and note the letters. This is called **tracing**.
-Scramble a cube like this, with white on top and green in front. Only the corners are mixed:
+Scramble a cube like this, with {colour:U} on top and {colour:F} in front. Only the corners are mixed:
 @trace F2 R2 B2 D' F2 D' U2 R2 D U2 L2 R2 B U' F' U B U' F | | IVXLJQ
-> Look at all three stickers. The one you follow tells you the face, and the other two tell you the corner. One more is not enough: green and white are on both UFL and UFR.
+> Look at all three stickers. The one you follow tells you the face, and the other two tell you the corner. One more is not enough: {colour:F} and {colour:U} are on both UFL and UFR.
 ---
 Now solve the corners in the same order, with your eyes open. For {I} the setup is `F R'`, so do `F R'`, the Y-perm, and `R F'`. {V} is just the Y-perm. After every letter one more corner is solved, and after the last one the whole cube.
 ## memo: Words and a story
@@ -63,7 +63,7 @@ The same, but without paper. Turn the letter pairs into words, make a short stor
 ---
 **Practise on a 2x2**
 A 2x2 has only corners, so it is just right for this lesson. The letters, the setups and the Y-perm are the same, and so are the scrambles.
-It has no centers to show you how to hold it. Scramble it with white on top and green in front, and keep holding it that way until it is solved.
+It has no centers to show you how to hold it. Scramble it with {colour:U} on top and {colour:F} in front, and keep holding it that way until it is solved.
 A scramble made for a 2x2 is fine too. The number of letters can be odd then, but there are no edges that could be left swapped.
 ---
 **With a normal 3x3 scramble**

@@ -275,7 +275,8 @@ export function wholeSteps(n: CubeSize, alg: string): AlgPicture | null {
   // Centers of one colour are the same: only the places whose colour changes.
   const centers = new Set([...start.stickers.keys()].filter((place) => isCenter(n, place) && faceOfIndex(n, place) !== faceOfIndex(n, start.stickers[place])))
   const captions = effectCaptions(arrows, marks)
-  if (centers.size > 0) captions.push({ text: 'centers' })
+  // In an alg for centers, they are the pieces that the arrows show.
+  if (centers.size > 0 && !isCenter(n, places[0])) captions.push({ text: 'centers' })
   return {
     kind: 'whole',
     size: n,

@@ -13,6 +13,7 @@ import {
   setLetter,
   setOnlyMethod,
   toggleLearning,
+  withEvent,
   withoutBigCubes,
 } from './schema'
 import { createLocalStore } from './store'
@@ -150,7 +151,17 @@ describe('store', () => {
 
   test('replaces only the scramble settings that are not valid', () => {
     const scramble = { event: '7bld', mbld: true, cubes: 101, keepAwake: false }
-    expect(parseDeviceSettings({ scramble }).scramble).toEqual({ event: '3bld', mbld: true, cubes: 8, keepAwake: false })
+    expect(parseDeviceSettings({ scramble }).scramble).toEqual({ event: '3bld', last3x3: '3bld', mbld: true, cubes: 8, keepAwake: false })
+  })
+
+  test('knows the last event with a 3x3, also from before it was stored', () => {
+    const last = (scramble: object) => parseDeviceSettings({ scramble }).scramble.last3x3
+    expect(last({ event: 'corners' })).toBe('corners')
+    expect(last({ event: '4bld' })).toBe('3bld')
+    expect(last({ event: '4bld', last3x3: '5bld' })).toBe('3bld')
+    let settings = withEvent(DEFAULT_DEVICE_SETTINGS, 'edges')
+    settings = withEvent(settings, '5bld')
+    expect(parseDeviceSettings(settings).scramble).toMatchObject({ event: '5bld', last3x3: 'edges' })
   })
 
   test('works with broken or blocked storage', () => {

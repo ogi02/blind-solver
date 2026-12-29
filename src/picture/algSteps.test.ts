@@ -150,7 +150,7 @@ describe('arrows and marks', () => {
   test('with other moves around it, they are where the commutator starts', () => {
     const { steps } = ofCase('wing/r2', 'S')
     expect(steps.map(({ kind, moves }) => `${kind} ${moves}`.trim())).toEqual(
-      ['start', 'extra r2', "setup U'", "a b'", "b R' F' R", 'undoA b', "undoB R' F R", 'undoSetup U'],
+      ['start', 'extra r2', 'setup F', "a R U R'", 'b d', "undoA R U' R'", "undoB d'", "undoSetup F'"],
     )
     expect(steps.map(({ arrows }) => arrows.length)).toEqual([0, 3, 0, 0, 0, 0, 0, 0])
   })
@@ -160,6 +160,13 @@ describe('arrows and marks', () => {
     expect(arrowsOf(ofAlg('edge/3style', setOf('edge/3style').parity!))).toBe('B-C B-C')
     expect(arrowsOf(ofAlg('edge/m2', setOf('edge/m2').parity!))).toBe('A-D C-W')
     expect(arrowsOf(ofAlg('wing/r2', setOf('wing/r2').parity!))).toBe('I-S')
+  })
+
+  test('a whole pair of centers: its cycle, and no text about the centers of a slice', () => {
+    const picture = ofAlg('xcenter/u2', "U r u r' U r u' r' U2")
+    expect(arrowsOf(picture)).toBe('A>E E>B B>A')
+    expect(picture.steps[0].captions.map(({ text }) => text)).toEqual(['cycle'])
+    expect(ofAlg('edge/m2', setOf('edge/m2').parity!).steps[0].captions.map(({ text }) => text)).toContain('centers')
   })
 
   test('flips and twists', () => {

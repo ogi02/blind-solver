@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
+import { Database } from '../data/db'
 import { pieceStickers } from '../cube/geometry'
 import { applyMoves, invert, isSolved, letterAt, letterTable, METHODS, PIECE_TYPES, parseMoves, permutesExactly, solvedCube, SPEFFZ, stickerName, type CubeSize, type CubeState, type Cycle } from '../cube'
-import { checkAlg, defaultAlg, findCaseSet, letterToSolve, memoMoves, wholeAlg } from './cases'
+import { checkAlg, defaultAlg, findCaseSet, letterToSolve, memoMoves, readOverrides, saveOverride, wholeAlg } from './cases'
 import { R2_PARITY } from './r2'
 import { searchR2Setups } from './r2Search'
 import { traceWings } from './r2Trace'
@@ -48,11 +49,11 @@ test('every target has an alg that is right on 4x4 and 5x5 once the r slice is t
   }
 })
 
-test('setups never turn the r slice and have at most six moves', () => {
+test('setups never turn the r slice and have at most seven moves', () => {
   for (const letter of targets) {
     if ('IS'.includes(letter)) continue
     const moves = parseMoves(r2.cases[letter], 4)
-    expect(moves.length, letter).toBeLessThanOrEqual(6)
+    expect(moves.length, letter).toBeLessThanOrEqual(7)
     expect(moves.every(({ family }) => !['r', 'Rw', 'M', 'x'].includes(family)), letter).toBe(true)
   }
 })
@@ -63,14 +64,55 @@ test('the setups up to four moves are the shortest that the search finds', () =>
     targets.filter((letter) => !'IS'.includes(letter) && letter !== 'A' && parseMoves(r2.cases[letter], 4).length <= 4).map((letter) => [letter, r2.cases[letter]]),
   )
   expect(found).toEqual(short)
-  // The others need five moves, and K six: the search up to four moves finds none for them.
+  // The others need more: the search up to four moves finds none for them.
   for (const letter of 'CKQW') expect(found[letter], letter).toBeUndefined()
   // A few seconds alone, more next to the other test files.
 }, 60_000)
 
-test('K is l2 and the setup of Q', () => {
-  expect(r2.cases.K).toBe(`l2 ${r2.cases.Q}`)
-  for (const n of SIZES) expect(letterAt(applyMoves(solvedCube(n), parseMoves('l2', n)), 'wing', 'Q')).toBe('K')
+test('C, K and W go to Q first, and Q goes to P: one move, or three, and the setup of that place', () => {
+  const steps = { C: ["l'", 'Q'], K: ['l2', 'Q'], W: ['l', 'Q'], Q: ["U R' U'", 'P'] } as const
+  for (const [letter, [moves, next]] of Object.entries(steps)) {
+    expect(r2.cases[letter]).toBe(`${moves} ${r2.cases[next]}`)
+    for (const n of SIZES) expect(letterAt(applyMoves(solvedCube(n), parseMoves(moves, n)), 'wing', next), `${n} ${letter}`).toBe(letter)
+  }
+})
+
+/** The algs before #116. */
+const OLD = {
+  C: "U b2 R2 b2 U'",
+  I: "[U': [R' F' R, b']] r2",
+  K: "l2 B U' L B' U",
+  Q: "B U' L B' U",
+  S: "r2 [U': [b', R' F' R]]",
+  W: "B d2 L2 d2 B'",
+}
+
+test('the algs of #116 do exactly the same as the ones that they replace, on 4x4 and 5x5', () => {
+  expect(Object.fromEntries(Object.keys(OLD).map((letter) => [letter, r2.cases[letter]]))).toEqual({
+    C: "l' U R' U' B' R2 B",
+    I: "[F: [d, R U R']] r2",
+    K: "l2 U R' U' B' R2 B",
+    Q: "U R' U' B' R2 B",
+    S: "r2 [F: [R U R', d]]",
+    W: "l U R' U' B' R2 B",
+  })
+  for (const n of SIZES)
+    for (const [letter, text] of Object.entries(OLD)) {
+      const after = (alg: string) => applyMoves(solvedCube(n), wholeAlg(r2, { ...defaultAlg(r2, letter), text: alg }, n)).stickers
+      expect(after(r2.cases[letter]), `${n} ${letter}`).toEqual(after(text))
+    }
+})
+
+test('own algs stay as they are, also those that were the app\'s own before #116', async () => {
+  const database = new Database('r2-own')
+  const own = Object.entries({ ...OLD, J: "u u' U R U'" })
+  for (const [letter, text] of own) {
+    const checked = checkAlg(r2, letter, text)
+    if (!('alg' in checked)) throw new Error(`${text} does not solve ${letter}`)
+    await saveOverride(database, r2, letter, checked.alg)
+  }
+  const expected = own.map(([letter, text]) => [`wing/r2/${letter}`, { text, isSetup: !'IS'.includes(letter) }])
+  expect(Object.fromEntries(await readOverrides(database))).toEqual(Object.fromEntries(expected))
 })
 
 test('all 23 x 22 ordered pairs make exactly their cycle on 4x4 and 5x5, with I and S swapped as second targets', () => {
@@ -127,6 +169,28 @@ test('parity: after an r2, the alg swaps DFr and UBr and leaves the rest solved,
     if (n === 5) expect(isSolved(state, 'edge', { centersByColour: false })).toBe(true)
   }
   expect(r2.parity).toBe(R2_PARITY)
+})
+
+test('a turn of a slice changes the parity of the wings without a corner or a midge, and a turn of a face never does', () => {
+  for (const n of SIZES) {
+    const turned = (move: string) => applyMoves(solvedCube(n), parseMoves(move, n))
+    /** An odd number of swaps: the wings less the number of cycles. */
+    const isOdd = (state: CubeState) => {
+      const left = new Set(SPEFFZ)
+      let cycles = 0
+      for (const start of SPEFFZ) {
+        if (left.has(start)) cycles++
+        for (let at = start; left.delete(at); ) at = letterAt(state, 'wing', at)
+      }
+      return (SPEFFZ.length - cycles) % 2 === 1
+    }
+    for (const face of 'URFDLB') expect(isOdd(turned(face)), `${n} ${face}`).toBe(false)
+    for (const slice of 'urfdlb') {
+      expect(isOdd(turned(slice)), `${n} ${slice}`).toBe(true)
+      expect(isSolved(turned(slice), 'corner'), `${n} ${slice}`).toBe(true)
+      if (n === 5) expect(isSolved(turned(slice), 'edge'), slice).toBe(true)
+    }
+  }
 })
 
 test('a single target and the parity alg solve a swap of the buffer and that target', () => {

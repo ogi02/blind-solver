@@ -6,6 +6,7 @@ import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { keepDefaultMethods } from '../settings/firstMethods'
 import { DEFAULT_USER_SETTINGS, withoutBigCubes } from '../settings/schema'
 import { claimDevice, OwnerChangedError, releaseDevice, sync, type Change, type Remote } from './engine'
+import { readOtherData, UnansweredError } from './otherData'
 
 const DAY = 86_400_000
 let accounts: FakeAccounts
@@ -232,7 +233,11 @@ describe('accounts', () => {
     await put(db, { AB: 'mine' })
     await syncAs(db)
     await put(db, { CD: 'not uploaded' })
-    await syncAs(db, stranger)
+    await expect(syncAs(db, stranger)).rejects.toThrow(UnansweredError)
+    expect(await db.getMeta('owner')).toBe(user)
+    const { answer } = (await readOtherData(db, ''))!
+    await claimDevice(db, stranger, '', false, answer)
+    await sync(db, accounts.remote(stranger), stranger)
     expect(await pairs(db)).toEqual({})
     expect(await accounts.pull(stranger, 0, 10)).toEqual([])
     await syncAs(db)

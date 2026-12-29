@@ -2,7 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { CasePage } from './learn/CasePage.tsx'
 import { CommImportPage } from './learn/CommImportPage.tsx'
-import { MultiblindPage } from './learn/GuidePage.tsx'
+import { FailsPage } from './learn/FailsPage.tsx'
+import { GuidePage } from './learn/GuidePage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
 import { LettersPage } from './learn/LettersPage.tsx'
@@ -49,7 +50,8 @@ const router = createBrowserRouter([
       { path: '/review', element: <ReviewPage /> },
       { path: '/drill/cards', element: <DrillSessionPage /> },
       { path: '/train/:type/:method', element: <TrainDrillPage /> },
-      // Only 3-style has a choice before its drill.
+      // 3-style and Orozco have a choice before their drill.
+      { path: '/train/:type/orozco/session', element: <TrainDrillPage method="orozco" /> },
       { path: '/train/:type/3style/session', element: <TrainDrillPage method="3style" /> },
       ...OLD_TRAIN.filter((path) => path !== 'session').map((path) => ({ path: `/train/:type/3style/${path}`, element: <OldAddress method="3style" /> })),
       ...OLD_TRAIN.map((path) => ({ path: `/train/:type/:method/${path}`, element: <OldAddress /> })),
@@ -67,7 +69,9 @@ const router = createBrowserRouter([
           { path: '/learn/path/:step/:letters', element: <PathCasePage /> },
           { path: '/learn/path/solves/:number', element: <SolvePage /> },
           { path: '/learn/start', element: <OldGuide /> },
-          { path: '/learn/multiblind', element: <MultiblindPage /> },
+          { path: '/learn/multiblind', element: <GuidePage key="multiblind" name="multiblind" /> },
+          { path: '/learn/bigblind', element: <GuidePage key="bigblind" name="bigblind" /> },
+          { path: '/learn/fails', element: <FailsPage /> },
           { path: '/learn/solves', element: <OldSolves /> },
           { path: '/learn/solves/:number', element: <OldSolves /> },
           { path: '/learn/letters', element: <LettersPage /> },
@@ -76,6 +80,7 @@ const router = createBrowserRouter([
           { path: '/learn/:type/:method/import', element: <CommImportPage /> },
           { path: '/learn/:type/:method/:letters', element: <CasePage /> },
           { path: '/train', element: <TrainPage /> },
+          { path: '/train/:type/orozco', element: <ChoicePage method="orozco" /> },
           { path: '/train/:type/3style', element: <ChoicePage method="3style" /> },
           { path: '/scramble', element: <ScramblePage /> },
           { path: '/scramble/mbld', element: <MbldPage /> },

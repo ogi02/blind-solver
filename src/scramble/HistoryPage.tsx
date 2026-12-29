@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
+import { HoldCube } from '../settings/HoldCube.tsx'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
 import { asText, previousSets, scrambleDb, useScrambleSets, type ScrambleSet } from './history.ts'
@@ -29,6 +30,7 @@ export function HistoryPage() {
       {sets && !previous.length && <p>{t('scramble.historyEmpty')}</p>}
       {previous.length > 0 && (
         <>
+          <HoldCube className="-mt-3" />
           <ul className="flex flex-col gap-2">
             {previous.map((set) => (
               <Entry key={set.id} set={set} copy={copy} />

@@ -28,7 +28,7 @@ Two targets on different edges make one of 440 pairs, and the Algorithms tab has
 A computer found these algorithms, and each one is checked to be correct. But nobody chose them for comfort or speed, so you can replace any of them with your own.
 > Why UF: most 3-style solvers start the edges from UF. It is easy to reach with U, R and M moves, and most comm sheets are written for it. Some solvers use another buffer, such as DF, the buffer of M2. With another buffer every algorithm is different. The app teaches UF only, and all its algorithms are for UF.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UF. Scramble a cube like this, with white on top and green in front:
+Memorize as in OP, but start from the buffer UF. Scramble a cube like this, with {colour:U} on top and {colour:F} in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | IVXLJQ
 The pairs are {FT}, {GA}, {ME}, {JW} and {RU}. Each pair is one algorithm.
 ## breaks: Cycle breaks and flipped edges

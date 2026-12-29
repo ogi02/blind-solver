@@ -1,12 +1,34 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { secondaryButton } from '../components/controls.tsx'
+import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
 import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerName, stickerOfLetter, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { faceOfIndex, FACES, pieceStickers } from '../cube/geometry.ts'
+import { capitalized } from '../i18n/colourWords.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { COLOURS } from './colours.ts'
+import { useColourWord } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
+
+/** The letters on cubes of several sizes, with a switch. The marked piece and the side that is shown stay. */
+export function LetterPictures({ sizes, type }: { sizes: readonly CubeSize[]; type: PieceType }) {
+  const { t } = useTranslation()
+  const [size, setSize] = useState(sizes[0])
+  return (
+    <>
+      {sizes.length > 1 && (
+        <div className="self-center">
+          <SegmentedControl
+            label={t('cube.size')}
+            options={sizes.map((one) => ({ value: `${one}`, label: `${one}x${one}` }))}
+            value={`${size}`}
+            onChange={(value) => setSize(Number(value) as CubeSize)}
+          />
+        </div>
+      )}
+      <LetterPicture size={size} type={type} />
+    </>
+  )
+}
 
 /**
  * The letters of one kind of piece, with the piece at `start` marked first. Tapping one marks its piece; the flat cube below also turns the
@@ -15,6 +37,7 @@ import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type 
 export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeSize; type: PieceType; start?: string; isFlat?: boolean }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
+  const colourWord = useColourWord()
   const [selected, setSelected] = useState(start)
   const [view, setView] = useState<View>('front')
   const name = useId()
@@ -34,7 +57,7 @@ export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeS
   }
 
   const describe = (letter: string) => {
-    const colour = (place: number) => t(`cube.colours.${COLOURS[faceOfIndex(size, place)]}`)
+    const colour = (place: number) => colourWord(faceOfIndex(size, place), 'theMasculine')
     const stickers = pieceStickers(size, stickerOfLetter(size, type, letter))
     const lettered = stickers.flatMap((place) => {
       const own = letterAtPlace(place)
@@ -113,7 +136,7 @@ export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeS
           {FACES.map((face, index) => (
             <div key={face} className="flex gap-3.5">
               <dt className="w-26 shrink-0 text-muted">
-                <span className="font-mono">{face}</span> · {t(`colours.${COLOURS[face]}`)}
+                <span className="font-mono">{face}</span> · {capitalized(colourWord(face))}
               </dt>
               <dd lang="en" translate="no" className="font-mono font-bold text-accent-text">
                 {[...display(SPEFFZ.slice(index * 4, index * 4 + 4))].join(' ')}

@@ -40,7 +40,7 @@ Now the one new rule of this method. After the first target of a pair the M slic
 For {JC}, solve {J} and then do the algorithm of {W}. For {CJ}, do the algorithm of {C} as usual. The other 18 targets are not affected.
 > "Second" means the second letter of a pair in your memo, also when a new cycle has started in between.
 ## tracing: Memorizing
-Hold the cube with white on top and green in front, scramble it like this, and follow along:
+Hold the cube with {colour:U} on top and {colour:F} in front, scramble it like this, and follow along:
 @trace D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
 Memorize the letters as you see them, in pairs: {BP}, {GI}, {FV}, {SR}, {EN}. When you solve, look out for {C}, {W}, {I} and {S}. In {GI} the {I} comes second, so do the algorithm of {S}. In {SR} the {S} comes first, so do its own algorithm.
 > With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.

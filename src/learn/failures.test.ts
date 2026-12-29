@@ -35,8 +35,8 @@ const TURNED = forMemo({ edges: 'DPCISH', corners: 'VXCJLT' })
 const solves = [EVEN, ODD, BREAKS].map((solve) => ({ ...solve, state: applyMoves(solvedCube(3), parseMoves(solve.scramble, 3)) }))
 const after = (state: CubeState, steps: readonly OpStep[]) => applyMoves(state, opMoves(steps))
 
-const first = (language: string) => getLesson('first', language)!.chapters
-const failureTexts = () => first('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
+const page = (language: string) => getLesson('fails', language)!.chapters
+const failureTexts = () => page('en').flatMap(({ blocks }) => blocks.flatMap((block) => (block.kind === 'failures' ? block.items : [])))
 
 /** Every way to make one mistake with the letters of these pieces, the parity alg being right for the whole memo. */
 function mistakes(solve: (typeof solves)[number], kind: Kind) {

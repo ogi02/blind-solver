@@ -3,6 +3,8 @@
 //   ## parity: Parity          a chapter; ids that start with "tip-" go to the tips
 //   Text with `R U R'`, **bold** and {C}, the user's letter for the Speffz position C.
 //   {corner:C} is a letter of another piece type.
+//   {colour:U} is the colour of the U face as the user holds the cube, {Colour:U} the same at the start of a sentence and
+//   {colour:U theNeuter} in another form (COLOUR_FORMS). A colour is never named directly.
 //   - list item
 //   > remark
 //   ---                        a thin line, where a new thought starts
@@ -12,6 +14,7 @@
 //   @move 5 Rw | text          a small picture of a move on a cube of that size; the text gives its layers and direction to
 //                              screen readers. Those that follow each other are in one grid
 //   @letters 5                 a picture of the letters of the lesson's pieces, on a cube of that size
+//   @letters 4 5               the same, with a switch between the sizes; the first one is shown at first
 //   @letters 3 | flat          the same, only as a flat cube
 //   @solve scramble | edge memo | corner memo | parity | edge method | corner method
 //                              "parity" for the parity alg of the edges; the methods if not those of the lesson
@@ -28,6 +31,8 @@
 //                              part of the learning path, not of the lesson opened by itself
 //   @fail id | Title           a way to fail (failures.ts), also up to the next one or @end
 import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
+import type { Face } from '../cube/geometry.ts'
+import type { ColourForm } from '../i18n/colourWords.ts'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
@@ -36,6 +41,7 @@ import { caseSteps, loneAlgSteps, type AlgPicture } from '../picture/algSteps.ts
 export type Span =
   | { kind: 'text' | 'bold' | 'alg'; text: string }
   | { kind: 'letters'; type: PieceType; letters: string }
+  | { kind: 'colour'; face: Face; form?: ColourForm; isCapital: boolean }
 export type Block =
   | { kind: 'text' | 'remark'; spans: Span[] }
   | { kind: 'divider' }
@@ -43,7 +49,7 @@ export type Block =
   | { kind: 'case'; letter: string; setup: string; alg: string }
   | { kind: 'table'; rows: { term: string; spans: Span[] }[] }
   | { kind: 'moves'; size: CubeSize; moves: { move: string; spans: Span[] }[] }
-  | { kind: 'letterPicture'; size: CubeSize; isFlat: boolean }
+  | { kind: 'letterPicture'; sizes: CubeSize[]; isFlat: boolean }
   | SolveBlock
   | { kind: 'links'; links: { to: string; text: string }[] }
   | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string; isScene?: boolean }
@@ -66,16 +72,17 @@ export type SolveBlock = {
 }
 export type Chapter = Item
 
-const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(?:(\w+):)?([A-X]+)\}/g
+const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(colour|Colour):(\w)(?: (\w+))?\}|\{(?:(\w+):)?([A-X]+)\}/g
 
 function readSpans(line: string, type: PieceType): Span[] {
   const spans: Span[] = []
   let end = 0
   for (const match of line.matchAll(SPAN)) {
     if (match.index > end) spans.push({ kind: 'text', text: line.slice(end, match.index) })
-    const [all, alg, bold, other, letters] = match
+    const [all, alg, bold, colour, face, form, other, letters] = match
     if (alg) spans.push({ kind: 'alg', text: alg })
     else if (bold) spans.push({ kind: 'bold', text: bold })
+    else if (colour) spans.push({ kind: 'colour', face: face as Face, form: form as ColourForm | undefined, isCapital: colour === 'Colour' })
     else spans.push({ kind: 'letters', type: (other as PieceType | undefined) ?? type, letters })
     end = match.index + all.length
   }
@@ -103,7 +110,7 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
-      else if (name === 'letters') blocks.push({ kind: 'letterPicture', size: Number(parts[0]) as CubeSize, isFlat: parts[1] === 'flat' })
+      else if (name === 'letters') blocks.push({ kind: 'letterPicture', sizes: parts[0].split(' ').map(Number) as CubeSize[], isFlat: parts[1] === 'flat' })
       else if (name === 'move') {
         const [size, move] = parts[0].split(' ')
         const last = blocks.at(-1)

@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import type { PieceType } from '../cube'
+import type { CubeSize, PieceType } from '../cube'
 import { db } from '../data/db.ts'
 import type { CaseSet } from '../methods/cases.ts'
 import { useOrigin } from '../shell/origin.ts'
@@ -20,6 +20,8 @@ type ChapterViewProps = {
   /** What letters without a piece type stand for. */
   type: PieceType
   set?: CaseSet
+  /** Of the cube that the algs are for, without a `set`. */
+  size?: CubeSize
   /** Of the learning path: the last chapter leads on to the next step. */
   step?: Step
   /** Below the text. */
@@ -27,7 +29,7 @@ type ChapterViewProps = {
 }
 
 /** One chapter of a lesson or guide, with the way to the others. */
-export function ChapterView({ name, chapters, index, type, set, step, children }: ChapterViewProps) {
+export function ChapterView({ name, chapters, index, type, set, size, step, children }: ChapterViewProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   // Where the lesson was opened from stays known in its other chapters.
@@ -67,7 +69,7 @@ export function ChapterView({ name, chapters, index, type, set, step, children }
         {title}
       </h2>
       {/* The key starts every chapter with the basic way. */}
-      <Blocks key={id} blocks={blocks} type={type} set={set} />
+      <Blocks key={id} blocks={blocks} type={type} set={set} size={size} />
       {children}
       <div className="mt-2 flex gap-2.5 *:flex-1">
         {index > 0 && (

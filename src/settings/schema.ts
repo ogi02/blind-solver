@@ -1,5 +1,5 @@
 // What can be set, the defaults, and reading stored values safely.
-import { MAX_CUBES, SINGLE_EVENTS, type SingleEvent } from '../scramble/events.ts'
+import { EVENTS_3X3, is3x3, MAX_CUBES, SINGLE_EVENTS, type Event3x3, type SingleEvent } from '../scramble/events.ts'
 import { isLetterScheme, METHODS, SPEFFZ, type MethodId, type PieceType, type SliceStyle } from '../cube'
 
 /** In the order they are shown in. */
@@ -23,6 +23,8 @@ export type ThemeSetting = (typeof THEMES)[number]
 type ScrambleSettings = {
   /** The one used last, apart from MBLD. */
   event: SingleEvent
+  /** The last one of those with a 3x3. */
+  last3x3: Event3x3
   /** MBLD was open last. */
   mbld: boolean
   cubes: number
@@ -56,7 +58,7 @@ const OPPOSITE: Record<Colour, Colour> = {
   red: 'orange',
   orange: 'red',
 }
-type Orientation = { top: Colour; front: Colour }
+export type Orientation = { top: Colour; front: Colour }
 /** The colours that can be in front when `top` is up. */
 export const frontColours = (top: Colour) => COLOURS.filter((c) => c !== top && c !== OPPOSITE[top])
 
@@ -96,7 +98,7 @@ export const DEFAULT_DEVICE_SETTINGS: DeviceSettings = {
   language: null,
   theme: 'auto',
   setupDone: false,
-  scramble: { event: '3bld', mbld: false, cubes: 8, keepAwake: true },
+  scramble: { event: '3bld', last3x3: '3bld', mbld: false, cubes: 8, keepAwake: true },
   dataSince: null,
   lastExportAt: null,
   backupDismissedAt: null,
@@ -131,12 +133,14 @@ export function parseDeviceSettings(stored: unknown): DeviceSettings {
   const input = asRecord(stored)
   const defaults = DEFAULT_DEVICE_SETTINGS
   const scramble = asRecord(input.scramble)
+  const event = oneOf(SINGLE_EVENTS, scramble.event, defaults.scramble.event)
   return {
     language: oneOf([...LANGUAGES, null], input.language, defaults.language),
     theme: oneOf(THEMES, input.theme, defaults.theme),
     setupDone: asBoolean(input.setupDone, defaults.setupDone),
     scramble: {
-      event: oneOf(SINGLE_EVENTS, scramble.event, defaults.scramble.event),
+      event,
+      last3x3: is3x3(event) ? event : oneOf(EVENTS_3X3, scramble.last3x3, defaults.scramble.last3x3),
       mbld: asBoolean(scramble.mbld, defaults.scramble.mbld),
       cubes: isCubeCount(scramble.cubes) ? scramble.cubes : defaults.scramble.cubes,
       keepAwake: asBoolean(scramble.keepAwake, defaults.scramble.keepAwake),
@@ -224,3 +228,9 @@ export function toggleLearning(settings: UserSettings, type: PieceType, id: Meth
   const next = current.includes(id) ? current.filter((other) => other !== id) : [...current, id]
   return parseUserSettings({ ...settings, learning: { ...settings.learning, [type]: next } })
 }
+
+/** With the scrambler at this event. */
+export const withEvent = (settings: DeviceSettings, event: SingleEvent): DeviceSettings => ({
+  ...settings,
+  scramble: { ...settings.scramble, event, mbld: false, ...(is3x3(event) && { last3x3: event }) },
+})

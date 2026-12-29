@@ -9,6 +9,7 @@ import { R2_PARITY } from '../methods/r2'
 import { J_PERM } from '../methods/threeStyle'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
+import { methodOf } from '../cube/methods'
 import { memoSteps } from '../picture/memoSteps'
 import { getLesson, solveSteps, tracedMemo, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
@@ -53,7 +54,7 @@ const skeleton = (chapters: Chapter[]) =>
       basic: undefined,
       advanced: undefined,
       facts: spansOf(block)
-        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : []))
+        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : span.kind === 'colour' ? [`colour of ${span.face}`] : []))
         .sort(),
     })),
   }))
@@ -134,8 +135,8 @@ test('dividers are only between parts of a text', () => {
       }
     }
   }
-  // The pages on letters and notation show their short chapters below each other, each with a heading.
-  expect(names.filter((name) => !withDividers.has(name)).sort()).toEqual(['letters', 'notation'])
+  // The pages on letters and notation show their short chapters below each other, each with a heading. Step 7 has only its practice.
+  expect(names.filter((name) => !withDividers.has(name)).sort()).toEqual(['first', 'letters', 'notation'])
 })
 
 test('the rule on the letters page is the one of the cube model', () => {
@@ -148,7 +149,7 @@ test('the rule on the letters page is the one of the cube model', () => {
     expect(places.blocks.flatMap(spansOf).flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))).toEqual(['A', 'I', 'C'])
     // The example says that it is about an edge, and its letters are the two stickers of one. As corners they are two pieces.
     const example = places.blocks.map(spansOf).find((spans) => spans.some((span) => span.kind === 'letters' && span.letters === 'I'))!
-    expect(example.map((span) => ('text' in span ? span.text : `{${span.letters}}`)).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
+    expect(example.map((span) => ('text' in span ? span.text : 'letters' in span ? `{${span.letters}}` : '')).join('')).toMatch(language === 'en' ? /An edge sent to \{I\}/ : /Ръб, пратен на \{I\}/)
     const [to, same] = example.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
     const sidesOf = (type: PieceType) => [...pieceStickers(3, stickerOfLetter(3, type, to))].sort()
     expect(sidesOf('edge')).toEqual([stickerOfLetter(3, 'edge', to), stickerOfLetter(3, 'edge', same)].sort())
@@ -231,13 +232,13 @@ const algsIn = (name: string, chapter: string) =>
 test('the letters chapters of the 3x3 lessons have a flat letter picture, those for big cubes the large one', () => {
   const pictures = names.flatMap((name) =>
     chaptersOf(name, 'en').flatMap(({ id, blocks }) =>
-      flatten(blocks).flatMap((block) => (block.kind === 'letterPicture' ? [`${name} ${id}: ${block.size}${block.isFlat ? ' flat' : ''}`] : [])),
+      flatten(blocks).flatMap((block) => (block.kind === 'letterPicture' ? [`${name} ${id}: ${block.sizes.join(' ')}${block.isFlat ? ' flat' : ''}`] : [])),
     ),
   )
   expect(pictures.sort()).toEqual([
     'corner/3style letters: 3 flat', 'corner/op letters: 3 flat', 'corner/orozco letters: 3 flat',
     'edge/3style letters: 3 flat', 'edge/m2 letters: 3 flat', 'edge/op letters: 3 flat',
-    'tcenter/u2 letters: 5', 'wing/r2 letters: 5', 'xcenter/u2 letters: 5',
+    'tcenter/u2 letters: 5', 'wing/r2 letters: 4 5', 'xcenter/u2 letters: 4 5',
   ])
 })
 
@@ -871,17 +872,27 @@ describe('the x-center U2 lesson', () => {
     expect(solves.map(({ xcenters }) => xcenters)).toEqual(['WBXDENHO', 'JVQCKWTM', 'EXNHKOTH', 'NWEBOXHC', 'RMINCEOFTKVHDWLXPC'])
     // The adjusted letters that the text names.
     expect([...'WBXD'].map((letter, index) => letterToSolve(u2, letter, index)).join('')).toBe('WDXB')
-    expect([...'NWEB'].map((letter, index) => letterToSolve(u2, letter, index)).join('')).toBe('NWED')
   })
 
   test('the setups are the ones that the text names', () => {
-    const named = { E: "r u r'", J: "f' u f", G: "r' d r", F: "f r f' r'", U: "f R2 u2 R2 f'" }
+    const named = { E: "r u r'", J: "f' u f", G: "r' d r", F: "f r f' r'", V: "r2 D' r2 D r2" }
     for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(u2, letter).text, letter).toBe(setup)
     const length = (letter: string) => parseMoves(u2.cases[letter], 4).length
     const sides = [...'EFGHIJKLMNOPQRST']
     expect(sides.filter((letter) => length(letter) === 4).join('')).toBe('FKPQ')
     expect(sides.filter((letter) => length(letter) === 3)).toHaveLength(12)
-    expect([...'UVWX'].every((letter) => [5, 6].includes(length(letter)))).toBe(true)
+    // The turns that bring the other three of the D face to V first.
+    const spans = blocks.flatMap(spansOf)
+    const first = ['U', 'W', 'X'].map((letter) => {
+      const at = spans.findIndex((span, index) => span.kind === 'letters' && span.letters === letter && spans[index + 2]?.kind === 'alg')
+      const move = spans[at + 2]
+      return move.kind === 'alg' ? move.text : ''
+    })
+    expect(first).toEqual(['D', "D'", 'D2'])
+    for (const [index, letter] of ['U', 'W', 'X'].entries()) expect(u2.cases[letter]).toBe(`${first[index]} ${u2.cases.V}`)
+    const cases = chaptersOf('xcenter/u2', 'en').find(({ id }) => id === 'special')!.blocks.flatMap((block) => flatten([block])).filter((block) => block.kind === 'case')
+    expect(cases.map(({ letter }) => letter).join('')).toBe('BD')
+    for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(u2.cases[letter])
   })
 
   test('the commutators solve the pairs that stand before them', () => {
@@ -893,8 +904,14 @@ describe('the x-center U2 lesson', () => {
       for (const n of [4, 5] as const) {
         const cycle: Cycle[] = [{ type: 'xcenter', letters: [...`A${pair.letters}`] }]
         expect(permutesExactly(n, parseMoves(alg.text, n), cycle), alg.text).toBe(true)
+        expect(permutesExactly(n, memoMoves(u2, pair.letters, undefined, n), cycle), pair.letters).toBe(true)
       }
     }
+    // The algs of B and D without their U2.
+    expect(items.map(([pair, , alg]) => [pair, alg].map((span) => (span.kind === 'letters' ? span.letters : 'text' in span ? span.text : '')))).toEqual([
+      ['BC', u2.cases.B.replace(/ U2$/, '')],
+      ['CB', u2.cases.D.replace(/^U2 /, '')],
+    ])
   })
 
   test('one forgotten swap of B or D leaves two or three wrong x-centers', () => {
@@ -908,6 +925,200 @@ describe('the x-center U2 lesson', () => {
     )
     expect(wrong.length).toBeGreaterThan(0)
     expect(wrong.every((count) => count === 2 || count === 3), `${wrong}`).toBe(true)
+  })
+})
+
+describe.each([
+  { type: 'xcenter', sizes: [4, 5], special: 'BD', turned: { "y'": { f: 'r' }, y: { f: 'l' } }, easier: 'HJLNRT', leave: 'FP' },
+  { type: 'tcenter', sizes: [5], special: 'AC', turned: { "y'": { S: "M'" } }, easier: 'GIKMQSUVWX', leave: 'EO' },
+] as const)('both U2 lessons, $type', ({ type, sizes, special, turned, easier, leave }) => {
+  const u2 = findCaseSet(type, 'u2')!
+  const { buffer, helper } = methodOf(type, 'u2')
+  const ordinary = [...SPEFFZ].filter((letter) => !`${buffer}${helper}${special}`.includes(letter))
+  const languages = ['en', 'bg'] as const
+  const chapter = (language: string, id: string) => chaptersOf(`${type}/u2`, language).find((one) => one.id === id)!
+  const algsOf = (spans: Span[]) => spans.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
+  const solvesPair = (moves: (n: 4 | 5) => Move[], pair: string) => sizes.every((n) => permutesExactly(n, moves(n), [{ type, letters: [buffer, ...pair] }]))
+  /** What the advanced way says for each place of a special letter. */
+  const advancedOf = (language: string) => {
+    const choice = chapter(language, 'special').blocks.find((block) => block.kind === 'choice')!
+    const [rows, exceptions] = choice.advanced.flatMap((block) => (block.kind === 'list' ? [block.items] : []))
+    const ways = rows.map((spans) => {
+      const at = spans.findIndex((span) => span.kind === 'letters')
+      const span = spans[at]
+      const letter = span.kind === 'letters' ? span.letters : ''
+      return { row: at === 0 ? `${letter}*` : `*${letter}`, algs: algsOf(spans) }
+    })
+    return { choice, ways, exceptions }
+  }
+  const pairMoves = ([before, between, after]: string[], setup: string) => (n: 4 | 5) => {
+    const moves = parseMoves(setup, n)
+    return [...parseMoves(before, n), ...moves, ...parseMoves(between, n), ...invert(moves), ...parseMoves(after, n)]
+  }
+
+  test.each(languages)('the advanced way solves every pair of a special letter and an ordinary one: %s', (language) => {
+    const { ways } = advancedOf(language)
+    const [first, second] = special
+    expect(ways.map(({ row }) => row)).toEqual([`${first}*`, `*${first}`, `${second}*`, `*${second}`])
+    expect(ordinary).toHaveLength(20)
+    for (const { row, algs } of ways) {
+      expect(algs).toHaveLength(3)
+      for (const letter of ordinary) expect(solvesPair(pairMoves(algs, u2.cases[letter]), row.replace('*', letter)), row.replace('*', letter)).toBe(true)
+      // The helper has no setup. The basic algs do the pair.
+      const withHelper = row.replace('*', helper!)
+      expect(solvesPair(pairMoves(algs, ''), withHelper), withHelper).toBe(false)
+      expect(solvesPair((n) => memoMoves(u2, withHelper, undefined, n), withHelper), withHelper).toBe(true)
+    }
+  })
+
+  test.each(languages)('the example of the advanced way, and where the text says that it does not work: %s', (language) => {
+    const { choice, ways, exceptions } = advancedOf(language)
+    const example = choice.advanced.flatMap((block) => (block.kind === 'text' && block.spans.length === 1 && block.spans[0].kind === 'alg' ? [block.spans[0].text] : []))
+    expect(example).toHaveLength(1)
+    const intro = choice.advanced.map(spansOf).find((spans) => algsOf(spans).length === 1 && spans.some((span) => span.kind === 'letters' && span.letters.length === 2))!
+    const pair = intro.flatMap((span) => (span.kind === 'letters' && span.letters.length === 2 ? [span.letters] : []))[0]
+    expect(solvesPair((n) => parseMoves(example[0], n), pair)).toBe(true)
+    const way = ways.find(({ row }) => row === `*${pair[1]}`)!
+    expect(algsOf(intro)).toEqual([u2.cases[pair[0]]])
+    expect(parseMoves(example[0], 5)).toEqual(pairMoves(way.algs, u2.cases[pair[0]])(5))
+    const lettersIn = (spans: Span[]) => spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))
+    const [first, second] = special
+    expect(exceptions.map(lettersIn)).toEqual([[helper], [first + second, second + first]])
+    for (const both of [first + second, second + first]) expect(solvesPair((n) => memoMoves(u2, both, undefined, n), both), both).toBe(true)
+    // Whoever swaps the letters while memorizing would do another pair.
+    const warning = choice.advanced.find((block) => block.kind === 'remark')!
+    const remembered = [...pair].map((letter, index) => letterToSolve(u2, letter, index)).join('')
+    expect(lettersIn(spansOf(warning))).toEqual([pair, remembered])
+    const quoted = spansOf(warning).map((span) => ('text' in span ? span.text : '')).join('')
+    expect(quoted).toContain(chapter(language, 'tip-memo').title)
+    const wrong = ways.find(({ row }) => row === `*${remembered[1]}`)!
+    expect(solvesPair(pairMoves(wrong.algs, u2.cases[pair[0]]), pair)).toBe(false)
+  })
+
+  test('the memo rule: every colour gets its letters in order, until all its centers are solved', () => {
+    for (const id of ['tracing', 'breaks']) {
+      // The rule stands before the example.
+      const { blocks } = chapter('en', id)
+      const at = blocks.findIndex((block) => block.kind === 'solve')
+      expect(at).toBeGreaterThan(0)
+      const example = blocks[at]
+      if (example.kind !== 'solve') throw new Error('No example')
+      const memo = example.pieces!.memo
+      const n = u2.size
+      const places = letterTable(n, type)
+      const { stickers } = applyMoves(solvedCube(n), parseMoves(example.scramble, n))
+      const unsolved = [...SPEFFZ].filter((letter, index) => letter !== buffer && faceOfIndex(n, stickers[places[index]]) !== faceOfIndex(n, places[index]))
+      const starts = [...memo].filter((letter, index) => memo.indexOf(letter) !== index)
+      expect(starts).toHaveLength(id === 'breaks' ? 1 : 0)
+      // The letter of a new cycle comes a second time, and ends it.
+      if (id === 'breaks') expect(memo.endsWith(starts[0])).toBe(true)
+      const inOrder = [...memo].filter((letter, index) => memo.lastIndexOf(letter) === index)
+      for (const face of [0, 1, 2, 3, 4, 5]) {
+        const ofFace = (letters: string[]) => letters.filter((letter) => Math.floor(SPEFFZ.indexOf(letter) / 4) === face).join('')
+        expect(ofFace(inOrder), `${memo} ${face}`).toBe(ofFace(unsolved))
+      }
+    }
+  })
+
+  test('the memo rule, followed as it is written, gives the memo of every example', () => {
+    const examples = chaptersOf(`${type}/u2`, 'en').flatMap(({ id, blocks }) =>
+      id.startsWith('tip-') ? [] : blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.pieces!.memo }] : [])),
+    )
+    expect(examples.length).toBeGreaterThanOrEqual(4)
+    for (const { scramble, memo } of examples) {
+      const places = letterTable(u2.size, type)
+      const faceOf = (letter: string) => faceOfIndex(u2.size, places[SPEFFZ.indexOf(letter)])
+      const { stickers } = applyMoves(solvedCube(u2.size), parseMoves(scramble, u2.size))
+      const colours = new Map([...SPEFFZ].map((letter, index) => [letter, faceOfIndex(u2.size, stickers[places[index]])]))
+      const letters = [...SPEFFZ].filter((letter) => letter !== buffer)
+      const isWrong = (letter: string) => colours.get(letter) !== faceOf(letter)
+      let inBuffer = colours.get(buffer)!
+      let start = ''
+      let traced = ''
+      const goTo = (letter: string) => {
+        traced += letter
+        const next = colours.get(letter)!
+        colours.set(letter, inBuffer)
+        inBuffer = next
+      }
+      while (letters.some(isWrong) && traced.length < 50) {
+        const ofColour = letters.filter((letter) => faceOf(letter) === inBuffer && isWrong(letter))
+        // The first place of the new cycle comes before the others of its colour.
+        const target = ofColour.includes(start) ? start : ofColour[0]
+        if (!target) start = letters.find(isWrong)!
+        goTo(target ?? start)
+      }
+      expect(traced + (traced.length % 2 ? helper : ''), scramble).toBe(memo)
+    }
+  })
+
+  test('turning the cube makes exactly the setups easier that the tip names', () => {
+    const lists = chapter('en', 'tip-turn').blocks.flatMap((block) => (block.kind === 'list' ? [block.items] : []))
+    const named = lists[0].map((spans) => spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : [])).join(''))
+    expect(named).toEqual([easier, leave])
+    // The slices that are harder to turn: those of the F side alone, or together with r.
+    const hard = Object.keys(turned["y'"])[0]
+    const uses = (letter: string, family: string) => parseMoves(u2.cases[letter], 5).some((move) => move.family === family)
+    expect(ordinary.filter((letter) => uses(letter, hard) && !uses(letter, 'r')).join('')).toBe(easier)
+    expect(ordinary.filter((letter) => uses(letter, hard) && uses(letter, 'r')).join('')).toBe(leave)
+    for (const [turn, slices] of Object.entries(turned)) {
+      for (const letter of easier) {
+        const setup = parseMoves(u2.cases[letter], 5).map((move) => {
+          const other = (slices as Record<string, string>)[move.family]
+          if (!other) return move
+          const [to] = parseMoves(other, 5)
+          return { ...move, family: to.family, amount: (to.amount === 1 ? move.amount : 4 - move.amount) as Move['amount'] }
+        })
+        const text = `${turn} ${formatAlg(setup, 5)}`
+        expect(checkAlg(u2, letter, text), text).toEqual({ alg: { text, isSetup: true } })
+      }
+      // r becomes b, or f with the other turn.
+      const back = turn === 'y' ? "y'" : 'y'
+      for (const n of sizes)
+        expect(applyMoves(solvedCube(n), parseMoves(`${turn} ${turn === 'y' ? 'f' : 'b'} ${back}`, n)).stickers).toEqual(applyMoves(solvedCube(n), parseMoves('r', n)).stickers)
+    }
+  })
+
+  test('the examples of the tip on turning the cube, with the cube turned back', () => {
+    const { blocks } = chapter('en', 'tip-turn')
+    const [example] = blocks.filter((block) => block.kind === 'case')
+    expect(easier).toContain(example.letter)
+    // One target on its own, up to the last move: the setup, U2, and the undoing that the text writes out.
+    const undo = algsOf(spansOf(blocks[blocks.indexOf(example) + 1]))[0]
+    for (const n of sizes) {
+      expect(invert(parseMoves(example.setup, n))).toEqual(parseMoves(undo, n))
+      const done = applyMoves(solvedCube(n), parseMoves(`${example.setup} U2 ${undo}`, n))
+      expect(done.stickers).toEqual(applyMoves(solvedCube(n), wholeAlg(u2, defaultAlg(u2, example.letter), n)).stickers)
+      // Where the text sees the buffer and the helper while the cube is turned.
+      const held = applyMoves(solvedCube(n), parseMoves("y'", n))
+      const seen = type === 'xcenter' ? ['Ufl', 'Ubr'] : ['Uf', 'Ub']
+      const at = [buffer, helper!].map((letter) => stickerName(n, type, SPEFFZ[letterTable(n, type).indexOf(held.stickers.indexOf(stickerOfLetter(n, type, letter)))]))
+      expect(at).toEqual(seen)
+      for (const language of languages) {
+        const text = chapter(language, 'tip-turn').blocks.flatMap(spansOf).map((span) => ('text' in span ? span.text : '')).join(' ')
+        for (const place of seen) expect(text).toMatch(new RegExp(`\\b${place}\\b`))
+      }
+      // The place of the example is on the right side now.
+      const place = stickerOfLetter(n, type, example.letter)
+      expect([place, held.stickers.indexOf(place)].map((index) => faceOfIndex(n, index))).toEqual(['F', 'R'])
+    }
+    // A whole pair, turned back once.
+    const [[pair, ...steps]] = blocks.flatMap((block) => (block.kind === 'list' ? [block.items] : [])).at(-1)!
+    if (pair.kind !== 'letters') throw new Error('No pair')
+    for (const letter of pair.letters) expect(easier).toContain(letter)
+    expect(algsOf(steps)).toHaveLength(4)
+    expect([algsOf(steps)[0], algsOf(steps)[3]]).toEqual(["y'", 'y'])
+    expect(solvesPair((n) => parseMoves(algsOf(steps).join(' '), n), pair.letters)).toBe(true)
+  })
+
+  test.each(languages)('the order is a common one, not a setting, with the reason for the centers: %s', (language) => {
+    const text = JSON.stringify(chaptersOf(`${type}/u2`, language))
+    expect(text).not.toMatch(/as set in Settings|зададено в Настройки/)
+    // The parity alg of the wings moves centers of the U face: without all four white, the colours change.
+    const mixed = applyMoves(solvedCube(5), parseMoves('r', 5))
+    const colours = (state: typeof mixed) => letterTable(5, type).map((place) => faceOfIndex(5, state.stickers[place]))
+    expect(colours(applyMoves(mixed, parseMoves(`r2 ${R2_PARITY}`, 5)))).not.toEqual(colours(mixed))
+    expect(isSolved(applyMoves(solvedCube(5), parseMoves(`r2 ${R2_PARITY}`, 5)), type)).toBe(true)
   })
 })
 
@@ -932,9 +1143,10 @@ describe('the +-center U2 lesson', () => {
   test('the setups and specials are the ones that the text names', () => {
     const named = { P: "r E r'", I: "S' u S", K: "S d S'", E: "S r S' r'", V: "S' u2 S", U: "D S' u2 S" }
     for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(u2, letter).text, letter).toBe(setup)
-    const cases = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
+    const outsideTips = chapters.filter(({ id }) => !id.startsWith('tip-')).flatMap((chapter) => flatten(chapter.blocks))
+    const cases = outsideTips.flatMap((block) => (block.kind === 'case' ? [block] : []))
+    expect(cases.map(({ letter }) => letter).join('')).toBe('PAC')
     for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(u2.cases[letter])
-    expect(invert(parseMoves(u2.cases.A, 5))).toEqual(parseMoves(u2.cases.C, 5))
     // The D face: V, and one D turn before it for the others.
     for (const letter of 'UWX') expect(u2.cases[letter]).toMatch(/^D2? |^D' /)
   })
@@ -949,6 +1161,10 @@ describe('the +-center U2 lesson', () => {
       expect(permutesExactly(5, parseMoves(alg.text, 5), cycle), alg.text).toBe(true)
       expect(permutesExactly(5, memoMoves(u2, pair.letters), cycle), pair.letters).toBe(true)
     }
+    // The algs of A and C without the U2 at the end.
+    expect(items.map(([pair, , alg]) => [pair, alg].map((span) => (span.kind === 'letters' ? span.letters : 'text' in span ? span.text : '')))).toEqual(
+      ['A', 'C'].map((letter) => [`${letter}B`, u2.cases[letter].replace(/ U2$/, '')]),
+    )
   })
 
   test('the slices that the parity chapter names move those +-centers', () => {
@@ -1009,16 +1225,21 @@ describe('the r2 wing lesson', () => {
   })
 
   test('the setups are the ones that the text names', () => {
-    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", C: "U b2 R2 b2 U'", K: "l2 B U' L B' U" }
+    const named = { J: "U R U'", L: "U' L' U", M: "B' R B", B: "R U R' U'", Q: "U R' U' B' R2 B" }
     for (const [letter, setup] of Object.entries(named)) expect(defaultAlg(r2, letter).text, letter).toBe(setup)
     const length = (letter: string) => parseMoves(r2.cases[letter], 4).length
     const setups = Object.keys(r2.cases).filter((letter) => !'AIS'.includes(letter))
     expect(setups.filter((letter) => length(letter) === 3).join('')).toBe('EFGJLMOPRTVX')
     expect(setups.filter((letter) => length(letter) === 4).join('')).toBe('BDHN')
-    expect(setups.filter((letter) => length(letter) === 5).join('')).toBe('CQW')
-    expect(setups.filter((letter) => length(letter) === 6).join('')).toBe('K')
+    expect(setups.filter((letter) => length(letter) === 6).join('')).toBe('Q')
+    expect(setups.filter((letter) => length(letter) === 7).join('')).toBe('CKW')
     // The three-move ones are those of M2.
     for (const letter of 'EFGJLMOPRTVX') expect(r2.cases[letter], letter).toBe(m2.cases[letter])
+    // The turns that bring the other three to Q first.
+    const list = chapters.find(({ id }) => id === 'setups')!.blocks.filter((block) => block.kind === 'list').at(-1)!
+    const first = list.items.map(([target, , move]) => [target.kind === 'letters' && target.letters, move.kind === 'alg' && move.text])
+    expect(first).toEqual([['C', "l'"], ['W', 'l'], ['K', 'l2']])
+    for (const [letter, move] of first) expect(r2.cases[letter as string]).toBe(`${move} ${r2.cases.Q}`)
     for (const letter of 'CQWK') expect(stickerName(4, 'wing', letter).endsWith('l'), letter).toBe(true)
     const cases = blocks.flatMap((block) => (block.kind === 'case' ? [block] : []))
     for (const { letter, setup, alg } of cases) expect(setup || alg, letter).toBe(r2.cases[letter])
@@ -1048,7 +1269,7 @@ describe('the r2 wing lesson', () => {
       expect(other).not.toContain('x')
       expect(applyMoves(solvedCube(n), parseMoves(R2_PARITY, n)).stickers).toEqual(applyMoves(solvedCube(n), parseMoves(other, n)).stickers)
     }
-    expect(algTexts('parity')).toEqual(['r2', R2_PARITY, 'r2'])
+    expect(algTexts('parity')).toEqual(['r2', 'r', R2_PARITY, 'r2'])
   })
 
   test('one forgotten swap of I or S leaves exactly three wrong wings', () => {

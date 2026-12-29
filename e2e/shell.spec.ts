@@ -21,8 +21,13 @@ const ROUTES = [
   '/learn/path/edges/C',
   '/learn/path/solves',
   '/learn/path/first',
-  '/learn/path/first?chapter=fails',
+  '/learn/fails',
+  '/learn/fails?picture=edgeCycle',
   '/learn/path/next',
+  '/learn/bigblind',
+  '/learn/bigblind?chapter=four',
+  '/learn/bigblind?chapter=five',
+  '/learn/bigblind?chapter=start',
   '/learn/multiblind',
   '/learn/multiblind?chapter=palace',
   '/learn/multiblind?chapter=cubes',
@@ -43,6 +48,8 @@ const ROUTES = [
   '/train/edge/m2',
   '/train/corner/op',
   '/train/wing/r2',
+  '/train/corner/orozco',
+  '/train/corner/orozco/session',
   '/train/edge/3style',
   '/train/edge/3style/session',
   '/scramble',
@@ -103,7 +110,7 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('2 methods')
 })
 
-test('without methods for big cubes, Learn and Train show them only under "All methods"', async ({ page }) => {
+test('without methods for big cubes, their lessons and trainers are only under "All methods"', async ({ page }) => {
   await page.goto('/setup')
   // Nothing is tapped except "Continue": "None" is stored all the same.
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -117,7 +124,9 @@ test('without methods for big cubes, Learn and Train show them only under "All m
     // The OP lessons are steps of the path in Learn, so there is nothing else to show there.
     if (path === '/learn') await expect(page.getByText(/^You are learning only OP/)).toBeVisible()
     await expect(page.getByRole('heading', { name: '3x3 edges' })).toHaveCount(path === '/learn' ? 0 : 1)
-    await expect(bigCubes).toHaveCount(0)
+    // In Learn the group has the guide on big cubes, which is always there.
+    await expect(bigCubes).toHaveCount(path === '/learn' ? 1 : 0)
+    await expect(page.getByRole('link', { name: 'Big blind' })).toHaveCount(path === '/learn' ? 1 : 0)
     await expect(wings).toHaveCount(0)
     await page.getByRole('radio', { name: 'All methods' }).check()
     await expect(bigCubes).toBeVisible()
@@ -226,6 +235,7 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Letter scheme' })).toContainText('Speffz, 2 letters changed')
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('6 methods')
   await expect(page.getByRole('link', { name: 'Reference orientation' })).toContainText('Top: Green · Front: White')
+  await expect(page.getByRole('heading', { name: 'Big cubes' })).toHaveCount(0)
   // Buffers are fixed: there is no row or page to choose one.
   await page.goto('/settings')
   await expect(page.getByRole('link', { name: 'Buffers' })).toHaveCount(0)

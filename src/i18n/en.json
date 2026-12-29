@@ -40,14 +40,6 @@
     "big": "Big cubes (4x4 and 5x5)",
     "only5": "{{pieces}} (5x5 only)"
   },
-  "colours": {
-    "white": "White",
-    "yellow": "Yellow",
-    "green": "Green",
-    "blue": "Blue",
-    "red": "Red",
-    "orange": "Orange"
-  },
   "settings": {
     "title": "Settings",
     "app": "App",
@@ -62,7 +54,7 @@
     "learning": "Learning",
     "learningCount_one": "{{count}} method",
     "learningCount_other": "{{count}} methods",
-    "bigCubes": "Big cubes",
+    "cube": "Cube",
     "orientation": "Reference orientation",
     "orientationValue": "Top: {{top}} · Front: {{front}}",
     "algs": "Algorithms",
@@ -110,9 +102,11 @@
     "intro": "Learn and the trainers show these methods. The active one is always included. If a type has no active method, the first one you choose here becomes active."
   },
   "orientation": {
-    "intro": "How you hold the cube when you memorize.",
+    "intro": "How you hold the cube when you scramble and memorize.",
     "top": "Top",
-    "front": "Front"
+    "front": "Front",
+    "hold": "Hold the cube {{withTop}} on top and {{front}} in front.",
+    "differently": "I hold it differently"
   },
   "setup": {
     "step": "Step {{step}} of {{total}}",
@@ -151,7 +145,7 @@
     "openLink": "Or open the link from the email in this same browser.",
     "appLink": "The link in the email opens your browser and won't log you in to this app, so use the code.",
     "skip": "Continue without an account",
-    "skipHint": "Your data stays on this device. You can log in later to sync.",
+    "skipHint": "Without logging in, your data stays on this device. You can log in later to sync.",
     "errors": {
       "offline": "You are offline. Connect to the internet and try again.",
       "unavailable": "The account service does not answer right now. Try again in a few minutes.",
@@ -164,6 +158,17 @@
       "link": "This link did not work. It was probably opened in a different browser than the one that asked for it, already used, or too old. Ask for a new email here, and open its link in this browser. If you asked from the home-screen app, enter the 6-digit code there instead.",
       "first-sync": "You are logged in, but your data could not be loaded yet."
     }
+  },
+  "otherData": {
+    "text": "This device has data of {{owner}}. When you log in, it is removed from this device.",
+    "textUnknown": "This device has data of another account. When you log in, it is removed from this device.",
+    "saved": "Your data is saved in that account.",
+    "lost_one": "{{count}} change is in no account and will be lost.",
+    "lost_other": "{{count}} changes are in no account and will be lost.",
+    "rest": "The rest is saved in that account.",
+    "restore": "To get it back, log in with {{owner}} and restore the file with {{merge}}.",
+    "restoreUnknown": "To get it back, log in with that account and restore the file with {{merge}}.",
+    "continue": "Continue"
   },
   "sync": {
     "now": "Sync now",
@@ -417,7 +422,11 @@
     "start_other": "Drill {{count}} cases",
     "none": "No cases match.",
     "chooseOther": "Choose other letters",
+    "targets": "Targets",
+    "first": "1st target",
     "second": "2nd target",
+    "both": "Both",
+    "startDrill": "Start",
     "parity": "Parity",
     "flip": "Flip",
     "twist": "Twist",
@@ -433,6 +442,7 @@
   },
   "cube": {
     "letters": "Letters on the cube",
+    "size": "Size of the cube",
     "showBack": "Show the back",
     "showFront": "Show the front",
     "asText": "Letters of every face as text",
@@ -441,15 +451,7 @@
     "edge": "Edge {{name}}: {{stickers}}.",
     "wing": "Wing {{name}}: {{stickers}}. The {{other}} sticker has no letter.",
     "xcenter": "x-center {{name}}: {{stickers}}, the only one on this piece.",
-    "tcenter": "+-center {{name}}: {{stickers}}, the only one on this piece.",
-    "colours": {
-      "white": "white",
-      "yellow": "yellow",
-      "green": "green",
-      "blue": "blue",
-      "red": "red",
-      "orange": "orange"
-    }
+    "tcenter": "+-center {{name}}: {{stickers}}, the only one on this piece."
   },
   "algPicture": {
     "label": "What the algorithm does on the cube",
@@ -697,6 +699,7 @@
     "new": "New to blind solving?",
     "continue": "Continue",
     "close": "Close for good. The steps stay in Learn.",
+    "closed": "You can find the steps in Learn.",
     "nextStep": "Next: {{step}}",
     "skip": "Skip",
     "known": "Do you know these moves already?",
@@ -735,8 +738,19 @@
     "solvedBlind": "Both done. You can solve a cube blindfolded.",
     "backToPractice": "Back to practice"
   },
+  "fails": {
+    "title": "When a solve fails",
+    "meta": "What probably happened, with pictures, for OP",
+    "link": "Some pieces are wrong?",
+    "lastScramble": "Your last scramble is still there"
+  },
+  "bigblind": {
+    "title": "Big blind",
+    "meta": "What changes on a 4x4 and a 5x5"
+  },
   "multiblind": {
     "title": "Multiblind",
+    "heading": "More than one cube",
     "meta": "Several cubes in one attempt, and the memory palace",
     "link": "How multiblind works",
     "ownScene": "Now make one scene of your words at this spot, in this order."
@@ -784,7 +798,7 @@
       "solveCorners": "Solve corners"
     },
     "scrambled": "The scrambled cube",
-    "hold": "Hold the cube with white on top and green in front. Do the scramble and compare.",
+    "compare": "Do the scramble and compare.",
     "openEyes": "Keep your eyes open for the whole solve.",
     "solvedCorners": "First look for corners that are solved already. Here they are {{pieces}}. They need no letter.",
     "solvedEdges": "Look for solved edges too. Here they are {{pieces}}. They need no letter.",

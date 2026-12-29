@@ -27,12 +27,12 @@ Semantic CSS variables; components never use raw hex.
 | `easy` | `#5FD39A` | `#5FD39A` | grade Easy (green) |
 | `danger` | `#F2836B` | `#B3261E` | destructive actions, validation errors |
 | `info` | `#7CC4FF` | `#1D5FA8` | syncing state, info text |
-| `sticker-white` | `#F4F6F8` | `#F4F6F8` | cube pictures: U |
-| `sticker-orange` | `#FF8A1F` | `#FF8A1F` | L |
-| `sticker-green` | `#22B35E` | `#22B35E` | F |
-| `sticker-red` | `#E5484A` | `#E5484A` | R |
-| `sticker-blue` | `#3F7FF2` | `#3F7FF2` | B |
-| `sticker-yellow` | `#FFD92E` | `#FFD92E` | D |
+| `sticker-white` | `#F4F6F8` | `#F4F6F8` | cube pictures; which face has which colour follows the orientation setting (#120) |
+| `sticker-orange` | `#FF8A1F` | `#FF8A1F` | cube pictures |
+| `sticker-green` | `#22B35E` | `#22B35E` | cube pictures |
+| `sticker-red` | `#E5484A` | `#E5484A` | cube pictures |
+| `sticker-blue` | `#3F7FF2` | `#3F7FF2` | cube pictures |
+| `sticker-yellow` | `#FFD92E` | `#FFD92E` | cube pictures |
 | `sticker-grey` | `#3C4553` | `#AEB8C5` | stickers that the picture is not about; letters on them in `text` |
 | `on-sticker` | `#0B0E13` | `#0B0E13` | letters on the six colours |
 | `cube-body` | `#07090C` | `#07090C` | the cube between the stickers |
@@ -88,7 +88,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Card / list group | `surface`, 1px `border`, radius 16, rows separated by `surface-2` lines, rows ≥ 44px |
 | Segmented control | `surface-2` track, selected segment `surface`; `role="radiogroup"` |
 | Choice chips | pill, selected = `accent` fill; wrap, never scroll sideways |
-| Piece groups | "3x3" and "Big cubes (4x4 and 5x5)" as 16px semibold headings, the piece types below them in 13px `muted`; in the setup, Settings, Learn and Train (#96) |
+| Piece groups | "3x3" and "Big cubes (4x4 and 5x5)" as 16px semibold headings, the piece types below them in 13px `muted`; in the setup, Settings, Learn and Train (#96). In Learn the card on multiblind has the heading "More than one cube" in the same style (#124) |
 | Event grid | Scrambler: 3×2 grid of all six events, no horizontal scrolling |
 | Switch | 52×32, track `accent-strong` when on, knob `on-accent`; `role="switch"` |
 | Radio row | ring + dot in `accent-strong` |
@@ -97,15 +97,17 @@ All shown on the **Components** board of the prototype unless noted.
 | Letter pad | 6-column grid of the user's display letters (A–W + Z), backspace, primary action; physical keyboard also works |
 | Pair cell | mono pair + word (ellipsis), doubles dimmed and disabled, selected = `accent-strong` outline |
 | Flashcard / trainer card | big mono target, tap anywhere to reveal |
-| Alg drill | No progress and no end. Card with the letter in 88px; "2nd target", "Flip" and "Twist" as an `accent` pill above it; parity and flips named by pieces in 36px, a longer sentence in 24px. Bottom: "Show algorithm" (`surface-2`) and "Next" (primary), equal width, 64px; once the alg is shown, "Next" has the whole width. With a mouse, a 13px line names the keys (#99) |
+| Alg drill | No progress and no end. Card with the letter in 88px; "2nd target", "Flip" and "Twist" as an `accent` pill above it, for Orozco "1st target" too, both only in "Both" (#119); parity and flips named by pieces in 36px, a longer sentence in 24px. Bottom: "Show algorithm" (`surface-2`) and "Next" (primary), equal width, 64px; once the alg is shown, "Next" has the whole width. With a mouse, a 13px line names the keys (#99) |
+| Choice before a drill | 3-style: a list group with the two letters. Orozco: choice chips "1st target", "2nd target", "Both". The primary button below starts the drill (#99, #119) |
 | Grade bar | 4 buttons Again / Hard / Good / Easy with next interval |
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |
 | Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
 | Toast | inverted (`text` background, `bg` text), optional Undo |
-| Dialog | log-out "Keep data on this device?" (default off) |
+| Dialog | log-out "Keep data on this device?" (default off); login with another address: "Download backup" and "Cancel" (secondary), "Continue" (`danger`), stacked on a phone, the focus starts on the first (#123) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |
+| How to hold the cube | One sentence with the text link "I hold it differently" next to it, 13px `muted`: in the scrambler below the card, for multiblind and the previous scrambles above the list. On the Letters page only the link, below the text (#120) |
 | Letter picture | 3D cube, text about the marked piece, "Show the back" / "Show the front", flat cube as a map, letters of every face as text (closed at first). One tab stop: radio inputs underneath, with arrow keys (#76) |
 | Flat letter picture | The same without the 3D cube and its button: flat cube (max 384px), text about the marked piece, letters as text. In the 3x3 lessons (#97) |
 | Letters page | In the path a short text on Speffz first, elsewhere below the picture. The Edges / Corners switch, letter picture, the user's changed letters with "Change letters", and the key ideas. A text link in the header of every lesson leads here (#78, #113) |
@@ -113,14 +115,14 @@ All shown on the **Components** board of the prototype unless noted.
 | Still steps | Two pictures side by side, four next to each other from 672px; before and after of a big cube are below each other on a phone (#79) |
 | Step by step | One picture, then "Step 2 of 5" and the text, which is announced, then Back and Next (equal width). The space for the text fits the longest step, so the buttons do not move. All of it fits between header and navigation from a height of 664px; the picture gets smaller if needed. At the ends a button is `aria-disabled` and keeps the focus (#79, #111) |
 | Memo picture | Step by step on the flat cube (max 384px), with larger letters (28 on a sticker of 26, about 14px on a 5x5 at 360px). The sticker to look at and its target have an `accent` outline and a letter, with an arrow between them. Below: the memo in pairs, new letter on `accent`, at the last step the adjusted memo with its label if the setting is on, then the text (#80, #97). The card above has only the scramble |
-| Continue card | Home, below the backup reminder: `accent` fill, radius 20, "Continue", "Step 4 of 8: OP corners" in 18px bold, the chapter; the whole card is a link, with a 44px close button in the corner (#81, #100) |
+| Continue card | Home, below the backup reminder: `accent` fill, radius 20, "Continue", "Step 4 of 8: OP corners" in 18px bold, the chapter; the whole card is a link, with a 44px close button in the corner (#81, #100). After closing, a toast below the header with "Undo". Next to the card and without words, "Add words" is a secondary button (#125) |
 | Learning path | First in Learn: a list group of eight rows with a circle of 28px (number, `accent-strong` ring for the current step, `accent` fill with a check when done), title, progress, and "Open" in `accent-text` for what "Next" has left unfinished (#100) |
 | Step bar | At the top of every step: eight lines of 4px, `accent-strong` up to the current one, and "Step 4 of 8" in 13px `muted`. At the end of a step "Next: OP edges" (primary, twice as wide as "Previous") (#100) |
-| Checklist | Progress bar and "1 of 2 done", then a list group with one open stage. Circle of 28px: number, `accent-strong` ring for the current one, `accent` fill with a check when done. Inside: text, when to go on, "Open the scrambler" and "I've done it" (both secondary, because "Next" below is the primary one) (#81, #100) |
+| Checklist | Progress bar and "1 of 2 done", then a list group with one open stage. Circle of 28px: number, `accent-strong` ring for the current one, `accent` fill with a check when done. Inside: text, when to go on, "Open the scrambler" and "I've done it" (both secondary, because "Next" below is the primary one) (#81, #100), and the text link "Some pieces are wrong?" (#124) |
 | Line between parts | 1px `border` over the text width, with a little more space than between paragraphs, where a new thought starts in a chapter. `aria-hidden` (#101) |
 | Pair words | Rows with the pair in mono and its word; for edges the sound first. Own words are marked "your word". The story, or the scene of a spot in the memory palace, is below in italics on `surface-2` (#81, #83) |
 | Link to another website | Text link with an arrow to the top right, and "(opens another website)" for screen readers (#83) |
-| Failure pictures | Two columns, four from 768px. A tile is a button with the 3D cube, the flat cube and a title; the open one has an `accent-strong` border, and its causes are below its row over the whole width, with a larger picture (#81) |
+| Failure pictures | Two columns, four from 768px. A tile is a button with the 3D cube, the flat cube and a title; the open one has an `accent-strong` border, and its causes are below its row over the whole width, with "Open the scrambler" (secondary) at the end (#81). After a tap the page scrolls only as far as needed for the picture and its first cause (#124) |
 | Example solve | Uses the whole height, from 768px width at most 820px, without the bottom navigation: header with "Start again", parts, picture, text, a text link for help, Back and Next at the bottom. The picture takes the height that is left, at least 180px. At the last step the link to the next solve takes the place of Next (#100). Parts are 5 or 6 equal buttons of 44px with 11px labels under a 4px line, `accent-strong` up to the current one (#82) |
 | Moves of a letter | Setup, the name of the swap alg in `accent-text`, the undo; the swap alg itself below in 11px `muted` (#82) |
 | Likely mistakes | A card for each: 3D cube and flat cube on the left, title and moves on the right; two columns from 768px. "None of these?" on `surface-2` at the end, "My cube is right again" at the bottom (#82) |

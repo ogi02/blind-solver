@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { chip, primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { FailsLink } from '../learn/FailsLink.tsx'
+import { HoldCube } from '../settings/HoldCube.tsx'
+import { withEvent } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
 import { BackLink, Page } from '../shell/Page.tsx'
-import { SINGLE_EVENTS, type SingleEvent } from './events.ts'
+import { is3x3, SINGLE_EVENTS, type SingleEvent } from './events.ts'
 import { BottomBar, MakingFailed, ScrambleActions } from './parts.tsx'
 import { useCopy } from './useCopy.tsx'
 import { useEventName } from './useEventName.ts'
@@ -36,19 +39,19 @@ export function ScramblePage() {
 function SingleScramble({ event }: { event: SingleEvent }) {
   const { t } = useTranslation()
   // Opened from the practice in the learning path.
-  const { from, isPractice, choose } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean; choose?: boolean }
+  const { from, isPractice, isBefore = false } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean; isBefore?: boolean }
   return (
     <Page title={t('pages.scramble.title')} actions={<ScrambleActions isShown />}>
       <div className="-mb-8 flex min-h-[calc(100dvh-68px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col gap-3 lg:min-h-0">
         {from && isPractice && (
-          // After MBLD the guide is not the entry before this one.
-          <BackLink to={from} inHistory={!choose} className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
+          // After MBLD or "When a solve fails" the practice is not the entry before this one.
+          <BackLink to={from} inHistory={isBefore} className="-mt-2 -mb-1 flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent-text">
             <Icon name="back" size={16} />
             {t('start.backToPractice')}
           </BackLink>
         )}
         <EventGrid event={event} origin={{ from, isPractice }} />
-        <Scramble key={event} event={event} />
+        <Scramble key={event} event={event} practice={isPractice ? from : undefined} />
       </div>
     </Page>
   )
@@ -69,7 +72,7 @@ function EventGrid({ event, origin }: { event: SingleEvent; origin: { from?: str
               type="radio"
               name="event"
               checked={value === event}
-              onChange={() => setDevice((s) => ({ ...s, scramble: { ...s.scramble, event: value } }))}
+              onChange={() => setDevice((s) => withEvent(s, value))}
               className="absolute inset-0 cursor-pointer appearance-none opacity-0"
             />
             {nameOf(value)}
@@ -83,7 +86,8 @@ function EventGrid({ event, origin }: { event: SingleEvent; origin: { from?: str
   )
 }
 
-function Scramble({ event }: { event: SingleEvent }) {
+/** `practice`: the address of the one that the scrambler was opened from. */
+function Scramble({ event, practice }: { event: SingleEvent; practice?: string }) {
   const { t } = useTranslation()
   const nameOf = useEventName()
   const { current, progress, hasFailed, makeNew } = useScrambles(event, 1)
@@ -111,7 +115,9 @@ function Scramble({ event }: { event: SingleEvent }) {
         )}
         {hasFailed && <MakingFailed onRetry={() => makeNew(1)} />}
       </div>
+      <HoldCube className="justify-center text-center" />
       <p className="text-center text-xs text-muted">{t('scramble.note')}</p>
+      {practice && is3x3(event) && <FailsLink practice={practice} event={event} isOnScrambler className="-my-2 self-center" />}
       <BottomBar>
         <button
           type="button"

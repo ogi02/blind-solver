@@ -2,6 +2,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PieceType } from '../cube'
 import { Chips, MultiChips } from '../components/controls.tsx'
+import { capitalized, colourWord } from '../i18n/colourWords.ts'
 import { LettersLink } from '../learn/LettersLink.tsx'
 import { PATH } from '../learn/path.ts'
 import { activeOptions, methodOptions, pieceHeading } from '../settings/labels.ts'
@@ -86,12 +87,13 @@ export function LearningPage() {
 }
 
 export function OrientationPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { from } = useOrigin()
   const [{ orientation }, set] = useUserSettings()
   const options = (colours: typeof COLOURS | ReturnType<typeof frontColours>) =>
-    colours.map((value) => ({ value, label: t(`colours.${value}`) }))
+    colours.map((value) => ({ value, label: capitalized(colourWord(i18n.language, value)) }))
   return (
-    <Page title={t('settings.orientation')} back="/settings">
+    <Page title={t('settings.orientation')} back={from ?? '/settings'} backInHistory={from !== null}>
       <Intro>{t('orientation.intro')}</Intro>
       <div>
         <Heading>{t('orientation.top')}</Heading>

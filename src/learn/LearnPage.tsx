@@ -18,7 +18,6 @@ import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
-  const multiblindStatus = useChapterStatus('multiblind')
   const [show, setShow] = useState<'learning' | 'all'>('learning')
   // The lessons on OP are steps of the path.
   const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => id !== 'op' && (show === 'all' || learning[type].includes(id)))
@@ -26,6 +25,7 @@ export function LearnPage() {
   return (
     <Page title={t('pages.learn.title')}>
       <Path />
+      <GuideCard name="fails" sign="?" />
       <div className="mt-2 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h2 className="font-semibold">{t('path.otherMethods')}</h2>
@@ -41,7 +41,7 @@ export function LearnPage() {
         </div>
         {types.length === 0 && <p className="text-sm text-muted">{t('path.noOthers')}</p>}
       </div>
-      <PieceGroups types={types}>
+      <PieceGroups types={types} bigCubesFirst={<GuideCard name="bigblind" sign="5×5" />}>
         {(type) => (
           <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
             {methodsOf(type).map(({ id }) => (
@@ -52,7 +52,11 @@ export function LearnPage() {
           </ul>
         )}
       </PieceGroups>
-      <PageCard to="/learn/multiblind" sign="×3" title={t('multiblind.title')} meta={multiblindStatus ?? t('multiblind.meta')} />
+      {/* Its own heading, so that it does not look like a part of the big cubes. */}
+      <section className="flex flex-col gap-3.5">
+        <h2 className="font-semibold">{t('multiblind.heading')}</h2>
+        <GuideCard name="multiblind" sign="×3" />
+      </section>
     </Page>
   )
 }
@@ -62,10 +66,11 @@ const NOTHING: ReadonlySet<string> = new Set()
 /** The eight steps to the first blind solve. */
 function Path() {
   const { t } = useTranslation()
-  const finished = useFinishedChapters() ?? NOTHING
+  const known = useFinishedChapters()
+  const finished = known ?? NOTHING
   const old = useOldChapters()
   // Not marked until both are known.
-  const current = old && currentStep(finished, old)
+  const current = known && old && currentStep(known, old)
   return (
     <section aria-labelledby="path" className="flex flex-col gap-2">
       <h2 id="path" className="font-semibold">
@@ -110,7 +115,8 @@ function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: S
   if (step === 'letters') return t('learn.lettersMeta')
   if (step === 'notation') return `${t('learn.notationMeta')} · ${t('path.optional')}`
   if (step === 'solves') return parts.done ? t('solves.count', parts) : t('solves.meta')
-  const isRead = parts.done === parts.total
+  // Step 7 has only its practice.
+  const isRead = parts.total > 0 ? parts.done === parts.total : isPassed || practice.done > 0
   return [
     !isRead && (parts.done ? t('learn.progress', { percent: Math.round((100 * parts.done) / parts.total) }) : t('path.notStarted')),
     // From the start it would only be one more thing to read.
@@ -120,15 +126,18 @@ function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: S
     .join(' · ')
 }
 
-function PageCard({ to, sign, title, meta }: { to: string; sign: string; title: string; meta: string }) {
+/** A guide, with what is read of it, or what it is about. */
+function GuideCard({ name, sign }: { name: 'multiblind' | 'bigblind' | 'fails'; sign: string }) {
+  const { t } = useTranslation()
+  const status = useChapterStatus(name)
   return (
-    <Link to={to} className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
+    <Link to={`/learn/${name}`} className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
       <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-surface-2 font-mono font-bold text-accent-text">
         {sign}
       </span>
       <span className="flex flex-1 flex-col">
-        <span className="font-semibold">{title}</span>
-        <span className="text-[13px] text-muted">{meta}</span>
+        <span className="font-semibold">{t(`${name}.title`)}</span>
+        <span className="text-[13px] text-muted">{status ?? t(`${name}.meta`)}</span>
       </span>
       <Icon name="forward" size={16} />
     </Link>

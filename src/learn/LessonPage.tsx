@@ -18,7 +18,7 @@ import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
-import { LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
+import { BIG_BLIND, FAILS, LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
 import { StepBar } from './PathParts.tsx'
 import { useChapterIndex } from './useChapterIndex.ts'
 
@@ -33,13 +33,15 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   const method = step ? 'op' : (address.method ?? '')
   const [params] = useSearchParams()
   const { state } = useLocation()
-  const { from } = useOrigin()
+  const { from, backState } = useOrigin()
   const set = findCaseSet(type, method)
   const lesson = getLesson(`${type}/${method}`, i18n.language)
   const chapters = (step ? lesson?.all : lesson?.chapters) ?? []
   const index = useChapterIndex(`${type}/${method}`, chapters, step)
   if (!set || !lesson) return <NotFoundPage />
 
+  // Only texts that lead to lessons are a way back.
+  const isFromText = !step && [PATH, BIG_BLIND, FAILS].some((address) => from?.startsWith(address))
   const view: View = VIEWS.find((name) => name === params.get('view')) ?? 'lesson'
   // Both lessons on OP explained parity before #101.
   if (set.id === 'corner/op' && view === 'lesson' && params.get('chapter') === 'parity') {
@@ -49,7 +51,8 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   return (
     <Page
       title={step ? t(`path.steps.${step}`) : `${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
-      back={!step && from?.startsWith(PATH) ? from : '/learn'}
+      back={isFromText ? from! : '/learn'}
+      backState={isFromText ? backState : undefined}
       actions={
         <LettersLink type={set.type} className="flex min-h-11 items-center rounded-chip px-2 text-sm font-semibold text-accent-text">
           {t('learn.letters')}
@@ -63,7 +66,7 @@ export function LessonPage({ step }: { step?: LessonStep }) {
             key={name}
             to={name === 'lesson' ? `?chapter=${chapter}` : `?view=${name}&chapter=${chapter}`}
             replace
-            state={{ keepFocus: true, from }}
+            state={{ keepFocus: true, from, backState }}
             aria-current={name === view ? 'page' : undefined}
             className={`-mb-px flex min-h-11 items-center border-b-2 px-3.5 text-sm font-semibold ${name === view ? 'border-accent-strong' : 'border-transparent text-muted'}`}
           >
@@ -98,7 +101,7 @@ function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: str
   const cases = Object.keys(set.cases).sort((a, b) => (display(a) < display(b) ? -1 : 1))
 
   // Back from one of them: to the same place in the list.
-  const { from } = useOrigin()
+  const { from, backState } = useOrigin()
   const { state } = useLocation() as { state: { opened?: string } | null }
   const opened = state?.opened
   useEffect(() => {
@@ -135,7 +138,7 @@ function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: str
               <Link
                 id={`case-${letter}`}
                 to={`${base}/${letter}?chapter=${chapter}`}
-                state={{ from }}
+                state={{ from, backState }}
                 className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
               >
                 <CaseText type={set.type} size={set.size} letter={letter}>

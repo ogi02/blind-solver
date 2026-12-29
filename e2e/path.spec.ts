@@ -74,7 +74,6 @@ test('from Home to the end of the path, only with "Next"', async ({ page }) => {
   await card(page).click()
   await link(page, 'Next: Getting your first solve').click()
   await title(page, 'Getting your first solve')
-  await link(page, 'Next').click()
   await link(page, "Next: What's next").click()
   await title(page, "What's next")
   await link(page, 'Finish').click()
@@ -85,8 +84,23 @@ test('from Home to the end of the path, only with "Next"', async ({ page }) => {
   await expect(step(page, 'OP corners')).toContainText('Practice: 0 of 2 doneOpen')
   await expect(step(page, 'Example solves')).toContainText('Open')
   await expect(step(page, "What's next")).toContainText('Done')
+  // The first solve is not done yet, and the card leads back to it.
+  await expect(step(page, 'Getting your first solve').getByRole('link')).toHaveAttribute('aria-current', 'step')
   await home(page)
+  await expect(card(page)).toHaveText('ContinueStep 7 of 8: Getting your first solvePractice')
+  await card(page).click()
+  await tick(page).click()
+  await expect(page.getByText('1 of 2 done')).toBeVisible()
+  await tick(page).click()
+  await expect(page.getByText('Both done.')).toBeVisible()
+  await home(page)
+  await expect(link(page, /^Letter pairs filled/)).toBeVisible()
   await expect(card(page)).toHaveCount(0)
+  await page.goto('/learn/path/first?chapter=practice&stage=whole')
+  await page.getByRole('button', { name: 'Not done yet' }).click()
+  await expect(page.getByText('1 of 2 done')).toBeVisible()
+  await home(page)
+  await expect(card(page)).toContainText('Step 7 of 8')
   await page.goto('/learn')
   await step(page, 'OP corners').getByRole('link').click()
   await expect(page).toHaveURL('/learn/path/corners?chapter=practice')
@@ -117,7 +131,83 @@ test('the card opens the chapter where the learner stopped, also after a reload,
   await expect(card(page)).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await home(page)
+  await expect(link(page, /^Letter pairs filled/)).toBeVisible()
   await expect(card(page)).toHaveCount(0)
+  await expect(page.getByText(CLOSED)).toHaveCount(0)
+  await page.goto('/learn')
+  await expect(step(page, 'OP corners').getByRole('link')).toHaveAttribute('aria-current', 'step')
+})
+
+const CLOSED = 'You can find the steps in Learn.'
+
+test('closing the card can be undone, until the message is dismissed or Home is left', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  const filled = link(page, /^Letter pairs filled/)
+  const close = page.getByRole('button', { name: /^Close for good/ })
+  const undo = page.getByRole('button', { name: 'Undo' })
+  const addWords = link(page, 'Add words')
+  const colour = () => addWords.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await home(page)
+  await expect(card(page)).toBeVisible()
+  await expect(filled).toHaveCount(0)
+  expect(await colour()).toBe('rgba(0, 0, 0, 0)')
+
+  await close.click()
+  await expect(page.getByText(CLOSED)).toBeVisible()
+  await expect(filled).toBeVisible()
+  expect(await colour()).not.toBe('rgba(0, 0, 0, 0)')
+  expect(await fits(page)).toBe(true)
+  await isAccessible(page)
+  // It covers nothing.
+  const message = (await undo.locator('..').boundingBox())!
+  const heading = (await page.getByRole('heading', { name: 'Letter pairs' }).boundingBox())!
+  expect(message.y + message.height).toBeLessThanOrEqual(heading.y)
+  await undo.click()
+  await expect(card(page)).toBeFocused()
+  await expect(page.getByText(CLOSED)).toHaveCount(0)
+  await expect(filled).toHaveCount(0)
+  await page.reload()
+  await expect(card(page)).toBeVisible()
+
+  await close.click()
+  await page.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.getByText(CLOSED)).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await expect(card(page)).toHaveCount(0)
+})
+
+test('leaving Home takes the message away, and the card stays closed', async ({ page }) => {
+  await home(page)
+  await page.getByRole('button', { name: /^Close for good/ }).click()
+  await expect(page.getByText(CLOSED)).toBeVisible()
+  await page.getByRole('link', { name: 'Learn', exact: true }).click()
+  await title(page, 'Learn')
+  await page.goBack()
+  await expect(link(page, /^Letter pairs filled/)).toBeVisible()
+  await expect(page.getByText(CLOSED)).toHaveCount(0)
+  await expect(card(page)).toHaveCount(0)
+})
+
+test('the box with the filled pairs never flashes next to the card, and comes with the first word', async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = window as unknown as { sawBox: boolean }
+    seen.sawBox = false
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes('Letter pairs filled')) seen.sawBox = true
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await home(page)
+  await expect(card(page)).toBeVisible()
+  expect(await page.evaluate(() => (window as unknown as { sawBox: boolean }).sawBox)).toBe(false)
+  await page.goto('/pairs/AB')
+  await page.getByLabel('Word', { exact: true }).fill('abbey')
+  await page.getByRole('button', { name: 'Save' }).click()
+  // Shown once it is stored.
+  await expect(page.getByText('1 / 552')).toBeVisible()
+  await page.goto('/')
+  await expect(link(page, /^Letter pairs filled/)).toBeVisible()
+  await expect(card(page)).toBeVisible()
+  await expect(link(page, 'Start review')).toBeVisible()
 })
 
 test('looking something up, or a peek at the last step, does not move the card', async ({ page }) => {
@@ -220,7 +310,8 @@ test('progress and addresses from before the path', async ({ page }) => {
     ['/learn/path/corners?chapter=parity', '/learn/path/edges?chapter=parity', 'OP edges'],
     ['/learn/start?chapter=first&stage=corners', '/learn/path/corners?chapter=practice&stage=cornersOpen', 'OP corners'],
     ['/learn/start?chapter=first', '/learn/path/first?chapter=practice', 'Getting your first solve'],
-    ['/learn/start?chapter=fails', '/learn/path/first?chapter=fails', 'Getting your first solve'],
+    ['/learn/start?chapter=fails', '/learn/fails', 'When a solve fails'],
+    ['/learn/path/first?chapter=fails', '/learn/fails', 'When a solve fails'],
     ['/learn/start?chapter=next', '/learn/path/next?chapter=next', "What's next"],
     ['/learn/solves', '/learn/path/solves', 'Example solves'],
     ['/learn/path', '/learn', 'Learn'],
@@ -262,12 +353,12 @@ test('MBLD between the scrambler and the way back to the practice', async ({ pag
   await expect(toStage).toBeVisible()
 })
 
-test('a lesson opened from the path leads back to it, also after other chapters and algs', async ({ page }) => {
-  await page.goto('/learn/path/first?chapter=fails')
+test('a lesson opened from "When a solve fails" leads back to it, also after other chapters and algs', async ({ page }) => {
+  await page.goto('/learn/fails')
   const lesson = page.getByRole('link', { name: 'Lesson: parity' })
   const atFails = async () => {
-    await expect(page).toHaveURL('/learn/path/first?chapter=fails')
-    await expect(page.getByRole('heading', { name: 'When a solve fails', level: 2 })).toBeVisible()
+    await expect(page).toHaveURL('/learn/fails')
+    await expect(page.getByRole('heading', { name: 'When a solve fails', level: 1 })).toBeVisible()
   }
   await lesson.click()
   await expect(page).toHaveURL('/learn/edge/op?chapter=parity')
@@ -348,28 +439,4 @@ test('lines between the parts of a chapter are seen and not read out', async ({ 
     await expect(page.locator('article hr').first()).toBeVisible()
     await expect(page.getByRole('separator')).toHaveCount(0)
   }
-})
-
-test('when a solve fails: pictures and causes, with the keyboard, offline, on a small phone', async ({ page, context }) => {
-  await page.setViewportSize({ width: 360, height: 640 })
-  await page.goto('/')
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
-  await context.setOffline(true)
-  await page.goto('/learn/path/first?chapter=fails')
-  const pictures = page.getByRole('main').getByRole('button')
-  await expect(pictures).toHaveCount(8)
-  const twist = page.getByRole('button', { name: 'Two corners twisted in place' })
-  await twist.focus()
-  await page.keyboard.press('Enter')
-  const details = page.getByRole('region', { name: 'Two corners twisted in place' })
-  await expect(details).toContainText('such as M instead of J')
-  await expect(details.getByRole('img', { name: 'An example. The wrong pieces are UBR, UFR.' })).toBeVisible()
-  // Below its own row, over the whole width.
-  const [button, text] = [(await twist.boundingBox())!, (await details.boundingBox())!]
-  expect(text.y).toBeGreaterThanOrEqual(button.y + button.height)
-  expect(text.width).toBeGreaterThan(300)
-  expect(await fits(page)).toBe(true)
-  await isAccessible(page)
-  await page.keyboard.press('Enter')
-  await expect(details).toHaveCount(0)
 })
