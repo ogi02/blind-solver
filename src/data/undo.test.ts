@@ -9,6 +9,7 @@ import { getProgress } from '../review/schedule'
 import { DEFAULT_USER_SETTINGS } from '../settings/schema'
 import { claimDevice, sync } from '../sync/engine'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
+import { createBackup, restoreBackup } from './backup'
 import { Database } from './db'
 import { undoChange } from './undo'
 
@@ -158,6 +159,24 @@ describe('undoing an import', () => {
       expect(await words(phone)).toEqual(kept)
       expect(await words(laptop)).toEqual(kept)
     })
+  })
+
+  test('a backup that replaced everything on another device stays, also with a clock that is behind', async () => {
+    const [phone, laptop] = [device(), device()]
+    await savePairs(phone, OLD)
+    await syncAll(phone, laptop)
+    const backup = await createBackup(laptop)
+    for (const record of backup.records) if (record.id === 'AB') record.data = { word: 'saved', note: '' }
+    const undo = await importPairs(phone, NEW)
+    await savePairs(phone, [entry('AF', 'after')])
+    await syncAll(phone, laptop)
+    setTime(Date.now() - 86_400_000)
+    await restoreBackup(laptop, backup, 'replace')
+    vi.useRealTimers()
+    // The phone sends first, without knowing of the backup.
+    await undoChange(phone, undo)
+    await syncAll(phone, laptop, phone)
+    for (const db of [phone, laptop]) expect(await words(db)).toEqual({ AB: 'saved', AC: 'acid' })
   })
 
   test('an edit on another device wins over an import that was undone before it was sent', async () => {

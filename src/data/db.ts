@@ -30,7 +30,7 @@ type Meta = { key: 'owner' | 'email' | 'cursor' | 'lastSync' | 'loggedOut' | 'fi
 const MAX_DATA_BYTES = 10_000
 
 /** How much later a save is dated than what it replaces, at least. The 1 between them is for `undoChange`, which must lose. */
-const NEXT = 2
+export const NEXT = 2
 
 /** Whether the account's database accepts this. One record that it refuses would block the whole sync. */
 export function isStorable(kind: string, id: string, data: unknown): boolean {
