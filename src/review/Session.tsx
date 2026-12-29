@@ -153,7 +153,7 @@ export const bigButton =
 
 /** Names the keys, for people with a mouse and so with a keyboard. */
 export const KeysLine = ({ children }: { children: string }) => (
-  <p className="hidden text-center text-[13px] text-muted pointer-fine:block">{children}</p>
+  <p className="hidden text-center text-[13px] leading-[19px] text-muted pointer-fine:block">{children}</p>
 )
 
 /** Focused for every new card, so that the keyboard works at once and screen readers read the question. */
