@@ -1,7 +1,8 @@
 // Two ways to show the steps of something: one at a time, and all of them as still pictures.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
+import { useKeys } from '../components/keys.ts'
 import type { CubeState } from '../cube'
 import { CubeArrows, FlatArrows } from './Arrows.tsx'
 import type { ArrowEnds, Mark } from './algSteps.ts'
@@ -38,16 +39,37 @@ export function CubePair({ state, look, arrows = [], marks, label }: CubePairPro
 
 export type StepView = { picture: ReactNode; text: ReactNode }
 
+/** The picture on the page that was last clicked or reached with Tab: the arrow keys are for that one. */
+let chosenPicture: string | null = null
+
 /**
  * One step at a time: picture, text, Back and Next. The buttons keep the focus at both ends, and stay where they are:
  * the space for the text fits the longest step. All of it fits between header and navigation, with a smaller picture if
- * needed. On very low screens the picture does not get smaller still, and the page scrolls.
+ * needed. On very low screens the picture does not get smaller still, and the page scrolls. The arrow keys are Back and
+ * Next too, for one picture of the page.
  */
 export function StepByStep({ steps, label }: { steps: readonly StepView[]; label: string }) {
   const { t } = useTranslation()
   const [chosen, setIndex] = useState(0)
   // The steps can change to fewer ones while they are shown.
   const index = Math.min(chosen, steps.length - 1)
+  const id = useId()
+  const choose = () => {
+    chosenPicture = id
+  }
+  useEffect(
+    () => () => {
+      if (chosenPicture === id) chosenPicture = null
+    },
+    [id],
+  )
+  useKeys(
+    {
+      back: index > 0 ? () => setIndex(index - 1) : undefined,
+      next: index < steps.length - 1 ? () => setIndex(index + 1) : undefined,
+    },
+    () => chosenPicture === id,
+  )
   const button = (text: string, next: number) => {
     const isEnd = next < 0 || next >= steps.length
     return (
@@ -64,7 +86,7 @@ export function StepByStep({ steps, label }: { steps: readonly StepView[]; label
   )
   const textClass = 'col-start-1 row-start-1 flex min-w-0 flex-col gap-1'
   return (
-    <div role="group" aria-label={label} className="mx-auto flex max-h-[max(34rem,calc(100svh-76px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-sm flex-col gap-3">
+    <div role="group" aria-label={label} onClick={choose} onFocus={choose} className="mx-auto flex max-h-[max(34rem,calc(100svh-76px-var(--bottom-nav-height)-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full max-w-sm flex-col gap-3">
       <div className="flex min-h-0 flex-col *:min-h-0">{steps[index].picture}</div>
       <div className="grid shrink-0 text-center text-[15px]">
         <div aria-live="polite" className={textClass}>

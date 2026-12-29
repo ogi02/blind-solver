@@ -21,6 +21,7 @@ import { Checklist } from './Checklist.tsx'
 import { Failures } from './Failures.tsx'
 import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
 import { textLink } from './LettersLink.tsx'
+import { UseThisOne } from './UseThisOne.tsx'
 
 /**
  * Breaks between moves, and inside them only when nothing else fits. With the `size` of a big cube, the inner slices
@@ -225,10 +226,13 @@ export function Blocks({ blocks, type, set, size = set?.size, opened = set && fi
       case 'case':
         return (
           <Fragment key={index}>
-            <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
-              <CaseText type={type} size={size} letter={block.letter}>
-                <Alg className="font-semibold" size={size}>{caseText(block)}</Alg>
-              </CaseText>
+            <div className="rounded-card border border-border bg-surface px-3.5 py-2.5">
+              <div className="flex items-center gap-3">
+                <CaseText type={type} size={size} letter={block.letter}>
+                  <Alg className="font-semibold" size={size}>{caseText(block)}</Alg>
+                </CaseText>
+              </div>
+              <UseThisOne letter={block.letter} text={caseText(block)} />
             </div>
             <BlockPicture block={block} set={set} opened={opened} />
           </Fragment>

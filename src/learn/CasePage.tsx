@@ -53,7 +53,7 @@ export function CasePage({ step }: { step?: LessonStep }) {
   const picture = overrides && caseSteps(set, letters, used)
   const partner = showAdjustedLetters && set.secondTarget?.[letters]
   return (
-    <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters, origin)}>
+    <Page title={t('learn.case', { letters: name })} back={list} backState={backTo(letters, origin)} actions={overrides && <ToField />}>
       <div className="flex items-center gap-4">
         <span aria-hidden="true" className="font-mono text-[56px] leading-none font-bold">
           {name}
@@ -85,6 +85,26 @@ export function CasePage({ step }: { step?: LessonStep }) {
       {/* The field starts with the saved alg, so it waits for it. */}
       {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} list={list} />}
     </Page>
+  )
+}
+
+/** To the field for the user's own alg, which is at the end. */
+function ToField() {
+  const { t } = useTranslation()
+  return (
+    <a
+      href="#alg"
+      onClick={(event) => {
+        // Not a new entry in the history.
+        event.preventDefault()
+        const field = document.getElementById('alg')
+        field?.focus({ preventScroll: true })
+        field?.scrollIntoView({ block: 'center' })
+      }}
+      className="flex min-h-11 shrink-0 items-center rounded-chip px-2 text-sm font-semibold text-accent-text"
+    >
+      {t('learn.yours')}
+    </a>
   )
 }
 

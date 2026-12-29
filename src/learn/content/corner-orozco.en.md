@@ -97,7 +97,7 @@ After a cube rotation, 8-move commutators solve the D face too:
 @case V | | [D' x': [R U R', D2]]
 @case X | | [x: [D2, R' U' R]]
 @case W | | [D x: [D2, R' U' R]]
-To use one of them all the time, save it as your own in the Algorithms tab.
+To use one of them all the time, choose "Use this one". It is then your own algorithm in the Algorithms tab.
 ## tip-twists: Two twisted corners
 The twist algorithm from OP works here too. It turns UFR clockwise and UFL counterclockwise, and moves nothing else. It replaces four targets:
 `R' D R D' R' D R U' R' D' R D R' D' R U`

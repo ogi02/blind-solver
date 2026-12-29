@@ -1,20 +1,22 @@
 // A drill: a letter, its moves on the cube, the next letter. Nothing is graded or saved (#99).
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton } from '../components/controls.tsx'
+import { useKeys } from '../components/keys.ts'
 import { stickerName } from '../cube'
 import { Alg } from '../learn/Blocks.tsx'
 import { findCaseSet, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
-import { bigButton, FlashCard, PairText, SessionFrame } from '../review/Session.tsx'
+import { bigButton, FlashCard, KeysLine, PairText, SessionFrame } from '../review/Session.tsx'
 import { useTapGuard } from '../review/useTapGuard.ts'
+import { useScreenOn } from '../scramble/useWakeLock.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { StorageNotice } from '../shell/Page.tsx'
 import { Shell } from '../shell/Shell.tsx'
 import { choicePath, drillPath, readChoice } from './address.ts'
-import { chooseCases, EVERYTHING, hasTargetChoice, newRound, trainCases, type TargetChoice, type TrainCase } from './deck.ts'
+import { chooseCases, EVERYTHING, goBack, goNext, hasTargetChoice, openAlg, startWalk, trainCases, type TargetChoice, type TrainCase } from './deck.ts'
 import { useCaseName, useSetName } from './names.ts'
 
 /** The addresses of the sessions, specials and lists that the trainer had before #99. */
@@ -64,57 +66,85 @@ export function DrillPage({ method }: { method?: string }) {
 }
 
 function Drill({ set, cases, target }: { set: CaseSet; cases: readonly TrainCase[]; target: TargetChoice }) {
-  const [{ round, index, turn }, setPlace] = useState(() => ({ round: newRound(cases.map(({ key }) => key)), index: 0, turn: 0 }))
-  const next = () =>
-    setPlace((place) =>
-      place.index + 1 < place.round.length
-        ? { ...place, index: place.index + 1, turn: place.turn + 1 }
-        : { round: newRound(place.round, place.round[place.index]), index: 0, turn: place.turn + 1 },
-    )
-  // Looked up every time: an own alg can arrive from another device.
-  return <Turn key={turn} set={set} item={cases.find(({ key }) => key === round[index])!} target={target} onNext={next} />
+  useScreenOn()
+  const keys = cases.map(({ key }) => key)
+  const [walk, setWalk] = useState(() => startWalk(keys))
+  const [focused, setFocused] = useState<Focused>('next')
+  const { order, at, opened } = walk
+  return (
+    <Turn
+      key={at}
+      set={set}
+      // Looked up every time: an own alg can arrive from another device.
+      item={cases.find(({ key }) => key === order[at])!}
+      target={target}
+      isRevealed={opened.has(at)}
+      onReveal={() => setWalk(openAlg)}
+      focused={focused}
+      onNext={() => {
+        setFocused('next')
+        setWalk((old) => goNext(old, keys))
+      }}
+      onBack={
+        at > 0
+          ? (focusNow) => {
+              setFocused(focusNow)
+              setWalk(goBack)
+            }
+          : undefined
+      }
+    />
+  )
 }
 
-const isOnControl = (event: KeyboardEvent) => event.target instanceof Element && event.target.closest('button, a') !== null
+/** The button with the focus: "Next", unless "Back" is used with the keyboard. */
+type Focused = 'next' | 'back'
+type TurnProps = {
+  set: CaseSet
+  item: TrainCase
+  target: TargetChoice
+  isRevealed: boolean
+  onReveal: () => void
+  /** At the start. */
+  focused: Focused
+  onNext: () => void
+  /** Not on the first case. */
+  onBack?: (focused: Focused) => void
+}
 
-/** One case. Space, Enter or the right arrow is Next, the down arrow shows the alg. */
-function Turn({ set, item, target, onNext }: { set: CaseSet; item: TrainCase; target: TargetChoice; onNext: () => void }) {
+/** One case. */
+function Turn({ set, item, target, isRevealed, onReveal, focused, onNext, onBack }: TurnProps) {
   const { t } = useTranslation()
-  const [isRevealed, setRevealed] = useState(false)
   const [{ showPositions }] = useUserSettings()
   const { name, tag, note } = useCaseName()(set, item, target)
   const positions = showPositions && item.letters ? [...item.letters].map((letter) => stickerName(set.size, set.type, letter)).join(' → ') : ''
   const nextButton = useRef<HTMLButtonElement>(null)
+  const backButton = useRef<HTMLButtonElement>(null)
   const question = useId()
   // Also when Next takes the place of the other button.
   const guard = useTapGuard(isRevealed)
 
   // So that the keyboard works at once, and screen readers read the case.
-  useEffect(() => nextButton.current?.focus({ preventScroll: true }), [])
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      const isPress = event.key === ' ' || event.key === 'Enter'
-      if (event.repeat) {
-        // A key that is held down must not run through the cases.
-        if (isPress) event.preventDefault()
-      } else if (event.key === 'ArrowRight' || (isPress && !isOnControl(event))) {
-        event.preventDefault()
-        onNext()
-      } else if (event.key === 'ArrowDown' && !isRevealed) {
-        event.preventDefault()
-        setRevealed(true)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [isRevealed, onNext])
+  const start = useRef(focused)
+  useEffect(() => (start.current === 'back' ? backButton : nextButton).current?.focus({ preventScroll: true }), [])
+  useKeys({
+    next: onNext,
+    main: onNext,
+    back: onBack && (() => onBack(document.activeElement === backButton.current ? 'back' : 'next')),
+    show: isRevealed ? undefined : onReveal,
+  })
+  const back = (event: MouseEvent) => {
+    const isKeyboard = event.detail === 0
+    // After a click, Space is "Next" again.
+    if (!isKeyboard) nextButton.current?.focus({ preventScroll: true })
+    if (onBack) guard(() => onBack(isKeyboard ? 'back' : 'next'))(event)
+  }
 
   return (
     <>
       <FlashCard
         isRevealed={isRevealed}
-        onReveal={() => setRevealed(true)}
+        onReveal={onReveal}
         prompt={
           <div className="flex flex-col items-center gap-3">
             {tag && <span className="rounded-full bg-accent px-3.5 py-1 text-base font-semibold text-on-accent">{tag}</span>}
@@ -125,16 +155,28 @@ function Turn({ set, item, target, onNext }: { set: CaseSet; item: TrainCase; ta
         }
         answer={isRevealed ? <AlgAnswer set={set} item={item} /> : <span className="text-[15px] text-muted">{t('train.tap')}</span>}
       />
-      <p className="hidden text-center text-[13px] text-muted pointer-fine:block">{t('train.keys')}</p>
-      <div className="flex gap-2.5 *:flex-1">
-        {!isRevealed && (
-          <button type="button" onClick={guard(() => setRevealed(true))} className={bigButton}>
-            {t('train.show')}
-          </button>
-        )}
-        <button ref={nextButton} type="button" aria-describedby={question} onClick={guard(onNext)} className={`${primaryButton} min-h-16`}>
-          {t('train.next')}
+      <KeysLine>{t('train.keys')}</KeysLine>
+      <div className="-mt-3 flex flex-col">
+        <button
+          ref={backButton}
+          type="button"
+          aria-disabled={!onBack}
+          aria-describedby={question}
+          onClick={back}
+          className={`min-h-11 self-start rounded-chip pr-4 text-sm font-semibold ${onBack ? 'text-accent-text' : 'cursor-default text-muted'}`}
+        >
+          {t('train.back')}
         </button>
+        <div className="flex gap-2.5 *:flex-1">
+          {!isRevealed && (
+            <button type="button" onClick={guard(onReveal)} className={bigButton}>
+              {t('train.show')}
+            </button>
+          )}
+          <button ref={nextButton} type="button" aria-describedby={question} onClick={guard(onNext)} className={`${primaryButton} min-h-16`}>
+            {t('train.next')}
+          </button>
+        </div>
       </div>
       <span id={question} hidden>
         {[tag, name, note, positions].filter(Boolean).join(', ')}

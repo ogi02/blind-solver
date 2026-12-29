@@ -628,3 +628,142 @@ test('the letters page leads back to the same place in a lesson', async ({ page 
   await expect(page).toHaveURL('/learn/edge/m2?chapter=letters')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
 })
+
+test('the arrow keys are for the picture that was last clicked or reached with Tab', async ({ page }) => {
+  await page.goto('/learn/corner/3style?chapter=example')
+  const pictures = page.getByRole('group', { name: 'What the algorithm does on the cube' })
+  const more = page.getByRole('button', { name: 'Show on the cube' })
+  await expect(pictures).toHaveCount(1)
+  const step = (index: number, number: number) => expect(pictures.nth(index).getByText(new RegExp(`^Step ${number} of`)).first()).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await step(0, 1)
+  await pictures.first().locator('svg').first().click()
+  await page.keyboard.press('ArrowRight')
+  await step(0, 2)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowLeft')
+  await step(0, 2)
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await step(0, 1)
+  await page.keyboard.down('ArrowRight')
+  for (let i = 0; i < 5; i++) await page.keyboard.down('ArrowRight')
+  await page.keyboard.up('ArrowRight')
+  await step(0, 2)
+  // Not from a list.
+  await page.getByRole('combobox', { name: 'Chapters' }).focus()
+  await page.keyboard.press('Control+ArrowRight')
+  await step(0, 2)
+
+  // With two on a page: the one reached with Tab, and then the one clicked.
+  await page.goto('/learn/corner/orozco?view=tips')
+  await more.first().click()
+  await expect(pictures.nth(1)).toBeVisible()
+  await pictures.nth(1).getByRole('button', { name: 'Next' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await step(1, 2)
+  await step(0, 1)
+  await pictures.first().locator('svg').first().click()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await step(0, 3)
+  await step(1, 2)
+})
+
+const box = (page: Page, tip: string, position: string) =>
+  page.locator('section', { has: page.getByRole('heading', { name: tip }) }).locator('div.rounded-card', { hasText: position }).first()
+/** What is stored as the own alg of a letter, or null. */
+const storedAlg = (page: Page, id: string) =>
+  page.evaluate(
+    (key) =>
+      new Promise<unknown>((resolve) => {
+        const opening = indexedDB.open('blind-learner')
+        opening.onsuccess = () => {
+          const reading = opening.result.transaction('records').objectStore('records').get(['alg', key])
+          reading.onsuccess = () => resolve(reading.result?.data ?? null)
+        }
+      }),
+    id,
+  )
+
+test('"Use this one" in the tips: saves, says so, and undoes', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/learn/edge/m2/N')
+  await field(page).fill("R B' R' B")
+  await expect(page.getByText('This is the algorithm from the app.')).toBeVisible()
+  await field(page).fill("R B' R' B2 B'")
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(/view=algs/)
+  await page.goto('/learn/edge/m2?view=tips')
+  const [turned, still] = [box(page, 'Other algorithms', 'RB'), box(page, 'Several setups', 'RB')]
+  const use = (at: Locator) => at.getByRole('button', { name: 'Use this one' })
+  const undo = (at: Locator) => at.getByRole('button', { name: 'Undo' })
+  await expect(page.getByRole('button', { name: 'Use this one' })).toHaveCount(10)
+  await isAccessible(page)
+  await use(turned).focus()
+  await page.keyboard.press('Enter')
+  await expect(turned).toContainText('You use this one')
+  await expect(undo(turned)).toBeFocused()
+  expect(await storedAlg(page, 'edge/m2/N')).toEqual({ text: "[l U' R' U: M2]" })
+  await use(still).click()
+  await expect(still).toContainText('You use this one')
+  await expect(use(turned)).toBeVisible()
+  await expect(undo(turned)).toHaveCount(0)
+  await isAccessible(page)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+
+  // It is the own alg everywhere, and "Undo" is still there after a look at it.
+  const views = page.getByRole('navigation', { name: 'Parts of this lesson' })
+  await views.getByRole('link', { name: 'Algorithms' }).click()
+  await expect(setup(page, 'RB')).toContainText("[u R u': M2]")
+  await expect(setup(page, 'RB')).toContainText('yours')
+  await views.getByRole('link', { name: 'Tips & tricks' }).click()
+  await undo(still).click()
+  await expect(turned).toContainText('You use this one')
+  await undo(turned).click()
+  await expect(use(turned)).toBeFocused()
+  await expect(undo(turned)).toHaveCount(0)
+  expect(await storedAlg(page, 'edge/m2/N')).toEqual({ text: "R B' R' B2 B'" })
+
+  // After leaving the page the alg stays, without the way back.
+  await use(still).click()
+  await expect(undo(still)).toBeVisible()
+  await page.goto('/learn')
+  await page.goto('/learn/edge/m2?view=tips')
+  await expect(still).toContainText('You use this one')
+  await expect(undo(still)).toHaveCount(0)
+})
+
+test('"Use this one" says when it cannot save, and is only where there is something to choose', async ({ page }) => {
+  await page.goto('/learn/corner/orozco?view=tips')
+  await expect(page.getByRole('button', { name: 'Use this one' })).toHaveCount(8)
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+  })
+  const first = box(page, 'The other form', 'FDR')
+  await first.getByRole('button', { name: 'Use this one' }).click()
+  await expect(first.getByRole('alert')).toHaveText('This could not be saved. Try again.')
+  await expect(first.getByRole('button', { name: 'Use this one' })).toBeVisible()
+  expect(await storedAlg(page, 'corner/orozco/K')).toBeNull()
+  for (const [address, count] of [['edge/op?view=tips', 8], ['corner/op?view=tips', 0], ['edge/3style?view=tips', 0], ['corner/3style?view=tips', 0], ['tcenter/u2?view=tips', 0], ['edge/m2?chapter=slice', 0]] as const) {
+    await page.goto(`/learn/${address}`)
+    await expect(page.getByRole('main').getByRole('heading').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Use this one' })).toHaveCount(count)
+  }
+})
+
+test('the page of an alg has a link to the field at its end, which adds nothing to the history', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/learn/edge/op?view=algs')
+  await setup(page, 'FL').click()
+  await expect(field(page)).not.toBeInViewport()
+  await page.getByRole('link', { name: 'Your algorithm' }).click()
+  await expect(field(page)).toBeFocused()
+  await expect(field(page)).toBeInViewport()
+  await expect(page).toHaveURL(/\/L\?chapter=idea$/)
+  await isAccessible(page)
+  await page.goBack()
+  await expect(page).toHaveURL(/view=algs/)
+})

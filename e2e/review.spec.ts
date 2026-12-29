@@ -299,3 +299,61 @@ test('a card that waits because of another tab is replaced, but not while its an
   await page.waitForTimeout(500)
   await expect(button(page, /^Good/)).toBeVisible()
 })
+
+test('the keys of the flashcards: named where there is a mouse, and the arrows do nothing', async ({ page, isMobile }) => {
+  await addWords(page, 'AB abbey\nAC acid')
+  const line = (text: string) => page.getByRole('main').getByText(text, { exact: true })
+  const isNamed = async (text: string) => {
+    await expect(line(text)).toHaveCount(1)
+    await expect(line(text)).toBeVisible({ visible: !isMobile })
+  }
+  for (const [address, grades] of [['/review', '1–4'], ['/drill/cards', '1, 3']]) {
+    await page.goto(address)
+    await expect(button(page, 'Show word')).toBeFocused()
+    await isNamed('Space: show')
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', '3', '1']) await page.keyboard.press(key)
+    await expect(button(page, 'Show word')).toBeVisible()
+    // Also when nothing has the focus.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur())
+    await page.keyboard.press('Space')
+    await expect(button(page, /^Good/)).toBeVisible()
+    await isNamed(`${grades}: grade · Space: good`)
+    const text = await card(page).textContent()
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'Alt+3', 'Control+1', ...(address === '/review' ? [] : ['2', '4'])]) await page.keyboard.press(key)
+    expect(await card(page).textContent()).toBe(text)
+    await expect(button(page, /^Good/)).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(button(page, 'Show word')).toBeVisible()
+    expect(await card(page).textContent()).not.toBe(text)
+  }
+  await page.goto('/drill/cards?typing=1')
+  await expect(page.getByRole('textbox')).toBeFocused()
+  await expect(page.getByText(/^Space:|Space: good/)).toHaveCount(0)
+})
+
+test('the screen stays on in the drill until it is finished, and not in the daily review', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: async () => {
+          const { dataset } = document.documentElement
+          const count = (change: number) => (dataset.locks = `${Number(dataset.locks ?? 0) + change}`)
+          count(1)
+          return Object.assign(new EventTarget(), { release: async () => void count(-1) })
+        },
+      },
+    })
+  })
+  await addWords(page, 'AB abbey')
+  await page.goto('/review')
+  await expect(button(page, 'Show word')).toBeVisible()
+  await page.goto('/drill')
+  await expect(page.getByRole('link', { name: 'Start with 1 card' })).toBeVisible()
+  await expect(page.locator('html[data-locks]')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Start with 1 card' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-locks', '1')
+  await page.keyboard.press('Space')
+  await page.keyboard.press('3')
+  await expect(page.getByRole('heading', { name: 'Drill finished' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-locks', '0')
+})

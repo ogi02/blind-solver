@@ -21,7 +21,9 @@ import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
 import { BIG_BLIND, FAILS, LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
 import { StepBar } from './PathParts.tsx'
+import type { Choice } from './takeOver.ts'
 import { useChapterIndex } from './useChapterIndex.ts'
+import { TipAlgs } from './UseThisOne.tsx'
 
 const VIEWS = ['lesson', 'algs', 'tips'] as const
 type View = (typeof VIEWS)[number]
@@ -36,6 +38,8 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   const { state } = useLocation()
   const { from, backState } = useOrigin()
   const set = findCaseSet(type, method)
+  // Here and not in the tips, so that "Undo" is still there after a look at the algs.
+  const [choices, setChoices] = useState<readonly Choice[]>([])
   const lesson = getLesson(`${type}/${method}`, i18n.language)
   const chapters = (step ? lesson?.all : lesson?.chapters) ?? []
   const index = useChapterIndex(`${type}/${method}`, chapters, step)
@@ -85,7 +89,9 @@ export function LessonPage({ step }: { step?: LessonStep }) {
         lesson.tips.map(({ id, title, blocks }) => (
           <section key={id} className="flex max-w-prose flex-col gap-2.5 leading-6">
             <h2 className="text-lg font-semibold">{title}</h2>
-            <Blocks blocks={blocks} type={set.type} set={set} />
+            <TipAlgs value={{ set, choices, setChoices }}>
+              <Blocks blocks={blocks} type={set.type} set={set} />
+            </TipAlgs>
           </section>
         ))}
     </Page>

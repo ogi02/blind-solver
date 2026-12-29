@@ -95,9 +95,10 @@ All shown on the **Components** board of the prototype unless noted.
 | Badges | Active (filled), custom (outline `accent-text`) |
 | Progress bar | 4–6px, `surface-2` track, `accent-strong` fill |
 | Letter pad | 6-column grid of the user's display letters (A–W + Z), backspace, primary action; physical keyboard also works |
+| "Use this one" | Below an alg in the tips, inside its box: text button in `accent-text`, 44px high. Once in use "You use this one" in `muted`, and "Undo" next to it until the page is left. An error below, in `danger` (#127) |
 | Pair cell | mono pair + word (ellipsis), doubles dimmed and disabled, selected = `accent-strong` outline |
 | Flashcard / trainer card | big mono target, tap anywhere to reveal |
-| Alg drill | No progress and no end. Card with the letter in 88px; "2nd target", "Flip" and "Twist" as an `accent` pill above it, for Orozco "1st target" too, both only in "Both" (#119); parity and flips named by pieces in 36px, a longer sentence in 24px. Bottom: "Show algorithm" (`surface-2`) and "Next" (primary), equal width, 64px; once the alg is shown, "Next" has the whole width. With a mouse, a 13px line names the keys (#99) |
+| Alg drill | No progress and no end. Card with the letter in 88px; "2nd target", "Flip" and "Twist" as an `accent` pill above it, for Orozco "1st target" too, both only in "Both" (#119); parity and flips named by pieces in 36px, a longer sentence in 24px. Bottom: "Back" (text, 14px semibold in `accent-text`, `muted` on the first case, 44px high) on the left in a line of its own (#127), below it "Show algorithm" (`surface-2`) and "Next" (primary), equal width, 64px; once the alg is shown, "Next" has the whole width. With a mouse, a 13px line names the keys (#99), in the flashcards too (#127) |
 | Choice before a drill | 3-style: a list group with the two letters. Orozco: choice chips "1st target", "2nd target", "Both". The primary button below starts the drill (#99, #119) |
 | Grade bar | 4 buttons Again / Hard / Good / Easy with next interval |
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |

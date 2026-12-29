@@ -3,7 +3,7 @@ import { applyMoves, isSolved, parseMoves, permutesExactly, pieceStatus, solvedC
 import { checkAlg, findCaseSet, loadCaseSet, overrideId, type CaseAlg, type CaseSet, type Overrides } from '../methods/cases'
 import { getLesson } from '../learn/lesson'
 import { drillPath, readChoice } from './address'
-import { chooseCases, EVERYTHING, hasTargetChoice, newRound, trainCases, type TargetChoice } from './deck'
+import { chooseCases, EVERYTHING, goBack, goNext, hasTargetChoice, newRound, openAlg, startWalk, trainCases, type TargetChoice, type Walk } from './deck'
 
 const pieceOf = (letter: string) => [...stickerName(3, 'corner', letter)].sort().join('')
 const none: Overrides = new Map()
@@ -250,5 +250,65 @@ describe('rounds', () => {
   test('the last case can come at any later place of the next round', () => {
     const places = new Set(Array.from({ length: 200 }, () => newRound(['a', 'b', 'c', 'd'], 'a').indexOf('a')))
     expect([...places].sort()).toEqual([1, 2, 3])
+  })
+})
+
+describe('the way back', () => {
+  const shown = ({ order, at }: Walk) => order[at]
+  /** Goes on until `count` cases were seen, sometimes some steps back and on again. Returns them in the order of the first look. */
+  const wander = (keys: string[], count: number) => {
+    let walk = startWalk(keys)
+    const seen = [shown(walk)]
+    while (seen.length < count) {
+      const steps = Math.random() < 0.3 ? Math.floor(Math.random() * 2 * keys.length) : 0
+      const from = walk.at
+      for (let i = 0; i < steps; i++) {
+        walk = goBack(walk)
+        expect(shown(walk)).toBe(seen[Math.max(0, from - i - 1)])
+      }
+      while (walk.at < from) {
+        walk = goNext(walk, keys)
+        expect(shown(walk)).toBe(seen[walk.at])
+      }
+      walk = goNext(walk, keys)
+      seen.push(shown(walk))
+    }
+    return seen
+  }
+
+  test.each([2, 3, 27])('%i cases: each once a round and never twice in a row, also after going back into earlier rounds', (count) => {
+    const keys = Array.from({ length: count }, (_, i) => `c${i}`)
+    const seen = wander(keys, 40 * count)
+    for (let i = 0; i < 40; i++) expect(seen.slice(i * count, (i + 1) * count).sort()).toEqual([...keys].sort())
+    expect(seen.some((key, i) => key === seen[i - 1])).toBe(false)
+  })
+
+  test('back and on over the place where a round was shuffled shows the same cases and does not shuffle again', () => {
+    const keys = ['a', 'b', 'c', 'd']
+    let walk = startWalk(keys)
+    for (let i = 0; i < 5; i++) walk = goNext(walk, keys)
+    const { order } = walk
+    expect(walk.at).toBe(5)
+    expect(order).toHaveLength(8)
+    for (let i = 0; i < 4; i++) walk = goBack(walk)
+    expect(walk.at).toBe(1)
+    for (let i = 0; i < 6; i++) walk = goNext(walk, keys)
+    expect(walk).toMatchObject({ at: 7, order })
+  })
+
+  test('ends at the first case, and works with a single one', () => {
+    const start = startWalk(['a'])
+    expect(goBack(start)).toBe(start)
+    const later = goNext(goNext(start, ['a']), ['a'])
+    expect([later.at, shown(later)]).toEqual([2, 'a'])
+    expect(goBack(goBack(goBack(later))).at).toBe(0)
+  })
+
+  test('remembers at which places the alg was open, not for which cases', () => {
+    const keys = ['a']
+    const opened = goNext(openAlg(startWalk(keys)), keys)
+    expect(opened.opened.has(opened.at)).toBe(false)
+    const back = goBack(opened)
+    expect(back.opened.has(back.at)).toBe(true)
   })
 })
