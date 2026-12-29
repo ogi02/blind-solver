@@ -62,7 +62,10 @@
     "adjusted": "Show adjusted letters",
     "adjustedHint": "M2 / r2 / U2: highlight the 2nd-target letter",
     "positions": "Show sticker positions",
-    "positionsHint": "In the algorithm trainer, e.g. J (FR)"
+    "positionsHint": "In the algorithm trainer, e.g. J (FR)",
+    "screen": "Screen",
+    "keepAwake": "Keep the screen on",
+    "keepAwakeHint": "While a scramble, a solve or a drill is shown, on this device"
   },
   "letters": {
     "intro": "The app starts with Speffz. Type any letter (Latin, A to Z) to change it. If another position already has the letter, the two swap.",
@@ -272,10 +275,7 @@
     "historyEmpty": "The scrambles before the current ones appear here.",
     "clear": "Clear history",
     "clearTitle": "Clear history?",
-    "clearText": "This deletes the previous scrambles. The current one of each event stays.",
-    "settings": "Scrambles",
-    "keepAwake": "Keep the screen on",
-    "keepAwakeHint": "While a scramble is shown, on this device"
+    "clearText": "This deletes the previous scrambles. The current one of each event stays."
   },
   "about": {
     "title": "About",
@@ -368,6 +368,8 @@
     "tap": "Tap to reveal",
     "showWord": "Show word",
     "showPair": "Show pair",
+    "showKeys": "Space: show",
+    "gradeKeys": "{{grades}}: grade · Space: good",
     "grades": { "again": "Again", "hard": "Hard", "good": "Good", "easy": "Easy" },
     "units": {
       "minutes": "{{number}}m",
@@ -438,7 +440,8 @@
     "tap": "Execute it on your cube. Tap to check.",
     "show": "Show algorithm",
     "next": "Next",
-    "keys": "Space: next · ↓: show algorithm",
+    "back": "Back",
+    "keys": "Space: next · ←: back · ↓: show algorithm",
     "backwards": "The algorithm of the 1st target, backwards"
   },
   "cube": {
@@ -568,6 +571,8 @@
     "rightInsert": "Solves {{letters}} exactly, as an insert.",
     "parity": "Parity",
     "custom": "yours",
+    "use": "Use this one",
+    "used": "You use this one",
     "setupHint": "Setup, {{name}}, undo the setup",
     "case": "Algorithm for {{letters}}",
     "default": "From the app",

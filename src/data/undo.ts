@@ -35,7 +35,7 @@ function isSame(a: unknown, b: unknown): boolean {
  * Whether nobody changed the record since. A later save counts as a change, even with the same content. An
  * earlier time does not: the account moves times back that a clock running ahead has set.
  */
-const isUntouched = (now: StoredRecord | undefined, after: StoredRecord) =>
+export const isUntouched = (now: StoredRecord | undefined, after: StoredRecord) =>
   now !== undefined && now.updatedAt <= after.updatedAt && now.deleted === after.deleted && isSame(now.data, after.data)
 
 /** A restored pair keeps the time it was saved, which is its place among the new flashcards. */
@@ -47,9 +47,9 @@ function restoredData({ kind, data, updatedAt }: StoredRecord): unknown {
  * Brings back what was there before. Records changed since then stay as they are, also those changed on another
  * device without this one knowing yet: the undoing is dated only just after the change it takes back, so every
  * other save after that change is newer and wins (see `NEXT` in db.ts). It is still newer than the change itself,
- * so the account and other devices follow it even if they have that already.
+ * so the account and other devices follow it even if they have that already. Returns what it wrote.
  */
-export function undoChange(db: Database, undo: Undo) {
+export function undoChange(db: Database, undo: Undo): Promise<StoredRecord[]> {
   return db.transaction('rw', db.records, async () => {
     const current = await db.records.bulkGet(undo.map(({ after }) => keyOf(after)))
     const restored = undo.flatMap(({ before, after }, i): StoredRecord[] => {
@@ -68,5 +68,6 @@ export function undoChange(db: Database, undo: Undo) {
       ]
     })
     await db.records.bulkPut(restored)
+    return restored
   })
 }

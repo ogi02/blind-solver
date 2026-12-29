@@ -23,6 +23,7 @@ The moves that bring the target to {V} are called the **setup**. Four examples:
 ---
 A setup must not move the buffer UBL or the edges UB and UL, so it uses only R, F and D. You never need more than two moves.
 Do not learn a list by heart. Take a solved cube, choose a letter, and find out how its sticker gets to {V}. All setups are in the Algorithms tab, if you want to compare.
+**Train** shows you random letters for this. Find the setup yourself before you look. If a card is about something that comes later, such as parity, go on with "Next".
 ## tracing: Memorizing
 Now you can go to any target. To find out which ones, you follow the pieces from place to place and note the letters. This is called **tracing**.
 Scramble a cube like this, with {colour:U} on top and {colour:F} in front. Only the corners are mixed:

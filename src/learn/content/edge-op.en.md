@@ -18,6 +18,7 @@ A setup brings the target sticker to {D}, on top of UL. Three examples:
 ---
 A setup must not move the buffer UR or the corners UBR and UFR. That leaves the moves L, D, Lw and Dw.
 Find the setups yourself again, on a solved cube, and compare with the Algorithms tab.
+**Train** shows you random letters for this. Find the setup yourself before you look. If a card is about something that comes later, such as parity, go on with "Next".
 ## tracing: Memorizing
 Tracing works as with the corners, and it is easier, because an edge has only two stickers. In this scramble only the edges are mixed. Hold {colour:U} on top and {colour:F} in front again:
 @trace R2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U' | DPSHKILNXQ |
@@ -78,7 +79,7 @@ With them, the other M slice targets need just one move as a setup, and not thre
 @case S | M | R' U2 R U R' U2 L U' R U L'
 @case U | M2 | R' U2 R U R' U2 L U' R U L'
 @case W | M2 | R U R' F' R U R' U' R' F R2 U' R' U'
-To use one of them all the time, save it as your own in the Algorithms tab.
+To use one of them all the time, choose "Use this one". It is then your own algorithm in the Algorithms tab.
 ## tip-slices: Slices instead of wide moves
 In every setup you can do `E` in place of `Dw`, and `M` in place of `Lw`. The direction stays the same, and a half turn stays a half turn:
 - {F} works with `E' L` in place of `Dw' L`.

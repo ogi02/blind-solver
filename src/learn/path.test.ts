@@ -70,8 +70,13 @@ describe('the texts', () => {
   })
 
   test('the lesson on corners does not need the one on edges: no parity, and no letters of edges', () => {
+    // Only to skip it in the trainer (#127).
+    const inTrainer = { en: 'something that comes later, such as parity, go on', bg: 'нещо, което идва по-късно, например parity, продължи' }
     for (const [language, word] of [['en', /parity|T-perm/i], ['bg', /parity|T-perm|паритет/i]] as const) {
-      const text = JSON.stringify(getLesson('corner/op', language)).replaceAll('"parity":""', '')
+      const { all, tips } = getLesson('corner/op', language)!
+      const whole = JSON.stringify([all, tips]).replaceAll('"parity":""', '')
+      expect(whole.split(inTrainer[language])).toHaveLength(2)
+      const text = whole.replace(inTrainer[language], '')
       expect(text).not.toMatch(word)
       expect(text).not.toContain('"type":"edge"')
     }

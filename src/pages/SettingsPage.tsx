@@ -99,10 +99,10 @@ export function SettingsPage() {
         />
       </Section>
 
-      <Section title={t('scramble.settings')}>
+      <Section title={t('settings.screen')}>
         <SwitchRow
-          label={t('scramble.keepAwake')}
-          hint={t('scramble.keepAwakeHint')}
+          label={t('settings.keepAwake')}
+          hint={t('settings.keepAwakeHint')}
           checked={device.scramble.keepAwake}
           onChange={(keepAwake) => setDevice((s) => ({ ...s, scramble: { ...s.scramble, keepAwake } }))}
         />

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
 import { usePairs, type Pairs } from '../pairs/pairs.ts'
+import { useScreenOn } from '../scramble/useWakeLock.ts'
 import type { UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page, StorageNotice } from '../shell/Page.tsx'
@@ -159,6 +160,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
   const [isRevealed, setRevealed] = useState(false)
   const { queue, total, missed, turn } = round
   const card = queue.at(0)
+  useScreenOn(card !== undefined)
   const setup = `/drill?${writeFilter(filter)}`
 
   const answer = (isRight: boolean) => {

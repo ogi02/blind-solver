@@ -98,3 +98,21 @@ export function newRound(keys: readonly string[], last?: string, random: () => n
   if (round.length > 1 && round[0] === last) swap(0, 1 + below(round.length - 1))
   return round
 }
+
+/** The way through a drill, from the first case since it was opened. */
+export type Walk = {
+  /** Whole rounds, one after the other. The last one is not changed by going back, so nothing in it comes twice. */
+  order: readonly string[]
+  /** The place in `order` that is shown. */
+  at: number
+  /** The places whose alg was shown. */
+  opened: ReadonlySet<number>
+}
+export const startWalk = (keys: readonly string[], random?: () => number): Walk => ({ order: newRound(keys, undefined, random), at: 0, opened: new Set() })
+export const goNext = (walk: Walk, keys: readonly string[], random?: () => number): Walk => ({
+  ...walk,
+  at: walk.at + 1,
+  order: walk.at + 1 < walk.order.length ? walk.order : [...walk.order, ...newRound(keys, walk.order[walk.at], random)],
+})
+export const goBack = (walk: Walk): Walk => (walk.at > 0 ? { ...walk, at: walk.at - 1 } : walk)
+export const openAlg = (walk: Walk): Walk => ({ ...walk, opened: new Set(walk.opened).add(walk.at) })

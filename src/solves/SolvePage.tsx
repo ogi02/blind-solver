@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { useKeys } from '../components/keys.ts'
 import { toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { useStorageFailed } from '../data/live.ts'
@@ -16,8 +17,8 @@ import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
 import { useTapGuard } from '../review/useTapGuard.ts'
-import { useWakeLock } from '../scramble/useWakeLock.ts'
-import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { useScreenOn } from '../scramble/useWakeLock.ts'
+import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { Help } from './Help.tsx'
 import { finishSolve, progressOf, savePlace, useSolveRecords, type SolveProgress } from './progress.ts'
@@ -43,10 +44,9 @@ export function SolvePage() {
 function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
-  const [{ scramble: { keepAwake } }] = useDeviceSettings()
   const { pieceOf } = usePlaceNames(3)
   const hold = useHoldText()
-  useWakeLock(keepAwake)
+  useScreenOn()
 
   const solve = SOLVES[number - 1]
   const steps = useMemo(() => solveSteps(solve), [solve])
@@ -59,6 +59,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const [index, setIndex] = useState(() => (saved.isFinished || !saved.place ? 0 : findStep(steps, saved.place)))
   const [isHelpOpen, setHelpOpen] = useState(false)
   const helpButton = useRef<HTMLButtonElement>(null)
+  const nextButton = useRef<HTMLButtonElement>(null)
   const step = steps[index]
   const isLast = index === steps.length - 1
   const nextStep = useNextStep('solves')
@@ -69,6 +70,22 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
     if (next === steps.length - 1) void finishSolve(db, number)
     else if (!saved.isFinished) void savePlace(db, number, steps[next])
   }
+  // Not while the help is open: it is about this step.
+  useKeys(
+    isHelpOpen
+      ? {}
+      : {
+          next: isLast ? undefined : () => goTo(index + 1),
+          back:
+            index > 0
+              ? () => {
+                  goTo(index - 1)
+                  // The link that had the focus gives way to the button.
+                  if (isLast) requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))
+                }
+              : undefined,
+        },
+  )
   const startAgain = () => {
     goTo(0)
     // The button goes away.
@@ -129,6 +146,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
     const isEnd = next < 0
     return (
       <button
+        ref={next > index ? nextButton : undefined}
         type="button"
         aria-disabled={isEnd}
         onClick={() => !isEnd && goTo(next)}

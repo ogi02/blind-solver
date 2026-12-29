@@ -39,6 +39,7 @@ Now the one new rule of this method. After the first target of a pair the M slic
 - {I} and {S} change places.
 For {JC}, solve {J} and then do the algorithm of {W}. For {CJ}, do the algorithm of {C} as usual. The other 18 targets are not affected.
 > "Second" means the second letter of a pair in your memo, also when a new cycle has started in between.
+**Train** shows you random letters for this. Find the setup yourself before you look. If a card is about something that comes later, such as parity, go on with "Next".
 ## tracing: Memorizing
 Hold the cube with {colour:U} on top and {colour:F} in front, scramble it like this, and follow along:
 @trace D2 U R D F' R2 D R B' F R B2 L2 F2 R' D B2 D' | BPGIFVSREN | FGCKQH
@@ -125,7 +126,7 @@ Many people like to turn the cube a little and use only U, L and R. These setups
 For {I} and {S} the main algorithms use only U, R, F and S turns, with no D. As always, if {I} is the second target of a pair, do the algorithm of {S}, and the other way round. These older algorithms, with D, M and R2, do the same:
 @case I | | D M' U R2 U' M U R2 U' D' M2
 @case S | | M2 D U R2 U' M' U R2 U' M D'
-To use one of them all the time, save it as your own in the Algorithms tab.
+To use one of them all the time, choose "Use this one". It is then your own algorithm in the Algorithms tab.
 ## tip-setups: Several setups for LB and RB
 If you hold the cube as usual, these setups for {H} and {N} need no rotation and no `B`:
 @case H | u' L' u | M2

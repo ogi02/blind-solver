@@ -29,8 +29,11 @@ type Meta = { key: 'owner' | 'email' | 'cursor' | 'lastSync' | 'loggedOut' | 'fi
 /** Below the account's limit of 20 000, because Postgres stores JSON with extra spaces. */
 const MAX_DATA_BYTES = 10_000
 
-/** How much later a save is dated than what it replaces, at least. The 1 between them is for `undoChange`, which must lose. */
-export const NEXT = 2
+/**
+ * How much later a save is dated than what it replaces, at least. The dates between them are for `undoChange`, which must
+ * lose, also when several changes of one record are undone one after the other.
+ */
+export const NEXT = 10
 
 /** Whether the account's database accepts this. One record that it refuses would block the whole sync. */
 export function isStorable(kind: string, id: string, data: unknown): boolean {

@@ -309,3 +309,183 @@ test('2R slice style: the algs of the lessons, the Algs tab and the trainer', as
   await expect(card(page)).toContainText("2R E 2R'")
   await expect(card(page)).not.toContainText("r E r'")
 })
+
+const main = (page: Page) => page.getByRole('main')
+const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true })
+
+test('back to the letters before, as they were left, also into the round before', async ({ page }) => {
+  await page.goto('/train/edge/m2')
+  await expect(back(page)).toHaveAttribute('aria-disabled', 'true')
+  await settle(page)
+  const first = await shown(page)
+  // Grey, but still a button that can be clicked.
+  await back(page).click({ force: true })
+  await page.keyboard.press('ArrowLeft')
+  expect(await shown(page)).toBe(first)
+
+  // One round and two more, with the alg of every third one open.
+  const seen = [first]
+  const isOpen = (index: number) => index % 3 === 0
+  for (let i = 0; i < 28; i++) {
+    if (isOpen(i)) await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+    seen.push(await shown(page))
+  }
+  for (let i = 27; i >= 0; i--) {
+    await page.keyboard.press('ArrowLeft')
+    expect(await shown(page)).toBe(seen[i])
+    await expect(button(page, 'Show algorithm')).toHaveCount(isOpen(i) ? 0 : 1)
+  }
+  await expect(back(page)).toHaveAttribute('aria-disabled', 'true')
+  for (let i = 1; i <= 28; i++) {
+    await page.keyboard.press('ArrowRight')
+    expect(await shown(page)).toBe(seen[i])
+  }
+  // The second round goes on after the last one seen.
+  for (let i = 29; i < 54; i++) {
+    await page.keyboard.press('Space')
+    seen.push(await shown(page))
+  }
+  expect([...seen.slice(27)].sort()).toEqual([...seen.slice(0, 27)].sort())
+  expect(new Set(seen).size).toBe(27)
+
+  // Reloading starts anew.
+  await page.reload()
+  await expect(back(page)).toHaveAttribute('aria-disabled', 'true')
+})
+
+test('"Back" by click and by keyboard, and a held key goes back once', async ({ page }) => {
+  await page.goto('/train/edge/op')
+  const seen = [await shown(page)]
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Space')
+    seen.push(await shown(page))
+  }
+  await page.keyboard.down('ArrowLeft')
+  for (let i = 0; i < 5; i++) await page.keyboard.down('ArrowLeft')
+  await page.keyboard.up('ArrowLeft')
+  expect(await shown(page)).toBe(seen[3])
+  // After a click, Space is still "Next".
+  await settle(page)
+  await back(page).click()
+  expect(await shown(page)).toBe(seen[2])
+  await expect(button(page, 'Next')).toBeFocused()
+  await page.keyboard.press('Space')
+  expect(await shown(page)).toBe(seen[3])
+  // Reached with Tab, it keeps the focus, up to the first letter and there too.
+  await back(page).focus()
+  for (const index of [2, 1, 0, 0]) {
+    await page.keyboard.press('Enter')
+    expect(await shown(page)).toBe(seen[index])
+    await expect(back(page)).toBeFocused()
+  }
+  await page.keyboard.press('Alt+ArrowDown')
+  await expect(button(page, 'Show algorithm')).toBeVisible()
+  await isAccessible(page)
+})
+
+for (const language of ['en', 'bg']) {
+  test(`every card of the drills fits a small phone, with "Back" just above the big buttons (${language})`, async ({ page, isMobile }) => {
+    test.setTimeout(120_000)
+    await page.addInitScript(
+      (chosen) => {
+        localStorage.setItem('blind-learner:device', JSON.stringify({ language: chosen, theme: 'light', setupDone: true }))
+        localStorage.setItem('blind-learner:settings', '{"showPositions":true}')
+      },
+      language,
+    )
+    // With a mouse there is one more line, for the keys.
+    const height = isMobile ? 640 : 680
+    await page.setViewportSize({ width: 360, height })
+    const [backName, nextName] = language === 'en' ? ['Back', 'Next'] : ['Назад', 'Напред']
+    const next = page.getByRole('button', { name: nextName, exact: true })
+    for (const [set, count] of [['edge/op', 24], ['corner/op', 24], ['edge/m2', 27], ['corner/orozco/session', 41], ['wing/r2', 25], ['xcenter/u2', 26], ['tcenter/u2', 26], ['corner/3style/session', 40]] as const) {
+      await page.goto(`/train/${set}`)
+      await expect(next).toBeVisible()
+      const top = (await next.boundingBox())!.y
+      for (let i = 0; i < count; i++) {
+        for (const isOpen of [false, true]) {
+          if (isOpen) await page.keyboard.press('ArrowDown')
+          const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])
+          expect(size, `${set} ${await next.evaluate((element) => document.getElementById(element.getAttribute('aria-describedby')!)!.textContent)}`).toEqual([360, height])
+          expect((await next.boundingBox())!.y).toBe(top)
+        }
+        await page.keyboard.press('ArrowRight')
+      }
+      const box = (await page.getByRole('button', { name: backName, exact: true }).boundingBox())!
+      expect(box.x).toBe(20)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(top - box.y - box.height).toBeLessThan(10)
+    }
+  })
+}
+
+test('the screen stays on in a drill, not at the choice before it, and again after another app', async ({ page }) => {
+  await page.addInitScript(() => {
+    let locks: EventTarget[] = []
+    const show = () => (document.documentElement.dataset.locks = `${locks.length}`)
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: async () => {
+          const lock = Object.assign(new EventTarget(), {
+            released: false,
+            release: async () => {
+              lock.released = true
+              locks = locks.filter((other) => other !== lock)
+              show()
+              lock.dispatchEvent(new Event('release'))
+            },
+          })
+          locks.push(lock)
+          show()
+          return lock
+        },
+      },
+    })
+    let visibility = 'visible'
+    Object.defineProperty(document, 'visibilityState', { get: () => visibility })
+    Object.assign(window, {
+      setVisibility: (state: string) => {
+        visibility = state
+        if (state === 'hidden') for (const lock of locks) void (lock as unknown as { release: () => void }).release()
+        document.dispatchEvent(new Event('visibilitychange'))
+      },
+    })
+  })
+  const setVisibility = (state: string) => page.evaluate((to) => (window as unknown as { setVisibility: (state: string) => void }).setVisibility(to), state)
+  const locks = page.locator('html')
+  await page.goto('/train/corner/orozco')
+  await expect(page.getByRole('link', { name: 'Start', exact: true })).toBeVisible()
+  await expect(page.locator('html[data-locks]')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Start', exact: true }).click()
+  await expect(locks).toHaveAttribute('data-locks', '1')
+  await page.keyboard.press('Space')
+  await setVisibility('hidden')
+  await expect(locks).toHaveAttribute('data-locks', '0')
+  await setVisibility('visible')
+  await expect(locks).toHaveAttribute('data-locks', '1')
+  await page.getByRole('link', { name: 'End session' }).click()
+  await expect(locks).toHaveAttribute('data-locks', '0')
+
+  await page.goto('/settings')
+  const section = page.getByRole('region', { name: 'Screen' }).or(page.locator('section', { has: page.getByRole('heading', { name: 'Screen', exact: true }) }))
+  await expect(section.first()).toContainText('While a scramble, a solve or a drill is shown, on this device')
+  await page.getByRole('switch', { name: 'Keep the screen on' }).click()
+  await page.goto('/train/edge/op')
+  await expect(button(page, 'Next')).toBeVisible()
+  await expect(page.locator('html[data-locks]')).toHaveCount(0)
+})
+
+test('a phone that refuses to keep the screen on: the drill works', async ({ page }) => {
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.reject(new DOMException('low battery', 'NotAllowedError')) } })
+  })
+  await page.goto('/train/edge/op')
+  const first = await shown(page)
+  await page.keyboard.press('Space')
+  expect(await shown(page)).not.toBe(first)
+  await expect(main(page)).not.toContainText(/screen/i)
+  expect(errors).toEqual([])
+})

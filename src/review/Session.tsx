@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
+import { useKeys } from '../components/keys.ts'
 import type { Grade } from './logs.ts'
 import { useTapGuard } from './useTapGuard.ts'
 
@@ -110,7 +111,7 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: Fla
       onPointerUp={() => end(true)}
       onPointerCancel={() => end(false)}
       style={{ transform: offset ? `translateX(${offset}px) rotate(${offset / 40}deg)` : undefined }}
-      className={`flex min-h-56 flex-1 flex-col items-center justify-center gap-5 rounded-hero border-2 bg-surface p-6 text-center wrap-anywhere ${border} ${canSwipe ? 'touch-pan-y select-none' : ''} ${onReveal && !isRevealed ? 'cursor-pointer' : ''}`}
+      className={`flex min-h-56 flex-1 flex-col items-center justify-center gap-5 rounded-hero border-2 bg-surface p-6 text-center [@media(max-height:680px)]:py-3 wrap-anywhere ${border} ${canSwipe ? 'touch-pan-y select-none' : ''} ${onReveal && !isRevealed ? 'cursor-pointer' : ''}`}
     >
       {prompt}
       <div ref={result} tabIndex={-1} className="flex flex-col items-center gap-3 outline-none">
@@ -150,14 +151,22 @@ export function Answer({ word, pairs, note }: AnswerProps) {
 export const bigButton =
   'flex min-h-16 w-full items-center justify-center rounded-button bg-surface-2 px-4 text-base font-semibold'
 
+/** Names the keys, for people with a mouse and so with a keyboard. */
+export const KeysLine = ({ children }: { children: string }) => (
+  <p className="hidden text-center text-[13px] leading-[19px] text-muted pointer-fine:block">{children}</p>
+)
+
 /** Focused for every new card, so that the keyboard works at once and screen readers read the question. */
 export function ShowButton({ label, question, onShow }: { label: string; question: string; onShow: () => void }) {
+  const { t } = useTranslation()
   const button = useRef<HTMLButtonElement>(null)
   const id = useId()
   const guard = useTapGuard()
+  useKeys({ main: onShow })
   useEffect(() => button.current?.focus({ preventScroll: true }), [])
   return (
     <>
+      <KeysLine>{t('review.showKeys')}</KeysLine>
       <button ref={button} type="button" aria-describedby={id} onClick={guard(onShow)} className={bigButton}>
         {label}
       </button>
@@ -177,38 +186,30 @@ const GRADE_STYLES: Record<Grade, { name: 'again' | 'hard' | 'good' | 'easy'; co
 
 type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void }
 
+const GOOD: Grade = 3
+
 /** The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
 export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
   const { t } = useTranslation()
   const guard = useTapGuard()
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
-      const isOnControl = event.target instanceof Element && event.target.closest('button, a, input') !== null
-      const typed = Number(event.key) as Grade
-      if (grades.includes(typed)) onGrade(typed)
-      else if ((event.key === ' ' || event.key === 'Enter') && !isOnControl) {
-        event.preventDefault()
-        onGrade(3)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [grades, onGrade])
+  useKeys({ main: () => onGrade(GOOD), grade: { grades, onGrade } })
   return (
-    <div className="grid auto-cols-fr grid-flow-col gap-2">
-      {grades.map((grade) => (
-        <button
-          key={grade}
-          type="button"
-          onClick={guard(() => onGrade(grade))}
-          className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-button text-on-grade ${GRADE_STYLES[grade].colour}`}
-        >
-          <span className="text-[15px] font-semibold">{t(`review.grades.${GRADE_STYLES[grade].name}`)}</span>
-          {hints && <span className="text-xs">{hints[grade]}</span>}
-        </button>
-      ))}
-    </div>
+    <>
+      <KeysLine>{t('review.gradeKeys', { grades: grades.length > 2 ? `${grades[0]}–${grades.at(-1)}` : grades.join(', ') })}</KeysLine>
+      <div className="grid auto-cols-fr grid-flow-col gap-2">
+        {grades.map((grade) => (
+          <button
+            key={grade}
+            type="button"
+            onClick={guard(() => onGrade(grade))}
+            className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 rounded-button text-on-grade ${GRADE_STYLES[grade].colour}`}
+          >
+            <span className="text-[15px] font-semibold">{t(`review.grades.${GRADE_STYLES[grade].name}`)}</span>
+            {hints && <span className="text-xs">{hints[grade]}</span>}
+          </button>
+        ))}
+      </div>
+    </>
   )
 }
 

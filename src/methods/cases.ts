@@ -1,7 +1,7 @@
 // The algs of a method, one per target, and the user's own versions of them.
 import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
-import { changeWithUndo } from '../data/undo.ts'
+import { changeWithUndo, type Undo } from '../data/undo.ts'
 import { useEffect, useSyncExternalStore } from 'react'
 import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
@@ -238,8 +238,9 @@ export const useOverrides = createLive(() => readOverrides(db))
 
 export const overrideId = (set: CaseSet, letters: string) => `${set.id}/${letters}`
 
-export const saveOverride = (database: Database, set: CaseSet, letters: string, { text }: CaseAlg) =>
-  database.save('alg', [{ id: overrideId(set, letters), data: { text } }])
+export const saveOverride = (database: Database, set: CaseSet, letters: string, { text }: CaseAlg): Promise<Undo> =>
+  changeWithUndo(database, 'alg', [{ id: overrideId(set, letters), data: { text } }])
+
 /** Own algs from a comm sheet, with where they come from. An alg that is the app's own removes the override instead. */
 export async function saveImported(
   database: Database,
