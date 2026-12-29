@@ -632,7 +632,6 @@ test('the letters page leads back to the same place in a lesson', async ({ page 
 test('the arrow keys are for the picture that was last clicked or reached with Tab', async ({ page }) => {
   await page.goto('/learn/corner/3style?chapter=example')
   const pictures = page.getByRole('group', { name: 'What the algorithm does on the cube' })
-  const more = page.getByRole('button', { name: 'Show on the cube' })
   await expect(pictures).toHaveCount(1)
   const step = (index: number, number: number) => expect(pictures.nth(index).getByText(new RegExp(`^Step ${number} of`)).first()).toBeVisible()
   await page.keyboard.press('ArrowRight')
@@ -657,17 +656,21 @@ test('the arrow keys are for the picture that was last clicked or reached with T
 
   // With two on a page: the one reached with Tab, and then the one clicked.
   await page.goto('/learn/corner/orozco?view=tips')
-  await more.first().click()
-  await expect(pictures.nth(1)).toBeVisible()
-  await pictures.nth(1).getByRole('button', { name: 'Next' }).focus()
+  const forms = page.locator('section', { has: page.getByRole('heading', { name: 'The other form' }) })
+  const closed = forms.getByRole('button', { name: 'Show on the cube' })
+  await expect(closed.first()).toBeVisible()
+  while (await closed.count()) await closed.first().click()
+  const [one, two] = [0, 1].map((index) => forms.getByRole('group', { name: 'What the algorithm does on the cube' }).nth(index))
+  const isAt = (picture: Locator, number: number) => expect(picture.locator('[aria-live]')).toContainText(`Step ${number} of`)
+  await two.getByRole('button', { name: 'Next' }).focus()
   await page.keyboard.press('ArrowRight')
-  await step(1, 2)
-  await step(0, 1)
-  await pictures.first().locator('svg').first().click()
+  await isAt(two, 2)
+  await isAt(one, 1)
+  await one.locator('svg').first().click()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
-  await step(0, 3)
-  await step(1, 2)
+  await isAt(one, 3)
+  await isAt(two, 2)
 })
 
 const box = (page: Page, tip: string, position: string) =>
