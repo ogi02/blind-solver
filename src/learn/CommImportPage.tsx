@@ -36,7 +36,7 @@ function ImportOf({ set }: { set: CaseSet }) {
   const overrides = useOverrides(set)
   const back = `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '' })}`
   return (
-    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
+    <Page title={t('sheet.title', { pieces: `${longMethodName(set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
       {/* Waits for the user's algs, which the preview compares with. */}
       {!loaded ? <LoadingCases set={set} /> : overrides && <SheetImport set={loaded} overrides={overrides} back={back} />}
     </Page>

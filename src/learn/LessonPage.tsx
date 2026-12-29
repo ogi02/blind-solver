@@ -60,7 +60,7 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   const chapter = chapters[index].id
   return (
     <Page
-      title={step ? t(`path.steps.${step}`) : `${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
+      title={step ? t(`path.steps.${step}`) : `${longMethodName(set.method)}: ${t(`pieces.${set.type}`)}`}
       back={isFromText ? from! : '/learn'}
       backState={isFromText ? backState : undefined}
       actions={

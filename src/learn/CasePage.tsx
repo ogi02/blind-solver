@@ -76,7 +76,7 @@ function Case({ set, letters, lesson }: { set: CaseSet; letters: string; lesson:
           {name}
         </span>
         <span className="text-[13px] text-muted">
-          {longMethodName(set.type, set.method)}, {t(`pieces.${set.type}`)}
+          {longMethodName(set.method)}, {t(`pieces.${set.type}`)}
           <br />
           {[...letters].map((letter) => stickerName(set.size, set.type, letter)).join(' → ')}
         </span>

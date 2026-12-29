@@ -227,7 +227,7 @@ function MethodRow({ type, method }: { type: PieceType; method: MethodId }) {
   return (
     <Link to={`/learn/${id}`} className="flex min-h-15 items-center gap-2.5 px-4 py-2.5 -outline-offset-2">
       <span className="flex flex-1 flex-col">
-        <span className="font-semibold">{longMethodName(type, method)}</span>
+        <span className="font-semibold">{longMethodName(method)}</span>
         <span className="text-[13px] text-muted">{status ?? t('learn.notStarted')}</span>
       </span>
       {active[type] === method && (

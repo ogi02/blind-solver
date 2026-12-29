@@ -12,16 +12,16 @@ const METHOD_NAMES: Record<MethodId, string> = {
   '3style': '3-style',
 }
 
-export const methodName = (_type: PieceType, id: MethodId) => METHOD_NAMES[id]
+export const methodName = (id: MethodId) => METHOD_NAMES[id]
 
 /** Written out, for the lessons. */
-export const longMethodName = (type: PieceType, id: MethodId) => (id === 'op' ? 'Old Pochmann' : methodName(type, id))
+export const longMethodName = (id: MethodId) => (id === 'op' ? 'Old Pochmann' : methodName(id))
 
 export const methodOptions = (type: PieceType) =>
-  METHODS[type].map(({ id }) => ({ value: id, label: methodName(type, id) }))
+  METHODS[type].map(({ id }) => ({ value: id, label: methodName(id) }))
 
 /** The active method, or the word for none. */
-export const activeName = (t: TFunction, type: PieceType, id: ActiveMethod) => (id === NONE ? t('active.none') : methodName(type, id))
+export const activeName = (t: TFunction, id: ActiveMethod) => (id === NONE ? t('active.none') : methodName(id))
 
 export const activeOptions = (t: TFunction, type: PieceType): { value: ActiveMethod; label: string }[] => [
   ...(isBigCubeType(type) ? [{ value: NONE, label: t('active.none') } as const] : []),

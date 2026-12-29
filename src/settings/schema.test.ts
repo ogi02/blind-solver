@@ -105,8 +105,8 @@ test('choosing a method to learn for a type without one makes it active', () => 
 })
 
 test('names methods', () => {
-  expect(methodName('edge', '3style')).toBe('3-style')
-  expect(methodName('xcenter', 'u2')).toBe('U2')
+  expect(methodName('3style')).toBe('3-style')
+  expect(methodName('u2')).toBe('U2')
 })
 
 test('every top colour leaves four fronts', () => {
