@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { ButtonBar } from '../components/ButtonBar.tsx'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
+import { useTapGuard } from '../components/useTapGuard.ts'
 import { db } from '../data/db.ts'
 import { dayOf } from '../review/days.ts'
 import { formatDays } from '../review/format.ts'
@@ -12,7 +14,6 @@ import { useReviews } from '../review/logs.ts'
 import { pairCardId } from '../review/pairCards.ts'
 import { getProgress } from '../review/schedule.ts'
 import { useNow } from '../review/useNow.ts'
-import { useTapGuard } from '../review/useTapGuard.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useGoBack } from '../shell/usePlace.ts'
 import { PairFields, SaveMessage } from './PairFields.tsx'
@@ -120,8 +121,7 @@ function LoadedEditor({ pair, pairs, onSavedToNext }: PairEditorProps & { pairs:
           {t('pairs.clear')}
         </button>
       )}
-      {/* Above the navigation on phones, where the thumb is. */}
-      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0 lg:mx-0 lg:border-0 lg:px-0">
+      <ButtonBar className="lg:mx-0 lg:border-0 lg:px-0">
         <SaveMessage message={draft.message} />
         {next && (
           <button
@@ -157,7 +157,7 @@ function LoadedEditor({ pair, pairs, onSavedToNext }: PairEditorProps & { pairs:
             {t('pairs.save')}
           </button>
         </div>
-      </div>
+      </ButtonBar>
 
       {isClearing && (
         <Dialog title={t('pairs.clearTitle', { pair })} onClose={() => setClearing(false)}>

@@ -3,7 +3,6 @@
     "storageFailed": "The browser does not let the app use its storage, so your data cannot be shown or saved. Private windows and blocked site data can cause this.",
     "cancel": "Cancel",
     "back": "Back",
-    "comingSoon": "Coming soon",
     "notFoundTitle": "Page not found",
     "notFoundText": "There is nothing at this address.",
     "goHome": "Go to Home"

@@ -4,14 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton } from '../components/controls.tsx'
 import { useKeys } from '../components/keys.ts'
+import { useTapGuard } from '../components/useTapGuard.ts'
+import { useScreenOn } from '../components/useWakeLock.ts'
 import { stickerName } from '../cube'
 import { Alg } from '../learn/Blocks.tsx'
 import { findCaseSet, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { bigButton, FlashCard, KeysLine, PairText, SessionFrame } from '../review/Session.tsx'
-import { useTapGuard } from '../review/useTapGuard.ts'
-import { useScreenOn } from '../scramble/useWakeLock.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { StorageNotice } from '../shell/Page.tsx'
 import { Shell } from '../shell/Shell.tsx'
@@ -27,7 +27,7 @@ export function OldAddress({ method }: { method?: string }) {
   return set ? <Navigate to={drillPath(set, readChoice(set, search))} replace /> : <Shell><NotFoundPage /></Shell>
 }
 
-export function DrillPage({ method }: { method?: string }) {
+export function TrainDrillPage({ method }: { method?: string }) {
   const params = useParams()
   const found = findCaseSet(params.type ?? '', method ?? params.method ?? '')
   // Not a drill, so with the navigation.

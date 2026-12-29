@@ -8,7 +8,7 @@ import { hasTargetChoice, type TargetChoice, type TrainCase } from './deck.ts'
 
 export function useSetName() {
   const { t } = useTranslation()
-  return ({ type, method }: CaseSet) => `${methodName(type, method)} · ${pieceHeading(t, type)}`
+  return ({ type, method }: CaseSet) => `${methodName(method)} · ${pieceHeading(t, type)}`
 }
 
 /** The name of a case, in the user's letters if it has any, and what to say above and below it. */

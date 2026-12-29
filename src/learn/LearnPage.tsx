@@ -16,7 +16,7 @@ import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
 import { NextStep, StepBar } from './PathParts.tsx'
-import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
+import { chapterId, NOTHING, useFinishedChapters, useOldChapters } from './progress.ts'
 import { useContinueCard } from './useContinueCard.ts'
 
 /** How long Learn waits for the progress, in ms. Normally it takes a few. */
@@ -92,8 +92,6 @@ export function LearnPage() {
     </Page>
   )
 }
-
-const NOTHING: ReadonlySet<string> = new Set()
 
 /** The eight steps to the first blind solve. */
 function Path() {
@@ -211,39 +209,30 @@ function GuideCard({ name, sign }: { name: 'multiblind' | 'bigblind' | 'fails'; 
   )
 }
 
-/** How much of a lesson or guide is read. `null` if nothing, or if there is no such lesson. */
+/** How much of a lesson or guide is read. `null` if nothing. */
 function useChapterStatus(name: string) {
   const { t, i18n } = useTranslation()
   const finished = useFinishedChapters()
-  const chapters = getLesson(name, i18n.language)?.chapters ?? []
+  const chapters = getLesson(name, i18n.language)!.chapters
   const done = chapters.filter(({ id }) => finished?.has(chapterId(name, id))).length
   if (!done) return null
   return done === chapters.length ? t('learn.done') : t('learn.progress', { percent: Math.round((100 * done) / chapters.length) })
 }
 
 function MethodRow({ type, method }: { type: PieceType; method: MethodId }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [{ active }] = useUserSettings()
   const id = `${type}/${method}`
   const status = useChapterStatus(id)
-  const lesson = getLesson(id, i18n.language)
-  const row = 'flex min-h-15 items-center gap-2.5 px-4 py-2.5'
-
-  const content = (
-    <>
+  return (
+    <Link to={`/learn/${id}`} className="flex min-h-15 items-center gap-2.5 px-4 py-2.5 -outline-offset-2">
       <span className="flex flex-1 flex-col">
-        <span className="font-semibold">{longMethodName(type, method)}</span>
-        <span className="text-[13px] text-muted">{lesson ? (status ?? t('learn.notStarted')) : t('common.comingSoon')}</span>
+        <span className="font-semibold">{longMethodName(method)}</span>
+        <span className="text-[13px] text-muted">{status ?? t('learn.notStarted')}</span>
       </span>
       {active[type] === method && (
         <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-on-accent">{t('learn.active')}</span>
       )}
-    </>
-  )
-  if (!lesson) return <div className={row}>{content}</div>
-  return (
-    <Link to={`/learn/${id}`} className={`${row} -outline-offset-2`}>
-      {content}
       <Icon name="forward" size={16} />
     </Link>
   )

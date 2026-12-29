@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { useKeys } from '../components/keys.ts'
+import { useTapGuard } from '../components/useTapGuard.ts'
+import { useScreenOn } from '../components/useWakeLock.ts'
 import { textLink } from '../learn/LettersLink.tsx'
-import { useTapGuard } from '../review/useTapGuard.ts'
-import { useScreenOn } from '../scramble/useWakeLock.ts'
+import { focusTitle } from '../shell/focusTitle.ts'
 import { BackLink, Page } from '../shell/Page.tsx'
 import { Help } from './Help.tsx'
 import type { SolveStep } from './steps.ts'
@@ -67,7 +68,7 @@ export function SolveScreen({ title, back, steps, index, onStep, content, hasSta
   const startAgain = () => {
     goTo(0)
     // The button goes away.
-    document.querySelector<HTMLElement>('[data-page-title]')?.focus()
+    focusTitle()
   }
 
   const move = (text: string, next: number, look: string) => {

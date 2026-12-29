@@ -17,6 +17,7 @@ import { useClock, useNow } from '../review/useNow.ts'
 import { usePairCards } from '../review/usePairCards.ts'
 import { Countdown } from '../review/Waiting.tsx'
 import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
+import { focusTitle } from '../shell/focusTitle.ts'
 import { Page } from '../shell/Page.tsx'
 import { useIsUnsaved, watchSaving } from '../shell/unsaved.ts'
 import { useAccount } from '../sync/account.ts'
@@ -56,9 +57,6 @@ export function HomePage() {
     </Page>
   )
 }
-
-/** What had the focus goes away. */
-const focusTitle = () => document.querySelector<HTMLElement>('[data-page-title]')?.focus()
 
 function Boxes() {
   const { t } = useTranslation()

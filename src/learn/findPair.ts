@@ -1,8 +1,8 @@
 // Finds the pairs of a set by what is typed, in the user's letters, or says why there is none (#128).
-import { fromDisplay, METHODS, pieceName, type LetterScheme } from '../cube'
+import { fromDisplay, methodOf, pieceName, type LetterScheme } from '../cube'
 import type { CaseSet } from '../methods/cases.ts'
 
-export const bufferOf = (set: CaseSet) => METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+export const bufferOf = (set: CaseSet) => methodOf(set.type, set.method).buffer
 
 const firstTwo = (text: string) => [...text].slice(0, 2).join('')
 /** What the field keeps of a text that is typed or pasted, such as "B F". */

@@ -64,7 +64,7 @@ export function SettingsPage() {
         <LinkRow
           to="/settings/methods"
           label={t('settings.active')}
-          hint={ALL_PIECE_TYPES.map((type) => `${t(`pieces.${type}`)}: ${activeName(t, type, user.active[type])}`).join(' · ')}
+          hint={ALL_PIECE_TYPES.map((type) => `${t(`pieces.${type}`)}: ${activeName(t, user.active[type])}`).join(' · ')}
         />
         <LinkRow
           to="/settings/learning"

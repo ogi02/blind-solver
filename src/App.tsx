@@ -35,7 +35,7 @@ import { followPlaces, preparePlaces } from './shell/place.ts'
 import { followOwner } from './shell/placeOwner.ts'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
-import { DrillPage as TrainDrillPage, OldAddress } from './train/DrillPage.tsx'
+import { OldAddress, TrainDrillPage } from './train/TrainDrillPage.tsx'
 import { ChoicePage, TrainPage } from './train/TrainPage.tsx'
 
 const OLD_TRAIN = ['session', 'specials', 'specials/session', 'lists/:list', 'specials/lists/:list']

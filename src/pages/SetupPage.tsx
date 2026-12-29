@@ -56,7 +56,7 @@ function Summary({ letters, active }: UserSettings) {
   const { t } = useTranslation()
   const rows = [
     [t('settings.letters'), lettersSummary(t, letters)],
-    ...ALL_PIECE_TYPES.map((type) => [t(`pieces.${type}`), activeName(t, type, active[type])]),
+    ...ALL_PIECE_TYPES.map((type) => [t(`pieces.${type}`), activeName(t, active[type])]),
   ]
   return (
     <dl className="divide-y divide-surface-2 rounded-card border border-border bg-surface px-4 py-1.5 text-sm">

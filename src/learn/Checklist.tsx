@@ -9,10 +9,9 @@ import { useDeviceSettings } from '../settings/store.ts'
 import { NotSaved } from '../shell/Page.tsx'
 import { useIsUnsaved, watchSaving } from '../shell/unsaved.ts'
 import { FailsLink } from './FailsLink.tsx'
-import { useFinishedChapters } from './progress.ts'
+import { NOTHING, useFinishedChapters } from './progress.ts'
 import { isStageDone, setStageDone, STAGE_EVENTS, type Stage } from './path.ts'
 
-const NOTHING: ReadonlySet<string> = new Set()
 const rowId = (stage: Stage) => `stage-${stage}`
 
 /** At its stage, because the top of the page is often out of view there. */

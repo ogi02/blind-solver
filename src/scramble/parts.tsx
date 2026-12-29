@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { useScreenOn } from './useWakeLock.ts'
+import { useScreenOn } from '../components/useWakeLock.ts'
 
 /** Header of the pages that show a scramble; also keeps the screen on. */
 export function ScrambleActions({ isShown }: { isShown: boolean }) {

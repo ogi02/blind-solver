@@ -6,6 +6,9 @@ export const useFinishedChapters = createLive(
   async (): Promise<ReadonlySet<string>> => new Set((await db.list('lesson')).map(({ id }) => id)),
 )
 
+/** For what is shown before the finished chapters are known. */
+export const NOTHING: ReadonlySet<string> = new Set()
+
 /**
  * What is stored for something that is done. An app from before the learning path (#100) stored `true`. Then the lessons
  * were how people learned; now a chapter can also be read to look something up, which says nothing about where they are.

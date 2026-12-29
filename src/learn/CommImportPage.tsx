@@ -1,9 +1,10 @@
 import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { ButtonBar } from '../components/ButtonBar.tsx'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
 import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
-import { METHODS, SPEFFZ, stickerName, toDisplay } from '../cube'
+import { methodOf, SPEFFZ, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { setLastImport } from '../data/lastImport.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
@@ -14,7 +15,7 @@ import { decodeText } from '../pairs/csv.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
-import { Page } from '../shell/Page.tsx'
+import { NotSaved, Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
 
 /** Long lists would only slow the page down. */
@@ -35,7 +36,7 @@ function ImportOf({ set }: { set: CaseSet }) {
   const overrides = useOverrides(set)
   const back = `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '' })}`
   return (
-    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
+    <Page title={t('sheet.title', { pieces: `${longMethodName(set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
       {/* Waits for the user's algs, which the preview compares with. */}
       {!loaded ? <LoadingCases set={set} /> : overrides && <SheetImport set={loaded} overrides={overrides} back={back} />}
     </Page>
@@ -62,7 +63,7 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
     [set, checkedText, uses, letters, transposed, overrides],
   )
   const changes = preview ? [...preview.added, ...(replaceAll === 'all' ? preview.changed : [])] : []
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const { buffer } = methodOf(set.type, set.method)
   const bufferName = `${stickerName(set.size, set.type, buffer)} (${toDisplay(buffer, letters)})`
 
   const mayLeave = useRef(false)
@@ -186,13 +187,9 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
         </Section>
       )}
       {preview && <Details preview={preview} />}
-      {hasFailed && (
-        <p role="alert" className="text-sm text-danger">
-          {t('pairs.failed')}
-        </p>
-      )}
+      {hasFailed && <NotSaved />}
       {preview && (
-        <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0">
+        <ButtonBar>
           <button
             type="button"
             disabled={!changes.length}
@@ -201,7 +198,7 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
           >
             {t('sheet.apply', { count: changes.length })}
           </button>
-        </div>
+        </ButtonBar>
       )}
       <DiscardQuestion isChanged={text.trim() !== '' && !isAllSame} mayLeave={mayLeave} text={t('import.notImported')} />
     </>

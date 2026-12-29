@@ -6,7 +6,7 @@ import {
   fromDisplay,
   isSolved,
   letterOfName,
-  METHODS,
+  methodOf,
   parseMoves,
   pieceName,
   pieceStatus,
@@ -77,7 +77,7 @@ type Target = { letter: string } | { problem: TargetProblem }
 
 function readTarget(set: CaseSet, token: string, uses: SheetLetters, own: string): Target {
   const upper = token.toUpperCase()
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const { buffer } = methodOf(set.type, set.method)
   let letter: string | null
   if (upper.length === 1) {
     const scheme = uses === 'speffz' ? SPEFFZ : own
@@ -167,7 +167,7 @@ function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' |
 
 /** Whether the alg is a 3-cycle of pieces without the buffer piece: an alg for another buffer. */
 function isForOtherBuffer(set: CaseSet, text: string): boolean {
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const { buffer } = methodOf(set.type, set.method)
   try {
     const state = applyMoves(solvedCube(set.size), parseMoves(text, set.size))
     const other: PieceType = set.type === 'edge' ? 'corner' : 'edge'
@@ -253,7 +253,7 @@ const quote = (field: string) => (/[",;\t\r\n]|^\s|\s$/.test(field) ? `"${field.
  * The user's own algs where there are any. With a byte order mark, so that Excel reads it as UTF-8.
  */
 export function toSheetCsv(set: CaseSet, overrides: Overrides, own: string): string {
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const { buffer } = methodOf(set.type, set.method)
   const byDisplay = (a: string, b: string) => (toDisplay(a, own) < toDisplay(b, own) ? -1 : 1)
   const targets = [...new Set(Object.keys(set.cases).map((pair) => pair[0]))].sort(byDisplay)
   const rows = [

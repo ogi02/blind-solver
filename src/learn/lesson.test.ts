@@ -9,7 +9,7 @@ import { R2_PARITY } from '../methods/r2'
 import { J_PERM } from '../methods/threeStyle'
 import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
-import { methodOf } from '../cube/methods'
+import { methodOf, METHODS } from '../cube/methods'
 import { memoSteps } from '../picture/memoSteps'
 import { getLesson, setupPicture, solveSteps, tracedMemo, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
@@ -71,6 +71,12 @@ const solveExample = (block: SolveBlock, lesson: string) => {
     step.kind === 'parity' ? parseMoves(step.alg, 3) : solveMemo(step.kind === 'edges' ? 'edge' : 'corner', step.memo, step.method),
   )
 }
+
+// Learn links to the lesson of every method.
+test.each(['en', 'bg'])('every method has a lesson (%s)', (language) => {
+  const missing = Object.entries(METHODS).flatMap(([type, methods]) => methods.map(({ id }) => `${type}/${id}`)).filter((name) => !getLesson(name, language)?.chapters.length)
+  expect(missing).toEqual([])
+})
 
 describe.each(names)('%s', (name) => {
   test('says the same in both languages', () => {

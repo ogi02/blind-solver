@@ -27,7 +27,7 @@ import { caseSteps } from '../picture/algSteps.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
-import { BackLink, Page } from '../shell/Page.tsx'
+import { BackLink, NotSaved, Page } from '../shell/Page.tsx'
 import { PlaceScope } from '../shell/PlaceScope.tsx'
 import { useGoBack, useTellOpened } from '../shell/usePlace.ts'
 import { Alg } from './Blocks.tsx'
@@ -76,7 +76,7 @@ function Case({ set, letters, lesson }: { set: CaseSet; letters: string; lesson:
           {name}
         </span>
         <span className="text-[13px] text-muted">
-          {longMethodName(set.type, set.method)}, {t(`pieces.${set.type}`)}
+          {longMethodName(set.method)}, {t(`pieces.${set.type}`)}
           <br />
           {[...letters].map((letter) => stickerName(set.size, set.type, letter)).join(' → ')}
         </span>
@@ -236,11 +236,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
       <p id="alg-message" role="status" className={`min-h-6 text-sm ${'alg' in checked ? 'text-accent-text' : 'text-danger'}`}>
         {message()}
       </p>
-      {hasFailed && (
-        <p role="alert" className="text-sm text-danger">
-          {t('pairs.failed')}
-        </p>
-      )}
+      {hasFailed && <NotSaved />}
       {own?.source && (
         <p className="text-xs text-muted">{own.source.from === 'file' ? t('sheet.fromFile', { name: own.source.name }) : t('sheet.fromPaste')}</p>
       )}

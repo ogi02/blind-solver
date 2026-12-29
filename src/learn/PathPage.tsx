@@ -13,7 +13,7 @@ import { LettersPage } from './LettersPage.tsx'
 import { NotationPage } from './LearnPage.tsx'
 import { FAILS, oldGuideAddress, pathOf, TEXTS, type TextStep } from './path.ts'
 import { StepBar } from './PathParts.tsx'
-import { useFinishedChapters } from './progress.ts'
+import { NOTHING, useFinishedChapters } from './progress.ts'
 import { useChapterIndex } from './useChapterIndex.ts'
 
 /** One step. The keys start each with its own state and focus. */
@@ -65,7 +65,7 @@ export function OldGuide() {
   const finished = useFinishedChapters()
   const hasFailed = useStorageFailed()
   if (!finished && !hasFailed) return null
-  return <Navigate to={oldGuideAddress(params.get('chapter'), params.get('stage'), finished ?? new Set())} replace />
+  return <Navigate to={oldGuideAddress(params.get('chapter'), params.get('stage'), finished ?? NOTHING)} replace />
 }
 
 /** The addresses of the example solves before #100. */

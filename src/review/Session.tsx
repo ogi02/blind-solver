@@ -3,10 +3,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/Icon.tsx'
 import { useKeys } from '../components/keys.ts'
+import { useTapGuard } from '../components/useTapGuard.ts'
 import { BackLink } from '../shell/Page.tsx'
 import type { SessionCount } from './counts.ts'
 import type { Grade } from './logs.ts'
-import { useTapGuard } from './useTapGuard.ts'
 
 type FrameProps = {
   title: string

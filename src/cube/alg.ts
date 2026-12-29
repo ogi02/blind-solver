@@ -254,14 +254,6 @@ export function mirror(moves: readonly Move[], plane: 'M' | 'S'): Move[] {
   })
 }
 
-/** Rotations are free. HTM counts a middle slice on 3x3 as two turns; every other move is one. */
-export function countMoves(moves: readonly Move[], n: CubeSize, metric: 'STM' | 'HTM' = 'STM'): number {
-  return moves.reduce((sum, move) => {
-    if ('xyz'.includes(move.family)) return sum
-    return sum + (metric === 'HTM' && n === 3 && turnOf(n, move).layers.join() === '2' ? 2 : 1)
-  }, 0)
-}
-
 export type SliceStyle = 'r' | '2R'
 
 function formatFamily(family: string, n: CubeSize, slices: SliceStyle) {
