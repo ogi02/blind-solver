@@ -127,6 +127,92 @@ describe('undoing an import', () => {
     expect(await content(laptop)).toEqual(before)
   })
 
+  describe.each([
+    ['right', 0, 0],
+    ['a day ahead', 86_400_000, 0],
+    ['a day behind', -86_400_000, 0],
+    ['right, and that of the other device a day behind', 0, -86_400_000],
+  ])('with a clock that is %s', (_, wrong, otherWrong) => {
+    /** The laptop has the import of the phone, and saves two of its pairs without the phone knowing. */
+    const edit = async () => {
+      const [phone, laptop] = [device(), device()]
+      const start = Date.now()
+      setTime(start - 5000)
+      await savePairs(phone, OLD)
+      await syncAll(phone, laptop)
+      setTime(start + wrong)
+      const undo = await importPairs(phone, NEW)
+      await syncAll(phone, laptop)
+      setTime(start + otherWrong + 1000)
+      await savePairs(laptop, [entry('AB', 'mine'), entry('AD', 'mine too')])
+      setTime(start + wrong + 60_000)
+      return { phone, laptop, undo }
+    }
+    const kept = { AB: 'mine', AC: 'acid', AD: 'mine too' }
+
+    test.each(['the edit', 'the undoing'])('an edit on another device that was not loaded yet stays, when %s is sent first', async (first) => {
+      const { phone, laptop, undo } = await edit()
+      if (first === 'the edit') await syncAll(laptop)
+      await undoChange(phone, undo)
+      await syncAll(phone, laptop, phone)
+      expect(await words(phone)).toEqual(kept)
+      expect(await words(laptop)).toEqual(kept)
+    })
+  })
+
+  test('an edit on another device wins over an import that was undone before it was sent', async () => {
+    const [phone, laptop] = [device(), device()]
+    await fill(phone)
+    await syncAll(phone, laptop)
+    const undo = await importPairs(phone, NEW)
+    setTime(Date.now() + 1000)
+    await savePairs(laptop, [entry('AB', 'mine'), entry('AD', 'mine too')])
+    await syncAll(laptop)
+    await undoChange(phone, undo)
+    await syncAll(phone, laptop)
+    for (const db of [phone, laptop]) expect(await words(db)).toEqual({ AB: 'mine', AC: 'acid', AD: 'mine too' })
+  })
+
+  test('both devices agree when an edit without the import has the very time of the undoing', async () => {
+    for (const isEditFirst of [true, false]) {
+      user = crypto.randomUUID()
+      await accounts.addUser(user)
+      const [phone, laptop] = [device(), device()]
+      await savePairs(phone, OLD)
+      await syncAll(phone, laptop)
+      const time = Date.now() + 1000
+      setTime(time)
+      const undo = await importPairs(phone, NEW)
+      setTime(time + 1)
+      await savePairs(laptop, [entry('AB', 'mine')])
+      await undoChange(phone, undo)
+      await syncAll(...(isEditFirst ? [laptop, phone, laptop] : [phone, laptop, phone]))
+      expect((await words(phone)).AB).toBe(isEditFirst ? 'mine' : 'abbey')
+      expect(await content(laptop)).toEqual(await content(phone))
+      vi.useRealTimers()
+    }
+  })
+
+  test('an own alg saved on another device that was not loaded yet stays', async () => {
+    const [phone, laptop] = [device(), device()]
+    const set = await loadCaseSet(findCaseSet('edge', '3style')!)
+    const algs = ['AB', 'AD'].map((pair) => ({ pair, text: set.cases[pair], isDefault: false }))
+    await syncAll(phone, laptop)
+    const undo = await saveImported(phone, set, algs, { from: 'paste' })
+    await syncAll(phone, laptop)
+    setTime(Date.now() + 1000)
+    await saveOverride(laptop, set, 'AB', { text: "M2 D S D2 S' D2 D' M2", isSetup: false })
+    await syncAll(laptop)
+    setTime(Date.now() + 1000)
+    await undoChange(phone, undo)
+    await syncAll(phone, laptop)
+    for (const db of [phone, laptop]) {
+      const found = await readOverrides(db)
+      expect([...found.keys()]).toEqual(['edge/3style/AB'])
+      expect(found.get('edge/3style/AB')!.text).toBe("M2 D S D2 S' D2 D' M2")
+    }
+  })
+
   test('leaves what was changed since, here or on another device', async () => {
     const [phone, laptop] = [device(), device()]
     await fill(phone)

@@ -267,6 +267,7 @@ function IssueRow({ issue }: { issue: SheetIssue }) {
     <>
       <span className="flex gap-3 text-sm">
         <span className="font-mono font-bold">{issue.at}</span>
+        {issue.count && <span className="shrink-0">{t('sheet.algs', { count: issue.count })}</span>}
         {issue.alg && <span className="min-w-0 truncate font-mono text-[13px]">{issue.alg}</span>}
       </span>
       <span className="block text-xs text-danger">{reason}</span>

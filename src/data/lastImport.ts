@@ -35,7 +35,7 @@ export function setLastImport(imported: Omit<LastImport, 'status'>, changes: Und
   set({ ...imported, status: 'imported' })
   if (isWatching) return
   isWatching = true
-  // After a logout or in another account, the import is not in the data any more.
+  // After a logout that does not keep the data, or in another account, the import is not there any more.
   liveQuery(() => db.getMeta<string>('owner')).subscribe({
     next(found) {
       if (owner !== undefined && found !== owner) set(null)

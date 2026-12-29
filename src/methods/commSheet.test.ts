@@ -135,6 +135,7 @@ test('counts every alg that is left out, also those of a target that is listed o
   ])
   const preview = previewSheet(edges, text, options)
   expect(reasons(preview)).toEqual(['A not-a-pair', `${AB} ${AD} not-a-pair`, 'X replaced-letter', 'C buffer'])
+  expect(preview.issues.map(({ count }) => count)).toEqual([undefined, 2, 2, 2])
   expect(preview).toMatchObject({ unchanged: 2, leftOut: 7 })
   expect(previewSheet(edges, `AB, ${AB}\nAD, R\n?? ${AB}\nAC, ${AB}\nBC, R`, options)).toMatchObject({ unchanged: 1, leftOut: 4 })
 })

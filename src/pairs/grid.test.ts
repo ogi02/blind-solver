@@ -99,6 +99,12 @@ describe('a grid', () => {
     ])
   })
 
+  test('can have thousands of empty columns on the left', () => {
+    const empty = Array<string>(5000).fill('')
+    const rows = [...SMALL, ...Array<string[]>(50).fill([''])]
+    expect(words(grid(rows.map((cells) => [...empty, ...cells])))).toEqual(FOUND)
+  })
+
   test('with all pairs is read fast', () => {
     const sheet = grid([['', ...OWN], ...[...OWN].map((row) => [row, ...[...OWN].map((column) => (row === column ? '-' : `word ${row}${column}`))])])
     const started = performance.now()
@@ -117,6 +123,10 @@ describe('a list stays a list', () => {
     ['letters after a dash', 'AB - a, b, c\nAC - acid'],
     ['letters with semicolons', 'AB;a;b;c\nAC;d;e\nAD;f;g'],
     ['Cyrillic letters', 'АБ, а, б\nАВ, в, г'],
+    ['letters as headings', 'A,B,C\nA\nAB abbey\nB\nBA bait'],
+    ['one letter as word and note last, before a stray letter', 'AB;abbey\nFV;a;b\nA'],
+    ['a line of letters between pairs that are all wrong', 'ABC;abbey\nA;B;C\nABD;black knight'],
+    ['a line of letters at the end', '"AB", котка\nA;B;C'],
     ['quotes and empty lines', '"AB","a","b"\n\n\n"AC","acid",""\n'],
   ])('%s', (_, text) => {
     expect(readGrid(text)).toBeNull()

@@ -29,6 +29,9 @@ type Meta = { key: 'owner' | 'email' | 'cursor' | 'lastSync' | 'loggedOut' | 'fi
 /** Below the account's limit of 20 000, because Postgres stores JSON with extra spaces. */
 const MAX_DATA_BYTES = 10_000
 
+/** How much later a save is dated than what it replaces, at least. The 1 between them is for `undoChange`, which must lose. */
+const NEXT = 2
+
 /** Whether the account's database accepts this. One record that it refuses would block the whole sync. */
 export function isStorable(kind: string, id: string, data: unknown): boolean {
   const text = JSON.stringify([id, data])
@@ -69,7 +72,7 @@ export class Database extends Dexie {
    * against a choice made earlier elsewhere: see src/settings/firstMethods.ts.
    */
   saveFirst(kind: RecordKind, entries: readonly { id: string; data: unknown }[]) {
-    return this.change(kind, entries.map((entry) => ({ ...entry, deleted: false })), 0)
+    return this.change(kind, entries.map((entry) => ({ ...entry, deleted: false })), 0, 1)
   }
 
   /** Creates records that lose against any other version, such as the one in the account. */
@@ -87,7 +90,7 @@ export class Database extends Dexie {
     return this.change(kind, ids.map((id) => ({ id, data: null, deleted: true })))
   }
 
-  private async change(kind: RecordKind, entries: readonly { id: string; data: unknown; deleted: boolean }[], now = Date.now()) {
+  private async change(kind: RecordKind, entries: readonly { id: string; data: unknown; deleted: boolean }[], now = Date.now(), next = NEXT) {
     const refused = entries.find(({ id, data }) => !isStorable(kind, id, data))
     if (refused) throw new RangeError(`Cannot store ${kind} ${refused.id}`)
     return this.transaction('rw', this.records, async () => {
@@ -97,7 +100,7 @@ export class Database extends Dexie {
           ...entry,
           kind,
           // Later than what it replaces, even if this device's clock is behind.
-          updatedAt: Math.max(now, (existing[i]?.updatedAt ?? 0) + 1),
+          updatedAt: Math.max(now, (existing[i]?.updatedAt ?? 0) + next),
           dirty: 1,
         })),
       )

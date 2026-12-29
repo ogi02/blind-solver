@@ -684,6 +684,8 @@
     "keptHint": "Your own algorithms stay. Only pairs without one are imported.",
     "apply_one": "Import {{count}} algorithm",
     "apply_other": "Import {{count}} algorithms",
+    "algs_one": "{{count}} algorithm",
+    "algs_other": "{{count}} algorithms",
     "fromFile": "Imported from {{name}}",
     "fromPaste": "Imported from a pasted sheet",
     "reasons": {

@@ -44,13 +44,14 @@ function restoredData({ kind, data, updatedAt }: StoredRecord): unknown {
 }
 
 /**
- * Brings back what was there before. Records changed since then stay as they are. A new change like any other,
- * so that the account and other devices get it even if they have the first one already.
+ * Brings back what was there before. Records changed since then stay as they are, also those changed on another
+ * device without this one knowing yet: the undoing is dated only just after the change it takes back, so every
+ * other save after that change is newer and wins (see `NEXT` in db.ts). It is still newer than the change itself,
+ * so the account and other devices follow it even if they have that already.
  */
 export function undoChange(db: Database, undo: Undo) {
   return db.transaction('rw', db.records, async () => {
     const current = await db.records.bulkGet(undo.map(({ after }) => keyOf(after)))
-    const now = Date.now()
     const restored = undo.flatMap(({ before, after }, i): StoredRecord[] => {
       const record = current[i]
       if (!record || !isUntouched(record, after)) return []
@@ -61,7 +62,7 @@ export function undoChange(db: Database, undo: Undo) {
           id: after.id,
           data: isGone ? null : restoredData(before),
           deleted: isGone,
-          updatedAt: Math.max(now, record.updatedAt + 1),
+          updatedAt: record.updatedAt + 1,
           dirty: 1,
         },
       ]

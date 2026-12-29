@@ -30,8 +30,9 @@ type SheetProblem =
   | { reason: 'syntax'; code: AlgErrorCode; found: string }
   | { reason: 'not-a-pair' | 'wrong' | 'other-buffer' | 'too-long' | 'repeated' }
 
-/** `at`: the pair in the user's letters, or the text of the sheet that the problem is in. `alg`: the cell, if it has one. */
-export type SheetIssue = { at: string; alg?: string } & SheetProblem
+/** `at`: the pair in the user's letters, or the text of the sheet that the problem is in. `alg`: the cell, if it has one.
+ * `count`: how many algs it stands for, if more than one. */
+export type SheetIssue = { at: string; alg?: string; count?: number } & SheetProblem
 
 /** An alg that importing would save. `before` is the alg the user has now. Back to the app's alg if `isDefault`. */
 export type SheetChange = { pair: string; text: string; before: string; isDefault: boolean }
@@ -109,7 +110,7 @@ function splitPair(type: PieceType, field: string): [string, string] | null {
 /** A cell of the sheet, before its targets are read. */
 type RawCell = { first: string; second: string; alg: string; line: string }
 
-function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' | 'issues' | 'leftOut'> & { cells: RawCell[] } {
+function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' | 'issues'> & { cells: RawCell[] } {
   const rows = splitRows(text, findSeparator(text))
   const issues: SheetIssue[] = []
   const isHeader = ([, ...columns]: string[]) => columns.filter(Boolean).length >= 2 && columns.every((token) => !token || isTarget(type, token))
@@ -118,12 +119,10 @@ function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' |
   const header = start >= 0 && isHeader(rows[start]) ? start : -1
   if (header >= 0) {
     const columns = rows[header].slice(1)
-    let leftOut = 0
     const cells = rows.slice(header + 1).flatMap(([first = '', ...algs]) => {
       if (!first) {
         const count = algs.filter((alg) => !isBlank(alg)).length
-        if (count) issues.push({ at: algs.filter(Boolean).join(' ').slice(0, 60), reason: 'not-a-pair' })
-        leftOut += count
+        if (count) issues.push({ at: algs.filter(Boolean).join(' ').slice(0, 60), reason: 'not-a-pair', ...(count > 1 && { count }) })
         return []
       }
       return algs.flatMap((alg, column) => {
@@ -131,13 +130,12 @@ function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' |
         // A cell without a column: listed, not left out without a word.
         if (!columns[column]) {
           issues.push({ at: first, alg, reason: 'not-a-pair' })
-          leftOut++
           return []
         }
         return [{ first, second: columns[column], alg, line: `${first} ${columns[column]}` }]
       })
     })
-    return { layout: 'grid', cells, issues, leftOut }
+    return { layout: 'grid', cells, issues }
   }
   const cells = rows.flatMap((fields, index): RawCell[] => {
     const line = fields.filter(Boolean).join(', ')
@@ -164,7 +162,7 @@ function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' |
     }
     return isBlank(alg) ? [] : [{ first: pair[0], second: pair[1], alg, line }]
   })
-  return { layout: 'list', cells, issues, leftOut: issues.length }
+  return { layout: 'list', cells, issues }
 }
 
 /** Whether the alg is a 3-cycle of pieces without the buffer piece: an alg for another buffer. */
@@ -185,11 +183,10 @@ type PreviewOptions = { uses: SheetLetters; own: string; transposed: boolean; ov
 
 /** What importing `text` into the set would do. The set's cases must be loaded. */
 export function previewSheet(set: CaseSet, text: string, { uses, own, transposed, overrides }: PreviewOptions): SheetPreview {
-  const { layout, cells, issues, leftOut } = readCells(set.type, text)
-  const preview: SheetPreview = { layout, added: [], changed: [], unchanged: 0, issues, leftOut, looksTransposed: false, isOtherBuffer: false }
-  const fromCells = issues.length
+  const { layout, cells, issues } = readCells(set.type, text)
+  const preview: SheetPreview = { layout, added: [], changed: [], unchanged: 0, issues, leftOut: 0, looksTransposed: false, isOtherBuffer: false }
   // A target with a problem is listed once, not for every cell of its row or column.
-  const listed = new Set<string>()
+  const listed = new Map<string, SheetIssue>()
   const valid = new Map<string, { text: string; line: string }>()
   let fitsOtherWay = 0
   for (const cell of cells) {
@@ -198,9 +195,13 @@ export function previewSheet(set: CaseSet, text: string, { uses, own, transposed
     const bad = [first, second].find((target) => 'problem' in target)
     if (bad && 'problem' in bad) {
       const at = layout === 'grid' ? bad.problem.token : cell.line
-      if (!listed.has(at)) preview.issues.push({ at, ...bad.problem })
-      listed.add(at)
-      preview.leftOut++
+      const earlier = listed.get(at)
+      if (earlier) earlier.count = (earlier.count ?? 1) + 1
+      else {
+        const issue: SheetIssue = { at, ...bad.problem }
+        listed.set(at, issue)
+        preview.issues.push(issue)
+      }
       continue
     }
     const letters = 'letter' in first && 'letter' in second ? first.letter + second.letter : ''
@@ -233,8 +234,7 @@ export function previewSheet(set: CaseSet, text: string, { uses, own, transposed
     if ('alg' in checkAlg(set, pair[1] + pair[0], cell.alg)) fitsOtherWay++
     preview.issues.push({ at, alg: cell.alg, reason: isForOtherBuffer(set, cell.alg) ? 'other-buffer' : 'wrong' })
   }
-  // Those that `readCells` found are counted there, and a problem of a target with every alg above.
-  preview.leftOut += preview.issues.filter((issue) => !('token' in issue)).length - fromCells
+  preview.leftOut = preview.issues.reduce((sum, { count = 1 }) => sum + count, 0)
   preview.looksTransposed = fitsOtherWay > valid.size
   preview.isOtherBuffer = preview.issues.some(({ reason }) => reason === 'buffer' || reason === 'other-buffer')
   for (const [pair, { text }] of valid) {

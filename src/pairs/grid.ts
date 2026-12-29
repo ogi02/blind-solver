@@ -12,7 +12,9 @@ const isLetter = (cell: string) => /^\p{L}$/u.test(cell)
 /** Two single letters or more after the first cell, and nothing else. */
 const isHeader = ([, ...cells]: string[]) => cells.filter(Boolean).length >= 2 && cells.every((cell) => !cell || isLetter(cell))
 /** "AB" or "AB word", but also a title such as "My pairs". */
-const looksListed = ([first]: string[]) => /^\p{L}{2}(?![\p{L}\p{N}'’])/u.test(first)
+const looksListed = ([first]: string[]) => /^"?\p{L}{2}(?![\p{L}\p{N}'’])/u.test(first)
+/** A row letter with a word next to it. Letters alone can also be headings in a list. */
+const isLettered = (cells: string[]) => isLetter(cells[0]) && cells.slice(1).some(Boolean) && !isHeader(cells)
 /** Dashes, dots and the like, as on the diagonal. Not emoji. */
 const isBlank = (cell: string) => /^[\p{P}\p{Sm}\p{Sk}\p{Cf}\s]*$/u.test(cell)
 
@@ -21,18 +23,20 @@ function findGrid(rows: string[][]): string[][] | null {
   const header = rows.slice(0, MAX_TITLES + 1).findIndex(isHeader)
   if (header < 0) return null
   const body = rows.slice(header + 1)
-  const lettered = body.filter(([first]) => isLetter(first)).length
+  const lettered = body.filter(isLettered).length
   const listed = body.filter(looksListed).length
   // "AB, x, y" in a list, with a word and a note of one letter, looks like a header. The rows below tell.
   const isAmbiguous = rows.slice(0, header + 1).some(looksListed)
-  if (isAmbiguous ? lettered === 0 || listed > 0 : listed > lettered) return null
+  if (lettered === 0 && (isAmbiguous || body.some(([first]) => first && !isLetter(first)))) return null
+  if (listed > (isAmbiguous ? 0 : lettered)) return null
   return rows.slice(header)
 }
 
 /** Without empty columns on the left, which a selection in a spreadsheet can include. */
 function trimLeft(grid: string[][]): string[][] {
-  if (grid.some(([first]) => first) || isLetter(grid[0][1])) return grid
-  return trimLeft(grid.map((cells) => cells.slice(1)))
+  let start = 0
+  while (!isLetter(grid[0][start + 1]) && !grid.some((cells) => cells[start])) start++
+  return start ? grid.map((cells) => cells.slice(start)) : grid
 }
 
 /** The words of a grid, or `null` if the text is not one. */
