@@ -164,3 +164,38 @@ test('"Change letters" on the letters page opens the grid in the setup, or Setti
   await page.getByRole('link', { name: 'Change letters' }).click()
   await expect(page).toHaveURL('/settings/letters')
 })
+
+for (const language of ['en', 'bg']) {
+  for (const path of ['/settings/letters', '/setup']) {
+    test(`the letter being changed stays in view above the pad: ${path}, ${language}`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'Only touch screens have the pad.')
+      await page.setViewportSize({ width: 360, height: 640 })
+      await start(page, { setupDone: path !== '/setup', language })
+      await page.goto(path)
+      if (path === '/setup') await page.getByRole('button', { expanded: false }).click()
+      const cells = page.locator('fieldset input')
+      await expect(cells).toHaveCount(24)
+      const pad = page.locator('[role=group]').filter({ has: page.locator('button[aria-pressed]') })
+      const inView = async (index: number, name: string) => {
+        const [cell, keys] = [(await cells.nth(index).boundingBox())!, (await pad.boundingBox())!]
+        expect(cell.y, name).toBeGreaterThanOrEqual(0)
+        expect(cell.y + cell.height, name).toBeLessThanOrEqual(keys.y)
+        // Nor is the message at the top over it.
+        const isFree = await cells.nth(index).evaluate((element) => {
+          const { left, top, width, height } = element.getBoundingClientRect()
+          return [2, height - 2].every((y) => element.parentElement!.contains(document.elementFromPoint(left + width / 2, top + y)))
+        })
+        expect(isFree, name).toBe(true)
+      }
+      for (let index = 0; index < 24; index++) {
+        await cells.nth(index).tap()
+        await inView(index, `${index}, tapped`)
+        // Swaps with a letter of another face, and says so.
+        await pad.locator('[aria-pressed=false]').nth((index + 9) % 25).tap()
+        await inView(index, `${index}, changed`)
+        // Every other time from a closed pad.
+        if (index % 2) await pad.getByRole('button').first().tap()
+      }
+    })
+  }
+}

@@ -737,6 +737,22 @@ test('"Use this one" in the tips: saves, says so, and undoes', async ({ page }) 
   await expect(undo(still)).toHaveCount(0)
 })
 
+test('no "Undo" once another tab has chosen the same algorithm again', async ({ page, context }) => {
+  await page.goto('/learn/edge/m2?view=tips')
+  const other = await context.newPage()
+  await other.addInitScript(() => localStorage.setItem('blind-learner:device', '{"language":"en","theme":"dark","setupDone":true}'))
+  await other.goto('/learn/edge/m2?view=tips')
+  const [turned, still] = [(at: Page) => box(at, 'Other algorithms', 'RB'), (at: Page) => box(at, 'Several setups', 'RB')]
+  await turned(page).getByRole('button', { name: 'Use this one' }).click()
+  await expect(turned(page).getByRole('button', { name: 'Undo' })).toBeFocused()
+  await still(other).getByRole('button', { name: 'Use this one' }).click()
+  await expect(still(page)).toContainText('You use this one')
+  await turned(other).getByRole('button', { name: 'Use this one' }).click()
+  await expect(turned(page)).toContainText('You use this one')
+  await expect(turned(other).getByRole('button', { name: 'Undo' })).toBeVisible()
+  await expect(turned(page).getByRole('button', { name: 'Undo' })).toHaveCount(0)
+})
+
 test('"Use this one" says when it cannot save, and is only where there is something to choose', async ({ page }) => {
   await page.goto('/learn/corner/orozco?view=tips')
   await expect(page.getByRole('button', { name: 'Use this one' })).toHaveCount(8)
@@ -770,3 +786,30 @@ test('the page of an alg has a link to the field at its end, which adds nothing 
   await page.goBack()
   await expect(page).toHaveURL(/view=algs/)
 })
+
+for (const language of ['en', 'bg']) {
+  test(`chapter names are whole at 360 px, below the number of the chapter: ${language}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('blind-learner:device', value), JSON.stringify({ language, theme: 'light', setupDone: true }))
+    await page.setViewportSize({ width: 360, height: 640 })
+    for (const path of [
+      'edge/op', 'corner/op', 'edge/m2', 'corner/orozco', 'edge/3style', 'corner/3style', 'wing/r2', 'xcenter/u2', 'tcenter/u2',
+      'multiblind', 'bigblind', 'path/corners', 'path/edges',
+    ]) {
+      await page.goto(`/learn/${path}`)
+      const menu = page.getByRole('main').getByRole('combobox')
+      await expect(menu).toBeVisible()
+      const at = await menu.evaluate(async (select: HTMLSelectElement) => {
+        await document.fonts.ready
+        const { width, top } = select.getBoundingClientRect()
+        const number = select.previousElementSibling!.getBoundingClientRect()
+        const article = select.closest('article')!.getBoundingClientRect()
+        // As wide as its longest name.
+        select.style.width = 'max-content'
+        return { width, needed: select.getBoundingClientRect().width, all: article.width, gap: top - number.bottom }
+      })
+      expect(at.needed, path).toBeLessThanOrEqual(at.width)
+      expect(at.width, path).toBe(at.all)
+      expect(at.gap, path).toBeGreaterThanOrEqual(0)
+    }
+  })
+}

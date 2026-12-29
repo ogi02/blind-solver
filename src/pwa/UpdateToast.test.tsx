@@ -51,6 +51,20 @@ test('announces an update that was already waiting', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('New version available')
 })
 
+test('waits while it is held, and then comes', async () => {
+  registration.active = {}
+  let view!: ReturnType<typeof render>
+  await act(async () => void (view = render(<UpdateToast isHeld />)))
+  const status = screen.getByRole('status')
+  install()
+  expect(status).toBeEmptyDOMElement()
+  expect(screen.queryByRole('button')).toBeNull()
+  view.rerender(<UpdateToast />)
+  expect(status).toHaveTextContent('New version available')
+  view.rerender(<UpdateToast isHeld />)
+  expect(status).toBeEmptyDOMElement()
+})
+
 test('checks for updates when the app is resumed, at most once an hour', async () => {
   await act(async () => void render(<UpdateToast />))
   const resume = () => document.dispatchEvent(new Event('visibilitychange'))

@@ -50,13 +50,13 @@ export function ChapterView({ name, chapters, index, type, set, size, step, chil
 
   return (
     <article className="flex max-w-prose flex-col gap-4 leading-6">
-      {chapters.length > 1 && <div className="flex items-center gap-3">
-        <p className="flex-1 text-[13px] whitespace-nowrap text-muted">{t('learn.chapter', { number: index + 1, count: chapters.length })}</p>
+      {chapters.length > 1 && <div className="flex flex-col gap-1.5">
+        <p className="text-[13px] text-muted">{t('learn.chapter', { number: index + 1, count: chapters.length })}</p>
         <select
           aria-label={t('learn.chapters')}
           value={id}
           onChange={(event) => void navigate(`?chapter=${event.target.value}`, { state })}
-          className="h-11 min-w-0 rounded-chip border border-border bg-surface px-2.5 text-sm"
+          className="h-11 w-full rounded-chip border border-border bg-surface px-2.5 text-sm"
         >
           {chapters.map((chapter, number) => (
             <option key={chapter.id} value={chapter.id}>
