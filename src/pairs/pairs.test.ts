@@ -120,7 +120,7 @@ describe('import', () => {
     ])
     const csv = toCsv(pairs)
     expect(csv.startsWith('\uFEFFpair,word,note\r\nAB,"x, y",\r\n')).toBe(true)
-    expect(previewImport(csv, OWN, 'own', pairs)).toEqual({ added: [], changed: [], unchanged: 3, problems: [] })
+    expect(previewImport(csv, OWN, 'own', pairs)).toEqual({ added: [], changed: [], unchanged: 3, problems: [], leftOut: 0 })
   })
 
   test('is not confused by quotes that do not belong to CSV', () => {

@@ -3,7 +3,8 @@ import { beforeAll, expect, test } from 'vitest'
 import { formatAlg, parseMoves, SPEFFZ } from '../cube'
 import { Database } from '../data/db'
 import { findCaseSet, loadAllCaseSets, readOverrides, saveImported, type Overrides } from './cases'
-import { previewSheet, splitRows, toSheetCsv, type SheetPreview } from './commSheet'
+import { splitRows } from '../data/table'
+import { previewSheet, toSheetCsv, type SheetPreview } from './commSheet'
 
 const edges = findCaseSet('edge', '3style')!
 const corners = findCaseSet('corner', '3style')!
@@ -122,6 +123,21 @@ test('a sheet for another buffer is refused, with a hint', () => {
   expect(preview.isOtherBuffer).toBe(true)
   expect(preview.added).toEqual([])
   expect(previewSheet(edges, `AB, ${edges.cases.AB}`, options).isOtherBuffer).toBe(false)
+})
+
+test('counts every alg that is left out, also those of a target that is listed once', () => {
+  const { AB, AD, BA } = edges.cases
+  const text = grid([
+    ['UF', 'A', 'B', 'X', 'C', ''],
+    ['A', '-', AB, AB, AD, AD],
+    ['B', BA, '-', 'R', 'U', ''],
+    ['', AB, AD, '', '', ''],
+  ])
+  const preview = previewSheet(edges, text, options)
+  expect(reasons(preview)).toEqual(['A not-a-pair', `${AB} ${AD} not-a-pair`, 'X replaced-letter', 'C buffer'])
+  expect(preview.issues.map(({ count }) => count)).toEqual([undefined, 2, 2, 2])
+  expect(preview).toMatchObject({ unchanged: 2, leftOut: 7 })
+  expect(previewSheet(edges, `AB, ${AB}\nAD, R\n?? ${AB}\nAC, ${AB}\nBC, R`, options)).toMatchObject({ unchanged: 1, leftOut: 4 })
 })
 
 test('the last of two rows for a pair wins', () => {

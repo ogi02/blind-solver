@@ -101,10 +101,12 @@ All shown on the **Components** board of the prototype unless noted.
 | Choice before a drill | 3-style: a list group with the two letters. Orozco: choice chips "1st target", "2nd target", "Both". The primary button below starts the drill (#99, #119) |
 | Grade bar | 4 buttons Again / Hard / Good / Easy with next interval |
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |
-| Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
+| Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …". For letter pairs also how many flashcards start over, and for a grid an example of how it was read with "Swap first and second letter" (#126) |
 | Toast | inverted (`text` background, `bg` text), optional Undo |
+| Import message | Looks like a toast, but in the page, first above the list: "280 algorithms imported, 14 left out", Undo, close. Stays until closed (#126) |
 | Dialog | log-out "Keep data on this device?" (default off); login with another address: "Download backup" and "Cancel" (secondary), "Continue" (`danger`), stacked on a phone, the focus starts on the first (#123) |
-| Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
+| Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour. After an expired login, the cloud on Home is a button with the text "Log in again" instead: outline and text in `danger`, 13px semibold, 44px high; next to the longest greeting it just fits at 360px (#135) |
+| Refused address | Login: directly below the message "Continue without an account" (primary) with its hint, then "Send me an email" (secondary). The buttons stay there until the address is changed (#135) |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |
 | How to hold the cube | One sentence with the text link "I hold it differently" next to it, 13px `muted`: in the scrambler below the card, for multiblind and the previous scrambles above the list. On the Letters page only the link, below the text (#120) |

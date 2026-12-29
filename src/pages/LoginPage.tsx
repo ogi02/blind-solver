@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
@@ -16,6 +16,8 @@ import { readPending, writePending } from '../sync/pendingLogin.ts'
 import { OtherDataDialog } from './OtherDataDialog.tsx'
 
 const RESEND_MS = 60_000
+/** A second tap this soon after the buttons moved was meant for the one that was there before. */
+const DOUBLE_TAP_MS = 500
 
 /** What the link in the email added to the address. */
 function readLink() {
@@ -47,11 +49,14 @@ export function LoginPage() {
   const { setupDone } = deviceStore.get()
   const { from } = useOrigin()
   const [pending, setPending] = useState(readPending)
-  const [email, setEmail] = useState(pending?.email ?? '')
+  /** What the user entered. `null` until then. */
+  const [entered, setEntered] = useState(pending?.email ?? null)
   /** The link would open the browser, which does not share the login with the home-screen app. */
   const [isApp] = useState(isStandalone)
   const [code, setCode] = useState('')
   const [error, setError] = useState<AccountErrorCode | 'link' | null>(null)
+  /** Counts the failures: a message that comes again is a new element, so that screen readers read it again. */
+  const [failures, setFailures] = useState(0)
   const [link] = useState(readLink)
   const [isCheckingLink, setCheckingLink] = useState(link !== null)
   const [isBusy, setBusy] = useState(link !== null)
@@ -62,20 +67,24 @@ export function LoginPage() {
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
 
   const fail = (failure: unknown) => {
+    setFailures((count) => count + 1)
     if (!(failure instanceof UnansweredError)) return setError(errorCode(failure))
     // The code or link is used up.
     writePending(null)
     setPending(null)
-    setEmail(failure.email)
+    setEntered(failure.email)
+    setError(null)
     setAsking(failure.email)
   }
 
   const work = async (task: () => Promise<void>) => {
     if (isBusy) return
     setBusy(true)
-    setError(null)
+    // Asking again for a refused address must not move the buttons under the finger.
+    setError((previous) => (previous === 'invite-only' ? previous : null))
     try {
       await task()
+      setError(null)
     } catch (failure) {
       fail(failure)
     } finally {
@@ -86,6 +95,8 @@ export function LoginPage() {
   const { email: loggedInAs, status, lastSync } = useAccount()
   /** Logged in, but this device has never had the account's data. Also after a reload. */
   const needsFirstSync = loggedInAs !== null && lastSync === null && status !== 'expired'
+  // Known only after a moment, so it must not replace what was entered meanwhile.
+  const email = entered ?? (status === 'expired' ? loggedInAs : null) ?? ''
 
   const goOn = async () => {
     // Those of an unfinished setup do not count: it still has to be finished.
@@ -97,9 +108,17 @@ export function LoginPage() {
   const send = () =>
     work(async () => {
       const address = email.trim()
+      setEntered(address)
       const other = await account.findOtherData(address)
       if (other && other.answer !== answer.current) return setAsking(address)
-      await account.sendCode(address)
+      try {
+        await account.sendCode(address)
+      } catch (failure) {
+        // Changed while the request was running: the refusal is not about the address in the field.
+        const shown = emailInput.current?.value.trim() ?? address
+        if (errorCode(failure) === 'invite-only' && shown !== address) return
+        throw failure
+      }
       const sent = { email: address, sentAt: Date.now(), answer: answer.current }
       writePending(sent)
       setPending(sent)
@@ -148,9 +167,17 @@ export function LoginPage() {
     void goOn()
   })
 
+  const isRefused = error === 'invite-only' && !needsFirstSync
+  const wasRefused = useRef(isRefused)
+  const movedAt = useRef(-Infinity)
+  useLayoutEffect(() => {
+    if (wasRefused.current !== isRefused) movedAt.current = performance.now()
+    wasRefused.current = isRefused
+  }, [isRefused])
+
   const isSkipping = useRef(false)
   const skip = async () => {
-    if (isSkipping.current) return
+    if (isSkipping.current || performance.now() - movedAt.current < DOUBLE_TAP_MS) return
     isSkipping.current = true
     // The setup would send them back here, also if the login has expired meanwhile.
     if (loggedInAs !== null && lastSync === null && !setupDone) await account.skipFirstSync().catch(() => {})
@@ -168,11 +195,35 @@ export function LoginPage() {
     wasPending.current = pending !== null
   }, [pending])
 
+  // After a logout in another tab, neither the known address nor that of the waiting login may stay here.
+  const wasLoggedInAs = useRef(loggedInAs)
+  useEffect(() => {
+    const before = wasLoggedInAs.current
+    wasLoggedInAs.current = loggedInAs
+    if (before === null || loggedInAs !== null) return
+    setAsking(null)
+    setEntered((address) => (address === before ? null : address))
+    if (!pending || readPending()) return
+    answer.current = undefined
+    setPending(null)
+    setEntered(null)
+    setCode('')
+    setError(null)
+  }, [loggedInAs, pending])
+
   const isWaiting = isBusy || (needsFirstSync && status === 'syncing') || isDone
   /** Nothing to fill in: the login itself worked, or is being checked. */
   const isLoggingIn = isCheckingLink || needsFirstSync || isDone
   const message = needsFirstSync ? (isWaiting ? null : 'first-sync') : error
   const errorId = message ? 'login-error' : undefined
+  const skipButton = (
+    <>
+      <button type="button" className={isRefused ? `${primaryButton} mt-2` : `${secondaryButton} mt-8`} onClick={() => void skip()}>
+        {t('login.skip')}
+      </button>
+      <p className={`text-center text-xs leading-[18px] text-muted ${isRefused ? '' : 'mt-3'}`}>{t('login.skipHint')}</p>
+    </>
+  )
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <title>{`${t('login.title')} · Blind Learner`}</title>
@@ -228,7 +279,12 @@ export function LoginPage() {
               required
               autoComplete="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              // From here on the user types: the known address must not appear between the letters.
+              onFocus={() => email === '' && setEntered('')}
+              onChange={(event) => {
+                setEntered(event.target.value)
+                if (isRefused) setError(null)
+              }}
               aria-invalid={error === 'bad-email'}
               aria-describedby={errorId}
               className={`${input} h-13 border-border text-base`}
@@ -236,9 +292,10 @@ export function LoginPage() {
           </>
         )}
         <p role="alert" id="login-error" className="text-sm text-danger empty:hidden">
-          {message && t(`login.errors.${message}`, { skip: t('login.skip') })}
+          {message && <span key={failures}>{t(`login.errors.${message}`)}</span>}
         </p>
-        <button type="submit" aria-disabled={isWaiting} className={`${primaryButton} mt-2 aria-disabled:opacity-60`}>
+        {isRefused && skipButton}
+        <button type="submit" aria-disabled={isWaiting} className={`${isRefused ? secondaryButton : primaryButton} mt-2 aria-disabled:opacity-60`}>
           {t(isWaiting ? 'login.wait' : needsFirstSync ? 'login.retry' : pending ? 'login.verify' : 'login.send')}
         </button>
         {isLoggingIn ? null : pending ? (
@@ -263,15 +320,12 @@ export function LoginPage() {
             </div>
           </>
         ) : (
-          <p className="text-[13px] leading-[19px] text-muted">{t('login.sendHint')}</p>
+          !isRefused && <p className="text-[13px] leading-[19px] text-muted">{t('login.sendHint')}</p>
         )}
       </form>
 
       <div className="flex-1" />
-      <button type="button" className={`${secondaryButton} mt-8`} onClick={() => void skip()}>
-        {t('login.skip')}
-      </button>
-      <p className="mt-3 text-center text-xs leading-[18px] text-muted">{t('login.skipHint')}</p>
+      {!isRefused && skipButton}
       {asking !== null && (
         <OtherDataDialog
           email={asking}

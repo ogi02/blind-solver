@@ -2,8 +2,10 @@ import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'rea
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
+import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { METHODS, SPEFFZ, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
+import { setLastImport } from '../data/lastImport.ts'
 import { LoadingCasesPage } from '../methods/LoadingCases.tsx'
 import { findCaseSet, saveImported, useCaseSet, useOverrides, type CaseSet, type Overrides } from '../methods/cases.ts'
 import { previewSheet, sheetSource, type SheetChange, type SheetIssue, type SheetLetters, type SheetPreview } from '../methods/commSheet.ts'
@@ -53,15 +55,26 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   const bufferName = `${stickerName(set.size, set.type, buffer)} (${toDisplay(buffer, letters)})`
   const back = `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '' })}`
 
+  const mayLeave = useRef(false)
+  const isSaving = useRef(false)
+  const isAllSame =
+    preview !== null && checkedText === text && preview.unchanged > 0 && !preview.added.length && !preview.changed.length && !preview.leftOut
+
   const startOver = () => {
     setFileName(null)
     setTransposed(false)
   }
   const apply = async () => {
+    // A second tap would import again, and take away the way back.
+    if (!preview || isSaving.current) return
+    isSaving.current = true
     try {
-      await saveImported(db, set, changes, sheetSource(fileName))
+      const undo = await saveImported(db, set, changes, sheetSource(fileName))
+      setLastImport({ target: set.id, count: changes.length, leftOut: preview.leftOut }, undo)
+      mayLeave.current = true
       void navigate(back, { state: { keepFocus: true, from } })
     } catch {
+      isSaving.current = false
       setFailed(true)
     }
   }
@@ -180,17 +193,18 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
           </button>
         </div>
       )}
+      <DiscardQuestion isChanged={text.trim() !== '' && !isAllSame} mayLeave={mayLeave} text={t('import.notImported')} />
     </Page>
   )
 }
 
 function Summary({ preview, bufferName, transposed }: { preview: SheetPreview; bufferName: string; transposed: boolean }) {
   const { t } = useTranslation()
-  const { added, changed, unchanged, issues, looksTransposed, isOtherBuffer } = preview
+  const { added, changed, unchanged, leftOut, looksTransposed, isOtherBuffer } = preview
   const counts = [
     { name: t('sheet.new'), count: added.length, colour: 'text-accent-text' },
     { name: t('sheet.replaces'), count: changed.length, colour: '' },
-    { name: t('sheet.invalid'), count: issues.length, colour: issues.length ? 'text-danger' : '' },
+    { name: t('sheet.invalid'), count: leftOut, colour: leftOut ? 'text-danger' : '' },
   ]
   return (
     <>
@@ -253,6 +267,7 @@ function IssueRow({ issue }: { issue: SheetIssue }) {
     <>
       <span className="flex gap-3 text-sm">
         <span className="font-mono font-bold">{issue.at}</span>
+        {issue.count && <span className="shrink-0">{t('sheet.algs', { count: issue.count })}</span>}
         {issue.alg && <span className="min-w-0 truncate font-mono text-[13px]">{issue.alg}</span>}
       </span>
       <span className="block text-xs text-danger">{reason}</span>
