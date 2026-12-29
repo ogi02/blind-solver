@@ -75,9 +75,9 @@ The piece in the buffer goes to a place of its colour. For each colour, start wi
 ---
 Hold the cube with white on top and green in front. The colour of a place is the colour of its face: white U, green F, red R, blue B, orange L and yellow D. Scramble a 5x5 like this, and follow along:
 @trace U b' r | AHVTBJWN
-> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them, with the changed ones marked. In an example with a picture, they come at the last step.
+> With "Show adjusted letters" in Settings, the examples also show the letters as you solve them the basic way, with the changed ones marked. In an example with a picture, they come at the last step.
 ## breaks: Cycle breaks
-If the piece in the buffer is white and {A}, {B} and {C} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them. The white piece goes there for now, so this letter comes a second time, and the new cycle ends with it.
+If the piece in the buffer is white and {A}, {B} and {C} all have white pieces, the cycle ends. If some places are still wrong, start a new cycle at the first of them. The white piece goes there for now, so this place is not solved yet. When its colour comes up, go there again, before the other places of that colour: the new cycle ends with it.
 @trace r2 U2 b' | VAHWNJTJ
 Pairs do not care about cycles: here the third pair is {NJ}.
 ## parity: An odd number of targets

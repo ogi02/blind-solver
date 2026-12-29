@@ -894,6 +894,38 @@ describe.each([
     }
   })
 
+  test('the memo rule, followed as it is written, gives the memo of every example', () => {
+    const examples = chaptersOf(`${type}/u2`, 'en').flatMap(({ id, blocks }) =>
+      id.startsWith('tip-') ? [] : blocks.flatMap((block) => (block.kind === 'solve' ? [{ scramble: block.scramble, memo: block.pieces!.memo }] : [])),
+    )
+    expect(examples.length).toBeGreaterThanOrEqual(4)
+    for (const { scramble, memo } of examples) {
+      const places = letterTable(u2.size, type)
+      const faceOf = (letter: string) => faceOfIndex(u2.size, places[SPEFFZ.indexOf(letter)])
+      const { stickers } = applyMoves(solvedCube(u2.size), parseMoves(scramble, u2.size))
+      const colours = new Map([...SPEFFZ].map((letter, index) => [letter, faceOfIndex(u2.size, stickers[places[index]])]))
+      const letters = [...SPEFFZ].filter((letter) => letter !== buffer)
+      const isWrong = (letter: string) => colours.get(letter) !== faceOf(letter)
+      let inBuffer = colours.get(buffer)!
+      let start = ''
+      let traced = ''
+      const goTo = (letter: string) => {
+        traced += letter
+        const next = colours.get(letter)!
+        colours.set(letter, inBuffer)
+        inBuffer = next
+      }
+      while (letters.some(isWrong) && traced.length < 50) {
+        const ofColour = letters.filter((letter) => faceOf(letter) === inBuffer && isWrong(letter))
+        // The first place of the new cycle comes before the others of its colour.
+        const target = ofColour.includes(start) ? start : ofColour[0]
+        if (!target) start = letters.find(isWrong)!
+        goTo(target ?? start)
+      }
+      expect(traced + (traced.length % 2 ? helper : ''), scramble).toBe(memo)
+    }
+  })
+
   test('turning the cube makes exactly the setups easier that the tip names', () => {
     const lists = chapter('en', 'tip-turn').blocks.flatMap((block) => (block.kind === 'list' ? [block.items] : []))
     const named = lists[0].map((spans) => spans.flatMap((span) => (span.kind === 'letters' ? [span.letters] : [])).join(''))
