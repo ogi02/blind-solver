@@ -43,9 +43,9 @@ export function MakingFailed({ onRetry }: { onRetry: () => void }) {
 }
 
 /** Stays above the navigation, where the thumb is. */
-export function BottomBar({ children }: { children: ReactNode }) {
+export function BottomBar({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 flex gap-2.5 bg-bg px-5 py-3 lg:bottom-0">
+    <div className={`sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 flex gap-2.5 bg-bg px-5 py-3 lg:bottom-0 ${className}`}>
       {children}
     </div>
   )

@@ -18,11 +18,13 @@ export function MbldPage() {
   const { t } = useTranslation()
   const [device, setDevice] = useDeviceSettings()
   const { cubes, mbld } = device.scramble
-  const { current, progress, hasFailed, cancel, makeNew, changeCount } = useScrambles('mbld', cubes)
+  const { current, progress, hasFailed, cancel, makeNew, changeCount, retry } = useScrambles('mbld', cubes)
   const { copy, toast } = useCopy()
   // The practice in the learning path that the scrambler was opened from.
   const { from, isPractice } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean }
   const list = useRef<HTMLOListElement>(null)
+  /** Counts the numbers of cubes that were not allowed, since the last one that was. */
+  const [refused, setRefused] = useState(0)
 
   useEffect(() => {
     if (!mbld) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: true } }))
@@ -32,13 +34,21 @@ export function MbldPage() {
   // What is on the screen counts: the set can be older than the setting.
   const count = progress?.total ?? (hasFailed ? cubes : (current?.scrambles.length ?? cubes))
   const change = (wanted: number) => {
+    setRefused(0)
     if (wanted === count) return
     setCubes(wanted)
     changeCount(wanted)
   }
   const stop = () => {
+    setRefused(0)
     cancel()
     if (current) setCubes(current.scrambles.length)
+  }
+
+  const startNew = () => {
+    setRefused(0)
+    setCubes(count)
+    makeNew(count)
   }
 
   const scrambles = progress?.scrambles ?? current?.scrambles ?? []
@@ -50,12 +60,12 @@ export function MbldPage() {
       actions={<ScrambleActions isShown={scrambles.length > 0} />}
     >
       <div className="-mb-8 flex flex-col gap-3">
-        <CubeCount value={count} onChange={change} />
+        <CubeCount value={count} onChange={change} refused={refused} onRefuse={() => setRefused(refused + 1)} />
         <Link to="/learn/multiblind" state={{ from: '/scramble/mbld', backState: { from, isPractice } }} className={`${textLink} -my-2 self-start`}>
           {t('multiblind.link')}
         </Link>
         <HoldCube />
-        {hasFailed && <MakingFailed onRetry={() => changeCount(cubes)} />}
+        {hasFailed && <MakingFailed onRetry={retry} />}
         {progress && progress.total > 1 && (
           <div className="flex items-center gap-3">
             <div
@@ -78,10 +88,10 @@ export function MbldPage() {
             </button>
           </div>
         )}
-        {scrambles.length > 0 && <ScrambleList ref={list} scrambles={scrambles} />}
+        {scrambles.length > 0 && <ScrambleList ref={list} scrambles={scrambles} isLarge />}
         {!scrambles.length && !progress && !hasFailed && <p className="text-muted">{t('scramble.noSet')}</p>}
         <BottomBar>
-          <button type="button" onClick={() => makeNew(count)} className={`${secondaryButton} flex-1 px-2!`}>
+          <button type="button" onClick={startNew} className={`${secondaryButton} flex-1 px-2!`}>
             {t('scramble.newSet')}
           </button>
           <button
@@ -101,19 +111,36 @@ export function MbldPage() {
 
 const step = 'size-12 text-[22px] -outline-offset-2 disabled:text-muted'
 
-function CubeCount({ value, onChange }: { value: number; onChange: (count: number) => void }) {
+type CubeCountProps = {
+  value: number
+  onChange: (count: number) => void
+  /** How many times in a row something else was typed. */
+  refused: number
+  onRefuse: () => void
+}
+
+function CubeCount({ value, onChange, refused, onRefuse }: CubeCountProps) {
   const { t } = useTranslation()
   // Only while typing: 100 cubes should not start with a set of 1, then of 10.
   const [typed, setTyped] = useState<string | null>(null)
   const finish = () => {
+    if (typed === null) return
     setTyped(null)
-    if (typed && isCubeCount(Number(typed))) onChange(Number(typed))
+    const wanted = typed.trim() || String(value)
+    if (/^\d+$/.test(wanted) && isCubeCount(Number(wanted))) onChange(Number(wanted))
+    else onRefuse()
   }
   return (
     <div className="flex items-center gap-3">
-      <label htmlFor="cubes" className="flex-1 font-medium">
-        {t('scramble.cubes')}
-      </label>
+      <div className="flex-1">
+        <label htmlFor="cubes" className="block font-medium">
+          {t('scramble.cubes')}
+        </label>
+        <p id="cubes-allowed" role="status" className="text-[13px] leading-[18px] text-danger">
+          {/* A new element every time, so that screen readers say it again. */}
+          {refused > 0 && <span key={refused}>{t('scramble.cubesAllowed', { max: MAX_CUBES })}</span>}
+        </p>
+      </div>
       <div className="flex rounded-button border border-border bg-surface">
         <button type="button" aria-label={t('scramble.fewer')} disabled={value <= 1} onClick={() => onChange(value - 1)} className={step}>
           −
@@ -123,9 +150,10 @@ function CubeCount({ value, onChange }: { value: number; onChange: (count: numbe
           inputMode="numeric"
           enterKeyHint="done"
           autoComplete="off"
+          aria-describedby="cubes-allowed"
           value={typed ?? value}
           onFocus={(event) => event.target.select()}
-          onChange={({ target }) => /^\d{0,3}$/.test(target.value) && setTyped(target.value)}
+          onChange={({ target }) => setTyped(target.value)}
           onBlur={finish}
           onKeyDown={(event) => event.key === 'Enter' && finish()}
           className="w-13 border-x border-border bg-transparent text-center font-mono text-lg font-bold -outline-offset-2"

@@ -263,6 +263,7 @@
     "copyFailed": "Copying is blocked here. The text is selected, so you can copy it yourself.",
     "screenOn": "Screen stays on",
     "cubes": "Number of cubes",
+    "cubesAllowed": "1 to {{max}} cubes",
     "fewer": "Fewer cubes",
     "more": "More cubes",
     "newSet": "New set",

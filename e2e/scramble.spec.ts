@@ -271,3 +271,253 @@ for (const language of ['en', 'bg']) {
     })
   }
 }
+
+/** Shows this scramble as the current one of the event. */
+async function put(page: Page, event: string, moves: string) {
+  await page.evaluate(
+    ({ event, moves }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('blind-learner-scrambles')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const transaction = open.result.transaction('sets', 'readwrite')
+          transaction.objectStore('sets').clear()
+          transaction.objectStore('sets').put({ id: 1, event, number: 7, scrambles: [moves] })
+          transaction.oncomplete = () => {
+            open.result.close()
+            const device = JSON.parse(localStorage.getItem('blind-learner:device')!)
+            localStorage.setItem('blind-learner:device', JSON.stringify({ ...device, scramble: { ...device.scramble, event, mbld: false } }))
+            resolve()
+          }
+        }
+      }),
+    { event, moves },
+  )
+  await page.reload()
+  await expect(scramble(page)).toHaveText(moves)
+}
+const turns = (count: number, faces: string[], ends: string[]) =>
+  Array.from({ length: count }, (_, i) => faces[i % faces.length] + ends[i % ends.length]).join(' ')
+/** The longest of each event: more moves than it ever has, and none of them short. */
+const LONGEST = {
+  '3bld': turns(23, ['R', 'U', 'F', 'L', 'D', 'B'], ["'", '2']),
+  corners: turns(20, ['R', 'U', 'F', 'L', 'D', 'B'], ["'", '2']),
+  edges: turns(20, ['R', 'U', 'F', 'L', 'D', 'B'], ["'", '2']),
+  '4bld': turns(55, ['Rw', 'U', 'Fw', 'L', 'Uw', 'B'], ["'", '2']),
+  '5bld': turns(60, ['Rw', 'Uw', 'Fw', 'Lw', 'Dw', 'Bw'], ["'", '2']),
+}
+const SMALLEST = { '3bld': 22, corners: 22, edges: 22, '4bld': 17, '5bld': 15 }
+type EventId = keyof typeof LONGEST
+const EVENT_IDS = Object.keys(LONGEST) as EventId[]
+const is3x3 = (id: EventId) => SMALLEST[id] === 22
+
+/** The size of the letters, and where the scramble is. */
+const measure = (page: Page) =>
+  scramble(page).evaluate((text) => {
+    const { top, bottom, height } = text.getBoundingClientRect()
+    const card = text.parentElement!.parentElement!.getBoundingClientRect()
+    const words = [...text.textContent!.matchAll(/\S+/g)].map(({ index, 0: { length } }) => {
+      const range = document.createRange()
+      range.setStart(text.firstChild!, index)
+      range.setEnd(text.firstChild!, index + length)
+      return range.getClientRects().length
+    })
+    const navigation = [...document.querySelectorAll('nav')].map((nav) => nav.getBoundingClientRect()).find((nav) => nav.height > 0 && nav.top > 0)
+    const line = parseFloat(getComputedStyle(text).lineHeight)
+    return {
+      size: parseFloat(getComputedStyle(text).fontSize),
+      line,
+      height,
+      end: navigation?.top ?? innerHeight,
+      top,
+      bottom,
+      cardBottom: card.bottom,
+      cardHeight: card.height,
+      isSplit: words.some((parts) => parts > 1),
+      isTooWide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }
+  })
+
+for (const [width, height] of [[360, 640], [412, 915], [1366, 768]]) {
+  test(`the letters fill the card: ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/scramble')
+    await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+    // The other notations have moves with a number in front.
+    for (const id of EVENT_IDS) for (const moves of [LONGEST[id], `r U2 2R' 3Rw2 l' ${LONGEST[id].slice(0, 30)}`]) {
+      await put(page, id, moves)
+      const { size, ...at } = await measure(page)
+      expect(size).toBeGreaterThanOrEqual(SMALLEST[id])
+      expect(size).toBeLessThanOrEqual(40)
+      expect(Number.isInteger(size)).toBe(true)
+      expect(at.isSplit).toBe(false)
+      expect(at.isTooWide).toBe(false)
+      expect(at.bottom).toBeLessThan(at.cardBottom - 20)
+      if (is3x3(id) || height > 640) {
+        // One px more would not fit, unless it is the largest size.
+        const isLargest = await scramble(page).evaluate((text, next) => {
+          const box = text.parentElement!
+          const before = box.getBoundingClientRect().height
+          text.style.fontSize = `${next}px`
+          return box.getBoundingClientRect().height > before
+        }, size + 1)
+        expect(isLargest || size === 40, `${id}: ${size}`).toBe(true)
+      }
+    }
+  })
+}
+
+test('the letters change with the window, and the card keeps its height while the next scramble is made', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/scramble')
+  await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+  await put(page, '5bld', LONGEST['5bld'])
+  const small = await measure(page)
+  expect(small.size).toBe(15)
+  await page.setViewportSize({ width: 1000, height: 1200 })
+  await expect.poll(async () => (await measure(page)).size).toBe(40)
+  await button(page, 'Copy').click()
+  await expect(page.getByText(/Copying is blocked/)).toBeVisible()
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(LONGEST['5bld'])
+  await page.setViewportSize({ width: 360, height: 640 })
+  await expect.poll(async () => (await measure(page)).size).toBe(15)
+
+  const [status, card] = await page.evaluate(() => {
+    const element = document.querySelector('main p.font-mono')!.parentElement!.parentElement!
+    // It is there only for a moment, because the next scramble is ready.
+    return new Promise<[string, number]>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const text = element.querySelector('[role=status]')?.textContent
+        if (!text) return
+        observer.disconnect()
+        resolve([text, element.getBoundingClientRect().height])
+      })
+      observer.observe(element, { childList: true, subtree: true })
+      ;[...document.querySelectorAll<HTMLElement>('main button')].at(-1)!.click()
+    })
+  })
+  expect(status).toBe('Making a scramble…')
+  expect(card).toBe(small.cardHeight)
+})
+
+for (const language of ['en', 'bg']) {
+  test(`sideways, the scramble is next to its buttons: ${language}`, async ({ page }) => {
+    await page.addInitScript((value) => {
+      if (localStorage.getItem('blind-learner:device')?.includes('scramble')) return
+      localStorage.setItem('blind-learner:device', value)
+    }, JSON.stringify({ language, theme: 'light', setupDone: true }))
+    const texts = language === 'en' ? { copy: 'Copy', next: 'New scramble', practice: 'Back to practice', open: 'Open the scrambler' } : { copy: 'Копирай', next: 'Нов scramble', practice: 'Назад към упражнението', open: 'Отвори Scramble' }
+    await page.setViewportSize({ width: 640, height: 360 })
+    for (const isPractice of [false, true]) {
+      if (isPractice) {
+        await page.goto('/learn/path/corners?chapter=practice&stage=cornersBlind')
+        await page.getByRole('link', { name: texts.open }).click()
+      } else await page.goto('/scramble')
+      await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+      await expect(page.getByRole('link', { name: texts.practice })).toHaveCount(isPractice ? 1 : 0)
+      for (const id of EVENT_IDS) {
+        await page.setViewportSize({ width: 640, height: 360 })
+        await put(page, id, LONGEST[id])
+        const at = await measure(page)
+        expect(at.isTooWide).toBe(false)
+        expect(at.isSplit).toBe(false)
+        expect(at.size).toBeGreaterThanOrEqual(SMALLEST[id])
+        if (is3x3(id)) expect(at.bottom).toBeLessThan(at.end)
+        else expect(at.top + 2 * at.line).toBeLessThan(at.end)
+
+        const boxes = await page.getByRole('radio').or(page.getByRole('link', { name: 'MBLD' })).evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top))
+        expect(boxes).toHaveLength(6)
+        expect(Math.max(...boxes) - Math.min(...boxes)).toBeLessThan(3)
+        const card = (await scramble(page).locator('../..').boundingBox())!
+        for (const name of [texts.copy, texts.next]) {
+          const box = (await button(page, name).boundingBox())!
+          expect(box.x).toBeGreaterThan(card.x + card.width)
+          expect(box.y).toBeGreaterThanOrEqual(card.y)
+          expect(box.y + box.height).toBeLessThanOrEqual(at.end)
+        }
+
+        await page.setViewportSize({ width: 658, height: 320 })
+        const low = await measure(page)
+        expect(low.top + low.line).toBeLessThan(low.end)
+      }
+      await page.setViewportSize({ width: 640, height: 360 })
+      expect(await problems(page)).toEqual([])
+    }
+  })
+}
+
+test('MBLD: removed cubes come back, also after a reload, until a new set is made', async ({ page }) => {
+  await page.goto('/scramble/mbld')
+  await expect(button(page, 'Copy all')).toBeEnabled({ timeout: 25_000 })
+  const eight = await rows(page).allInnerTexts()
+  const cubes = page.getByRole('textbox', { name: 'Number of cubes' })
+  const type = async (text: string) => {
+    await cubes.fill(text)
+    await cubes.press('Enter')
+  }
+  expect(await rows(page).first().evaluate((row) => getComputedStyle(row).fontSize)).toBe('18px')
+  await type('3')
+  await expect(rows(page)).toHaveCount(3)
+  await page.reload()
+  await expect(rows(page)).toHaveCount(3)
+  await button(page, 'More cubes').click()
+  await expect(rows(page)).toHaveText(eight.slice(0, 4).map((row) => row.replace(/\s+/, '')))
+  await type('100')
+  await button(page, 'Cancel').click()
+  await expect(rows(page)).toHaveCount(4)
+  await type('12')
+  await expect(rows(page)).toHaveCount(12)
+  await expect(button(page, 'Copy all')).toBeEnabled({ timeout: 25_000 })
+  expect((await rows(page).allInnerTexts()).slice(0, 8)).toEqual(eight)
+
+  await type('2')
+  await expect(rows(page)).toHaveCount(2)
+  await button(page, 'New set').click()
+  await expect(rows(page).first()).not.toHaveText(eight[0].replace(/\s+/, ''))
+  await expect(button(page, 'Copy all')).toBeEnabled({ timeout: 25_000 })
+  await page.getByRole('link', { name: 'Previous scrambles' }).click()
+  await page.getByText('2 cubes').click()
+  await expect(rows(page).getByRole('listitem')).toHaveCount(2)
+})
+
+for (const [language, message, label] of [
+  ['en', '1 to 100 cubes', 'Number of cubes'],
+  ['bg', 'От 1 до 100 куба', 'Брой кубове'],
+]) {
+  test(`MBLD says which numbers of cubes are possible: ${language}`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem('blind-learner:device', value), JSON.stringify({ language, theme: 'light', setupDone: true }))
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.goto('/scramble/mbld')
+    await expect(rows(page)).toHaveCount(8, { timeout: 25_000 })
+    const cubes = page.getByRole('textbox', { name: label })
+    const note = page.getByRole('status').filter({ hasText: message })
+    const topOfList = async () => (await rows(page).first().boundingBox())!.y
+    const top = await topOfList()
+    for (const [i, wrong] of ['0', '101', '1000', '2.5', '-3', 'eight'].entries()) {
+      const before = i % 2 ? '7' : '8'
+      await cubes.fill(wrong)
+      await cubes.press('Enter')
+      await expect(note).toBeVisible()
+      await expect(cubes).toHaveValue(before)
+      expect(await topOfList()).toBe(top)
+      if (wrong === '0') expect(await problems(page)).toEqual([])
+      // The next number that is allowed.
+      await cubes.fill(i % 2 ? '8' : '7')
+      await cubes.press('Enter')
+      await expect(note).toHaveCount(0)
+    }
+    await cubes.fill('')
+    await cubes.blur()
+    await expect(cubes).toHaveValue('8')
+    await expect(note).toHaveCount(0)
+
+    await cubes.fill('0')
+    await cubes.blur()
+    await expect(note).toBeVisible()
+    await expect(cubes).toHaveAccessibleDescription(message)
+    await page.getByRole('main').getByRole('button').first().click()
+    await expect(rows(page)).toHaveCount(7)
+    await expect(note).toHaveCount(0)
+  })
+}

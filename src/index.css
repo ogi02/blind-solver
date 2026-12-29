@@ -82,6 +82,9 @@
   --breakpoint-lg: 1280px;
 }
 
+/* A phone held sideways. Narrower windows are a page at a high zoom, which needs the layout for a narrow one. */
+@custom-variant low (@media (max-height: 480px) and (orientation: landscape) and (480px <= width < 1280px));
+
 @layer base {
   :root { --bottom-nav-height: 60px; }
   :root { color-scheme: light; }
