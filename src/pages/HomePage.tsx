@@ -18,7 +18,7 @@ import { usePairCards } from '../review/usePairCards.ts'
 import { Countdown } from '../review/Waiting.tsx'
 import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { watchSaving } from '../shell/unsaved.ts'
+import { useIsUnsaved, watchSaving } from '../shell/unsaved.ts'
 import { useAccount } from '../sync/account.ts'
 import { readPending } from '../sync/pendingLogin.ts'
 import { SyncButton } from '../sync/SyncStatus.tsx'
@@ -65,16 +65,21 @@ function Boxes() {
   const card = useContinueCard()
   // Only on this screen, and only until it is left.
   const [closing, setClosing] = useState<'closed' | 'undone' | null>(null)
+  // In the message itself, which would cover the top of the page.
+  const isUndoUnsaved = useIsUnsaved('undo')
   const hasMessage = closing === 'closed' && card === null
   return (
     <>
       <Toast
-        message={hasMessage ? t('path.closed') : null}
+        message={hasMessage ? t(isUndoUnsaved ? 'pairs.failed' : 'path.closed') : null}
         actionLabel={t('letters.undo')}
         onAction={() => {
           focusTitle()
           setClosing('undone')
-          void reopenCard(db)
+          const work = reopenCard(db)
+          watchSaving(work, { place: 'undo' })
+          // The message comes back, to try again.
+          work.catch(() => setClosing('closed'))
         }}
         dismissLabel={t('update.dismiss')}
         onDismiss={() => {

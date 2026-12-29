@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { secondaryButton } from '../components/controls.tsx'
@@ -7,12 +7,18 @@ import { db } from '../data/db.ts'
 import { withEvent } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
 import { NotSaved } from '../shell/Page.tsx'
+import { useIsUnsaved, watchSaving } from '../shell/unsaved.ts'
 import { FailsLink } from './FailsLink.tsx'
 import { useFinishedChapters } from './progress.ts'
 import { isStageDone, setStageDone, STAGE_EVENTS, type Stage } from './path.ts'
 
 const NOTHING: ReadonlySet<string> = new Set()
 const rowId = (stage: Stage) => `stage-${stage}`
+
+/** At its stage, because the top of the page is often out of view there. */
+function UnsavedTick({ stage }: { stage: Stage }) {
+  return useIsUnsaved(rowId(stage)) && <NotSaved className="px-3.5 pb-3.5" />
+}
 
 /** What there is to practise in a step of the learning path, to tick one after another. The open one is in the address, so that the way back leads to it. */
 export function Checklist({ items }: { items: readonly { id: string; title: string; body: ReactNode }[] }) {
@@ -31,13 +37,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
   /** `null` for the current one. */
   const setOpen = (stage: Stage | 'none' | null) =>
     setParams({ chapter, ...(stage && { stage }) }, { replace: true, preventScrollReset: true, state: { keepFocus: true } })
-  /** Its last tick, or taking that back, was not saved. */
-  const [unsaved, setUnsaved] = useState<Stage | null>(null)
-  const save = (stage: Stage, isDone: boolean) => {
-    // Said again if it fails again.
-    setUnsaved(null)
-    setStageDone(db, stage, isDone).catch(() => setUnsaved(stage))
-  }
+  const save = (stage: Stage, isDone: boolean) => watchSaving(setStageDone(db, stage, isDone), { place: rowId(stage) })
   const tick = (stage: Stage) => {
     save(stage, true)
     setOpen(null)
@@ -96,7 +96,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   <FailsLink practice={address} event={STAGE_EVENTS[stage]} className="-mt-1 -mb-2 self-center" />
                 </div>
               )}
-              {unsaved === stage && <NotSaved className="px-3.5 pb-3.5" />}
+              <UnsavedTick stage={stage} />
             </li>
           )
         })}

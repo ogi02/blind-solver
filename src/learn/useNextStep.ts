@@ -17,6 +17,6 @@ export function useNextStep(step: Step, chapter?: string) {
     /** For Learn, which opens before this is stored. */
     state: next ? undefined : { passed: step },
     label: next ? t('path.nextStep', { step: t(`path.steps.${next}`) }) : t('learn.finish'),
-    pass: () => watchSaving(passStep(db, step, chapter)),
+    pass: () => watchSaving(passStep(db, step, chapter), { opensPage: true }),
   }
 }

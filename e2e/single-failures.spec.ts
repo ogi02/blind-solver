@@ -167,6 +167,77 @@ test.describe('progress that cannot be saved', () => {
     await expect(page.getByText('1 of 2 done')).toBeVisible()
   })
 
+  test('one text at a time in the practice that "Next" opened, until a tick is saved', async ({ page }) => {
+    await setUp(page)
+    await page.goto('/learn/path/corners?chapter=practice')
+    await link(page, 'Previous').click()
+    await breakStorage(page)
+    await link(page, 'Next').click()
+    await expect(button(page, "I've done it")).toBeVisible()
+    await saysSo(page)
+    await button(page, "I've done it").click()
+    // Next to the button, and not at the top any more.
+    await expect(page.getByRole('listitem').filter({ hasText: 'Corners, eyes open' }).getByRole('alert')).toBeVisible()
+    await saysSo(page)
+    await repairStorage(page)
+    await button(page, "I've done it").click()
+    await expect(page.getByText('1 of 2 done')).toBeVisible()
+    await expect(alert(page)).toHaveCount(0)
+  })
+
+  test('only the storage notice when the browser blocks the storage', async ({ page }) => {
+    await setUp(page)
+    await page.addInitScript(() => {
+      IDBFactory.prototype.open = () => {
+        throw new DOMException('blocked', 'SecurityError')
+      }
+    })
+    const isAlone = async () => {
+      await expect(alert(page)).toContainText('does not let the app use its storage')
+      await page.waitForTimeout(500)
+      await expect(alert(page)).toHaveCount(1)
+    }
+    await page.goto('/learn/path/corners?chapter=practice')
+    await isAlone()
+    await button(page, "I've done it").click()
+    await isAlone()
+    await page.goto('/learn/edge/m2')
+    await link(page, 'Next').click()
+    await heading(page, 'Buffer and helper', 2)
+    await isAlone()
+  })
+
+  for (const [language, undo, failed] of [
+    ['en', 'Undo', 'This could not be saved. Try again.'],
+    ['bg', 'Отмени', 'Не можа да се запази. Опитай пак.'],
+  ]) {
+    test(`"Undo" after closing the card on Home: ${language}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await setUp(page, { language })
+      await page.setViewportSize({ width: 360, height: 640 })
+      await page.goto('/')
+      const card = main(page).locator('a[href^="/learn/path/"]')
+      await expect(card).toBeVisible()
+      await card.locator('xpath=following-sibling::button').click()
+      await expect(card).toHaveCount(0)
+      await breakStorage(page)
+      const message = page.getByRole('status').filter({ hasText: failed })
+      for (let turn = 0; turn < 2; turn++) {
+        await button(page, undo).click()
+        await expect(message).toBeInViewport({ ratio: 1 })
+        await expect(button(page, undo)).toBeVisible()
+        await expect(alert(page)).toHaveCount(0)
+      }
+      await isAccessible(page)
+      await repairStorage(page)
+      await button(page, undo).click()
+      await expect(card).toBeFocused()
+      await expect(message).toHaveCount(0)
+      expect(errors).toEqual([])
+    })
+  }
+
   test('a finished chapter: on the page that "Next" opened, until it is left', async ({ page }) => {
     await setUp(page)
     await page.goto('/learn/edge/m2')

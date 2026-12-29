@@ -89,7 +89,7 @@ export function ChapterView({ name, chapters, index, type, set, size, step, chil
           <Link
             to={next ? address(next) : '/learn'}
             state={next && state}
-            onClick={() => watchSaving(finishChapter(db, name, id))}
+            onClick={() => watchSaving(finishChapter(db, name, id), { opensPage: true })}
             className={primaryButton}
           >
             {t(next ? 'learn.next' : 'learn.finish')}
