@@ -20,7 +20,7 @@ export function SyncIcon({ status, size }: { status: Status; size?: number }) {
   )
 }
 
-/** Cloud icon that syncs on tap, or opens the login when that is needed. Hidden without an account. */
+/** Cloud icon that syncs on tap. After an expired login, a button with text that opens the login. Hidden without an account. */
 export function SyncButton({ withText = false }: { withText?: boolean }) {
   const { t } = useTranslation()
   const { email, status } = useAccount()
@@ -35,8 +35,11 @@ export function SyncButton({ withText = false }: { withText?: boolean }) {
   )
   if (status === 'expired') {
     return (
-      <Link to="/login" aria-label={withText ? undefined : text} className={className}>
-        {content}
+      <Link
+        to="/login"
+        className={withText ? className : 'flex min-h-11 items-center rounded-chip border border-danger px-2 text-[13px] font-semibold whitespace-nowrap text-danger'}
+      >
+        {withText ? content : t('account.logInAgain')}
       </Link>
     )
   }

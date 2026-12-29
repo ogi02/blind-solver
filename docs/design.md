@@ -104,7 +104,8 @@ All shown on the **Components** board of the prototype unless noted.
 | Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
 | Toast | inverted (`text` background, `bg` text), optional Undo |
 | Dialog | log-out "Keep data on this device?" (default off); login with another address: "Download backup" and "Cancel" (secondary), "Continue" (`danger`), stacked on a phone, the focus starts on the first (#123) |
-| Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
+| Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour. After an expired login, the cloud on Home is a button with the text "Log in again" instead: outline and text in `danger`, 13px semibold, 44px high; next to the longest greeting it just fits at 360px (#135) |
+| Refused address | Login: directly below the message "Continue without an account" (primary) with its hint, then "Send me an email" (secondary). The buttons stay there until the address is changed (#135) |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |
 | How to hold the cube | One sentence with the text link "I hold it differently" next to it, 13px `muted`: in the scrambler below the card, for multiblind and the previous scrambles above the list. On the Letters page only the link, below the text (#120) |
