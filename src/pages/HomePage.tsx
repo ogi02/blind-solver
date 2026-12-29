@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { Toast } from '../components/Toast.tsx'
 import { db } from '../data/db.ts'
 import { downloadBackup, needsBackupReminder } from '../data/protect.ts'
 import { ContinueCard } from '../learn/ContinueCard.tsx'
+import { closeCard, reopenCard } from '../learn/path.ts'
+import { useContinueCard } from '../learn/useContinueCard.ts'
 import { countFilled, PAIRS_TO_FILL, usePairs } from '../pairs/pairs.ts'
 import { formatDays } from '../review/format.ts'
 import { getProgress, getQueue, getStats, nextDay, readyCards } from '../review/schedule.ts'
@@ -47,17 +50,61 @@ export function HomePage() {
         </div>
       }
     >
-      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
-        <BackupReminder />
-        <ContinueCard />
-        <PairReviews />
-        <PairProgress />
-      </div>
+      <Boxes />
     </Page>
   )
 }
 
-function PairReviews() {
+/** What had the focus goes away. */
+const focusTitle = () => document.querySelector<HTMLElement>('[data-page-title]')?.focus()
+
+function Boxes() {
+  const { t } = useTranslation()
+  const card = useContinueCard()
+  // Only on this screen, and only until it is left.
+  const [closing, setClosing] = useState<'closed' | 'undone' | null>(null)
+  const hasMessage = closing === 'closed' && card === null
+  return (
+    <>
+      <Toast
+        message={hasMessage ? t('path.closed') : null}
+        actionLabel={t('letters.undo')}
+        onAction={() => {
+          focusTitle()
+          setClosing('undone')
+          void reopenCard(db)
+        }}
+        dismissLabel={t('update.dismiss')}
+        onDismiss={() => {
+          focusTitle()
+          setClosing(null)
+        }}
+        belowHeader
+      />
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+        {/* The message stays, so it must not cover a box. */}
+        {hasMessage && <div className="h-14 lg:col-span-2" />}
+        <BackupReminder />
+        {card && (
+          <ContinueCard
+            card={card}
+            focusOnMount={closing === 'undone'}
+            onClose={() => {
+              focusTitle()
+              setClosing('closed')
+              void closeCard(db)
+            }}
+          />
+        )}
+        {/* What they look like depends on the card, so nothing is shown before that is known. */}
+        {card !== undefined && <PairReviews hasCard={card !== null} />}
+        {card !== undefined && <PairProgress hasCard={card !== null} />}
+      </div>
+    </>
+  )
+}
+
+function PairReviews({ hasCard }: { hasCard: boolean }) {
   const { t, i18n } = useTranslation()
   const data = usePairCards()
   const [now, tick] = useClock(data)
@@ -70,7 +117,7 @@ function PairReviews() {
           {t('pages.pairs.title')}
         </h2>
         <p className="text-sm text-muted">{t('home.noWords')}</p>
-        <Link to="/pairs" className={primaryButton}>
+        <Link to="/pairs" className={hasCard ? secondaryButton : primaryButton}>
           {t('home.addWords')}
         </Link>
       </section>
@@ -140,11 +187,13 @@ function PairReviews() {
   )
 }
 
-function PairProgress() {
+/** Without words it would only be a second thing to start with, next to the card. */
+function PairProgress({ hasCard }: { hasCard: boolean }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const pairs = usePairs()
-  if (!pairs) return null
+  const data = usePairCards()
+  if (!pairs || !data || (hasCard && !data.cards.length)) return null
   const filled = countFilled(letters, pairs)
   return (
     <Link to="/pairs" className={`${box} flex flex-col gap-2.5`}>

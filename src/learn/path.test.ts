@@ -9,7 +9,7 @@ import { claimDevice, sync } from '../sync/engine'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { getLesson } from './lesson'
 import {
-  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
+  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, reopenCard, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
   type Stage, type Step, type TextStep,
 } from './path'
 import { chapterId, finishChapter } from './progress'
@@ -87,6 +87,7 @@ describe('the texts', () => {
 type History = { old?: (string | string[])[]; now?: (string | string[])[] }
 const stepOf = ({ old = [], now = [] }: History) => currentStep(set(...old, ...now), set(...old))
 const PLACE = 'solves/1-place'
+const ALL_SOLVES = SOLVES.map((_, index) => `solves/${index + 1}`)
 
 describe('the current step', () => {
   test.each<[string, History, Step | null]>([
@@ -105,7 +106,7 @@ describe('the current step', () => {
     ['read an earlier step again', { now: [until('solves'), 'start/idea'] }, 'solves'],
     ['half of the example solves', { now: [until('solves'), 'solves/1', 'solves/2'] }, 'solves'],
     ['solved blindfolded', { now: [until('first'), ticks('whole', 'wholeBlind')] }, 'next'],
-    ['the end', { now: [passed(...STEPS), 'start/next'] }, null],
+    ['the end', { now: [passed(...STEPS), 'start/next', ticks('whole', 'wholeBlind')] }, null],
     // Jumps ahead from Learn.
     ['reads in the edges for a while', { now: [passed('start'), EDGES.slice(0, 4)] }, 'letters'],
     ['one half of the practice', { now: [passed('start'), EDGES, ticks('edges')] }, 'letters'],
@@ -120,7 +121,26 @@ describe('the current step', () => {
     ["finishes What's next first", { now: [passed('next'), 'start/next'] }, 'start'],
     ['the same in step 4', { now: [until('corners'), passed('next'), 'start/next'] }, 'corners'],
     ['reads "When a solve fails"', { now: ['start/fails'] }, 'start'],
-    ["finished What's next first, and is now through with step 7", { now: [until('next'), passed('next'), 'start/next'] }, null],
+    ["finished What's next first, and is now through with step 7", { now: [until('first'), passed('next'), 'start/next', ticks('whole', 'wholeBlind')] }, null],
+    // The first solve holds the card, also for those who left step 7 or the path before it did (#125).
+    ['left step 7 without a tick', { now: [until('next')] }, 'first'],
+    ['left step 7 with one stage', { now: [until('next'), ticks('whole')] }, 'first'],
+    ['left step 7 with only the other stage', { now: [until('next'), ticks('wholeBlind')] }, 'first'],
+    ['left step 7 and finished the path without a tick', { now: [passed(...STEPS), 'start/practice', 'start/fails', 'start/next'] }, 'first'],
+    ['finished the path with one stage', { now: [passed(...STEPS), ticks('whole')] }, 'first'],
+    ['both stages, step 7 not left', { now: [until('first'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['both stages, step 7 left', { now: [until('next'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['opened step 7 early and left it', { now: [until('corners'), passed('first')] }, 'corners'],
+    ['opened steps 7 and 8 early and left both', { now: [until('notation'), passed('first', 'next'), 'start/next'] }, 'notation'],
+    ['the same without the corners', { now: [passed('start', 'edges', 'first')] }, 'corners'],
+    ['solved a whole cube early', { now: [until('corners'), ticks('whole')] }, 'first'],
+    ['solved it blindfolded early', { now: [until('corners'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['practice open in the other steps, all left with "Next"', { now: [until('first'), ticks('edges')] }, 'first'],
+    // The rule on the corners after the edges stays as it is.
+    ['edges done, one corner stage', { now: [ticks('edges', 'edgesBlind', 'cornersOpen')] }, 'corners'],
+    ['edges done, an example solve finished', { now: [ticks('edges', 'edgesBlind'), 'solves/1'] }, 'solves'],
+    ['edges done, all example solves finished', { now: [ticks('edges', 'edgesBlind'), ALL_SOLVES] }, 'first'],
+    ['the same with a closed card, which says nothing about when someone began', { old: ['start/closed'], now: [ticks('edges', 'edgesBlind'), 'solves/1'] }, 'solves'],
   ])('of a new user: %s', (_, history, step) => {
     expect(stepOf(history)).toBe(step)
   })
@@ -147,15 +167,35 @@ describe('the current step', () => {
     ['in the edges, then left them', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges')] }, 'corners'],
     ['and then the corners', { old: [GUIDE, EDGES.slice(0, 3)], now: [passed('edges', 'corners')] }, 'solves'],
     ['edges done, then the corners', { old: [ticks('edges', 'edgesBlind')], now: [passed('corners')] }, 'solves'],
-    ['edges done, skips the corners on purpose', { old: [ticks('edges', 'edgesBlind')], now: [PLACE] }, 'solves'],
-    ['guide read, goes to the end', { old: [GUIDE], now: [until('next')] }, 'next'],
+    ['guide read, goes to the end', { old: [GUIDE], now: [until('next')] }, 'first'],
+    ['guide read, goes to the end and solves', { old: [GUIDE], now: [until('next'), ticks('whole', 'wholeBlind')] }, 'next'],
+    ['a whole solve, leaves step 7', { old: [ticks('whole')], now: [passed('first', 'next')] }, 'first'],
+    ['a whole solve, then blindfolded', { old: [ticks('whole')], now: [ticks('wholeBlind')] }, 'next'],
+    ['the same, and "Finish" before', { old: [ticks('whole')], now: [ticks('wholeBlind'), passed('next')] }, null],
+    // After the edges the corners hold the card. Example solves do not count (#125).
+    ['edges done, an example solve started', { old: [ticks('edges', 'edgesBlind'), PLACE] }, 'corners'],
+    ['edges done, an example solve started now', { old: [ticks('edges', 'edgesBlind')], now: [PLACE] }, 'corners'],
+    ['edges done, an example solve finished', { old: [ticks('edges', 'edgesBlind'), 'solves/1'] }, 'corners'],
+    ['edges done, all example solves finished', { old: [ticks('edges', 'edgesBlind'), ALL_SOLVES] }, 'corners'],
+    ['edges done, all example solves finished now', { old: [ticks('edges', 'edgesBlind')], now: [ALL_SOLVES] }, 'corners'],
+    ['only an example solve before, edges now', { old: ['solves/1'], now: [passed('edges')] }, 'corners'],
+    ['only the lesson on M2 before, then edges and a solve', { old: [lessonChapters('edge/m2')], now: [ticks('edges', 'edgesBlind'), PLACE] }, 'corners'],
+    ['one new corner stage', { old: [ticks('edges', 'edgesBlind')], now: [ticks('cornersOpen'), PLACE] }, 'corners'],
+    ['both new corner stages', { old: [ticks('edges', 'edgesBlind')], now: [ticks('cornersOpen', 'cornersBlind')] }, 'solves'],
+    ['the single old corner tick', { old: [ticks('edges', 'edgesBlind', 'corners'), PLACE] }, 'solves'],
+    ['the corners left, all example solves finished', { old: [ticks('edges', 'edgesBlind'), ALL_SOLVES], now: [passed('corners')] }, 'first'],
+    ['step 6 left', { old: [ticks('edges', 'edgesBlind')], now: [passed('solves')] }, 'first'],
+    ['step 6 left, its solves finished before', { old: [ticks('edges', 'edgesBlind'), ALL_SOLVES], now: [passed('solves')] }, 'first'],
+    ['step 7 left does not count', { old: [ticks('edges', 'edgesBlind')], now: [passed('first', 'next')] }, 'corners'],
+    ['a stage of step 7', { old: [ticks('edges', 'edgesBlind')], now: [ticks('whole')] }, 'first'],
+    ['the last stage of step 7', { old: [ticks('edges', 'edgesBlind')], now: [ticks('wholeBlind')] }, 'first'],
     ['everything, then looks at steps', { old: [ticks('wholeBlind')], now: [passed('letters', 'corners')] }, null],
   ])('of someone from before the path: %s', (_, history, step) => {
     expect(stepOf(history)).toBe(step)
   })
 
   test('"Next" always leads to the step of the card, and to the end, from wherever someone was', () => {
-    const starts: History[] = [{}, { now: ['edge/op/idea'] }, { now: passed('next') }, { old: [GUIDE] }, { old: [EDGES] }, { old: [ticks('edges', 'edgesBlind')] }, { old: [ticks('corners')] }, { old: [ticks('whole')] }, { now: passed('edges') }]
+    const starts: History[] = [{}, { now: ['edge/op/idea'] }, { now: passed('next') }, { old: [GUIDE] }, { old: [EDGES] }, { old: [ticks('edges', 'edgesBlind')] }, { old: [ticks('corners')] }, { old: [ticks('whole')] }, { now: passed('edges') }, { old: [ticks('edges', 'edgesBlind'), ALL_SOLVES] }, { old: [ticks('edges', 'edgesBlind')], now: [PLACE] }, { old: ['solves/1'] }]
     for (const { old = [], now = [] } of starts) {
       const before = set(...old)
       const finished = set(...old, ...now)
@@ -163,8 +203,14 @@ describe('the current step', () => {
       for (let step = currentStep(finished, before); step; step = currentStep(finished, before)) {
         expect(seen, `${[...seen]}`).not.toContain(step)
         seen.push(step)
-        const next = stepAfter(finished, step)
+        const next = stepAfter(finished, before, step)
         finished.add(`path/${step}`)
+        if (step === 'first') {
+          // "Next" leads on, but the card stays until the first solve is done.
+          expect(next).toBe('next')
+          expect(currentStep(finished, before)).toBe('first')
+          for (const id of ticks('whole', 'wholeBlind')) finished.add(id)
+        }
         const now = currentStep(finished, before)
         // Whoever has done "What's next" already is at the end.
         if (now) expect(next).toBe(now)
@@ -174,7 +220,7 @@ describe('the current step', () => {
   })
 
   test('"Next" leads to the following step for someone who reads a step again', () => {
-    for (const [index, step] of STEPS.entries()) expect(stepAfter(set(passed(...STEPS)), step)).toBe(STEPS[index + 1])
+    for (const [index, step] of STEPS.entries()) expect(stepAfter(set(passed(...STEPS)), set(), step)).toBe(STEPS[index + 1])
   })
 
   test('the card is for new users only before the first chapter is read', () => {
@@ -200,9 +246,12 @@ test('a step goes on where the reader stopped', () => {
   expect(resumeAddress(set(CORNERS.slice(0, 2)), 'corners')).toBe('/learn/path/corners?chapter=setups')
   expect(resumeAddress(set(CORNERS), 'corners')).toBe('/learn/path/corners?chapter=practice')
   expect(resumeAddress(set(CORNERS, ticks('corners')), 'corners')).toBe('/learn/path/corners?chapter=idea')
-  // Practice left open with "Next", then the rest, then the practice again.
-  expect(resumeAddress(set('start/practice'), 'first')).toBe('/learn/path/first?chapter=fails')
-  expect(resumeAddress(set('start/practice', 'start/fails'), 'first')).toBe('/learn/path/first?chapter=practice')
+  // Step 7: the practice as long as a stage is open, then what was not read.
+  for (const read of [[], ['start/practice'], ['start/fails'], ['start/practice', 'start/fails']]) {
+    expect(resumeAddress(set(read), 'first')).toBe('/learn/path/first?chapter=practice')
+    expect(resumeAddress(set(read, ticks('whole')), 'first')).toBe('/learn/path/first?chapter=practice')
+  }
+  expect(resumeAddress(set('start/practice', ticks('whole', 'wholeBlind')), 'first')).toBe('/learn/path/first?chapter=fails')
   expect(resumeAddress(set(), 'letters')).toBe('/learn/path/letters')
 })
 
@@ -251,6 +300,56 @@ test('the card stays closed for people who closed the old one, and a tick that i
   expect(await stepOn(db)).toBeNull()
   await setStageDone(db, 'edges', false)
   expect(await stepOn(db)).toBeNull()
+})
+
+test('a tick of the first solve that is taken back brings the card back to it, unless the card is closed', async () => {
+  const db = device()
+  for (const step of STEPS) await passStep(db, step)
+  expect(await stepOn(db)).toBe('first')
+  await setStageDone(db, 'whole', true)
+  expect(await stepOn(db)).toBe('first')
+  await setStageDone(db, 'wholeBlind', true)
+  expect(await stepOn(db)).toBeNull()
+  await setStageDone(db, 'whole', false)
+  expect(await stepOn(db)).toBe('first')
+  await closeCard(db)
+  await setStageDone(db, 'wholeBlind', false)
+  expect(await stepOn(db)).toBeNull()
+  // Learn still marks it.
+  expect(currentStep(await finishedOn(db), await oldOn(db))).toBe('first')
+  await reopenCard(db)
+  expect(await stepOn(db)).toBe('first')
+})
+
+test('closing the card and "Undo" reach a second device, also when offline in between', async () => {
+  const user = crypto.randomUUID()
+  await accounts.addUser(user)
+  const [phone, laptop] = [device(), device()]
+  const syncOn = async (...all: Database[]) => {
+    for (const db of all) {
+      await claimDevice(db, user)
+      await sync(db, accounts.remote(user), user)
+    }
+  }
+  await passStep(phone, 'start', 'idea')
+  await syncOn(phone, laptop)
+  await closeCard(phone)
+  await syncOn(phone, laptop)
+  expect(await stepOn(laptop)).toBeNull()
+  // Undone without a connection, while the other device goes on.
+  await reopenCard(phone)
+  await passStep(laptop, 'letters')
+  await syncOn(laptop)
+  expect(await stepOn(laptop)).toBeNull()
+  expect(await stepOn(phone)).toBe('letters')
+  await syncOn(phone, laptop)
+  expect(await stepOn(phone)).toBe('notation')
+  expect(await stepOn(laptop)).toBe('notation')
+  // Both without a connection.
+  await closeCard(phone)
+  await reopenCard(phone)
+  await syncOn(phone, laptop)
+  expect(await stepOn(laptop)).toBe('notation')
 })
 
 test('steps, ticks, undone ticks, chapters and the closed card reach a second device', async () => {

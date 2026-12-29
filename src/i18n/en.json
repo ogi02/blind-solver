@@ -681,6 +681,7 @@
     "new": "New to blind solving?",
     "continue": "Continue",
     "close": "Close for good. The steps stay in Learn.",
+    "closed": "You can find the steps in Learn.",
     "nextStep": "Next: {{step}}",
     "skip": "Skip",
     "known": "Do you know these moves already?",
