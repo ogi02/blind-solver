@@ -109,12 +109,16 @@ export type Queue<T extends Card = Card> = {
   waiting: T[]
 }
 
-/** What is left to do today. `newPerDay` counts the new cards that were already seen today, on any device. */
+/**
+ * What is left to do today. `newPerDay` counts the new cards that were already seen today, on any device. `open` is a
+ * card that stays on the screen: if it is new, it takes the first place, also when another word or note changed its order.
+ */
 export function getQueue<T extends Card>(
   cards: readonly T[],
   progress: ReadonlyMap<string, Progress>,
   now: number,
   newPerDay: number,
+  open: string | null = null,
 ): Queue<T> {
   const today = dayOf(now)
   const seen = cards.filter(({ id }) => progress.has(id))
@@ -127,12 +131,15 @@ export function getQueue<T extends Card>(
     const other = progress.get(after)
     return other !== undefined && dayOf(other.first) < today
   }
+  const isNew = ({ id }: Card) => !progress.has(id)
+  const kept = cards.filter((card) => card.id === open && isNew(card))
+  const fresh = [...kept, ...cards.filter((card) => card.id !== open && isNew(card) && isReady(card))]
   const inSteps = seen.filter((card) => isLearning(of(card))).sort(byDue)
   const isEarly = (card: Card) => of(card).outcomes.at(-1)!.at > now
   return {
     learning: inSteps.filter((card) => of(card).due <= now),
     due: seen.filter((card) => !isLearning(of(card)) && dayOf(of(card).due) <= today).sort(byDue),
-    fresh: cards.filter((card) => !progress.has(card.id) && isReady(card)).slice(0, Math.max(0, newPerDay - newToday)),
+    fresh: fresh.slice(0, Math.max(kept.length, newPerDay - newToday)),
     early: inSteps.filter(isEarly),
     waiting: inSteps.filter((card) => of(card).due > now && !isEarly(card)),
   }

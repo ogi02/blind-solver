@@ -11,6 +11,8 @@ export type ScrambleSet = {
   number: number
   /** One for each cube. */
   scrambles: string[]
+  /** MBLD: cubes taken off the end of the current set, in their old order. They come back before new ones are made. */
+  removed?: string[]
 }
 
 /** Of all events together, besides the current set of each. */
@@ -36,8 +38,11 @@ export class ScrambleDatabase extends Dexie {
   save(set: ScrambleSet) {
     return this.transaction('rw', this.sets, async () => {
       await this.sets.put(set)
-      const old = previousSets(await this.list()).slice(KEPT_BEFORE)
-      await this.sets.bulkDelete(old.map(({ id }) => id))
+      const previous = previousSets(await this.list())
+      await this.sets.bulkDelete(previous.slice(KEPT_BEFORE).map(({ id }) => id))
+      // Removed cubes come back only until the next set is made.
+      const outdated = previous.filter(({ removed }) => removed).map(({ id }) => id)
+      await this.sets.where('id').anyOf(outdated).modify({ removed: undefined })
     })
   }
 }

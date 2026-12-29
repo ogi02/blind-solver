@@ -19,6 +19,7 @@ export function PairsPage() {
   const { pair } = useParams()
   const [{ letters }] = useUserSettings()
   const isWide = useIsWide()
+  const [saved, showSaved] = useSavedToNext()
   if (pair && !isPairOf(letters, pair)) return <NotFoundPage />
   const isEditing = pair !== undefined && !isWide
   return (
@@ -39,13 +40,29 @@ export function PairsPage() {
         {!isEditing && <PairList selected={pair} />}
         {/* The same element on every screen, so that rotating a tablet does not lose what was typed. */}
         {(isEditing || isWide) && (
-          <section aria-label={t('pairs.edit')} className="border-surface-2 lg:sticky lg:top-6 lg:-mr-2 lg:max-h-[calc(100dvh-6.5rem)] lg:scroll-pb-24 lg:overflow-y-auto lg:border-l lg:pr-2 lg:pl-7">
-            {pair ? <PairEditor key={pair} pair={pair} /> : <p className="text-sm text-muted">{t('pairs.choose')}</p>}
+          <section aria-label={t('pairs.edit')} className="relative border-surface-2 lg:sticky lg:top-6 lg:-mr-2 lg:max-h-[calc(100dvh-6.5rem)] lg:scroll-pb-24 lg:overflow-y-auto lg:border-l lg:pr-2 lg:pl-7">
+            {/* Outside the editor, which is a new one for every pair, so that screen readers announce it. */}
+            <p role="status" className="absolute top-0 right-0 flex h-14 items-center text-sm font-semibold text-accent-text lg:right-2">
+              {saved?.next === pair && saved && t('pairs.savedPair', { pair: saved.pair })}
+            </p>
+            {pair ? <PairEditor key={pair} pair={pair} onSavedToNext={showSaved} /> : <p className="text-sm text-muted">{t('pairs.choose')}</p>}
           </section>
         )}
       </div>
     </Page>
   )
+}
+
+const SAVED_FOR = 4000
+
+/** The pair that was just saved, for a short time after the next empty one opened. */
+function useSavedToNext() {
+  const [saved, setSaved] = useState<{ pair: string; next: string } | null>(null)
+  useEffect(() => {
+    const timer = setTimeout(() => setSaved(null), SAVED_FOR)
+    return () => clearTimeout(timer)
+  }, [saved])
+  return [saved, (pair: string, next: string) => setSaved({ pair, next })] as const
 }
 
 function PairList({ selected }: { selected?: string }) {
@@ -59,6 +76,7 @@ function PairList({ selected }: { selected?: string }) {
     setFilter(lastFilter)
   }
   useShowEdited(pairs !== null)
+  useShowNext(pairs !== null, selected)
 
   if (!pairs) return <div />
   const filled = countFilled(letters, pairs)
@@ -157,8 +175,10 @@ function PairGrid({ pairs, words, selected }: { pairs: string[]; words: Pairs; s
               id={`pair-${pair}`}
               // On wide screens the list stays, so it must not jump.
               preventScrollReset={isWide}
+              // The editor puts the focus in the word field.
+              state={word ? undefined : { keepFocus: true }}
               aria-current={pair === selected || undefined}
-              className={`flex h-13.5 flex-col items-center justify-center gap-px rounded-chip border px-1 aria-[current=true]:border-accent-strong aria-[current=true]:bg-surface-2 ${word ? 'border-border bg-surface' : 'border-dashed border-border'}`}
+              className={`scroll-mt-32 scroll-mb-5 flex h-13.5 flex-col items-center justify-center gap-px rounded-chip border px-1 aria-[current=true]:border-accent-strong aria-[current=true]:bg-surface-2 ${word ? 'border-border bg-surface' : 'border-dashed border-border'}`}
             >
               <span className={`font-mono text-sm leading-5 font-bold ${isDouble(pair) && !word ? 'text-muted' : ''}`}>{pair}</span>
               <span className="sr-only">: </span>
@@ -213,6 +233,15 @@ function JumpBar({ sections }: { sections: string[] }) {
       ))}
     </nav>
   )
+}
+
+/** After "Save and next" on a wide screen: the new pair in view, below the search, without moving the list if it is there already. */
+function useShowNext(isLoaded: boolean, selected?: string) {
+  const { state } = useLocation() as { state: { isNext?: boolean } | null }
+  const isNext = state?.isNext
+  useEffect(() => {
+    if (isLoaded && isNext) document.getElementById(`pair-${selected}`)?.scrollIntoView({ block: 'nearest' })
+  }, [isLoaded, isNext, selected])
 }
 
 /** After editing on a phone: back to the same place in the list. */

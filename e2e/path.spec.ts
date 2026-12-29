@@ -203,7 +203,7 @@ test('the box with the filled pairs never flashes next to the card, and comes wi
   expect(await page.evaluate(() => (window as unknown as { sawBox: boolean }).sawBox)).toBe(false)
   await page.goto('/pairs/AB')
   await page.getByLabel('Word', { exact: true }).fill('abbey')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   // Shown once it is stored.
   await expect(page.getByText('1 / 552')).toBeVisible()
   await page.goto('/')
@@ -423,7 +423,7 @@ test("the tips for OP are the first improvement in What's next, and lead back th
 test('words of the user, and none for changed letters', async ({ page }) => {
   await page.goto('/pairs/IV')
   await page.getByLabel('Word', { exact: true }).fill('ivory')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('link', { name: /^IV ?: ?ivory$/ })).toBeVisible()
   await page.goto('/learn/path/corners?chapter=memo')
   const words = page.locator('dl')
