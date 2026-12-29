@@ -516,6 +516,12 @@ test('a double tap on "Send me an email" does not go on without an account', asy
   // Asking again leaves the buttons where they are, so a double tap stays on the same one.
   const skip = page.getByRole('button', { name: 'Continue without an account' })
   const place = await skip.boundingBox()
+  await page.evaluate(() => {
+    const alert = document.querySelector('[role=alert]')!
+    new MutationObserver((changes) => {
+      if (changes.some(({ addedNodes }) => addedNodes.length)) alert.setAttribute('data-again', alert.textContent)
+    }).observe(alert, { childList: true })
+  })
   let release!: () => void
   const gate = new Promise<void>((resolve) => (release = resolve))
   await context.route(/\/auth\/v1\/otp/, async (route) => {
@@ -528,9 +534,32 @@ test('a double tap on "Send me an email" does not go on without an account', asy
   release()
   await expect(page.getByRole('button', { name: 'Send me an email' })).toBeVisible()
   expect(await skip.boundingBox()).toEqual(place)
+  // The message is new for screen readers.
+  await expect(page.getByRole('alert')).toHaveAttribute('data-again', /this address has none/)
 
   await skip.click()
   await expect(page).toHaveURL('/')
+})
+
+test('a refusal is not shown for an address that was not sent', async ({ page, context }) => {
+  await fakeService().connect(context)
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/auth\/v1\/otp/, async (route) => {
+    await gate
+    await route.fallback()
+  })
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('stranger@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await page.getByLabel('Email').fill('cuber@example.com')
+  await expect(page.getByRole('button', { name: 'One moment…' })).toBeVisible()
+  release()
+  await expect(page.getByRole('button', { name: 'Send me an email' })).toBeVisible()
+  await expect(page.getByRole('alert')).toBeHidden()
+  await expect(page.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeFocused()
 })
 
 test('in the home-screen app, the page says to use the code', async ({ page, context }) => {
@@ -868,6 +897,20 @@ test('after an expired login, the cloud on Home is a button with text, and nothi
       }, title)
       expect(fits, title).toEqual({ lines: 1, isFree: true, isInOrder: true, gear: true, height: 44 })
     }
+    // Very large text does not make the page wider than the screen.
+    const width = await page.evaluate((titles) => {
+      const [root, heading] = [document.documentElement, document.querySelector('h1')!]
+      const old = heading.textContent
+      root.style.fontSize = '24px'
+      const widths = titles.map((title) => {
+        heading.textContent = title
+        return root.scrollWidth
+      })
+      root.style.fontSize = ''
+      heading.textContent = old
+      return Math.max(...widths)
+    }, titles)
+    expect(width).toBe(360)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
     if (language === 'bg') {
       await button.click()
@@ -921,13 +964,15 @@ test('the known address never replaces what was typed, or the address that waits
   await page.goto('/login')
   const email = page.getByLabel('Email')
   await expect(email).toHaveValue('')
-  await email.fill('ben@')
+  // Only the focus, then the known address, then the typing.
+  await email.focus()
   release()
   const tab = await context.newPage()
   await tab.goto('/login')
   await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
   await tab.close()
   await page.waitForTimeout(500)
+  await page.keyboard.type('ben@')
   await expect(email).toHaveValue('ben@')
 
   await askFor(page, 'ben@example.com')
@@ -947,11 +992,17 @@ test('a logout while the login has expired leaves no address on the login page',
   await expect(page.getByLabel('Email')).toHaveValue('cuber@example.com')
   await page.getByRole('button', { name: 'Send me an email' }).click()
   await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+  const tab = await context.newPage()
+  await tab.goto('/login')
+  await expect(tab.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeVisible()
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Log out' }).click()
   await page.getByRole('checkbox', { name: 'Keep data on this device' }).check()
   await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click()
   await expect(page.getByText('Sync your data between your devices')).toBeVisible()
+  // Also not in another tab.
+  await expect(tab.getByLabel('Email')).toHaveValue('')
+  await expect(tab.getByRole('main')).not.toContainText('cuber@example.com')
   await page.goto('/login')
   await page.waitForTimeout(500)
   await expect(page.getByLabel('Email')).toHaveValue('')

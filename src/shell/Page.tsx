@@ -69,7 +69,7 @@ export function Page({ title, back, backInHistory, backState, actions, children 
         <h1
           data-page-title
           tabIndex={-1}
-          className={`outline-none flex min-h-11 flex-1 items-center ${back ? 'text-lg font-semibold' : 'text-2xl font-bold'}`}
+          className={`outline-none flex min-h-11 min-w-0 flex-1 items-center wrap-anywhere ${back ? 'text-lg font-semibold' : 'text-2xl font-bold'}`}
         >
           {title}
         </h1>

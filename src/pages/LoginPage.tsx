@@ -55,6 +55,8 @@ export function LoginPage() {
   const [isApp] = useState(isStandalone)
   const [code, setCode] = useState('')
   const [error, setError] = useState<AccountErrorCode | 'link' | null>(null)
+  /** Counts the failures: a message that comes again is a new element, so that screen readers read it again. */
+  const [failures, setFailures] = useState(0)
   const [link] = useState(readLink)
   const [isCheckingLink, setCheckingLink] = useState(link !== null)
   const [isBusy, setBusy] = useState(link !== null)
@@ -65,6 +67,7 @@ export function LoginPage() {
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
 
   const fail = (failure: unknown) => {
+    setFailures((count) => count + 1)
     if (!(failure instanceof UnansweredError)) return setError(errorCode(failure))
     // The code or link is used up.
     writePending(null)
@@ -108,7 +111,14 @@ export function LoginPage() {
       setEntered(address)
       const other = await account.findOtherData(address)
       if (other && other.answer !== answer.current) return setAsking(address)
-      await account.sendCode(address)
+      try {
+        await account.sendCode(address)
+      } catch (failure) {
+        // Changed while the request was running: the refusal is not about the address in the field.
+        const shown = emailInput.current?.value.trim() ?? address
+        if (errorCode(failure) === 'invite-only' && shown !== address) return
+        throw failure
+      }
       const sent = { email: address, sentAt: Date.now(), answer: answer.current }
       writePending(sent)
       setPending(sent)
@@ -185,6 +195,19 @@ export function LoginPage() {
     wasPending.current = pending !== null
   }, [pending])
 
+  // After a logout in another tab, the address of the waiting login must not stay here.
+  const wasLoggedInAs = useRef(loggedInAs)
+  useEffect(() => {
+    const isLogout = wasLoggedInAs.current !== null && loggedInAs === null
+    wasLoggedInAs.current = loggedInAs
+    if (!isLogout || !pending || readPending()) return
+    answer.current = undefined
+    setPending(null)
+    setEntered(null)
+    setCode('')
+    setError(null)
+  }, [loggedInAs, pending])
+
   const isWaiting = isBusy || (needsFirstSync && status === 'syncing') || isDone
   /** Nothing to fill in: the login itself worked, or is being checked. */
   const isLoggingIn = isCheckingLink || needsFirstSync || isDone
@@ -253,6 +276,8 @@ export function LoginPage() {
               required
               autoComplete="email"
               value={email}
+              // From here on the user types: the known address must not appear between the letters.
+              onFocus={() => email === '' && setEntered('')}
               onChange={(event) => {
                 setEntered(event.target.value)
                 if (isRefused) setError(null)
@@ -264,7 +289,7 @@ export function LoginPage() {
           </>
         )}
         <p role="alert" id="login-error" className="text-sm text-danger empty:hidden">
-          {message && t(`login.errors.${message}`)}
+          {message && <span key={failures}>{t(`login.errors.${message}`)}</span>}
         </p>
         {isRefused && skipButton}
         <button type="submit" aria-disabled={isWaiting} className={`${isRefused ? secondaryButton : primaryButton} mt-2 aria-disabled:opacity-60`}>
