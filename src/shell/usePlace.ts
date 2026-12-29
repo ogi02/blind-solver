@@ -37,7 +37,8 @@ export function useGoBack() {
 
 /** For a page opened from the list at `address`: the list shows this item when the user comes back. */
 export function useTellOpened(address: string, name: string | undefined) {
-  useEffect(() => {
+  // Before the page is seen, so that it is known however soon the user leaves it.
+  useLayoutEffect(() => {
     if (name !== undefined) tellOpened(address, name)
   }, [address, name])
 }

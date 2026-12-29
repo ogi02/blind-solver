@@ -17,22 +17,31 @@ const cross = (page: Page) => page.getByRole('link', { name: 'End session' })
 const link = (page: Page, name: string | RegExp) => page.getByRole('main').getByRole('link', { name })
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })
 const heading = (page: Page, name: string, level = 1) => expect(page.getByRole('heading', { name, level, exact: true })).toBeVisible()
+/** Every font is there and nothing moves any more. Otherwise a place is measured that is another one when it is left. */
+const isCalm = (page: Page) =>
+  page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((font) => font.load()))
+    for (let before = '', same = 0; same < 5; ) {
+      await new Promise(requestAnimationFrame)
+      const now = `${window.scrollY} ${document.documentElement.scrollHeight}`
+      same = now === before ? same + 1 : 0
+      before = now
+    }
+  })
 const top = (page: Page) => page.evaluate(() => Math.round(window.scrollY))
 const scrollTo = async (page: Page, y: number) => {
-  await page.evaluate(async (to) => {
-    await document.fonts.ready
-    window.scrollTo(0, to)
-  }, y)
+  await isCalm(page)
+  await page.evaluate((to) => window.scrollTo(0, to), y)
+  await isCalm(page)
   await expect.poll(() => top(page)).toBe(y)
 }
 /** Where it is on the screen. */
 const topOf = async (locator: Locator) => Math.round((await locator.boundingBox())!.y)
 /** Scrolls it to the middle of the screen. Returns how far the page is scrolled. */
 const toMiddle = async (page: Page, locator: Locator) => {
-  await locator.evaluate(async (element) => {
-    await document.fonts.ready
-    element.scrollIntoView({ block: 'center' })
-  })
+  await isCalm(page)
+  await locator.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+  await isCalm(page)
   return top(page)
 }
 const isAt = (page: Page, y: number) => expect.poll(() => top(page)).toBe(y)
@@ -214,6 +223,7 @@ test.describe('the list of pairs', () => {
         // At the end of the list the last letter does not get to the top.
         if (name !== 'Z') await marked(page, name)
         await page.locator(`#pair-${pair}`).scrollIntoViewIfNeeded()
+        await isCalm(page)
         const y = await topOf(page.locator(`#pair-${pair}`))
         await page.locator(`#pair-${pair}`).click()
         await expect(page).toHaveURL(`/pairs/${pair}`)
@@ -239,6 +249,7 @@ test.describe('the list of pairs', () => {
     await marked(page, 'P')
     await page.evaluate(() => window.scrollBy(0, -150))
     await marked(page, 'O')
+    await isCalm(page)
     const y = await topOf(page.locator('#pair-PD'))
     await page.locator('#pair-PD').click()
     await button(page, 'Cancel').click()
@@ -252,6 +263,7 @@ test.describe('the list of pairs', () => {
     test.slow()
     await letter(page, 'P').click()
     await expect(page.locator('#pair-PA')).toBeInViewport()
+    await isCalm(page)
     const y = await topOf(page.locator('#pair-PB'))
     const before = await top(page)
     await page.locator('#pair-PA').click()
@@ -324,6 +336,7 @@ test.describe('the list of pairs', () => {
 
   test('unsaved words are still asked about, and the place is kept', async ({ page }) => {
     await letter(page, 'P').click()
+    await isCalm(page)
     const y = await topOf(page.locator('#pair-PD'))
     await page.locator('#pair-PD').click()
     const dialog = page.getByRole('dialog', { name: 'Discard your changes?' })
