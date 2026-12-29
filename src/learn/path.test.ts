@@ -9,7 +9,7 @@ import { claimDevice, sync } from '../sync/engine'
 import { createFakeAccounts, type FakeAccounts } from '../test/fakeAccount'
 import { getLesson } from './lesson'
 import {
-  closeCard, continueCard, currentStep, isStageDone, oldGuideAddress, passStep, PRACTICE, reopenCard, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
+  closeCard, continueCard, currentStep, FAILS, isStageDone, oldGuideAddress, passStep, PRACTICE, reopenCard, resumeAddress, setStageDone, STAGE_EVENTS, stepAfter, stepProgress, STEPS, TEXTS,
   type Stage, type Step, type TextStep,
 } from './path'
 import { chapterId, finishChapter } from './progress'
@@ -54,19 +54,19 @@ describe('the texts', () => {
       }
     }
     expect(Object.values(PRACTICE).flat()).toEqual(Object.keys(STAGE_EVENTS))
-    expect(getLesson('first', 'en')!.all.map(({ id }) => id)).toEqual(['practice', 'fails'])
+    expect(getLesson('first', 'en')!.all.map(({ id }) => id)).toEqual(['practice'])
     expect(getLesson('corner/op', 'en')!.all.at(-1)!.id).toBe('practice')
     expect(getLesson('edge/op', 'en')!.all.at(-1)!.id).toBe('practice')
   })
 
-  test.each(['en', 'bg'])('link to other pages only when a solve fails and at the end: %s', (language) => {
+  test.each(['en', 'bg'])('link to other pages only at the end: %s', (language) => {
     const linked = [...Object.values(TEXTS).map(({ content }) => content), 'letters', 'notation'].flatMap((name) =>
       getLesson(name, language)!.all.flatMap(({ id, blocks }) => {
         const inside = blocks.flatMap((block) => (block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => item.blocks) : [block]))
         return inside.some(({ kind }) => kind === 'links') ? [`${name} ${id}`] : []
       }),
     )
-    expect(linked).toEqual(['first fails', 'next next'])
+    expect(linked).toEqual(['next next'])
   })
 
   test('the lesson on corners does not need the one on edges: no parity, and no letters of edges', () => {
@@ -223,6 +223,19 @@ describe('the current step', () => {
     for (const [index, step] of STEPS.entries()) expect(stepAfter(set(passed(...STEPS)), set(), step)).toBe(STEPS[index + 1])
   })
 
+  test.each<[string, History, Step]>([
+    ['the whole blindfolded solve before the path', { old: [ticks('wholeBlind')] }, 'corners'],
+    ['one stage of step 7', { now: [ticks('whole')] }, 'corners'],
+    ['the other one', { now: [ticks('wholeBlind')] }, 'corners'],
+    ['the same from before the path', { old: [ticks('whole')] }, 'corners'],
+    ['the corners too', { now: [ticks('whole', 'cornersOpen', 'cornersBlind')] }, 'solves'],
+    ['left the corners', { old: [ticks('wholeBlind')], now: [passed('corners')] }, 'solves'],
+    ['both stages of step 7', { now: [ticks('whole', 'wholeBlind')] }, 'solves'],
+    ['an example solve, without the corners', { now: [ticks('whole'), PLACE] }, 'solves'],
+  ])('"Next" at the end of the edges, done before: %s', (_, { old = [], now = [] }, next) => {
+    expect(stepAfter(set(...old, ...now), set(...old), 'edges')).toBe(next)
+  })
+
   test('the card is for new users only before the first chapter is read', () => {
     expect(continueCard(set(), set())).toEqual({ step: 'start', isNew: true })
     expect(continueCard(set('start/idea'), set())).toEqual({ step: 'letters', isNew: false })
@@ -239,6 +252,12 @@ test('a step is finished once its chapters are read and its practice is done', (
   expect(stepProgress(set(SOLVES.map((_, index) => `solves/${index + 1}`)), 'solves').isFinished).toBe(true)
   expect(stepProgress(set(passed('notation')), 'notation').isFinished).toBe(true)
   expect(stepProgress(set(), 'letters').isFinished).toBe(false)
+  // Step 7 has only its practice, so leaving it does not finish it, whatever an older app has stored.
+  const read = ['start/practice', 'start/fails', ...passed('first')]
+  expect(stepProgress(set(), 'first').isFinished).toBe(false)
+  expect(stepProgress(set(read), 'first')).toMatchObject({ isPassed: true, isFinished: false })
+  expect(stepProgress(set(read, ticks('whole')), 'first').isFinished).toBe(false)
+  expect(stepProgress(set(ticks('whole', 'wholeBlind')), 'first')).toMatchObject({ isPassed: false, isFinished: true })
 })
 
 test('a step goes on where the reader stopped', () => {
@@ -246,12 +265,12 @@ test('a step goes on where the reader stopped', () => {
   expect(resumeAddress(set(CORNERS.slice(0, 2)), 'corners')).toBe('/learn/path/corners?chapter=setups')
   expect(resumeAddress(set(CORNERS), 'corners')).toBe('/learn/path/corners?chapter=practice')
   expect(resumeAddress(set(CORNERS, ticks('corners')), 'corners')).toBe('/learn/path/corners?chapter=idea')
-  // Step 7: the practice as long as a stage is open, then what was not read.
+  // It has only its practice. An older app also stores the chapter "When a solve fails".
   for (const read of [[], ['start/practice'], ['start/fails'], ['start/practice', 'start/fails']]) {
     expect(resumeAddress(set(read), 'first')).toBe('/learn/path/first?chapter=practice')
     expect(resumeAddress(set(read, ticks('whole')), 'first')).toBe('/learn/path/first?chapter=practice')
+    expect(resumeAddress(set(read, ticks('whole', 'wholeBlind')), 'first')).toBe('/learn/path/first?chapter=practice')
   }
-  expect(resumeAddress(set('start/practice', ticks('whole', 'wholeBlind')), 'first')).toBe('/learn/path/first?chapter=fails')
   expect(resumeAddress(set(), 'letters')).toBe('/learn/path/letters')
 })
 
@@ -260,7 +279,7 @@ test('the addresses of the old guide lead to the matching step', () => {
   expect(to(null)).toBe('/learn/path/start')
   expect(to('idea')).toBe('/learn/path/start?chapter=idea')
   expect(to('memo')).toBe('/learn/path/corners?chapter=memo')
-  expect(to('fails')).toBe('/learn/path/first?chapter=fails')
+  expect(to('fails')).toBe(FAILS)
   expect(to('next')).toBe('/learn/path/next?chapter=next')
   expect(to('first', 'edgesBlind')).toBe('/learn/path/edges?chapter=practice&stage=edgesBlind')
   expect(to('first', 'corners')).toBe('/learn/path/corners?chapter=practice&stage=cornersOpen')

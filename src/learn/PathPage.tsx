@@ -11,7 +11,7 @@ import { getLesson } from './lesson.ts'
 import { LessonPage } from './LessonPage.tsx'
 import { LettersPage } from './LettersPage.tsx'
 import { NotationPage } from './LearnPage.tsx'
-import { oldGuideAddress, pathOf, TEXTS, type TextStep } from './path.ts'
+import { FAILS, oldGuideAddress, pathOf, TEXTS, type TextStep } from './path.ts'
 import { StepBar } from './PathParts.tsx'
 import { useFinishedChapters } from './progress.ts'
 import { useChapterIndex } from './useChapterIndex.ts'
@@ -19,6 +19,9 @@ import { useChapterIndex } from './useChapterIndex.ts'
 /** One step. The keys start each with its own state and focus. */
 export function PathPage() {
   const { step } = useParams()
+  const [params] = useSearchParams()
+  // A chapter of step 7 before #124.
+  if (step === 'first' && params.get('chapter') === 'fails') return <Navigate to={FAILS} replace />
   switch (step) {
     case 'letters':
       return <LettersPage isStep />

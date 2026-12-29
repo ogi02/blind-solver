@@ -709,12 +709,19 @@
     "solvedBlind": "Both done. You can solve a cube blindfolded.",
     "backToPractice": "Back to practice"
   },
+  "fails": {
+    "title": "When a solve fails",
+    "meta": "What probably happened, with pictures, for OP",
+    "link": "Some pieces are wrong?",
+    "lastScramble": "Your last scramble is still there"
+  },
   "bigblind": {
     "title": "Big blind",
     "meta": "What changes on a 4x4 and a 5x5"
   },
   "multiblind": {
     "title": "Multiblind",
+    "heading": "Several cubes",
     "meta": "Several cubes in one attempt, and the memory palace",
     "link": "How multiblind works",
     "ownScene": "Now make one scene of your words at this spot, in this order."

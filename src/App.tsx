@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { CasePage } from './learn/CasePage.tsx'
 import { CommImportPage } from './learn/CommImportPage.tsx'
+import { FailsPage } from './learn/FailsPage.tsx'
 import { GuidePage } from './learn/GuidePage.tsx'
 import { LearnPage, NotationPage } from './learn/LearnPage.tsx'
 import { LessonPage } from './learn/LessonPage.tsx'
@@ -70,6 +71,7 @@ const router = createBrowserRouter([
           { path: '/learn/start', element: <OldGuide /> },
           { path: '/learn/multiblind', element: <GuidePage key="multiblind" name="multiblind" /> },
           { path: '/learn/bigblind', element: <GuidePage key="bigblind" name="bigblind" /> },
+          { path: '/learn/fails', element: <FailsPage /> },
           { path: '/learn/solves', element: <OldSolves /> },
           { path: '/learn/solves/:number', element: <OldSolves /> },
           { path: '/learn/letters', element: <LettersPage /> },
