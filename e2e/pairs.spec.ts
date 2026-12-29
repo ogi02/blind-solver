@@ -164,6 +164,7 @@ for (const [name, address, link, label, list, same] of [
 ] as const) {
   test(`asks before a list of ${name} that is not imported is lost`, async ({ page }) => {
     await page.goto(address)
+    if (name === 'algorithms') await page.getByRole('button', { name: 'Buffer, parity, import and export' }).click()
     await page.getByRole('link', { name: link }).click()
     const field = page.getByLabel(label)
     const dialog = page.getByRole('dialog', { name: 'Discard your changes?' })

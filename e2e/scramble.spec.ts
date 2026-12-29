@@ -367,6 +367,39 @@ for (const [width, height] of [[360, 640], [412, 915], [1366, 768]]) {
   })
 }
 
+for (const [width, height] of [[360, 512], [360, 560], [375, 553], [1024, 500]]) {
+  test(`the letters stay above the buttons in a low window: ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const isPractice of [false, true]) {
+      if (isPractice) {
+        await page.goto('/learn/path/corners?chapter=practice&stage=cornersBlind')
+        await page.getByRole('link', { name: 'Open the scrambler' }).click()
+      } else await page.goto('/scramble')
+      await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+      await expect(page.getByRole('link', { name: 'Back to practice' })).toHaveCount(isPractice ? 1 : 0)
+      let checked = 0
+      for (const id of EVENT_IDS) for (const moves of [LONGEST[id], LONGEST[id].split(' ').slice(0, 16).join(' ')]) {
+        await put(page, id, moves)
+        const at = await scramble(page).evaluate((text, smallest) => {
+          const bar = [...document.querySelectorAll('main button')].at(-1)!.parentElement!.getBoundingClientRect()
+          const { bottom } = text.getBoundingClientRect()
+          const size = parseFloat(text.style.fontSize)
+          text.style.fontSize = `${smallest}px`
+          const before = text.getBoundingClientRect().bottom
+          return { size, bottom, before, barTop: bar.top, scrollY }
+        }, SMALLEST[id])
+        expect(at.scrollY).toBe(0)
+        expect(at.size).toBeGreaterThanOrEqual(SMALLEST[id])
+        if (at.before <= at.barTop) {
+          checked++
+          expect(at.bottom, `${id}, practice: ${isPractice}`).toBeLessThanOrEqual(at.barTop + 0.1)
+        } else expect(at.size).toBe(SMALLEST[id])
+      }
+      expect(checked, `practice: ${isPractice}`).toBeGreaterThan(0)
+    }
+  })
+}
+
 test('the letters change with the window, and the card keeps its height while the next scramble is made', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
   await page.setViewportSize({ width: 360, height: 640 })

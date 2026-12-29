@@ -25,7 +25,7 @@ export function StepBar({ step }: { step: Step }) {
 export function NextStep({ step, chapter, label, className = primaryButton }: { step: Step; chapter?: string; label?: string; className?: string }) {
   const next = useNextStep(step, chapter)
   return (
-    <Link to={next.to} onClick={next.pass} className={`${className} py-1.5 text-center`}>
+    <Link to={next.to} state={next.state} onClick={next.pass} className={`${className} py-1.5 text-center`}>
       {label ?? next.label}
     </Link>
   )

@@ -57,7 +57,7 @@ const OLD_CORNERS = stageId('corners')
 const CORNERS: readonly Stage[] = PRACTICE.corners!
 const CLOSED = chapterId('start', 'closed')
 /** That the step was left with "Next" or "Skip". */
-const passedId = (step: Step) => chapterId('path', step)
+export const passedId = (step: Step) => chapterId('path', step)
 
 export const isStageDone = (finished: Finished, stage: Stage) =>
   finished.has(stageId(stage)) || (CORNERS.includes(stage) && finished.has(OLD_CORNERS))

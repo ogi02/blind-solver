@@ -68,6 +68,7 @@ It turns the M slice back, and leaves UB and UL swapped. **With OP corners** tha
 - Trace the corners, then the edges. For the tip "No parity algorithm" the order matters, because you have to know first if the number is odd.
 - Go through the edges in pairs once more, and notice where {C}, {W}, {I} or {S} comes second. Then put on the blindfold.
 - Solve the edges, do the parity algorithm if you need it, and solve the corners.
+A scramble with both memos is under [Parity](parity).
 ---
 If the M slice is half turned at the end, you did one target too many or too few, or forgot the parity algorithm. If exactly three edges are wrong, you probably forgot to swap a {C}, {W}, {I} or {S} that was the second of its pair.
 Begin with only the edges, eyes open. Learn the algorithms of {I} and {S} last, and look them up until then. When the edges work with the blindfold on, add the corners.

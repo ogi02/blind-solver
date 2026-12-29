@@ -13,6 +13,8 @@ export function useNextStep(step: Step, chapter?: string) {
   const next = stepAfter(finished, old, step)
   return {
     to: next ? resumeAddress(finished, next) : '/learn',
+    /** For Learn, which opens before this is stored. */
+    state: next ? undefined : { passed: step },
     label: next ? t('path.nextStep', { step: t(`path.steps.${next}`) }) : t('learn.finish'),
     pass: () => void passStep(db, step, chapter),
   }
