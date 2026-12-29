@@ -76,7 +76,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - run: npx playwright install --with-deps chromium
+      # Without --with-deps: the runner has all the libraries. It would only add fonts the app
+      # does not use, from a server that is sometimes so slow that a part runs out of time.
+      - run: npx playwright install chromium
       - uses: actions/download-artifact@v4
         with:
           name: dist
