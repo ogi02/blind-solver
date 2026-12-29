@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { ButtonBar } from '../components/ButtonBar.tsx'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
 import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { methodOf, SPEFFZ, stickerName, toDisplay } from '../cube'
@@ -14,7 +15,7 @@ import { decodeText } from '../pairs/csv.ts'
 import { longMethodName } from '../settings/labels.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
-import { Page } from '../shell/Page.tsx'
+import { NotSaved, Page } from '../shell/Page.tsx'
 import { Alg } from './Blocks.tsx'
 
 /** Long lists would only slow the page down. */
@@ -186,13 +187,9 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
         </Section>
       )}
       {preview && <Details preview={preview} />}
-      {hasFailed && (
-        <p role="alert" className="text-sm text-danger">
-          {t('pairs.failed')}
-        </p>
-      )}
+      {hasFailed && <NotSaved />}
       {preview && (
-        <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0">
+        <ButtonBar>
           <button
             type="button"
             disabled={!changes.length}
@@ -201,7 +198,7 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
           >
             {t('sheet.apply', { count: changes.length })}
           </button>
-        </div>
+        </ButtonBar>
       )}
       <DiscardQuestion isChanged={text.trim() !== '' && !isAllSame} mayLeave={mayLeave} text={t('import.notImported')} />
     </>

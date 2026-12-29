@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closeLastImport, undoLastImport, useLastImport } from '../data/lastImport.ts'
+import { focusTitle } from '../shell/focusTitle.ts'
 
 const buttonClass = 'min-h-11 min-w-11 shrink-0 rounded-chip px-3 font-semibold focus-visible:outline-bg'
-/** What had the focus goes away. */
-const focusTitle = () => document.querySelector<HTMLElement>('[data-page-title]')?.focus()
 
 /** What the last import did, with "Undo", if it was into `target`. In the page and not over it, because it stays. */
 export function ImportMessage({ target }: { target: string }) {

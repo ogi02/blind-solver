@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { ButtonBar } from '../components/ButtonBar.tsx'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
 import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { SPEFFZ } from '../cube'
@@ -11,7 +12,7 @@ import { useReviews } from '../review/logs.ts'
 import { countStartingOver } from '../review/pairCards.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
-import { Page } from '../shell/Page.tsx'
+import { NotSaved, Page } from '../shell/Page.tsx'
 import { decodeText, previewImport, toCsv, type GridProblem, type LettersUsed, type Preview } from './csv.ts'
 import { importPairs, usePairs } from './pairs.ts'
 
@@ -150,13 +151,9 @@ export function ImportPage() {
           onSwap={() => setSwapped(!isSwapped)}
         />
       )}
-      {hasFailed && (
-        <p role="alert" className="text-sm text-danger">
-          {t('pairs.failed')}
-        </p>
-      )}
+      {hasFailed && <NotSaved />}
       {preview && (
-        <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] -mx-5 border-t border-surface-2 bg-bg px-5 py-3 lg:bottom-0">
+        <ButtonBar>
           <button
             type="button"
             disabled={!rows.length}
@@ -165,7 +162,7 @@ export function ImportPage() {
           >
             {t('import.apply', { count: rows.length })}
           </button>
-        </div>
+        </ButtonBar>
       )}
 
       {!preview && (

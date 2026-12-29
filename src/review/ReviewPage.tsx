@@ -5,7 +5,7 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
 import { usePairs } from '../pairs/pairs.ts'
 import type { CardSettings } from '../settings/schema.ts'
-import { StorageNotice } from '../shell/Page.tsx'
+import { NotSaved, StorageNotice } from '../shell/Page.tsx'
 import { useBackAction } from '../shell/useBackAction.ts'
 import { CardEditor, type CardEditorHandle } from './CardEditor.tsx'
 import { formatDays, formatInterval } from './format.ts'
@@ -119,11 +119,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     })
   }
 
-  const failure = hasFailed && (
-    <p role="alert" className="text-sm text-danger">
-      {t('pairs.failed')}
-    </p>
-  )
+  const failure = hasFailed && <NotSaved />
 
   // No words, or none any more. Not while the only one is edited: saving brings it back.
   if (!cards.length && !editing) return <Navigate to="/" replace />

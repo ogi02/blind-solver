@@ -7,6 +7,7 @@ import { createLive } from '../data/live.ts'
 import { isUntouched } from '../data/undo.ts'
 import { defaultAlg, overrideId, useOverrides, wholeAlg, type CaseAlg, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { NotSaved } from '../shell/Page.tsx'
 import { takeBack, takeOver, type Choice } from './takeOver.ts'
 
 type Tips = { set: CaseSet; choices: readonly Choice[]; setChoices: (change: (old: readonly Choice[]) => readonly Choice[]) => void }
@@ -109,11 +110,7 @@ function Action({ set, choices, setChoices, letter, text }: Tips & { letter: str
           {t('letters.undo')}
         </button>
       )}
-      {hasFailed && (
-        <p role="alert" className="w-full pb-2 text-sm text-danger">
-          {t('pairs.failed')}
-        </p>
-      )}
+      {hasFailed && <NotSaved className="w-full pb-2" />}
     </div>
   )
 }
