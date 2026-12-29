@@ -103,7 +103,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |
 | Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
 | Toast | inverted (`text` background, `bg` text), optional Undo |
-| Dialog | log-out "Keep data on this device?" (default off) |
+| Dialog | log-out "Keep data on this device?" (default off); login with another address: "Download backup" and "Cancel" (secondary), "Continue" (`danger`), stacked on a phone, the focus starts on the first (#123) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |
 | Move picture | Solved 3D cube before a quarter turn: the turning layers in colour, the rest grey, an `accent` arrow with a `cube-body` edge on every layer. Small, in a grid with the move below and a label for screen readers: six in a row, on a phone four for a 5x5 (#77, #114) |

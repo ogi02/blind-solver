@@ -5,6 +5,8 @@ import { db, type Database } from '../data/db.ts'
 import type { Backend, User } from './backend.ts'
 import { claimDevice, OwnerChangedError, releaseDevice, sync } from './engine.ts'
 import { AUTH_KEY, errorCode } from './errors.ts'
+import { findOtherData, UnansweredError } from './otherData.ts'
+import { writePending } from './pendingLogin.ts'
 
 export type SyncStatus = 'syncing' | 'synced' | 'offline' | 'unavailable' | 'expired' | 'failed'
 
@@ -59,7 +61,8 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     lastRun = Date.now()
     const userId = await readOwner()
     if (!userId) return
-    update({ status: 'syncing' })
+    // An expired login stays expired until the check below says otherwise: the login page is open for it.
+    if (state.status !== 'expired') update({ status: 'syncing' })
     try {
       const backend = await load()
       const user = await backend.session()
@@ -67,6 +70,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
         update({ status: 'expired' })
         return
       }
+      update({ status: 'syncing' })
       await withLock(() => sync(db, backend.remote(userId), userId))
       failures = 0
       // Read here too: the liveQuery may not see the last write of the sync (#73).
@@ -83,7 +87,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       }
       console.error('Sync failed:', error)
       const code = navigator.onLine ? errorCode(error) : 'offline'
-      update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
+      if (state.status !== 'expired') update({ status: code === 'offline' || code === 'unavailable' || code === 'expired' ? code : 'failed' })
       if (code !== 'expired') runIn(Math.min(FIRST_RETRY_MS * 2 ** failures++, LAST_RETRY_MS))
     }
   }
@@ -106,11 +110,19 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     return running
   }
 
-  async function enter(user: User, isFirstStart: boolean) {
+  async function enter(user: User, isFirstStart: boolean, answer?: string) {
     // A sync of the previous owner must not continue with the new one.
     await running
-    await claimDevice(db, user.id, user.email, isFirstStart)
+    try {
+      await claimDevice(db, user.id, user.email, isFirstStart, answer)
+    } catch (error) {
+      if (error instanceof UnansweredError) await leaveService()
+      throw error
+    }
+    // The code and the answer are used now, also if the first sync does not get through.
+    writePending(null)
     owner = user.id
+    update({ status: 'syncing' })
     failures = 0
     // One that started just before the change may have stopped early.
     await running
@@ -172,7 +184,7 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       const onVisible = () => {
         if (document.visibilityState === 'visible' && Date.now() - lastRun > FOCUS_PAUSE_MS) retryNow()
       }
-      const onOffline = () => owner && update({ status: 'offline' })
+      const onOffline = () => owner && state.status !== 'expired' && update({ status: 'offline' })
       window.addEventListener('online', retryNow)
       window.addEventListener('offline', onOffline)
       document.addEventListener('visibilitychange', onVisible)
@@ -185,17 +197,23 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       }
     },
 
+    /** What a login with this address would remove from the device: ask before sending the email. */
+    findOtherData: (email: string) => findOtherData(db, email),
+
     sendCode: async (email: string) => (await load()).sendCode(email),
 
-    /** Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` see `claimDevice`. */
-    async verify(email: string, code: string, isFirstStart = false) {
-      await enter(await (await load()).verify(email, code), isFirstStart)
+    /**
+     * Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` and `answer` see
+     * `claimDevice`; after its `UnansweredError` nobody is logged in, and the code is used up.
+     */
+    async verify(email: string, code: string, isFirstStart = false, answer?: string) {
+      await enter(await (await load()).verify(email, code), isFirstStart, answer)
     },
 
-    /** For the link in the email. Returns whether it logged the user in. */
-    async finishLink(isFirstStart = false) {
+    /** Like `verify`, for the link in the email. Returns whether it logged the user in. */
+    async finishLink(isFirstStart = false, answer?: string) {
       const user = await (await load()).session()
-      if (user) await enter(user, isFirstStart)
+      if (user) await enter(user, isFirstStart, answer)
       return user !== null
     },
 
