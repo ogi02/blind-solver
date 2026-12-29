@@ -1197,3 +1197,55 @@ test('no reminder once the data is gone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/, level: 1 })).toBeVisible()
   await expect(card).toHaveCount(0)
 })
+
+test('the grades are not explained while reviews of another device may still arrive', async ({ page, context }) => {
+  const service = fakeService()
+  const add = (kind: string, id: string, data: unknown) =>
+    service.records.set(`${kind}/${id}`, { kind, id, data, deleted: false, updatedAt: 1, rev: ++service.rev })
+  add('setting', 'letters', 'ABCDEFGHIJKLMNOPQRSTUVWZ')
+  add('pair', 'AB', { word: 'abbey' })
+  add('pair', 'AC', { word: 'acid' })
+  await service.connect(context)
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page.getByRole('link', { name: 'Start review' })).toBeVisible()
+
+  const line = page.getByText('How well did you know it?')
+  const showAnswer = async () => {
+    await expect(page.getByRole('button', { name: 'Show word' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: /^Good/ })).toBeVisible()
+  }
+  let release!: () => void
+  let gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/rest\/v1\/records/, async (route) => {
+    await gate
+    await route.fallback()
+  })
+  await page.goto('/review')
+  await showAnswer()
+  await expect(line).toHaveCount(0)
+  release()
+  // Decided when the answer was shown, so nothing appears later.
+  await page.waitForTimeout(1000)
+  await expect(line).toHaveCount(0)
+
+  // Nothing came: this really is the first card.
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Start review' }).click()
+  await showAnswer()
+  await expect(line).toBeVisible()
+
+  // Another device has reviewed the other card since.
+  add('reviewLog', 'pair/AC/5/x', { card: 'pair/AC', answer: 'acid', grade: 4, at: 5 })
+  gate = new Promise<void>((resolve) => (release = resolve))
+  await page.goto('/review')
+  await showAnswer()
+  await expect(line).toHaveCount(0)
+  release()
+  await page.goto('/')
+  await expect(page.getByText('1 card learned')).toBeVisible()
+  await page.getByRole('link', { name: 'Start review' }).click()
+  await showAnswer()
+  await expect(line).toHaveCount(0)
+})

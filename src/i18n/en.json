@@ -346,7 +346,7 @@
     "addWords": "Add words",
     "learned_one": "{{count}} card learned",
     "learned_other": "{{count}} cards learned",
-    "retention": "{{percent}}% remembered in the last 30 days",
+    "remembered": "{{percent}}% remembered in the last 30 days",
     "filled": "Letter pairs filled"
   },
   "backup": {
@@ -361,7 +361,9 @@
     "title": "Review",
     "newCard": "New card",
     "close": "End session",
-    "position": "{{position}} of {{total}}",
+    "count": "{{done}} of {{total}} done",
+    "again_one": "{{count}} card comes back",
+    "again_other": "{{count}} cards come back",
     "undo": "Undo last grade",
     "pairToWord": "Pair → word",
     "wordToPair": "Word → pair",
@@ -381,7 +383,10 @@
     "done": "Done for today",
     "next_one": "Next: {{when}}, {{count}} card",
     "next_other": "Next: {{when}}, {{count}} cards",
-    "stats": { "today": "reviewed", "retention": "retention", "learnedToday": "new learned" },
+    "notStarted_one": "{{count}} more card not started, {{perDay}} a day",
+    "notStarted_other": "{{count}} more cards not started, {{perDay}} a day",
+    "howWell": "How well did you know it? The time shows when the card comes back.",
+    "stats": { "today": "reviewed", "remembered": "remembered", "learnedToday": "new learned" },
     "weak": "Weak cards (Again or Hard)",
     "drill": "Drill",
     "drillWeak": "Drill weak cards",
@@ -411,7 +416,8 @@
     "next": "Next",
     "countAnyway": "Count it as right",
     "finished": "Drill finished",
-    "practised": "cards",
+    "practised_one": "card",
+    "practised_other": "cards",
     "firstTime": "right first time",
     "missed": "Missed at least once",
     "missedAgain": "Drill the missed cards",
@@ -623,7 +629,8 @@
     "wordToPair": "Also ask from word to pair",
     "wordToPairHint": "A second card for every pair, from the day after its first",
     "retention": "Cards to remember",
-    "retentionHint": "The share of cards that you want to know when they come back. A higher share means more reviews."
+    "retentionHint": "The share of cards that you want to know when they come back. A higher share means more reviews.",
+    "swipeHint": "On a touch screen you can also swipe a card: left for Again, right for Good."
   },
   "import": {
     "title": "Import and export pairs",

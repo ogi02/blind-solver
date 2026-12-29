@@ -21,6 +21,10 @@ test('the app says "algorithm", never "alg"', () => {
   expect(allTexts(en).filter(saysAlg)).toEqual([])
 })
 
+test('the app says "remembered", never "retention"', () => {
+  expect(allTexts(en).filter((text) => /retention/i.test(text))).toEqual([])
+})
+
 test.each(LESSONS)('the lesson %s says "algorithm", never "alg"', (name) => {
   // The file name of a method has a dash in place of the slash.
   const lesson = getLesson(name.replace('-', '/'), 'en')

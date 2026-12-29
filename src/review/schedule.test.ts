@@ -4,7 +4,7 @@ import type { Pairs } from '../pairs/pairs'
 import { dayOf, nextDayStart } from './days'
 import type { Grade, Review } from './logs'
 import { pairCards, pairsWith } from './pairCards'
-import { getProgress, getQueue, getStats, isDoneForNow, nextDay, previewGrades, readyCards, type Card } from './schedule'
+import { countNotStarted, getProgress, getQueue, getStats, isDoneForNow, nextDay, previewGrades, readyCards, type Card } from './schedule'
 
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
@@ -129,18 +129,19 @@ test('statistics, and when the next cards come', () => {
     review('pair/AD', 4, NOON),
   ]
   const { progress } = look(reviews, NOON)
-  expect(getStats(progress, NOON)).toEqual({ today: 2, learnedToday: 1, learned: 2, weak: 1, retention: 0.5 })
-  expect(getStats(new Map(), NOON).retention).toBeNull()
+  expect(getStats(progress, NOON)).toEqual({ today: 2, learnedToday: 1, learned: 2, weak: 1, remembered: 0.5 })
+  expect(getStats(new Map(), NOON).remembered).toBeNull()
   expect(nextDay(cards, new Map(), NOON, 2)).toEqual({ days: 1, count: 2 })
   expect(nextDay(cards, new Map(), NOON, 0)).toBeNull()
   expect(nextDay(cards.slice(2), progress, NOON, 20)!.days).toBe(dayOf(progress.get('pair/AD')!.due) - dayOf(NOON))
 })
 
-test('5 years of reviews are replayed fast', () => {
+test('5 years of reviews are replayed fast, and counted', () => {
   const list = Array.from({ length: 552 }, (_, i) => ({ id: `pair/${i}`, answer: 'x' }))
   const reviews = Array.from({ length: 20_000 }, (_, i) => review(`pair/${i % 552}`, 3, NOON + i * 60 * MINUTE, 'x'))
   const started = performance.now()
-  getProgress(list, reviews, 0.9)
+  const progress = getProgress(list, reviews, 0.9)
+  countNotStarted(list, progress, getQueue(list, progress, NOON, 20))
   expect(performance.now() - started).toBeLessThan(3000)
 })
 
@@ -168,5 +169,30 @@ describe('cards of letter pairs', () => {
     const fresh = (now: number) => getQueue(list, getProgress(list, reviews, 0.9), now, 20).fresh.map(({ id }) => id)
     expect(fresh(NOON)).toEqual(['pair/AB', 'pair/CA'])
     expect(fresh(NOON + DAY)).toEqual(['word/BK', 'pair/AB', 'pair/CA'])
+  })
+  describe('are not started', () => {
+    const other = (id: string, at: number, answer: string) => review(id, 4, at, answer)
+    const own = { BK: other('pair/BK', NOON, 'book'), AB: other('pair/AB', NOON, 'abbey'), CA: other('pair/CA', NOON, 'Book') }
+    const both = { wordToPair: true }
+    const TOMORROW = NOON + DAY
+    test.each<[string, number, { reviews?: Review[]; now?: number; settings?: Partial<typeof DEFAULT_USER_SETTINGS.cards> }]>([
+      ['all come today', 0, {}],
+      ['one comes today', 2, { settings: { newPerDay: 1 } }],
+      ['none a day', 3, { settings: { newPerDay: 0 } }],
+      ['the ones of today are used up', 2, { reviews: [own.BK], settings: { newPerDay: 1 } }],
+      ['another one tomorrow', 1, { reviews: [own.BK], now: TOMORROW, settings: { newPerDay: 1 } }],
+      ['more a day since then', 0, { reviews: [own.BK], settings: { newPerDay: 3 } }],
+      ['a missed card is started', 0, { reviews: [review('pair/BK', 1, NOON, 'book'), own.AB, own.CA], settings: { newPerDay: 0 } }],
+      ['a review of another word does not count', 3, { reviews: [other('pair/BK', NOON, 'bookcase')], settings: { newPerDay: 0 } }],
+      ['a word with other capitals is the same', 2, { reviews: [other('pair/BK', NOON, ' BOOK')], settings: { newPerDay: 0 } }],
+      ['the other direction waits for a day', 3, { settings: both }],
+      ['the other direction comes the next day', 0, { reviews: Object.values(own), now: TOMORROW, settings: both }],
+      ['a direction that is off does not count, even if reviewed', 2, { reviews: [own.BK, other('word/BK', NOON, 'book')], settings: { newPerDay: 1 } }],
+      ['a card of a deleted pair does not count', 3, { reviews: [other('pair/ZZ', NOON, 'zoo')], settings: { newPerDay: 0 } }],
+    ])('%s: %i', (_, expected, { reviews = [], now = NOON, settings = {} }) => {
+      const list = make(settings)
+      const progress = getProgress(list, reviews, 0.9)
+      expect(countNotStarted(list, progress, getQueue(list, progress, now, settings.newPerDay ?? 20))).toBe(expected)
+    })
   })
 })

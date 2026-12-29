@@ -90,21 +90,22 @@ export function MultiChips<T extends string>({ label, options, selected, locked,
   )
 }
 
-export function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+export function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-2 text-[13px] font-semibold text-muted">{title}</h2>
       <div className="divide-y divide-surface-2 rounded-card border border-border bg-surface">{children}</div>
-      {note && <p className="mx-1 mt-1.5 text-xs text-muted">{note}</p>}
+      {note && <div className="mx-1 mt-1.5 flex flex-col gap-1.5 text-xs text-muted">{note}</div>}
     </section>
   )
 }
 
 const row = 'flex min-h-13 items-center gap-3 px-3.5 py-2'
 
-function RowText({ label, hint }: { label: string; hint?: string }) {
+/** `canWrap`: as wide as its longest word at least, so that a control goes to the next line before it covers the text. */
+function RowText({ label, hint, canWrap }: { label: string; hint?: string; canWrap?: boolean }) {
   return (
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span className={`flex flex-1 flex-col gap-0.5 ${canWrap ? 'min-w-min' : 'min-w-0'}`}>
       <span>{label}</span>
       {hint && <span className="text-xs leading-[17px] text-muted">{hint}</span>}
     </span>
@@ -115,7 +116,7 @@ function RowText({ label, hint }: { label: string; hint?: string }) {
 export function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div className={`${row} flex-wrap`}>
-      <RowText label={label} hint={hint} />
+      <RowText label={label} hint={hint} canWrap />
       {children}
     </div>
   )

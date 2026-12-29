@@ -11,7 +11,8 @@ import { closeCard, reopenCard } from '../learn/path.ts'
 import { useContinueCard } from '../learn/useContinueCard.ts'
 import { countFilled, PAIRS_TO_FILL, usePairs } from '../pairs/pairs.ts'
 import { formatDays } from '../review/format.ts'
-import { getProgress, getQueue, getStats, nextDay, readyCards } from '../review/schedule.ts'
+import { countNotStarted, getProgress, getQueue, getStats, nextDay, readyCards } from '../review/schedule.ts'
+import { NotStarted } from '../review/NotStarted.tsx'
 import { useClock, useNow } from '../review/useNow.ts'
 import { usePairCards } from '../review/usePairCards.ts'
 import { Countdown } from '../review/Waiting.tsx'
@@ -181,8 +182,9 @@ function PairReviews({ hasCard }: { hasCard: boolean }) {
       </Link>
       <p className="text-[13px] text-muted">
         {t('home.learned', { count: stats.learned })}
-        {stats.retention !== null && ` · ${t('home.retention', { percent: Math.round(100 * stats.retention) })}`}
+        {stats.remembered !== null && ` · ${t('home.remembered', { percent: Math.round(100 * stats.remembered) })}`}
       </p>
+      <NotStarted count={countNotStarted(cards, progress, queue)} perDay={settings.newPerDay} className="-my-3 text-[13px]" />
     </section>
   )
 }

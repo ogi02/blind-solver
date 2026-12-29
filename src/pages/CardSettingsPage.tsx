@@ -42,7 +42,15 @@ export function CardSettingsPage() {
           />
         </div>
       </Section>
-      <Section title={t('cards.reviews')} note={t('cards.retentionHint')}>
+      <Section
+        title={t('cards.reviews')}
+        note={
+          <>
+            <p>{t('cards.retentionHint')}</p>
+            <p>{t('cards.swipeHint')}</p>
+          </>
+        }
+      >
         <SwitchRow
           label={t('cards.wordToPair')}
           hint={t('cards.wordToPairHint')}

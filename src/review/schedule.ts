@@ -7,7 +7,7 @@ import { GRADES, type Grade, type Review } from './logs.ts'
 const MINUTE = 60 * 1000
 const DAY = 24 * 60 * MINUTE
 /** For the share of remembered cards. */
-const RETENTION_DAYS = 30
+const REMEMBERED_DAYS = 30
 
 /** A card that can be learned. The list of them is in the order in which new ones are introduced. */
 export type Card = {
@@ -163,22 +163,26 @@ export type Stats = {
   learned: number
   weak: number
   /** The share of known cards that were remembered in the last 30 days, or `null` without any. */
-  retention: number | null
+  remembered: number | null
 }
 
 export function getStats(progress: ReadonlyMap<string, Progress>, now: number): Stats {
   const today = dayOf(now)
   const all = [...progress.values()]
   const learned = all.filter((card) => !isLearning(card))
-  const known = all.flatMap(({ outcomes }) => outcomes).filter(({ at, wasKnown }) => wasKnown && at > now - RETENTION_DAYS * DAY)
+  const known = all.flatMap(({ outcomes }) => outcomes).filter(({ at, wasKnown }) => wasKnown && at > now - REMEMBERED_DAYS * DAY)
   return {
     today: all.filter(({ outcomes }) => dayOf(outcomes.at(-1)!.at) === today).length,
     learnedToday: learned.filter(({ first }) => dayOf(first) === today).length,
     learned: learned.length,
     weak: all.filter(isWeak).length,
-    retention: known.length ? known.filter(({ isRemembered }) => isRemembered).length / known.length : null,
+    remembered: known.length ? known.filter(({ isRemembered }) => isRemembered).length / known.length : null,
   }
 }
+
+/** Cards never reviewed with their present answer, without those that still come today. */
+export const countNotStarted = (cards: readonly Card[], progress: ReadonlyMap<string, Progress>, { fresh }: Queue) =>
+  cards.filter(({ id }) => !progress.has(id)).length - fresh.length
 
 /** The next day with something to do, and how much. For when today is done. */
 export function nextDay(
