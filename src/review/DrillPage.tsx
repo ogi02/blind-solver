@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useKeys } from '../components/keys.ts'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
 import { usePairs, type Pairs } from '../pairs/pairs.ts'
+import { ignoreHeldEnter } from '../pairs/usePairDraft.ts'
 import { useScreenOn } from '../scramble/useWakeLock.ts'
 import type { UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
@@ -251,7 +252,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
           isCovered={isEditing}
         />
       ) : isRevealed ? (
-        <GradeButtons grades={DRILL_GRADES} onGrade={(grade) => answer(grade === 3)} />
+        <GradeButtons grades={DRILL_GRADES} onGrade={(grade) => answer(grade === 3)} isCovered={isEditing} />
       ) : (
         <ShowButton
           key={`show ${turn}`}
@@ -289,7 +290,7 @@ function TypedAnswer({ label, question, answers, onReveal, onAnswer, isCovered }
   const [isRight, setRight] = useState<boolean | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
-  const guard = useTapGuard(isRight)
+  const guard = useTapGuard(`${isRight} ${isCovered}`)
   // Only so that Enter, held down, does not go on by itself.
   useKeys({})
   useEffect(() => {
@@ -307,6 +308,8 @@ function TypedAnswer({ label, question, answers, onReveal, onAnswer, isCovered }
           setRight(answers.some((answer) => sameAnswer(answer, text)))
           onReveal()
         }}
+        // Held down since "Next".
+        onKeyDown={ignoreHeldEnter}
       >
         <input
           ref={input}

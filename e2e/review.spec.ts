@@ -768,6 +768,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(card(page)).toContainText('abbey')
     await expect(count(page)).toHaveText('0 of 2 done')
 
+    await settle(page)
     await button(page, 'Edit').click()
     await word(page).fill('abbot')
     await page.goBack()
@@ -842,6 +843,7 @@ test.describe('correcting a word from its flashcard', () => {
     await page.goBack()
     await expect(editor(page)).toHaveCount(0)
     await expect(count(page)).toHaveText('1 of 2 done')
+    await settle(page)
     await button(page, 'Edit').click()
     await change(page, 'pebble')
     await expect(card(page)).toContainText(pair)
@@ -878,6 +880,86 @@ test.describe('correcting a word from its flashcard', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByText('Right!')).toBeVisible()
   })
+
+  /** Two quick taps on a button, at this part of its height. */
+  const doubleTap = async (page: Page, target: ReturnType<typeof button>, part: number) => {
+    const { x, y, width, height } = (await target.boundingBox())!
+    await page.mouse.move(x + width / 2, y + height * part)
+    for (let i = 0; i < 2; i++) {
+      await page.mouse.down()
+      await page.mouse.up()
+      await page.waitForTimeout(90)
+    }
+  }
+  // Where the buttons of the session are below those of the editor on this screen.
+  for (const [name, address, part] of [['review', '/review', 0.9], ['drill', '/drill/cards', 0.9], ['drill with typed answers', '/drill/cards?typing=1', 0.5]] as const)
+    test(`a double tap in the editor does nothing in the ${name} behind it`, async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 560 })
+      await addWords(page, 'AB abbey\nAC acid\nAD adder')
+      await page.goto(address)
+      if (address.includes('typing')) await page.getByRole('textbox').fill('nothing')
+      else await expect(button(page, 'Show word')).toBeFocused()
+      await page.keyboard.press('Enter')
+      const pair = (await card(page).textContent())!.slice(0, 2)
+      const isSame = async () => {
+        await settle(page)
+        await expect(editor(page)).toHaveCount(0)
+        await expect(card(page)).toContainText(pair)
+        await expect(button(page, 'Edit')).toBeVisible()
+        await expect(count(page)).toHaveText('0 of 3 done')
+      }
+      for (const action of ['Cancel', 'Save']) {
+        await settle(page)
+        await button(page, 'Edit').click()
+        // Also used by another pair, which makes the editor higher.
+        await word(page).fill(pair === 'AB' ? 'acid' : 'abbey')
+        await settle(page)
+        await doubleTap(page, editor(page).getByRole('button', { name: action }), part)
+        await isSame()
+      }
+    })
+
+  test('Enter held down on "Next" does not answer the next card', async ({ page }) => {
+    await addWords(page, 'AB abbey\nAC acid\nAD adder')
+    await page.goto('/drill/cards?typing=1')
+    await page.getByRole('textbox').fill('nothing')
+    await page.keyboard.press('Enter')
+    await expect(button(page, 'Next')).toBeFocused()
+    for (let i = 0; i < 15; i++) {
+      await page.keyboard.down('Enter')
+      await page.waitForTimeout(30)
+    }
+    await page.keyboard.up('Enter')
+    await expect(page.getByRole('textbox')).toBeFocused()
+    await expect(count(page)).toHaveText('0 of 3 done, 1 card comes back')
+  })
+
+  for (const action of ['Save', 'Cancel'])
+    test(`the only word goes on another device while it is edited, then "${action}"`, async ({ page, context }) => {
+      await addWords(page, 'AB abbey')
+      await page.goto('/review')
+      await open(page)
+      await word(page).fill('abbot')
+      const other = await context.newPage()
+      await other.goto('/pairs/AB')
+      await other.getByRole('button', { name: 'Clear pair' }).click()
+      await other.getByRole('dialog').getByRole('button', { name: 'Clear pair' }).click()
+      await expect(other.getByRole('dialog')).toHaveCount(0)
+      await page.bringToFront()
+      await page.waitForTimeout(500)
+      await expect(word(page)).toHaveValue('abbot')
+      await editor(page).getByRole('button', { name: action }).click()
+      await expect(editor(page)).toHaveCount(0)
+      if (action === 'Cancel') {
+        // As without any words.
+        await expect(page).toHaveURL('/')
+        return
+      }
+      await expect(card(page)).toContainText('abbot')
+      await expect(count(page)).toHaveText('0 of 1 done')
+      await page.keyboard.press('4')
+      await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
+    })
 
   test('a tap with a finger opens it, and does not swipe the card', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'needs a touch screen')

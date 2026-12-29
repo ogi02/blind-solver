@@ -140,14 +140,14 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe, onEdi
       <div ref={result} tabIndex={-1} className="flex flex-col items-center gap-3 outline-none">
         {answer}
       </div>
-      {isRevealed && onEdit && <EditButton onEdit={onEdit} />}
+      {isRevealed && onEdit && <EditButton onEdit={onEdit} isCovered={isCovered} />}
     </div>
   )
 }
 
-function EditButton({ onEdit }: { onEdit: () => void }) {
+function EditButton({ onEdit, isCovered }: { onEdit: () => void; isCovered: boolean }) {
   const { t } = useTranslation()
-  const guard = useTapGuard()
+  const guard = useTapGuard(isCovered)
   return (
     <button
       type="button"
@@ -224,14 +224,14 @@ const GRADE_STYLES: Record<Grade, { name: 'again' | 'hard' | 'good' | 'easy'; co
   4: { name: 'easy', colour: 'bg-easy' },
 }
 
-type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void }
+type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void; isCovered: boolean }
 
 const GOOD: Grade = 3
 
-/** The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
-export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
+/** `isCovered`: something is open over them. A second tap on that must not reach them. The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
+export function GradeButtons({ grades, hints, onGrade, isCovered }: GradeButtonsProps) {
   const { t } = useTranslation()
-  const guard = useTapGuard()
+  const guard = useTapGuard(isCovered)
   useKeys({ main: () => onGrade(GOOD), grade: { grades, onGrade } })
   return (
     <>

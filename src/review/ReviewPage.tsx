@@ -24,7 +24,6 @@ import { ContinueButton, Countdown, DoneForNow } from './Waiting.tsx'
 export function ReviewPage() {
   const data = usePairCards()
   if (!data) return <StorageNotice />
-  if (!data.cards.length) return <Navigate to="/" replace />
   return <ReviewSession {...data} />
 }
 
@@ -125,6 +124,9 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       {t('pairs.failed')}
     </p>
   )
+
+  // No words, or none any more. Not while the only one is edited: saving brings it back.
+  if (!cards.length && !editing) return <Navigate to="/" replace />
 
   if (!card) {
     const undoButton = last && (
@@ -236,7 +238,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       {isRevealed ? (
         <>
           {explainsGrades && hasNoReviews && <p className="text-center text-[13px] leading-[19px] text-muted">{t('review.howWell')}</p>}
-          <GradeButtons grades={GRADES} hints={hints} onGrade={grade} />
+          <GradeButtons grades={GRADES} hints={hints} onGrade={grade} isCovered={editing !== null} />
         </>
       ) : (
         <ShowButton
