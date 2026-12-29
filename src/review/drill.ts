@@ -47,6 +47,14 @@ export function answerCard<T>(round: Round<T>, isRight: boolean): Round<T> {
   }
 }
 
+/** Puts cards that were changed meanwhile in the place of the old ones. `change` returns the same object for the same card. */
+export const changeCards = <T>(round: Round<T>, change: (card: T) => T): Round<T> => ({
+  ...round,
+  queue: round.queue.map(change),
+  known: round.known.map(change),
+  missed: round.missed.map(change),
+})
+
 export const hasAnswer = ({ turn }: Round<unknown>) => turn > 0
 export const isFinished = ({ queue, isClosed }: Round<unknown>) => isClosed || queue.length === 0
 

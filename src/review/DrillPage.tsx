@@ -1,7 +1,8 @@
 // Free practice. Nothing here is saved, so it cannot change when cards are due.
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useBlocker, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { useKeys } from '../components/keys.ts'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
 import { usePairs, type Pairs } from '../pairs/pairs.ts'
 import { useScreenOn } from '../scramble/useWakeLock.ts'
@@ -9,7 +10,9 @@ import type { UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { BackLink, Page, StorageNotice } from '../shell/Page.tsx'
-import { answerCard, countRound, getResult, hasAnswer, isFinished, startRound } from './drill.ts'
+import { useBackAction } from '../shell/useBackAction.ts'
+import { CardEditor, type CardEditorHandle } from './CardEditor.tsx'
+import { answerCard, changeCards, countRound, getResult, hasAnswer, isFinished, startRound } from './drill.ts'
 import { useReviews, type Grade, type Review } from './logs.ts'
 import { pairCards, pairsWith, type Asks, type PairCard } from './pairCards.ts'
 import { getProgress, isWeak, sameAnswer } from './schedule.ts'
@@ -141,8 +144,8 @@ const DRILL_GRADES: readonly Grade[] = [1, 3]
 
 function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
   const { t } = useTranslation()
-  // The cards of the start: they stay the same while they are practised.
-  const [all] = useState(() => filterCards(data, { ...filter, weak: false, first: '', second: '' }))
+  // The cards of the start: they stay the same while they are practised, unless they are edited here.
+  const [all, setAll] = useState(() => filterCards(data, { ...filter, weak: false, first: '', second: '' }))
   const [round, setRound] = useState(() => startRound(filterCards(data, filter)))
   const [isRevealed, setRevealed] = useState(false)
   const { queue, total, turn } = round
@@ -154,14 +157,16 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
   // Going back shows the result first. No entry of its own in the history, so from there back leads to the choice.
   const hasResult = hasAnswer(round) && !isOver
   const close = () => setRound((current) => ({ ...current, isClosed: true }))
-  const blocker = useBlocker(({ historyAction }) => {
-    if (!hasResult || historyAction !== 'POP') return false
-    close()
-    return true
-  })
-  useEffect(() => {
-    if (blocker.state === 'blocked') blocker.reset()
-  }, [blocker])
+  const [isEditing, setEditing] = useState(false)
+  const editor = useRef<CardEditorHandle>(null)
+  useBackAction(isEditing ? () => editor.current?.back() : hasResult ? close : undefined)
+
+  const applyEdit = (old: PairCard, saved: { word: string; note: string }) => {
+    const edited = { ...old, ...saved, answer: saved.word }
+    const change = (card: PairCard) => (card.id === old.id ? edited : card)
+    setAll((cards) => cards.map(change))
+    setRound((current) => changeCards(current, change))
+  }
 
   const answer = (isRight: boolean) => {
     setRevealed(false)
@@ -224,6 +229,8 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
         isRevealed={isRevealed}
         onReveal={filter.typing ? undefined : () => setRevealed(true)}
         onSwipe={filter.typing ? undefined : (direction) => answer(direction === 'right')}
+        onEdit={() => setEditing(true)}
+        isCovered={isEditing}
         prompt={asksWord ? <PairText>{card.pair}</PairText> : <WordText>{card.word}</WordText>}
         answer={
           isRevealed ? (
@@ -241,6 +248,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
           answers={answers}
           onReveal={() => setRevealed(true)}
           onAnswer={answer}
+          isCovered={isEditing}
         />
       ) : isRevealed ? (
         <GradeButtons grades={DRILL_GRADES} onGrade={(grade) => answer(grade === 3)} />
@@ -250,6 +258,15 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
           label={t(asksWord ? 'review.showWord' : 'review.showPair')}
           question={question}
           onShow={() => setRevealed(true)}
+        />
+      )}
+      {isEditing && (
+        <CardEditor
+          ref={editor}
+          pair={card.pair}
+          pairs={data.pairs}
+          onSaved={(saved) => applyEdit(card, saved)}
+          onClose={() => setEditing(false)}
         />
       )}
     </SessionFrame>
@@ -262,19 +279,24 @@ type TypedAnswerProps = {
   answers: string[]
   onReveal: () => void
   onAnswer: (isRight: boolean) => void
+  /** Something is open over the session. Afterwards the focus is on "Next" again. */
+  isCovered: boolean
 }
 
-function TypedAnswer({ label, question, answers, onReveal, onAnswer }: TypedAnswerProps) {
+function TypedAnswer({ label, question, answers, onReveal, onAnswer, isCovered }: TypedAnswerProps) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [isRight, setRight] = useState<boolean | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const guard = useTapGuard(isRight)
+  // Only so that Enter, held down, does not go on by itself.
+  useKeys({})
   useEffect(() => {
+    if (isCovered) return
     if (isRight === null) input.current?.focus()
     else nextButton.current?.focus()
-  }, [isRight])
+  }, [isRight, isCovered])
 
   if (isRight === null) {
     return (

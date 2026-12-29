@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 type DialogProps = {
   title: string
@@ -12,7 +12,8 @@ type DialogProps = {
 export function Dialog({ title, onClose, describedBy, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  useEffect(() => {
+  // Closed before it leaves the page, because the browser gives the focus back only then.
+  useLayoutEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     return () => dialog.close()
@@ -24,6 +25,12 @@ export function Dialog({ title, onClose, describedBy, children }: DialogProps) {
       aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault()
+        onClose()
+      }}
+      // Browsers close it themselves when Escape is pressed again after `onClose` kept it open.
+      onClose={() => {
+        if (!ref.current || ref.current.open) return
+        ref.current.showModal()
         onClose()
       }}
       className="m-auto w-[calc(100%-40px)] max-w-md rounded-[20px] border border-border bg-surface-2 p-4.5 text-text backdrop:bg-black/60"

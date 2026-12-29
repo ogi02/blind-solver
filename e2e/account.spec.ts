@@ -604,7 +604,7 @@ const stored = (page: Page) =>
 async function addWord(page: Page, pair: string, word: string) {
   await page.goto(`/pairs/${pair}`)
   await page.getByLabel('Word', { exact: true }).fill(word)
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect.poll(() => stored(page)).toContain(word)
 }
 /** Data of cuber@example.com, logged out with "Keep data on this device". `unsent` words are in no account. */
@@ -1092,7 +1092,7 @@ async function oldData(page: Page) {
   })
   await page.goto('/pairs/AB')
   await page.getByLabel('Word', { exact: true }).fill('abbey')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('link', { name: /^AB ?: ?abbey$/ })).toBeVisible()
   await expect.poll(async () => (await device(page)).dataSince).toBeGreaterThan(Date.now() - DAY)
   await changeDevice(page, { dataSince: Date.now() - 31 * DAY })
@@ -1170,7 +1170,7 @@ test('the first real data asks for persistent storage, once per device', async (
   const fill = async (pair: string, word: string) => {
     await page.goto(`/pairs/${pair}`)
     await page.getByLabel('Word', { exact: true }).fill(word)
-    await page.getByRole('button', { name: 'Save' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
   }
   await fill('AB', 'abbey')
   await expect.poll(persistCalls).toBe(1)

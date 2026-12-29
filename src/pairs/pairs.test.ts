@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { SPEFFZ } from '../cube'
 import { Database } from '../data/db'
 import { decodeText, previewImport, toCsv } from './csv'
-import { alsoUsedBy, clearPair, countFilled, pairSections, readPairs, savePairs, searchPairs, type Pairs } from './pairs'
+import { alsoUsedBy, clearPair, countFilled, nextEmpty, pairSections, readPairs, savePairs, searchPairs, type Pairs } from './pairs'
 
 const OWN = SPEFFZ.replace('X', 'Z')
 const make = (words: Record<string, string>): Pairs =>
@@ -33,6 +33,29 @@ describe('list', () => {
     const pairs = make({ CT: 'cat', CA: 'Cat', XC: 'cat' })
     expect(alsoUsedBy(OWN, pairs, 'CT', ' CAT ')).toEqual(['CA'])
     expect(alsoUsedBy(OWN, pairs, 'CT', '')).toEqual([])
+  })
+})
+
+describe('the next empty pair', () => {
+  const filled = (...except: string[]) =>
+    make(Object.fromEntries(pairSections(OWN).flatMap(({ pairs }) => pairs).filter((pair) => !except.includes(pair)).map((pair) => [pair, 'word'])))
+  test.each<[string, Pairs, string, string | null]>([
+    ['is the next one', make({}), 'AB', 'AC'],
+    ['is not a double', make({}), 'AZ', 'BA'],
+    ['comes after an empty double', make({}), 'BB', 'BC'],
+    ['is not one with a word', make({ AC: 'acid', AD: 'adder' }), 'AB', 'AE'],
+    ['is in the letters of the user', make({}), 'AW', 'AZ'],
+    ['is the first one after the last', make({ AB: 'abbey' }), 'ZW', 'AC'],
+    ['can be before this one', filled('BC', 'TA'), 'TA', 'BC'],
+    ['is never the same one', filled('TA', 'TT', 'AX'), 'TA', null],
+    ['is none when all have a word', filled('AA'), 'TA', null],
+  ])('%s', (_, pairs, pair, expected) => {
+    expect(nextEmpty(OWN, pairs, pair)).toBe(expected)
+  })
+
+  test('is in alphabetical order, whatever the order of the letters on the cube', () => {
+    const letters = [...OWN].reverse().join('')
+    expect(['AB', 'AZ', 'ZW'].map((pair) => nextEmpty(letters, make({}), pair))).toEqual(['AC', 'BA', 'AB'])
   })
 })
 
