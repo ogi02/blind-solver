@@ -44,6 +44,17 @@ function useColourText() {
   }
 }
 
+/** The header still leads back to where the lesson was opened from, as after "Next". */
+function ChapterLink({ chapter, text }: { chapter: string; text: string }) {
+  const { from, backState } = useOrigin()
+  return (
+    // Easier to tap, without making the line higher.
+    <Link to={`?chapter=${chapter}`} state={{ keepFocus: true, from, backState }} className="-my-3 inline-block py-3 font-semibold text-accent-text">
+      {text}
+    </Link>
+  )
+}
+
 function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
   const colourText = useColourText()
   const [{ letters }] = useUserSettings()
@@ -56,6 +67,7 @@ function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
       )
     }
     if (span.kind === 'colour') return <Fragment key={index}>{colourText(span)}</Fragment>
+    if (span.kind === 'chapter') return <ChapterLink key={index} {...span} />
     if (span.kind === 'bold') return <strong key={index}>{span.text}</strong>
     if (span.kind === 'alg') return <Alg key={index} className="font-semibold" size={size}>{span.text}</Alg>
     return <Fragment key={index}>{span.text}</Fragment>

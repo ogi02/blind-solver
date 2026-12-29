@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Chips, secondaryButton } from '../components/controls.tsx'
+import { Disclosure } from '../components/Disclosure.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { ImportMessage } from '../components/ImportMessage.tsx'
-import { METHODS, pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
+import { pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
 import { download } from '../data/download.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
@@ -17,6 +18,7 @@ import { Page } from '../shell/Page.tsx'
 import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
+import { bufferOf, findPairs, readTyped } from './findPair.ts'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
 import { BIG_BLIND, FAILS, LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
@@ -176,63 +178,147 @@ function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
   return loaded ? <PairList set={loaded} chapter={chapter} /> : <LoadingCases set={set} />
 }
 
+/** The pair that was opened from an entry of the history. The phone's back button leads to that entry. */
+let lastOpened: { key: string; pair: string } | null = null
+
 /** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
 function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const overrides = useOverrides()
   const [params, setParams] = useSearchParams()
-  const [query, setQuery] = useState('')
+  const [isMoreOpen, setMoreOpen] = useState(false)
   const display = (pair: string) => toDisplay(pair, letters)
   const byDisplay = (a: string, b: string) => (display(a) < display(b) ? -1 : 1)
   const pairs = Object.keys(set.cases).sort(byDisplay)
   const firsts = [...new Set(pairs.map((pair) => pair[0]))]
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const buffer = bufferOf(set)
 
-  // Back from one of them: its first letter, and the same place in the list.
-  const { from } = useOrigin()
-  const { state } = useLocation() as { state: { opened?: string } | null }
+  const { from, backState } = useOrigin()
+  const { key, state } = useLocation() as { key: string; state: { opened?: string; isTyping?: boolean } | null }
+  // The address follows a moment after the letters, so while typing the field does not follow the address.
+  const [query, setQuery] = useState(() => readTyped(params.get('pair') ?? ''))
+  const [shownKey, setShownKey] = useState(key)
+  if (key !== shownKey) {
+    setShownKey(key)
+    if (!state?.isTyping) setQuery(readTyped(params.get('pair') ?? ''))
+  }
+  const typed = readTyped(query)
+  const found = typed ? findPairs(set, typed, letters) : null
+  const problem = found && 'problem' in found ? found : null
+
+  // Back from one of them: its first letter, and the same place in the list. After a reload, the pair that is typed.
   const opened = state?.opened
+  const [typedBefore] = useState(() => {
+    if (!found || !('pairs' in found)) return undefined
+    return lastOpened?.key === key ? lastOpened.pair : typed.length === 2 ? found.pairs[0] : undefined
+  })
+  const returned = opened ?? typedBefore
   const asked = params.get('first') ?? ''
   const first = opened?.[0] ?? (firsts.includes(asked) ? asked : firsts[0])
   useEffect(() => {
-    if (!opened) return
-    const link = document.getElementById(`case-${opened}`)
+    if (!returned) return
+    const link = document.getElementById(`case-${returned}`)
     link?.scrollIntoView({ block: 'center' })
     link?.focus({ preventScroll: true })
-  }, [opened])
+  }, [returned])
 
-  const typed = query.toUpperCase().replace(/[^A-Z]/g, '')
-  const shown = typed ? pairs.filter((pair) => display(pair).startsWith(typed)) : pairs.filter((pair) => pair[0] === first)
+  const shown = problem ? [] : pairs.filter((pair) => (found && 'pairs' in found ? found.pairs.includes(pair) : pair[0] === first))
   const choose = (letter: string) =>
-    setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true, from } })
-  // Typed in the user's letters; one that is not in the scheme matches nothing.
-  const isKnown = [...typed].every((letter) => letters.includes(letter))
+    setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true, from, backState } })
+  const type = (text: string) => {
+    setQuery(text)
+    setParams(
+      (old) => {
+        const { pair: _, ...others } = Object.fromEntries(old)
+        const next = readTyped(text)
+        return { ...others, first, ...(next && { pair: next }) }
+      },
+      { replace: true, preventScrollReset: true, state: { keepFocus: true, isTyping: true, from, backState } },
+    )
+  }
+  const message = () => {
+    if (problem?.problem === 'unknown') return t('learn.noPairLetters')
+    if (problem?.problem === 'double') return t('learn.noPairDouble', { letters: typed })
+    if (problem) return t('learn.noPairBuffer', { letters: typed, letter: problem.letter, piece: pieceName(set.size, set.type, buffer) })
+    return found && t('learn.pairCount', { count: shown.length })
+  }
+
+  const list = shown.length > 0 && (
+    <ul key="list" className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
+      {shown.map((pair) => {
+        const own = overrides?.get(overrideId(set, pair))
+        const alg = own ?? defaultAlg(set, pair)
+        return (
+          <li key={pair}>
+            <Link
+              id={`case-${pair}`}
+              data-return={pair === returned || undefined}
+              to={`/learn/${set.id}/${pair}?${new URLSearchParams({ chapter, ...(typed && { pair: typed }) })}`}
+              state={{ from, backState }}
+              onClick={() => {
+                lastOpened = { key, pair }
+              }}
+              className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
+            >
+              <CaseText type={set.type} size={set.size} letter={pair}>
+                <Alg className="font-semibold" size={set.size}>{alg.text}</Alg>
+                {isSamePiece(set, pair) && (
+                  <span className="block text-[13px] text-muted">
+                    {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set.size, set.type, buffer), piece: pieceName(set.size, set.type, pair[0]) })}
+                  </span>
+                )}
+              </CaseText>
+              {own && <CustomBadge />}
+              <Icon name="forward" size={16} />
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+  const more = (
+    <Fragment key="more">
+      <ImportMessage target={set.id} />
+      <Disclosure title={t('learn.more')} isOpen={isMoreOpen} onToggle={setMoreOpen}>
+        <div className="flex flex-col gap-3.5 px-3.5 py-3">
+          <section>
+            <h3 className="text-[13px] text-muted">{t('learn.buffer')}</h3>
+            <p className="font-semibold">
+              {stickerName(set.size, set.type, buffer)} <span className="font-mono text-accent-text">{display(buffer)}</span>
+            </p>
+          </section>
+          {set.parity && (
+            <section>
+              <h3 className="text-[13px] text-muted">{t('learn.parity')}</h3>
+              <p>
+                <Alg className="font-semibold" size={set.size}>{set.parity}</Alg>
+              </p>
+              <p className="text-[13px] text-muted">{t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })}</p>
+            </section>
+          )}
+          <div className="flex flex-wrap gap-2.5 *:flex-1">
+            <Link to={`/learn/${set.id}/import?chapter=${chapter}`} state={{ from, backState }} className={`${secondaryButton} text-center`}>
+              {t('sheet.open')}
+            </Link>
+            <button
+              type="button"
+              disabled={!overrides}
+              className={`${secondaryButton} disabled:text-muted`}
+              onClick={() => overrides && download(toSheetCsv(set, overrides, letters), 'text/csv', sheetFileName(set))}
+            >
+              {t('sheet.export')}
+            </button>
+          </div>
+        </div>
+      </Disclosure>
+    </Fragment>
+  )
 
   return (
     <>
-      <ImportMessage target={set.id} />
-      <section className="rounded-card border border-border bg-surface px-4 py-3.5">
-        <h2 className="text-[13px] text-muted">{t('learn.buffer')}</h2>
-        <p className="font-semibold">
-          {stickerName(set.size, set.type, buffer)} <span className="font-mono text-accent-text">{display(buffer)}</span>
-        </p>
-      </section>
-      {set.parity && <AlgCard title={t('learn.parity')} alg={set.parity} size={set.size} note={t('learn.parityPairs', { letter: display(set.lastTarget ?? '') })} />}
-      <div className="flex flex-wrap gap-2.5 *:flex-1">
-        <Link to={`/learn/${set.id}/import?chapter=${chapter}`} state={{ from }} className={secondaryButton}>
-          {t('sheet.open')}
-        </Link>
-        <button
-          type="button"
-          disabled={!overrides}
-          className={`${secondaryButton} disabled:text-muted`}
-          onClick={() => overrides && download(toSheetCsv(set, overrides, letters), 'text/csv', sheetFileName(set))}
-        >
-          {t('sheet.export')}
-        </button>
-      </div>
-      <div className="flex flex-col gap-1.5">
+      {/* In one line, so that every result ends above the phone's keyboard. */}
+      <div className="flex items-center gap-3">
         <label htmlFor="pair" className="text-[13px] font-semibold text-muted">
           {t('learn.findPair')}
         </label>
@@ -241,7 +327,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
           type="search"
           value={query}
           maxLength={2}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => type(event.target.value)}
           lang="en"
           autoComplete="off"
           autoCorrect="off"
@@ -260,40 +346,10 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
       )}
       {/* Always there, so that screen readers hear every change while typing. */}
       <p role="status" className="text-sm text-muted empty:hidden">
-        {typed &&
-          (shown.length > 0
-            ? t('learn.pairCount', { count: shown.length })
-            : `${t('learn.noPair', { letters: typed })}${isKnown ? '' : ` ${t('learn.noPairLetters')}`}`)}
+        {message()}
       </p>
-      {shown.length > 0 && (
-        <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-          {shown.map((pair) => {
-            const own = overrides?.get(overrideId(set, pair))
-            const alg = own ?? defaultAlg(set, pair)
-            return (
-              <li key={pair}>
-                <Link
-                  id={`case-${pair}`}
-                  to={`/learn/${set.id}/${pair}?chapter=${chapter}`}
-                  state={{ from }}
-                  className="flex min-h-15 items-center gap-3 px-3.5 py-2 -outline-offset-2"
-                >
-                  <CaseText type={set.type} size={set.size} letter={pair}>
-                    <Alg className="font-semibold" size={set.size}>{alg.text}</Alg>
-                    {isSamePiece(set, pair) && (
-                      <span className="block text-[13px] text-muted">
-                        {t(set.type === 'edge' ? 'learn.flips' : 'learn.twists', { buffer: pieceName(set.size, set.type, buffer), piece: pieceName(set.size, set.type, pair[0]) })}
-                      </span>
-                    )}
-                  </CaseText>
-                  {own && <CustomBadge />}
-                  <Icon name="forward" size={16} />
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      {/* What is typed is looked up, so nothing comes before its result. The keys keep the message and the row as they are. */}
+      {typed ? [list, more] : [more, list]}
     </>
   )
 }

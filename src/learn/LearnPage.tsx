@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
+import { Disclosure } from '../components/Disclosure.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { METHODS, type MethodId, type PieceType } from '../cube'
 import { longMethodName } from '../settings/labels.ts'
 import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
+import { useStorageFailed } from '../data/live.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { Blocks } from './Blocks.tsx'
@@ -14,6 +16,25 @@ import { getLesson } from './lesson.ts'
 import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
 import { NextStep, StepBar } from './PathParts.tsx'
 import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
+import { useContinueCard } from './useContinueCard.ts'
+
+/**
+ * Whether the steps are one row, because they are behind the learner: there is no Continue card, and lessons for other
+ * methods are being learned (#128). Decided once, so that nothing folds or unfolds while Learn is on the screen. `null`
+ * until it is known.
+ */
+function useIsPathBehind() {
+  const [{ learning }] = useUserSettings()
+  const { state } = useLocation() as { state: { passed?: Step } | null }
+  const card = useContinueCard(state?.passed)
+  const hasFailed = useStorageFailed()
+  const [isBehind, setBehind] = useState<boolean | null>(null)
+  if (isBehind !== null) return isBehind
+  const learnsOthers = Object.values(learning).some((methods) => methods.some((id) => id !== 'op'))
+  const decided = !learnsOthers || hasFailed ? false : card === undefined ? null : card === null
+  if (decided !== null) setBehind(decided)
+  return decided
+}
 
 export function LearnPage() {
   const { t } = useTranslation()
@@ -21,10 +42,13 @@ export function LearnPage() {
   const [show, setShow] = useState<'learning' | 'all'>('learning')
   // The lessons on OP are steps of the path.
   const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => id !== 'op' && (show === 'all' || learning[type].includes(id)))
+  const isPathBehind = useIsPathBehind()
   const types = ALL_PIECE_TYPES.filter((type) => methodsOf(type).length > 0)
+  // For a moment. As high as the page can be, so that a reload finds its place again.
+  if (isPathBehind === null) return <Page title={t('pages.learn.title')}><div className="h-[3000px]" /></Page>
   return (
     <Page title={t('pages.learn.title')}>
-      <Path />
+      {isPathBehind ? <FoldedPath /> : <Path />}
       <GuideCard name="fails" sign="?" />
       <div className="mt-2 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -66,44 +90,79 @@ const NOTHING: ReadonlySet<string> = new Set()
 /** The eight steps to the first blind solve. */
 function Path() {
   const { t } = useTranslation()
+  return (
+    <section aria-labelledby="path" className="flex flex-col gap-2">
+      <h2 id="path" className="font-semibold">
+        {t('path.title')}
+      </h2>
+      <div className="rounded-card border border-border bg-surface">
+        <Steps />
+      </div>
+    </section>
+  )
+}
+
+/** How the learner left the row, until the app is reloaded. */
+let wasOpened = false
+
+/** The steps as one row, which opens them. */
+function FoldedPath() {
+  const { t } = useTranslation()
+  const [isOpen, setOpen] = useState(wasOpened)
+  const finished = useFinishedChapters()
+  const old = useOldChapters()
+  const current = finished && old && currentStep(finished, old)
+  const count = STEPS.length
+  return (
+    <Disclosure
+      title={t('path.title')}
+      note={current ? t('path.card', { number: STEPS.indexOf(current) + 1, count, step: t(`path.steps.${current}`) }) : t('path.count', { count })}
+      isOpen={isOpen}
+      onToggle={(open) => {
+        wasOpened = open
+        setOpen(open)
+      }}
+    >
+      <Steps />
+    </Disclosure>
+  )
+}
+
+function Steps() {
+  const { t } = useTranslation()
   const known = useFinishedChapters()
   const finished = known ?? NOTHING
   const old = useOldChapters()
   // Not marked until both are known.
   const current = known && old && currentStep(known, old)
   return (
-    <section aria-labelledby="path" className="flex flex-col gap-2">
-      <h2 id="path" className="font-semibold">
-        {t('path.title')}
-      </h2>
-      <ol className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
-        {STEPS.map((step, index) => {
-          const { isPassed, isFinished } = stepProgress(finished, step)
-          const dot = isFinished ? 'border-accent bg-accent text-on-accent' : step === current ? 'border-accent-strong' : 'border-border text-muted'
-          return (
-            <li key={step}>
-              <Link
-                to={resumeAddress(finished, step)}
-                aria-current={step === current ? 'step' : undefined}
-                className="flex min-h-15 items-center gap-3 rounded-card px-3.5 py-2.5 -outline-offset-2"
-              >
-                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold ${dot}`}>
-                  {isFinished ? <Icon name="check" size={16} /> : index + 1}
+    <ol className="divide-y divide-surface-2">
+      {STEPS.map((step, index) => {
+        const { isPassed, isFinished } = stepProgress(finished, step)
+        const dot = isFinished ? 'border-accent bg-accent text-on-accent' : step === current ? 'border-accent-strong' : 'border-border text-muted'
+        return (
+          <li key={step}>
+            <Link
+              to={resumeAddress(finished, step)}
+              aria-current={step === current ? 'step' : undefined}
+              className="flex min-h-15 items-center gap-3 rounded-card px-3.5 py-2.5 -outline-offset-2"
+            >
+              <span className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold ${dot}`}>
+                {isFinished ? <Icon name="check" size={16} /> : index + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-semibold">{t(`path.steps.${step}`)}</span>
+                <span className="text-[13px] leading-[19px] text-muted">
+                  <StepStatus finished={finished} step={step} />
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold">{t(`path.steps.${step}`)}</span>
-                  <span className="text-[13px] leading-[19px] text-muted">
-                    <StepStatus finished={finished} step={step} />
-                  </span>
-                </span>
-                {isPassed && !isFinished && <span className="text-[13px] font-semibold text-accent-text">{t('path.open')}</span>}
-                <Icon name="forward" size={16} />
-              </Link>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
+              </span>
+              {isPassed && !isFinished && <span className="text-[13px] font-semibold text-accent-text">{t('path.open')}</span>}
+              <Icon name="forward" size={16} />
+            </Link>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 

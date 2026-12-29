@@ -51,6 +51,7 @@ Here the last pair of the edges is {GB}, and that of the corners is {SB}. With O
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
 - Solve the edges pair by pair, then the corners. With 3-style or Orozco corners, do the J-perm at the end if the number was odd. With OP corners, the memo swap of UB and UL is all you need.
+A scramble with both memos is under [Parity](parity), once for 3-style corners and once for OP corners.
 ---
 If exactly three edges are wrong at the end, you probably did a pair backwards, such as {FB} instead of {BF}.
 Learn the algorithms one first letter at a time. For each one, find the insert and the interchange before you learn the moves.

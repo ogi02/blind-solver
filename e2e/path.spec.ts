@@ -135,6 +135,8 @@ test('the card opens the chapter where the learner stopped, also after a reload,
   await expect(card(page)).toHaveCount(0)
   await expect(page.getByText(CLOSED)).toHaveCount(0)
   await page.goto('/learn')
+  // Without stored settings r2 and U2 are being learned, so without the card the steps are one row (#128).
+  await page.getByRole('button', { name: 'The way to your first blind solve' }).click()
   await expect(step(page, 'OP corners').getByRole('link')).toHaveAttribute('aria-current', 'step')
 })
 
