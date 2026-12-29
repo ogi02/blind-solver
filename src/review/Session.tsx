@@ -1,9 +1,10 @@
 // What a review and a drill have in common: the frame, the card and its buttons.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { useKeys } from '../components/keys.ts'
+import { BackLink } from '../shell/Page.tsx'
+import type { SessionCount } from './counts.ts'
 import type { Grade } from './logs.ts'
 import { useTapGuard } from './useTapGuard.ts'
 
@@ -11,25 +12,42 @@ type FrameProps = {
   title: string
   /** Where "End session" goes. */
   closeTo: string
-  /** Without them there is no progress to show, as in the drill of the alg trainer, which has no end. */
-  done?: number
-  total?: number
+  /** `back`: `closeTo` is the entry before this one in the history. `replace`: it takes the place of this one. */
+  closeBy?: 'back' | 'replace'
+  /** Instead of going to `closeTo`. */
+  onClose?: () => void
+  /** Without it there is no progress to show, as in the drill of the alg trainer, which has no end. */
+  count?: SessionCount
   onUndo?: () => void
   tags: string[]
   children: ReactNode
 }
 
+const closeButton = 'flex size-11 items-center justify-center rounded-chip'
+const share = (part: number, total: number) => ({ width: `${(100 * part) / Math.max(1, total)}%` })
+
 /** The whole screen, without the navigation. */
-export function SessionFrame({ title, closeTo, done = 0, total, onUndo, tags, children }: FrameProps) {
+export function SessionFrame({ title, closeTo, closeBy, onClose, count, onUndo, tags, children }: FrameProps) {
   const { t } = useTranslation()
   return (
     <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <title>{`${title} · Blind Learner`}</title>
       <header className="flex items-center justify-between px-3 pt-3 pb-1">
-        <Link to={closeTo} aria-label={t('review.close')} className="flex size-11 items-center justify-center rounded-chip">
-          <Icon name="close" />
-        </Link>
-        {total !== undefined && <p className="text-sm text-muted">{t('review.position', { position: Math.min(done + 1, total), total })}</p>}
+        {onClose ? (
+          <button type="button" aria-label={t('review.close')} onClick={onClose} className={closeButton}>
+            <Icon name="close" />
+          </button>
+        ) : (
+          <BackLink to={closeTo} inHistory={closeBy === 'back'} replace={closeBy === 'replace'} label={t('review.close')} className={closeButton}>
+            <Icon name="close" />
+          </BackLink>
+        )}
+        {count && (
+          <p className="text-sm text-muted">
+            {t('review.count', { done: count.done, total: count.total })}
+            {count.again > 0 && <span className="sr-only">{`, ${t('review.again', { count: count.again })}`}</span>}
+          </p>
+        )}
         {onUndo ? (
           <button
             type="button"
@@ -43,9 +61,10 @@ export function SessionFrame({ title, closeTo, done = 0, total, onUndo, tags, ch
           <span className="size-11" />
         )}
       </header>
-      {total !== undefined && (
-        <div aria-hidden="true" className="mx-5 mt-1 h-1 rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-accent-strong" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
+      {count && (
+        <div aria-hidden="true" data-testid="bar" className="mx-5 mt-1 flex h-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="bg-accent-strong" style={share(count.done, count.total)} />
+          <div className="bg-accent-strong/40" style={share(count.again, count.total)} />
         </div>
       )}
       <main className="flex flex-1 flex-col gap-4 px-5 pt-3 pb-7">
