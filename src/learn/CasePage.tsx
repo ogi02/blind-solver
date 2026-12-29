@@ -29,8 +29,11 @@ import { Alg } from './Blocks.tsx'
 import { LESSON_TYPES, pathOf, type LessonStep } from './path.ts'
 
 const MAX_ALG = 300
-/** The chapter stays in the address, so that the lesson opens there again. */
-const algsAddress = (lesson: string, chapter: string) => `${lesson}?${new URLSearchParams({ view: 'algs', chapter })}`
+/** The chapter and what was typed to find a pair stay in the address, so that the lesson opens there again. */
+const algsAddress = (lesson: string, params: URLSearchParams) => {
+  const pair = params.get('pair')
+  return `${lesson}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '', ...(pair && { pair }) })}`
+}
 const backTo = (letters: string, { from, backState }: ReturnType<typeof useOrigin>) => ({ opened: letters, keepFocus: true, from, backState })
 
 /** One target: its alg, and a field for the user's own. `step` is the lesson of the learning path that it was opened from. */
@@ -47,7 +50,7 @@ export function CasePage({ step }: { step?: LessonStep }) {
   if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
   const name = toDisplay(letters, scheme)
-  const list = algsAddress(step ? pathOf(step) : `/learn/${set.id}`, params.get('chapter') ?? '')
+  const list = algsAddress(step ? pathOf(step) : `/learn/${set.id}`, params)
   const own = overrides?.get(overrideId(set, letters)) ?? null
   const used = own ?? defaultAlg(set, letters)
   const picture = overrides && caseSteps(set, letters, used)

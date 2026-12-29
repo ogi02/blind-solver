@@ -54,7 +54,7 @@ const skeleton = (chapters: Chapter[]) =>
       basic: undefined,
       advanced: undefined,
       facts: spansOf(block)
-        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : span.kind === 'colour' ? [`colour of ${span.face}`] : []))
+        .flatMap((span) => (span.kind === 'alg' ? [span.text] : span.kind === 'letters' ? [`${span.type}:${span.letters}`] : span.kind === 'colour' ? [`colour of ${span.face}`] : span.kind === 'chapter' ? [`chapter ${span.chapter}`] : []))
         .sort(),
     })),
   }))
@@ -111,6 +111,24 @@ describe.each(names)('%s', (name) => {
       expect(isSolved(applyMoves(solvedCube(3), moves)), block.scramble).toBe(true)
     }
   })
+})
+
+test('links to other chapters lead to one of the same lesson, and the last chapter says where a scramble with both memos is', () => {
+  const linksIn = (name: string, language: string) =>
+    chaptersOf(name, language).flatMap(({ id, blocks }) =>
+      flatten(blocks).flatMap(spansOf).flatMap((span) => (span.kind === 'chapter' ? [{ from: id, to: span.chapter, text: span.text }] : [])),
+    )
+  for (const language of ['en', 'bg']) {
+    const found = Object.fromEntries(names.map((name) => [name, linksIn(name, language)] as const).filter(([, links]) => links.length))
+    const link = [{ from: 'solve', to: 'parity', text: 'Parity' }]
+    expect(found).toEqual({ 'edge/m2': link, 'corner/orozco': link, 'corner/3style': link, 'edge/3style': link })
+    for (const name of Object.keys(found)) {
+      const { chapters } = getLesson(name, language)!
+      expect(chapters.at(-1)!.id).toBe('solve')
+      expect(chapters.find(({ id }) => id === 'parity')!.title).toBe('Parity')
+      expect(flatten(chapters.at(-1)!.blocks).filter(({ kind }) => kind === 'solve')).toEqual([])
+    }
+  }
 })
 
 test('dividers are only between parts of a text', () => {

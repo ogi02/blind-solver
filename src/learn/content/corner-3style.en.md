@@ -49,6 +49,7 @@ If the number of corner targets is odd, the last one goes as a pair with {B}, UB
 ## solve: A whole solve
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
 - With 3-style edges, solve the edges and then the corners, and the J-perm at the end if the number was odd.
+A scramble with both memos is under [Parity](parity), once for 3-style edges and once for OP edges.
 ---
 If exactly three corners are wrong at the end, you probably did a pair backwards, such as {GB} instead of {BG}.
 Learn the algorithms one first letter at a time. For each one, find the insert and the interchange before you learn the moves.
