@@ -305,3 +305,35 @@ for (const language of ['en', 'bg']) {
     }
   }
 }
+
+for (const language of ['en', 'bg']) {
+  test(`in rows with a choice the label is whole at 360 px: ${language}`, async ({ page }) => {
+    await startWith(page, { language })
+    // With own letters the imports ask which ones a file uses.
+    await page.addInitScript(() => localStorage.setItem('blind-learner:settings', '{"letters":"ABCDEFGHIJKLMNOPQRSTUVWZ"}'))
+    await page.setViewportSize({ width: 360, height: 640 })
+    for (const [route, count] of [
+      ['/drill', 5], ['/settings', 6], ['/settings/cards', 2], ['/train/edge/3style', 2], ['/pairs/import', 1], ['/learn/edge/3style/import', 1],
+    ] as const) {
+      await page.goto(route)
+      const choices = page.getByRole('main').locator('section').locator('[role=radiogroup], select, [role=switch]')
+      await expect.poll(() => choices.count(), route).toBeGreaterThanOrEqual(count)
+      const covered = await choices.evaluateAll(async (all) => {
+        await document.fonts.ready
+        return all.flatMap((choice) => {
+          const label = choice.previousElementSibling
+          // Chips stand below a heading of their own.
+          if (!label) return []
+          const range = document.createRange()
+          range.selectNodeContents(label)
+          const box = choice.getBoundingClientRect()
+          const isWhole = [...range.getClientRects()].every(
+            ({ left, right, top, bottom }) => left >= 0 && right <= innerWidth && (right <= box.left || bottom <= box.top || top >= box.bottom),
+          )
+          return isWhole && box.right <= innerWidth ? [] : [label.textContent]
+        })
+      })
+      expect(covered, route).toEqual([])
+    }
+  })
+}

@@ -3,6 +3,8 @@ import { createContext, use, useEffect, useId, useRef, useState, type ReactNode 
 import { useTranslation } from 'react-i18next'
 import { formatAlg, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
+import { createLive } from '../data/live.ts'
+import { isUntouched } from '../data/undo.ts'
 import { defaultAlg, overrideId, useOverrides, wholeAlg, type CaseAlg, type CaseSet } from '../methods/cases.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { takeBack, takeOver, type Choice } from './takeOver.ts'
@@ -19,11 +21,15 @@ export function UseThisOne({ letter, text }: { letter: string; text: string }) {
   return <Action {...tips} letter={letter} text={text} />
 }
 
+/** As stored, to see whether an alg was saved again since, in another tab or on another device. */
+const useAlgRecords = createLive(async () => new Map((await db.records.where('kind').equals('alg').toArray()).map((record) => [record.id, record])))
+
 const buttonClass = 'min-h-11 text-sm font-semibold text-accent-text'
 
 function Action({ set, choices, setChoices, letter, text }: Tips & { letter: string; text: string }) {
   const { t } = useTranslation()
   const overrides = useOverrides()
+  const records = useAlgRecords()
   const [hasFailed, setFailed] = useState(false)
   const isBusy = useRef(false)
   const wasPressed = useRef(false)
@@ -38,7 +44,8 @@ function Action({ set, choices, setChoices, letter, text }: Tips & { letter: str
   // However it is written: "R: M2" and "R M2 R'" are the same.
   const isUsed = own !== undefined && movesOf(own) === moves
   const last = choices.findLast((choice) => choice.id === id)
-  const undoable = isUsed && last?.text === text ? last : undefined
+  // Not once it was saved again since: then there is nothing that "Undo" would take back.
+  const undoable = isUsed && last?.text === text && isUntouched(records?.get(id), last.undo[0].after) ? last : undefined
 
   // The button that was pressed gives way to the other one, once the database has told everybody.
   const canUndo = undoable !== undefined

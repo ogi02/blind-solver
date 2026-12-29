@@ -554,3 +554,23 @@ for (const [language, message, label] of [
     await expect(note).toHaveCount(0)
   })
 }
+
+test('the card ends above the navigation when the space for a notch arrives after the turn', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only phones have a notch.')
+  await page.goto('/scramble')
+  await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
+  const client = await page.context().newCDPSession(page)
+  const endsAbove = () => measure(page).then(({ cardBottom, end }) => end - cardBottom)
+  for (const [size, insets] of [
+    [{ width: 640, height: 360 }, { left: 47, right: 47, bottom: 21 }],
+    [{ width: 360, height: 640 }, { top: 47, bottom: 34 }],
+  ] as const) {
+    await page.setViewportSize(size)
+    await page.waitForTimeout(300)
+    const before = (await measure(page)).end
+    await client.send('Emulation.setSafeAreaInsetsOverride', { insets })
+    await expect.poll(async () => before - (await measure(page)).end).toBeGreaterThan(0)
+    await expect.poll(endsAbove).toBeGreaterThanOrEqual(0)
+    expect((await measure(page)).isTooWide).toBe(false)
+  }
+})

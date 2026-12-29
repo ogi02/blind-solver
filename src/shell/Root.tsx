@@ -26,7 +26,11 @@ export function Root() {
     <>
       <Outlet />
       <ScrollRestoration />
-      <UpdateToast atTop={/^\/(welcome|setup|login|review|drill\/|train\/\w+\/(?!3style$))/.test(pathname)} />
+      <UpdateToast
+        atTop={/^\/(welcome|setup|login|review|drill\/|train\/\w+\/(?!3style$))/.test(pathname)}
+        // With a cube in the other hand, nothing comes over the buttons (#133).
+        isHeld={/^\/scramble(\/|$)/.test(pathname)}
+      />
     </>
   )
 }

@@ -129,3 +129,23 @@ test('announces every update, also after earlier ones were dismissed', async ({ 
   await reload(page).click()
   await expect(release(page, 5)).toBeAttached()
 })
+
+test('waits on the scramble pages, and comes on the next page', async ({ page, site, url }) => {
+  await page.addInitScript(() => localStorage.setItem('blind-learner:device', '{"language":"en","theme":"dark","setupDone":true}'))
+  await page.goto(url)
+  await ready(page)
+  await page.goto(`${url}/scramble`)
+  site.release()
+  await checkForUpdate(page)
+  // The update is there, and still nothing appears.
+  await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.ready).waiting)).toBe(true)
+  await page.waitForTimeout(300)
+  await expect(toast(page)).toHaveCount(0)
+  await page.getByRole('link', { name: 'MBLD' }).click()
+  await expect(page).toHaveURL(/\/scramble\/mbld$/)
+  await expect(toast(page)).toHaveCount(0)
+  await page.getByRole('link', { name: 'Learn', exact: true }).filter({ visible: true }).click()
+  await expect(toast(page)).toBeVisible()
+  await reload(page).click()
+  await expect(release(page)).toBeAttached()
+})

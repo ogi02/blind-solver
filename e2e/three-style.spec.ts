@@ -13,6 +13,18 @@ test.beforeEach(async ({ page }) => {
 const pair = (page: Page, positions: string) => page.getByRole('main').getByRole('link', { name: positions })
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
+test('the written-out line joins turns of the same layer, on the page of a pair and in the drill', async ({ page }) => {
+  await page.goto('/learn/corner/3style/BE')
+  const main = page.getByRole('main')
+  await expect(main.getByText("[R: [U, R D R']]").first()).toBeVisible()
+  await expect(main.getByText("R U R D R' U' R D' R2", { exact: true })).toBeVisible()
+  await page.goto('/train/corner/3style/session?first=B&second=E')
+  await expect(page.getByTestId('card')).toContainText('BE')
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByText("[R: [U, R D R']]").first()).toBeVisible()
+  await expect(page.getByText("R U R D R' U' R D' R2", { exact: true })).toBeVisible()
+})
+
 test('3-style edges: pairs by first letter, found by typing, with an own alg', async ({ page }) => {
   await page.goto('/learn/edge/3style?view=algs')
   await expect(page.getByText('UF C')).toHaveCount(0)

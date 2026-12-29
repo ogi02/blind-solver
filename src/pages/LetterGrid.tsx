@@ -33,6 +33,8 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
   const changed = changedPositions(letters)
   const headingId = useId()
   const cells = useRef<(HTMLInputElement | null)[]>([])
+  const padBox = useRef<HTMLDivElement>(null)
+  const toastBox = useRef<HTMLDivElement>(null)
   const resets = useRef<HTMLUListElement>(null)
   const hint = useRef<HTMLParagraphElement>(null)
   // Focusing a cell again after Done must not open the pad again.
@@ -45,6 +47,17 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
     ;(buttons[Math.min(focusRow.current, buttons.length - 1)] ?? hint.current)?.focus()
     focusRow.current = null
   }, [letters])
+  // The letter that is being changed stays between the message at the top and the pad.
+  useEffect(() => {
+    if (selected === null || !padBox.current) return
+    const cell = cells.current[selected]!.getBoundingClientRect()
+    const start = notice ? toastBox.current!.firstElementChild!.getBoundingClientRect().bottom : 0
+    // Room for the ring around the letter.
+    const end = padBox.current.getBoundingClientRect().top - 8
+    // In a low window there may be no room at all.
+    if (end - start < cell.height || (cell.top >= start && cell.bottom <= end)) return
+    window.scrollBy(0, cell.bottom - end)
+  }, [selected, notice])
   const hiddenBy = (next: string) => hiddenWords(letters, next, pairs?.keys() ?? [])
 
   const apply = (change: LetterChange, done?: string) => {
@@ -174,6 +187,7 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
 
       {touch && selected !== null && (
         <div
+          ref={padBox}
           role="group"
           aria-label={t('letters.pad')}
           className={`sticky z-10 -mx-5 flex flex-col gap-2 border-t border-surface-2 bg-bg px-5 py-3 ${aboveNav ? 'bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] lg:bottom-0' : 'bottom-0'}`}
@@ -226,15 +240,17 @@ export function LetterGrid({ wide, aboveNav }: LetterGridProps) {
         </Dialog>
       )}
 
-      <Toast
-        message={notice?.message ?? null}
-        actionLabel={t('letters.undo')}
-        onAction={undo}
-        dismissLabel={t('update.dismiss')}
-        onDismiss={() => setNotice(null)}
-        atTop={!aboveNav}
-        belowHeader={aboveNav}
-      />
+      <div ref={toastBox} className="contents">
+        <Toast
+          message={notice?.message ?? null}
+          actionLabel={t('letters.undo')}
+          onAction={undo}
+          dismissLabel={t('update.dismiss')}
+          onDismiss={() => setNotice(null)}
+          atTop={!aboveNav}
+          belowHeader={aboveNav}
+        />
+      </div>
     </>
   )
 }

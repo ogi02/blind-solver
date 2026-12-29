@@ -68,14 +68,21 @@ for (const language of ['en', 'bg'] as const) {
       expect(heading.y, `${from} → ${index}`).toBeGreaterThanOrEqual(tile.y + tile.height)
       expect(cause.y + cause.height, `${from} → ${index}`).toBeLessThanOrEqual(nav.y)
     }
+    // Everything is measured, so the page has to have its last layout.
+    const isReady = async () => {
+      await expect(pictures).toHaveCount(8)
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    }
     for (let index = 0; index < 8; index++) {
       await page.goto(FAILS)
+      await isReady()
       await check(index, 'none')
     }
     for (let first = 0; first < 8; first++) {
       for (let second = 0; second < 8; second++) {
         if (first === second) continue
         await page.goto(`${FAILS}?picture=${['parity', 'edges', 'edgeCycle', 'cornerCycle', 'flip', 'twist', 'layers', 'many'][first]}`)
+        await isReady()
         await check(second, String(first))
       }
     }

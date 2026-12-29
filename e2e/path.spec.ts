@@ -23,6 +23,27 @@ const home = async (page: Page) => {
   await page.goto('/')
   await expect(page.getByRole('link', { name: 'Add words' })).toBeVisible()
 }
+/** "Next" does not wait until the chapter is stored, and opening another address at once could stop that. */
+const isStored = (page: Page, id: string) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        (key) =>
+          new Promise<boolean>((resolve, reject) => {
+            const opening = indexedDB.open('blind-learner')
+            opening.onerror = () => reject(opening.error)
+            opening.onsuccess = () => {
+              const reading = opening.result.transaction('records').objectStore('records').get(['lesson', key])
+              reading.onsuccess = () => {
+                opening.result.close()
+                resolve(reading.result !== undefined)
+              }
+            }
+          }),
+        id,
+      ),
+    )
+    .toBe(true)
 /** As an earlier version of the app stored it. */
 const store = async (page: Page, ids: string[]) => {
   await home(page)
@@ -113,6 +134,7 @@ test('the card opens the chapter where the learner stopped, also after a reload,
   await link(page, 'Next').click()
   await link(page, 'Next').click()
   await expect(page.getByRole('heading', { name: 'Setup moves', level: 2 })).toBeVisible()
+  await isStored(page, 'corner/op/letters')
   await home(page)
   await expect(card(page)).toHaveText('ContinueStep 4 of 8: OP cornersSetup moves')
   await card(page).click()

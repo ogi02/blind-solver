@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeAll, expect, test } from 'vitest'
-import { applyMoves, expand, formatAlg, invert, isSolved, parseAlg, parseMoves, permutesExactly, pieceStatus, solvedCube, SPEFFZ, stickerName } from '../cube'
+import { applyMoves, expand, formatAlg, invert, isSolved, parseAlg, parseMoves, permutesExactly, pieceStatus, simplify, solvedCube, SPEFFZ, stickerName } from '../cube'
 import { Database } from '../data/db'
-import { checkAlg, defaultAlg, findCaseSet, isLoaded, loadAllCaseSets, memoMoves, readOverrides, revertOverride, saveOverride } from './cases'
+import { checkAlg, defaultAlg, findCaseSet, isLoaded, loadAllCaseSets, memoMoves, readOverrides, revertOverride, saveOverride, writtenOut } from './cases'
 import { J_PERM, pairEffect } from './threeStyle'
 import { invertCommutator, moveCount, searchTurns } from './threeStyleSearch'
 import CORNERS from './three-style-corners.json'
@@ -45,6 +45,29 @@ test.each([edges, corners])('$id: every alg does exactly its pair, centers and o
       expect(isSolved(state, set.type === 'edge' ? 'corner' : 'edge'), pair).toBe(true)
     }
   }
+})
+
+test.each([edges, corners])('$id: written out, every alg does the same with the turns of a layer joined', (set) => {
+  const start = applyMoves(solvedCube(3), parseMoves("R U2 F' L D B2 R' F", 3))
+  for (const [pair, text] of Object.entries(set.cases)) {
+    const written = writtenOut(set, { text, isSetup: false })
+    const moves = parseMoves(written, 3)
+    expect(applyMoves(start, moves), pair).toEqual(applyMoves(start, parseMoves(text, 3)))
+    // Nothing is left to join, also with a parallel layer between.
+    expect(simplify(moves, 3), pair).toEqual(moves)
+    const families = moves.map(({ family }) => family)
+    expect(families.some((family, i) => family === families[i + 1]), `${pair}: ${written}`).toBe(false)
+  }
+})
+
+test('only the written-out line of 3-style is joined, and only where there are brackets', () => {
+  const written = (text: string, set = corners) => writtenOut(set, { text, isSetup: false })
+  expect(written(corners.cases.BE)).toBe("R U R D R' U' R D' R2")
+  expect(written(corners.cases.BF)).toBe("R2 D' R U' R' D R U R")
+  expect(written("[U: [D, R]]")).toBe("U D R D' R' U'")
+  expect(written("[U D: [U', R]]")).toBe("D R U R' D' U'")
+  expect(written("R R U D U'")).toBe("R R U D U'")
+  expect(written("[R: R U]", findCaseSet('corner', 'orozco')!)).toBe("R R U R'")
 })
 
 test.each([edges, corners])('$id: commutators with a setup of up to three moves, and the other order is the inverse', (set) => {

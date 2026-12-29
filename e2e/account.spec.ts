@@ -1014,6 +1014,8 @@ test('a logout in another tab also clears the known address after "Change email"
   await expire(page)
   const [tab, asked] = [await context.newPage(), await context.newPage()]
   await tab.goto('/login')
+  // Known only a moment after the page opens. Without it nothing is sent.
+  await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
   await tab.getByRole('button', { name: 'Send me an email' }).click()
   await tab.getByRole('button', { name: 'Change email' }).click()
   await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
@@ -1230,9 +1232,12 @@ test('the grades are not explained while reviews of another device may still arr
   await page.waitForTimeout(1000)
   await expect(line).toHaveCount(0)
 
-  // Nothing came: this really is the first card.
+  // Nothing came: this really is the first card. Known only after the first sync since the app was opened.
   await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Synced', exact: true }).filter({ visible: true })).toBeVisible()
   await page.getByRole('link', { name: 'Start review' }).click()
+  // The review looks for stored reviews once more when it opens, faster than anybody can answer. Nothing shows when it is through.
+  await page.waitForTimeout(500)
   await showAnswer()
   await expect(line).toBeVisible()
 
