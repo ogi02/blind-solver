@@ -49,7 +49,7 @@ test('leads to the lessons, and they lead back to it', async ({ page }) => {
   }
 })
 
-test('the algorithms are in the slice style of the user', async ({ page }) => {
+test('the algorithms are in the slice style of the user', { tag: '@phone' }, async ({ page }) => {
   await startWith(page, { sliceStyle: '2R' })
   await page.goto('/learn/bigblind?chapter=four')
   await expect(page.getByRole('article')).toContainText("2R2 U2 2R2 Uw2 2R2 Uw2")

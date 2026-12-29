@@ -49,7 +49,7 @@ test('the back buttons of the app and the phone lead between welcome, login and 
   await expect(page).toHaveURL('/welcome')
 })
 
-test('with a finished setup, the welcome page never shows', async ({ page }) => {
+test('with a finished setup, the welcome page never shows', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await welcome(page).click()
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -64,7 +64,7 @@ test('with a finished setup, the welcome page never shows', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'Back' })).toHaveCount(0)
 })
 
-test('a backup with settings skips the setup and wins over an unfinished one', async ({ page }) => {
+test('a backup with settings skips the setup and wins over an unfinished one', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await welcome(page).click()
   await page.getByRole('button', { name: 'Change letters' }).click()
@@ -82,7 +82,7 @@ test('a backup with settings skips the setup and wins over an unfinished one', a
   await expect(page.getByText('abbey')).toBeVisible()
 })
 
-test('a backup without settings leads to the setup', async ({ page }) => {
+test('a backup without settings leads to the setup', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await restore(page, backup([PAIR]))
   await expect(page).toHaveURL('/setup')
@@ -94,7 +94,7 @@ test('a backup without settings leads to the setup', async ({ page }) => {
   await expect(page.getByText('abbey')).toBeVisible()
 })
 
-test('a wrong or too new file says so, and changes nothing', async ({ page }) => {
+test('a wrong or too new file says so, and changes nothing', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   await restore(page, '{"hello":1}')
   await expect(page.getByRole('alert')).toHaveText('This file is not a Blind Learner backup.')

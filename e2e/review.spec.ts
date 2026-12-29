@@ -219,7 +219,7 @@ test('a double tap grades nothing', async ({ page }) => {
   await expect(button(page, 'Undo last grade')).toHaveCount(0)
 })
 
-test('the finished screen continues the next day', async ({ page }) => {
+test('the finished screen continues the next day', { tag: '@phone' }, async ({ page }) => {
   await addWords(page, 'AB abbey')
   await page.goto('/review')
   await expect(button(page, 'Show word')).toBeFocused()
@@ -234,7 +234,7 @@ test('the finished screen continues the next day', async ({ page }) => {
   await expect(button(page, 'Show word')).toBeVisible()
 })
 
-test('a card graded in another tab is not asked again', async ({ page, context }) => {
+test('a card graded in another tab is not asked again', { tag: '@phone' }, async ({ page, context }) => {
   await addWords(page, 'AB abbey\nAC acid')
   await page.goto('/review')
   await expect(card(page)).toContainText('AB')
@@ -287,7 +287,7 @@ test('done for now: the countdown, Undo, Home and Continue', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Start with 2 cards' })).toBeVisible()
 })
 
-test('a card that waits because of another tab is replaced, but not while its answer is visible', async ({ page, context }) => {
+test('a card that waits because of another tab is replaced, but not while its answer is visible', { tag: '@phone' }, async ({ page, context }) => {
   await addWords(page, 'AB abbey\nAC acid')
   await page.goto('/review')
   await expect(card(page)).toContainText('AB')
@@ -341,7 +341,7 @@ test('the keys of the flashcards: named where there is a mouse, and the arrows d
   await expect(page.getByText(/^Space:|Space: good/)).toHaveCount(0)
 })
 
-test('the screen stays on in the drill until it is finished, and not in the daily review', async ({ page }) => {
+test('the screen stays on in the drill until it is finished, and not in the daily review', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'wakeLock', {
       value: {
@@ -368,7 +368,7 @@ test('the screen stays on in the drill until it is finished, and not in the dail
   await expect(page.locator('html')).toHaveAttribute('data-locks', '0')
 })
 
-test('the counter and both parts of the bar, and Undo takes them back', async ({ page }) => {
+test('the counter and both parts of the bar, and Undo takes them back', { tag: '@phone' }, async ({ page }) => {
   await addWords(page, 'AB abbey\nAC acid\nAD adder\nAE aerial')
   await page.goto('/review')
   await expect(count(page)).toHaveText('0 of 4 done')
@@ -649,7 +649,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(count(page)).toHaveText('1 of 3 done, 1 card comes back')
   })
 
-  test('Undo of a grade from before the edit', async ({ page }) => {
+  test('Undo of a grade from before the edit', { tag: '@phone' }, async ({ page }) => {
     await learn(page, 'AB, abbey\nAC acid', 2)
     await answer(page, '4')
     await open(page)
@@ -664,7 +664,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
   })
 
-  test('the counter with a full day of new cards, also after Undo', async ({ page }) => {
+  test('the counter with a full day of new cards, also after Undo', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey\nAC acid\nAD adder\nAE aerial')
     await page.goto('/settings/cards')
     await page.getByLabel('New cards a day').fill('2')
@@ -706,7 +706,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(count(page)).toHaveText('1 of 2 done')
   })
 
-  test('a note, capitals and spaces keep the progress', async ({ page }) => {
+  test('a note, capitals and spaces keep the progress', { tag: '@phone' }, async ({ page }) => {
     await learn(page, 'AB, abbey', 1)
     await expect(button(page, 'Show word')).toBeFocused()
     await page.keyboard.press('Enter')
@@ -724,7 +724,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(count(page)).toHaveText('0 of 1 done')
   })
 
-  test('from word to pair', async ({ page }) => {
+  test('from word to pair', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey')
     await page.goto('/settings/cards')
     await page.getByRole('switch', { name: 'Also ask from word to pair' }).click()
@@ -798,7 +798,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(page).toHaveURL('/')
   })
 
-  test('a failed save stays in the editor', async ({ page }) => {
+  test('a failed save stays in the editor', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey')
     await page.goto('/review')
     await open(page)
@@ -815,7 +815,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(card(page)).toContainText('abbey')
   })
 
-  test('stays open when the word goes or changes on another device', async ({ page, context }) => {
+  test('stays open when the word goes or changes on another device', { tag: '@phone' }, async ({ page, context }) => {
     await addWords(page, 'AB abbey\nAC acid')
     await page.goto('/review')
     await open(page)
@@ -835,7 +835,7 @@ test.describe('correcting a word from its flashcard', () => {
     await expect(count(page)).toHaveText('0 of 2 done')
   })
 
-  test('in a drill, the new word applies for the rest of the round', async ({ page }) => {
+  test('in a drill, the new word applies for the rest of the round', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey\nAC acid')
     await page.goto('/drill')
     await page.getByRole('link', { name: 'Start with 2 cards' }).click()
@@ -937,7 +937,7 @@ test.describe('correcting a word from its flashcard', () => {
   })
 
   for (const action of ['Save', 'Cancel'])
-    test(`the only word goes on another device while it is edited, then "${action}"`, async ({ page, context }) => {
+    test(`the only word goes on another device while it is edited, then "${action}"`, { tag: '@phone' }, async ({ page, context }) => {
       await addWords(page, 'AB abbey')
       await page.goto('/review')
       await open(page)
@@ -963,8 +963,7 @@ test.describe('correcting a word from its flashcard', () => {
       await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible()
     })
 
-  test('a tap with a finger opens it, and does not swipe the card', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'needs a touch screen')
+  test('a tap with a finger opens it, and does not swipe the card', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey')
     await page.goto('/review')
     await settle(page)

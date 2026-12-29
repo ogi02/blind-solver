@@ -10,9 +10,13 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://localhost:${port}`, trace: 'on-first-retry' },
+  // Every test runs on both, unless a tag names the only one: `test('…', { tag: '@phone' }, …)`.
+  // Tag a test `@phone` if the screen size makes no difference to it, such as sync, data and offline,
+  // or if it is about phones only, and `@desktop` if it is about wide screens only.
+  // Layout, touch, keyboard and navigation belong on both. When in doubt, no tag.
   projects: [
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, grepInvert: /@desktop\b/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, grepInvert: /@phone\b/ },
   ],
   webServer: {
     command: `npm run preview -- --port ${port} --strictPort`,

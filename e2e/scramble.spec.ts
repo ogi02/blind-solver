@@ -18,7 +18,7 @@ const event = (page: Page, name: string) => page.getByRole('radio', { name })
 const problems = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target).join(' | ')}`)
 
-test('makes scrambles for every event, and remembers the event and its scramble', async ({ page }) => {
+test('makes scrambles for every event, and remembers the event and its scramble', { tag: '@phone' }, async ({ page }) => {
   const workers: string[] = []
   page.on('request', (request) => {
     if (request.url().includes('/scramble.worker-')) workers.push(request.url())
@@ -52,7 +52,7 @@ test('makes scrambles for every event, and remembers the event and its scramble'
   await expect(scramble(page)).toHaveText(second)
 })
 
-test('shows a scramble only once it is saved', async ({ page }) => {
+test('shows a scramble only once it is saved', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/scramble')
   await expect(page.getByRole('heading', { name: '3BLD · #1' })).toBeVisible({ timeout: 25_000 })
   // Keeps the database busy, so that saving has to wait.
@@ -127,7 +127,7 @@ test.describe('with the clipboard', () => {
   })
 })
 
-test('a large MBLD set shows its progress and can be cancelled', async ({ page }) => {
+test('a large MBLD set shows its progress and can be cancelled', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/scramble/mbld')
   await expect(button(page, 'Copy all')).toBeEnabled({ timeout: 25_000 })
   const before = await rows(page).allInnerTexts()
@@ -214,7 +214,7 @@ test('keeps the screen on, unless that is switched off', async ({ page }) => {
   await expect(page.getByText('Screen stays on')).toHaveCount(0)
 })
 
-test('works offline for every event, without having been opened before', async ({ page, context }) => {
+test('works offline for every event, without having been opened before', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
@@ -230,7 +230,7 @@ test.describe('in two tabs', () => {
   // A service worker would answer instead of the route below.
   test.use({ serviceWorkers: 'block' })
 
-  test('a scramble from the other tab does not stop this one', async ({ page, context }) => {
+  test('a scramble from the other tab does not stop this one', { tag: '@phone' }, async ({ page, context }) => {
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
     await page.route('**/scramble.worker-*.js', async (route) => {
@@ -555,8 +555,7 @@ for (const [language, message, label] of [
   })
 }
 
-test('the card ends above the navigation when the space for a notch arrives after the turn', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Only phones have a notch.')
+test('the card ends above the navigation when the space for a notch arrives after the turn', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/scramble')
   await expect(scramble(page)).toHaveText(MOVES, { timeout: 25_000 })
   const client = await page.context().newCDPSession(page)

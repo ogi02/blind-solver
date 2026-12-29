@@ -11,7 +11,7 @@ test('opens, and deep links load the app', async ({ page }) => {
   await expect(page.getByRole('heading', notFound)).toBeVisible()
 })
 
-test('follows the system theme', async ({ page }) => {
+test('follows the system theme', { tag: '@phone' }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(14, 17, 22)')
@@ -19,7 +19,7 @@ test('follows the system theme', async ({ page }) => {
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(244, 246, 249)')
 })
 
-test('has an installable manifest with icons of the stated size', async ({ page }) => {
+test('has an installable manifest with icons of the stated size', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/')
   const href = await page.locator('link[rel="manifest"]').getAttribute('href')
   const manifest = await (await page.request.get(href!)).json()
@@ -37,7 +37,7 @@ test('has an installable manifest with icons of the stated size', async ({ page 
   }
 })
 
-test('works offline after the first visit, deep links and fonts included', async ({ page, context }) => {
+test('works offline after the first visit, deep links and fonts included', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
@@ -58,7 +58,7 @@ test('works offline after the first visit, deep links and fonts included', async
   expect(loaded).toEqual([2, 2])
 })
 
-test('has the right theme before the app script runs', async ({ page }) => {
+test('has the right theme before the app script runs', { tag: '@phone' }, async ({ page }) => {
   await page.route('**/assets/*.js', (route) => route.abort())
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')

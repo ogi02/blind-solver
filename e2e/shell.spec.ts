@@ -110,7 +110,7 @@ test('first start: setup saves the choices and opens Home', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'Learning' })).toContainText('2 methods')
 })
 
-test('without methods for big cubes, their lessons and trainers are only under "All methods"', async ({ page }) => {
+test('without methods for big cubes, their lessons and trainers are only under "All methods"', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/setup')
   // Nothing is tapped except "Continue": "None" is stored all the same.
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -149,7 +149,7 @@ test('without methods for big cubes, their lessons and trainers are only under "
   await expect(page.getByRole('group', { name: 'Wings' }).getByRole('checkbox', { name: 'r2' })).not.toBeChecked()
 })
 
-test('people who finished the setup before keep r2 and U2 without stored settings', async ({ page }) => {
+test('people who finished the setup before keep r2 and U2 without stored settings', { tag: '@phone' }, async ({ page }) => {
   await startWith(page, {})
   await page.goto('/learn')
   for (const name of ['Big cubes (4x4 and 5x5)', 'Wings', 'x-centers', '+-centers (5x5 only)']) {
@@ -190,7 +190,7 @@ test('navigation reaches every section, and marks where you are', async ({ page 
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible()
 })
 
-test('language and theme change at once and are remembered', async ({ page }) => {
+test('language and theme change at once and are remembered', { tag: '@phone' }, async ({ page }) => {
   await startWith(page, {})
   await page.goto('/settings')
   await page.getByRole('radio', { name: 'Български' }).check()
@@ -204,7 +204,7 @@ test('language and theme change at once and are remembered', async ({ page }) =>
 
 test.describe('with a Bulgarian browser', () => {
   test.use({ locale: 'bg-BG' })
-  test('starts in Bulgarian', async ({ page }) => {
+  test('starts in Bulgarian', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('link', { name: 'Да започваме' })).toBeVisible()
   })
@@ -243,7 +243,7 @@ test('settings details are saved', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Page not found', level: 1 })).toBeVisible()
 })
 
-test('the About page has the credits, and links all licenses', async ({ page }) => {
+test('the About page has the credits, and links all licenses', { tag: '@phone' }, async ({ page }) => {
   await startWith(page, {})
   await page.goto('/settings')
   await page.getByRole('link', { name: 'Version, credits and licenses' }).click()

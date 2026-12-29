@@ -97,7 +97,7 @@ test('save an own alg, and go back to the one from the app', async ({ page }) =>
   await expect(page.getByText('yours', { exact: true })).toHaveCount(0)
 })
 
-test('a setup is enough, and brackets work', async ({ page }) => {
+test('a setup is enough, and brackets work', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/learn/corner/op/V')
   await expect(page.getByText('No setup')).toBeVisible()
   await page.goto('/learn/edge/op/L')
@@ -381,7 +381,7 @@ test('the notation page shows the moves as pictures and follows the slice notati
   await expect(slice).toHaveText('2R')
 })
 
-test('works offline after the first visit', async ({ page, context }) => {
+test('works offline after the first visit', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
@@ -431,7 +431,7 @@ test('M2 shows which letters change in the second place of a pair', async ({ pag
   await expect(memo.locator('mark').filter({ visible: true })).toHaveCount(0)
 })
 
-test('unknown lessons and letters are not found', async ({ page }) => {
+test('unknown lessons and letters are not found', { tag: '@phone' }, async ({ page }) => {
   // B is the buffer, 3-style has pairs and no x-center lesson, and the last ones are names that every object has.
   for (const address of ['/learn/edge/op/B', '/learn/edge/3style/CA', '/learn/edge/3style/A', '/learn/xcenter/3style', '/learn/face/op', '/learn/edge/op/toString', '/learn/toString/op']) {
     await page.goto(address)
@@ -737,7 +737,7 @@ test('"Use this one" in the tips: saves, says so, and undoes', async ({ page }) 
   await expect(undo(still)).toHaveCount(0)
 })
 
-test('no "Undo" once another tab has chosen the same algorithm again', async ({ page, context }) => {
+test('no "Undo" once another tab has chosen the same algorithm again', { tag: '@phone' }, async ({ page, context }) => {
   await page.goto('/learn/edge/m2?view=tips')
   const other = await context.newPage()
   await other.addInitScript(() => localStorage.setItem('blind-learner:device', '{"language":"en","theme":"dark","setupDone":true}'))
@@ -753,7 +753,7 @@ test('no "Undo" once another tab has chosen the same algorithm again', async ({ 
   await expect(turned(page).getByRole('button', { name: 'Undo' })).toHaveCount(0)
 })
 
-test('"Use this one" says when it cannot save, and is only where there is something to choose', async ({ page }) => {
+test('"Use this one" says when it cannot save, and is only where there is something to choose', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/learn/corner/orozco?view=tips')
   await expect(page.getByRole('button', { name: 'Use this one' })).toHaveCount(8)
   await page.evaluate(() => {

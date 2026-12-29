@@ -212,7 +212,7 @@ test('leaving Home takes the message away, and the card stays closed', async ({ 
   await expect(card(page)).toHaveCount(0)
 })
 
-test('the box with the filled pairs never flashes next to the card, and comes with the first word', async ({ page }) => {
+test('the box with the filled pairs never flashes next to the card, and comes with the first word', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => {
     const seen = window as unknown as { sawBox: boolean }
     seen.sawBox = false
@@ -319,7 +319,7 @@ test('the practice: scrambler and back, tick and undo', async ({ page }) => {
   await expect(page.getByRole('radio', { name: '3BLD' })).toBeChecked()
 })
 
-test('progress and addresses from before the path', async ({ page }) => {
+test('progress and addresses from before the path', { tag: '@phone' }, async ({ page }) => {
   await store(page, ['start/idea', 'start/memo', 'start/stage-edges', 'start/stage-edgesBlind', 'start/stage-corners', 'solves/1'])
   await home(page)
   await expect(card(page)).toContainText('Step 6 of 8: Example solves')
@@ -348,7 +348,7 @@ test('progress and addresses from before the path', async ({ page }) => {
   }
 })
 
-test('no card for people who closed the old one, or who had already solved a cube blindfolded', async ({ page }) => {
+test('no card for people who closed the old one, or who had already solved a cube blindfolded', { tag: '@phone' }, async ({ page }) => {
   await store(page, ['start/stage-wholeBlind'])
   await home(page)
   await expect(card(page)).toHaveCount(0)
@@ -442,7 +442,7 @@ test("the tips for OP are the first improvement in What's next, and lead back th
   await expect(page.getByRole('radio', { name: 'Advanced' })).toHaveCount(0)
 })
 
-test('words of the user, and none for changed letters', async ({ page }) => {
+test('words of the user, and none for changed letters', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/pairs/IV')
   await page.getByLabel('Word', { exact: true }).fill('ivory')
   await page.getByRole('button', { name: 'Save', exact: true }).click()

@@ -74,7 +74,7 @@ const checkForUpdate = (page: Page) =>
 const mark = (page: Page) => page.evaluate(() => void document.body.setAttribute('data-kept', ''))
 const kept = (page: Page) => page.locator('body[data-kept]')
 
-test('updates only the tab where the user clicks Reload', async ({ page, context, site, url }) => {
+test('updates only the tab where the user clicks Reload', { tag: '@phone' }, async ({ page, context, site, url }) => {
   await page.goto(url)
   await ready(page)
   await page.reload()
@@ -103,7 +103,7 @@ test('updates only the tab where the user clicks Reload', async ({ page, context
   await expect(release(other)).toBeAttached()
 })
 
-test('Reload works in a first-visit tab that no service worker controls', async ({ page, site, url }) => {
+test('Reload works in a first-visit tab that no service worker controls', { tag: '@phone' }, async ({ page, site, url }) => {
   await page.goto(url)
   expect(await ready(page)).toBe(false)
   await expect(toast(page)).toBeHidden()
@@ -113,7 +113,7 @@ test('Reload works in a first-visit tab that no service worker controls', async 
   await expect(release(page)).toBeAttached()
 })
 
-test('announces every update, also after earlier ones were dismissed', async ({ page, site, url }) => {
+test('announces every update, also after earlier ones were dismissed', { tag: '@phone' }, async ({ page, site, url }) => {
   await page.goto(url)
   await ready(page)
   await page.reload()

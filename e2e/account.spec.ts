@@ -181,7 +181,7 @@ test('says what is wrong when the service is down, and recovers', async ({ page,
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 })
 
-test('a new device waits for the settings in the account before the setup', async ({ page, context }) => {
+test('a new device waits for the settings in the account before the setup', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   service.records.set('setting/letters', { kind: 'setting', id: 'letters', data: 'ABCDEFGHIJKLMNOPQRSTUVWZ', deleted: false, updatedAt: 1, rev: 1 })
   await service.connect(context)
@@ -205,7 +205,7 @@ test('a new device waits for the settings in the account before the setup', asyn
   expect(service.records.get('setting/letters')?.data).toBe('ABCDEFGHIJKLMNOPQRSTUVWZ')
 })
 
-test('letters from an unfinished setup do not replace the ones in the account', async ({ page, context }) => {
+test('letters from an unfinished setup do not replace the ones in the account', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWZ'
   service.records.set('setting/letters', { kind: 'setting', id: 'letters', data: letters, deleted: false, updatedAt: 1, rev: ++service.rev })
@@ -224,7 +224,7 @@ test('letters from an unfinished setup do not replace the ones in the account', 
   expect(service.records.get('setting/letters')?.data).toBe(letters)
 })
 
-test('letters from an unfinished setup reach an empty account, and the setup goes on with them', async ({ page, context }) => {
+test('letters from an unfinished setup reach an empty account, and the setup goes on with them', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)
   await page.goto('/')
@@ -247,7 +247,7 @@ test('letters from an unfinished setup reach an empty account, and the setup goe
   await expect(page.getByRole('heading', { name: /^Good /, level: 1 })).toBeVisible()
 })
 
-test('a login that expired before the first data can be skipped', async ({ page, context }) => {
+test('a login that expired before the first data can be skipped', { tag: '@phone' }, async ({ page, context }) => {
   await fakeService().connect(context)
   await context.route(/\/rest\/v1\//, (route) => route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
   await page.goto('/login')
@@ -265,7 +265,7 @@ test('a login that expired before the first data can be skipped', async ({ page,
   await expect(page).toHaveURL('/welcome')
 })
 
-test('restored words stay when the first login cannot load the account and is skipped', async ({ page, context }) => {
+test('restored words stay when the first login cannot load the account and is skipped', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)
   await context.route(/\/rest\/v1\//, (route) => route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
@@ -285,7 +285,7 @@ test('restored words stay when the first login cannot load the account and is sk
   await expect(page.getByText('abbey')).toBeVisible()
 })
 
-test('a new device reaches the setup when the account holds pairs but no settings', async ({ page, context }) => {
+test('a new device reaches the setup when the account holds pairs but no settings', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   service.records.set('pair/AB', { kind: 'pair', id: 'AB', data: { word: 'abbey' }, deleted: false, updatedAt: 1, rev: ++service.rev })
   await service.connect(context)
@@ -303,7 +303,7 @@ test('a new device reaches the setup when the account holds pairs but no setting
   await expect.poll(() => service.records.get('setting/active')?.data).toMatchObject({ wing: 'r2', xcenter: 'u2', tcenter: 'u2' })
 })
 
-test('a device used before keeps its methods when a newly set up device was in the account first', async ({ page, context }) => {
+test('a device used before keeps its methods when a newly set up device was in the account first', { tag: '@phone' }, async ({ page, context }) => {
   const none = { edge: 'op', corner: 'op', wing: 'none', xcenter: 'none', tcenter: 'none' }
   const service = fakeService()
   const setUpElsewhere = () =>
@@ -341,7 +341,7 @@ test('a device used before keeps its methods when a newly set up device was in t
   await expect(page.getByRole('link', { name: 'Active methods' })).toContainText('Wings: r2')
 })
 
-test('cancelling a restore while it waits for the account changes nothing', async ({ page, context }) => {
+test('cancelling a restore while it waits for the account changes nothing', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   await service.connect(context)
   await page.goto('/login')
@@ -541,7 +541,7 @@ test('a double tap on "Send me an email" does not go on without an account', asy
   await expect(page).toHaveURL('/')
 })
 
-test('a refusal is not shown for an address that was not sent', async ({ page, context }) => {
+test('a refusal is not shown for an address that was not sent', { tag: '@phone' }, async ({ page, context }) => {
   await fakeService().connect(context)
   let release!: () => void
   const gate = new Promise<void>((resolve) => (release = resolve))
@@ -562,7 +562,7 @@ test('a refusal is not shown for an address that was not sent', async ({ page, c
   await expect(page.getByLabel(/6-digit code/)).toBeFocused()
 })
 
-test('in the home-screen app, the page says to use the code', async ({ page, context }) => {
+test('in the home-screen app, the page says to use the code', { tag: '@phone' }, async ({ page, context }) => {
   await fakeService().connect(context)
   await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   await page.goto('/login')
@@ -574,7 +574,7 @@ test('in the home-screen app, the page says to use the code', async ({ page, con
   await expect(page.getByRole('main')).not.toContainText('address bar')
 })
 
-test('a link that did not work says why and offers a new email', async ({ page, context }) => {
+test('a link that did not work says why and offers a new email', { tag: '@phone' }, async ({ page, context }) => {
   await fakeService().connect(context)
   await page.goto('/login?code=from-another-browser')
   await expect(page.getByRole('alert')).toContainText('opened in a different browser')
@@ -729,7 +729,7 @@ for (const email of ['ben@example.com', 'cuber@example.com']) {
 }
 
 for (const way of ['code', 'link'] as const) {
-  test(`after "Continue", the ${way} logs in without asking again, also after a reload`, async ({ page, context }) => {
+  test(`after "Continue", the ${way} logs in without asking again, also after a reload`, { tag: '@phone' }, async ({ page, context }) => {
     const service = await keepData(page, context, way === 'code' ? { AC: 'acid' } : {})
     await askFor(page, 'ben@example.com')
     await expect(question(page)).toContainText(
@@ -771,7 +771,7 @@ for (const way of ['code', 'link'] as const) {
     await expect(page.getByRole('main')).toContainText('ben@example.com')
   })
 
-  test(`a word added after the answer: the ${way} removes nothing, and the app asks again`, async ({ page, context }) => {
+  test(`a word added after the answer: the ${way} removes nothing, and the app asks again`, { tag: '@phone' }, async ({ page, context }) => {
     const service = await keepData(page, context, {})
     await askFor(page, 'ben@example.com')
     await question(page).getByRole('button', { name: 'Continue' }).click()
@@ -805,7 +805,7 @@ for (const way of ['code', 'link'] as const) {
 }
 
 for (const way of ['code', 'link'] as const) {
-  test(`after an expired login, the answer survives a lost connection: ${way}`, async ({ page, context }) => {
+  test(`after an expired login, the answer survives a lost connection: ${way}`, { tag: '@phone' }, async ({ page, context }) => {
     const service = await keepData(page, context, {})
     await logIn(page)
     await expect(page).toHaveURL('/')
@@ -841,7 +841,7 @@ for (const way of ['code', 'link'] as const) {
   })
 }
 
-test('an address that belongs to a new account: nothing counts as saved', async ({ page, context }) => {
+test('an address that belongs to a new account: nothing counts as saved', { tag: '@phone' }, async ({ page, context }) => {
   const service = await keepData(page, context, {})
   service.isReissued = true
   service.records.clear()
@@ -863,7 +863,7 @@ test('an address that belongs to a new account: nothing counts as saved', async 
   await expect.poll(() => stored(page)).not.toContain('abbey')
 })
 
-test('a refused email after the question does not bring it back', async ({ page, context }) => {
+test('a refused email after the question does not bring it back', { tag: '@phone' }, async ({ page, context }) => {
   const service = await keepData(page, context, {})
   service.isLimited = true
   await askFor(page, 'ben@example.com')
@@ -954,7 +954,7 @@ test('after an expired login, the cloud on Home is a button with text, and nothi
   }
 })
 
-test('after an expired login, the known address is filled in and logs in without a question', async ({ page, context }) => {
+test('after an expired login, the known address is filled in and logs in without a question', { tag: '@phone' }, async ({ page, context }) => {
   const service = await keepData(page, context, {})
   // After a logout that keeps the data, it is not.
   await page.waitForTimeout(500)
@@ -984,7 +984,7 @@ test('after an expired login, the known address is filled in and logs in without
   await expect.poll(() => service.records.has('pair/AC')).toBe(true)
 })
 
-test('the known address never replaces what was typed, or the address that waits for its code', async ({ page, context }) => {
+test('the known address never replaces what was typed, or the address that waits for its code', { tag: '@phone' }, async ({ page, context }) => {
   await keepData(page, context, {})
   await expire(page)
   // The check of the login ends only after the typing.
@@ -1018,7 +1018,7 @@ test('the known address never replaces what was typed, or the address that waits
   await expect(email).toHaveValue('ben@example.com')
 })
 
-test('a logout while the login has expired leaves no address on the login page', async ({ page, context }) => {
+test('a logout while the login has expired leaves no address on the login page', { tag: '@phone' }, async ({ page, context }) => {
   await keepData(page, context, {})
   await expire(page)
   await page.goto('/login')
@@ -1042,7 +1042,7 @@ test('a logout while the login has expired leaves no address on the login page',
   expect(await stored(page)).toContain('abbey')
 })
 
-test('a logout in another tab also clears the known address after "Change email", and closes the question', async ({ page, context }) => {
+test('a logout in another tab also clears the known address after "Change email", and closes the question', { tag: '@phone' }, async ({ page, context }) => {
   await keepData(page, context, {})
   await expire(page)
   const [tab, asked] = [await context.newPage(), await context.newPage()]
@@ -1064,7 +1064,7 @@ test('a logout in another tab also clears the known address after "Change email"
   await expect(asked.getByLabel('Email')).toHaveValue('ben@example.com')
 })
 
-test('after an expired login, another address is asked too', async ({ page, context }) => {
+test('after an expired login, another address is asked too', { tag: '@phone' }, async ({ page, context }) => {
   const service = await keepData(page, context, {})
   await logIn(page)
   await expect(page).toHaveURL('/')
@@ -1163,7 +1163,7 @@ test('without an account, Home reminds to back up after 30 days', async ({ page 
   await expect(card).toHaveCount(0)
 })
 
-test('the export in Settings also restarts the reminder, a CSV does not count', async ({ page }) => {
+test('the export in Settings also restarts the reminder, a CSV does not count', { tag: '@phone' }, async ({ page }) => {
   await oldData(page)
   await page.goto('/pairs/import')
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download my pairs as CSV' }).click()])
@@ -1178,7 +1178,7 @@ test('the export in Settings also restarts the reminder, a CSV does not count', 
   await expect(page.getByRole('region', { name: 'Back up your data' })).toHaveCount(0)
 })
 
-test('the first real data asks for persistent storage, once per device', async ({ page }) => {
+test('the first real data asks for persistent storage, once per device', { tag: '@phone' }, async ({ page }) => {
   await page.addInitScript(() => {
     if (!localStorage.getItem('blind-learner:device')) {
       localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
@@ -1219,7 +1219,7 @@ test('the first real data asks for persistent storage, once per device', async (
   expect((await device(page)).dataSince).toBe(dataSince)
 })
 
-test('no reminder once the data is gone', async ({ page }) => {
+test('no reminder once the data is gone', { tag: '@phone' }, async ({ page }) => {
   await oldData(page)
   await page.goto('/')
   const card = page.getByRole('region', { name: 'Back up your data' })
@@ -1233,7 +1233,7 @@ test('no reminder once the data is gone', async ({ page }) => {
   await expect(card).toHaveCount(0)
 })
 
-test('the grades are not explained while reviews of another device may still arrive', async ({ page, context }) => {
+test('the grades are not explained while reviews of another device may still arrive', { tag: '@phone' }, async ({ page, context }) => {
   const service = fakeService()
   const add = (kind: string, id: string, data: unknown) =>
     service.records.set(`${kind}/${id}`, { kind, id, data, deleted: false, updatedAt: 1, rev: ++service.rev })

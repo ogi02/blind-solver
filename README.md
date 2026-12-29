@@ -30,6 +30,8 @@ npm run dev
 | `npm run icons` | regenerate the app icons in `public` from `scripts/assets/logo-source.jpg` and `src/shell/logo-mark.json` |
 | `node --experimental-strip-types scripts/{three-style,u2-centers,r2-wings}.ts` | `three-style` rewrites the bundled 3-style comms in `src/methods` (about a minute); `u2-centers [xcenter\|tcenter]` and `r2-wings` print the setup tables of `src/methods/u2.ts` and `r2.ts` |
 
+The browser tests run on a phone and on a desktop size. A test for which the size makes no difference runs on one only, with a tag; see `playwright.config.ts`.
+
 Interface texts live in `src/i18n`, in English and Bulgarian; see the [glossary](docs/glossary.md).
 
 CI runs all of these on every pull request; `main` only accepts pull requests with a green `ci` check. Every merge to `main` deploys to https://blind-learner.pages.dev, and every pull request gets a preview. See [docs/deploy.md](docs/deploy.md).
