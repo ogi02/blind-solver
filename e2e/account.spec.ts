@@ -15,6 +15,13 @@ function fakeService() {
     /** Accounts are invite-only: other addresses are refused like Supabase does with sign-ups off. */
     invited: new Set(['cuber@example.com']),
     records: new Map<string, Change & { rev: number }>(),
+    /** The data of everyone else, by address. */
+    others: new Map<string, Map<string, Change & { rev: number }>>(),
+    recordsOf(email: string) {
+      if (email === 'cuber@example.com') return service.records
+      if (!service.others.has(email)) service.others.set(email, new Map())
+      return service.others.get(email)!
+    },
     rev: 0,
     async connect(context: BrowserContext) {
       const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
@@ -22,10 +29,19 @@ function fakeService() {
         const request = route.request()
         const url = new URL(request.url())
         const json = (body: unknown, status = 200) => route.fulfill({ status, json: body, headers })
+        /** The token is the address, so that the fake knows whose data is asked for. */
+        const session = (email: string) => {
+          const id = email === 'cuber@example.com' ? '11111111-1111-4111-8111-111111111111' : `id of ${email}`
+          const user = { id, aud: 'authenticated', email }
+          return json({ access_token: `a.${btoa(email)}.c`, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user })
+        }
+        const records = () => service.recordsOf(atob((request.headers().authorization ?? '').split('.')[1]))
         if (request.method() === 'OPTIONS') return json({})
         if (service.isDown) return json({ message: 'down' }, 503)
         if (url.pathname.endsWith('/otp')) {
-          const { email, create_user } = request.postDataJSON()
+          const { create_user, ...body } = request.postDataJSON()
+          // Like the real service, which keeps addresses in lower case.
+          const email = body.email.toLowerCase()
           if (create_user !== false) return json({ msg: 'The app must not create accounts' }, 400)
           if (!service.invited.has(email)) {
             return json({ code: 422, error_code: 'otp_disabled', msg: 'Signups not allowed for otp' }, 422)
@@ -36,20 +52,24 @@ function fakeService() {
         if (url.pathname.endsWith('/verify')) {
           const { email, token } = request.postDataJSON()
           if (token !== '123456') return json({ error_code: 'otp_expired', msg: 'Token has expired or is invalid' }, 403)
-          const user = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', email }
-          return json({ access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, user })
+          return session(email.toLowerCase())
+        }
+        // The link in the email. Here its code is the address.
+        if (url.pathname.endsWith('/token') && url.searchParams.get('grant_type') === 'pkce') {
+          const { auth_code } = request.postDataJSON()
+          return auth_code.includes('@') ? session(auth_code) : json({ error_code: 'flow_state_not_found', msg: 'invalid' }, 404)
         }
         if (url.pathname.endsWith('/push_records')) {
           for (const change of request.postDataJSON().changes as Change[]) {
             const key = `${change.kind}/${change.id}`
-            const saved = service.records.get(key)
-            if (!saved || change.updatedAt > saved.updatedAt) service.records.set(key, { ...change, rev: ++service.rev })
+            const saved = records().get(key)
+            if (!saved || change.updatedAt > saved.updatedAt) records().set(key, { ...change, rev: ++service.rev })
           }
           return json(null)
         }
         if (url.pathname.endsWith('/records')) {
           const after = Number(url.searchParams.get('rev')!.replace('gt.', ''))
-          return json([...service.records.values()].filter(({ rev }) => rev > after).sort((a, b) => a.rev - b.rev))
+          return json([...records().values()].filter(({ rev }) => rev > after).sort((a, b) => a.rev - b.rev))
         }
         return json({})
       })
@@ -435,6 +455,207 @@ test('a link that did not work says why and offers a new email', async ({ page, 
   await page.reload()
   await expect(page.getByRole('alert')).toContainText('opened in a different browser')
   await expect(page.getByLabel('Email')).toBeVisible()
+})
+
+/** Everything in the database of the device, as text. */
+const stored = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const opening = indexedDB.open('blind-learner')
+        opening.onerror = () => reject(opening.error)
+        opening.onsuccess = () => {
+          const reading = opening.result.transaction(['records', 'meta'])
+          const [records, meta] = [reading.objectStore('records').getAll(), reading.objectStore('meta').getAll()]
+          reading.oncomplete = () => {
+            opening.result.close()
+            resolve(JSON.stringify([records.result, meta.result]))
+          }
+        }
+      }),
+  )
+async function addWord(page: Page, pair: string, word: string) {
+  await page.goto(`/pairs/${pair}`)
+  await page.getByLabel('Word', { exact: true }).fill(word)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => stored(page)).toContain(word)
+}
+/** Data of cuber@example.com, logged out with "Keep data on this device". `unsent` words are in no account. */
+async function keepData(page: Page, context: BrowserContext, unsent: Record<string, string>) {
+  const service = fakeService()
+  service.invited.add('ben@example.com')
+  await service.connect(context)
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('blind-learner:device')) localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}')
+  })
+  await page.goto('/login')
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await addWord(page, 'AB', 'abbey')
+  await expect.poll(() => service.records.has('pair/AB')).toBe(true)
+  await page.goto('/settings')
+  await expect(status(page)).toContainText('Synced ·')
+  await expect.poll(async () => await stored(page)).not.toContain('"dirty":1')
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('checkbox', { name: 'Keep data on this device' }).check()
+  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click()
+  await expect(page.getByRole('link', { name: /^Log in/ })).toBeVisible()
+  for (const [pair, word] of Object.entries(unsent)) await addWord(page, pair, word)
+  await page.goto('/login')
+  service.emails.length = 0
+  return service
+}
+const question = (page: Page) => page.getByRole('dialog', { name: 'Log in' })
+async function askFor(page: Page, email: string) {
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+}
+
+test('a login with another address asks first, and "Cancel" changes nothing', async ({ page, context }) => {
+  const service = await keepData(page, context, { AC: 'acid', AD: 'adder' })
+  const before = await stored(page)
+  await askFor(page, 'ben@example.com')
+  const dialog = question(page)
+  await expect(dialog).toContainText('This device has data of cuber@example.com. When you log in, it is removed from this device.')
+  await expect(dialog).toContainText('2 changes are in no account and will be lost. The rest is saved in that account.')
+  await expect(dialog).toHaveAccessibleDescription(/^This device has data of cuber@example\.com\..*saved in that account\.$/)
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+  // With the keyboard only: the focus is not on the button that removes.
+  const download = dialog.getByRole('button', { name: 'Download backup' })
+  await expect(download).toBeFocused()
+  const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')])
+  expect(JSON.parse(await readFile(await file.path(), 'utf8')).records).toHaveLength(JSON.parse(before)[0].length)
+  await expect(dialog.getByRole('status')).toHaveText('To get it back, log in with cuber@example.com and restore the file with Merge.')
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Continue' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByLabel('Email')).toHaveValue('ben@example.com')
+
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(service.emails).toEqual([])
+  expect(await stored(page)).toBe(before)
+
+  // The first address is not asked, and sends what was not sent.
+  await logIn(page, 'Cuber@example.com')
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => [service.records.has('pair/AC'), service.records.has('pair/AD')]).toEqual([true, true])
+})
+
+test('the question fits at 360 px with its buttons stacked, and says when the backup could not be made', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await askFor(page, 'ben@example.com')
+  await page.setViewportSize({ width: 360, height: 640 })
+  const boxes = await question(page).getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON()))
+  expect(boxes).toHaveLength(3)
+  for (const [i, box] of boxes.entries()) {
+    expect(box).toMatchObject({ left: boxes[0].left, width: boxes[0].width })
+    expect(box.right).toBeLessThanOrEqual(360)
+    if (i) expect(box.top).toBeGreaterThanOrEqual(boxes[i - 1].bottom)
+  }
+  await page.evaluate(() => {
+    URL.createObjectURL = () => {
+      throw new Error('blocked')
+    }
+  })
+  await question(page).getByRole('button', { name: 'Download backup' }).click()
+  await expect(question(page).getByRole('status')).toHaveText('The backup could not be made. Try again.')
+})
+
+for (const way of ['code', 'link'] as const) {
+  test(`after "Continue", the ${way} logs in without asking again, also after a reload`, async ({ page, context }) => {
+    const service = await keepData(page, context, way === 'code' ? { AC: 'acid' } : {})
+    await askFor(page, 'ben@example.com')
+    await expect(question(page)).toContainText(
+      way === 'code' ? '1 change is in no account and will be lost. The rest is saved in that account.' : 'Your data is saved in that account.',
+    )
+    await question(page).getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByLabel(/6-digit code/)).toBeFocused()
+    expect(service.emails).toEqual(['ben@example.com'])
+    await page.reload()
+    await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+    expect(await stored(page)).toContain('abbey')
+
+    if (way === 'code') {
+      // A login that fails removes nothing.
+      const code = page.getByLabel(/6-digit code/)
+      await code.fill('999999')
+      await page.getByRole('button', { name: 'Log in' }).click()
+      await expect(page.getByRole('alert')).toHaveText('This code is wrong or no longer valid.')
+      service.isDown = true
+      await code.fill('123456')
+      await page.getByRole('button', { name: 'Log in' }).click()
+      await expect(page.getByRole('alert')).toContainText('does not answer')
+      expect(await stored(page)).toContain('acid')
+      service.isDown = false
+      await page.getByRole('button', { name: 'Log in' }).click()
+      await expect(page).toHaveURL('/')
+    } else {
+      // In another tab, as mail apps do. The first one follows.
+      const tab = await context.newPage()
+      await tab.goto('/login?code=ben@example.com')
+      await expect(tab).toHaveURL('/')
+      await expect(page).toHaveURL('/')
+    }
+    await expect.poll(() => stored(page)).not.toContain('abbey')
+    expect(service.records.get('pair/AB')).toMatchObject({ deleted: false })
+    expect(service.others.get('ben@example.com')?.has('pair/AB') ?? false).toBe(false)
+    expect(await page.evaluate(() => localStorage.getItem('blind-learner:login'))).toBeNull()
+    await page.goto('/settings')
+    await expect(page.getByRole('main')).toContainText('ben@example.com')
+  })
+
+  test(`a word added after the answer: the ${way} removes nothing, and the app asks again`, async ({ page, context }) => {
+    const service = await keepData(page, context, {})
+    await askFor(page, 'ben@example.com')
+    await question(page).getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+    const tab = await context.newPage()
+    await addWord(tab, 'AC', 'acid')
+    const before = await stored(page)
+    if (way === 'code') {
+      await page.getByLabel(/6-digit code/).fill('123456')
+      await page.getByRole('button', { name: 'Log in' }).click()
+    } else {
+      await page.goto('/login?code=ben@example.com')
+    }
+    await expect(question(page)).toContainText('1 change is in no account and will be lost.')
+    // The dialog follows the other tab.
+    await addWord(tab, 'AD', 'adder')
+    await expect(question(page)).toContainText('2 changes are in no account and will be lost.')
+    await tab.close()
+    expect(await stored(page)).toContain('abbey')
+    expect(before).toContain('acid')
+    expect(await page.evaluate(() => [localStorage.getItem('blind-learner:auth'), localStorage.getItem('blind-learner:login')])).toEqual([null, null])
+    expect(service.emails).toEqual(['ben@example.com'])
+
+    await question(page).getByRole('button', { name: 'Continue' }).click()
+    await page.getByLabel(/6-digit code/).fill('123456')
+    await page.getByRole('button', { name: 'Log in' }).click()
+    await expect(page).toHaveURL('/')
+    expect(service.emails).toEqual(['ben@example.com', 'ben@example.com'])
+    await expect.poll(() => stored(page)).not.toContain('acid')
+  })
+}
+
+test('after an expired login, another address is asked too', async ({ page, context }) => {
+  const service = await keepData(page, context, {})
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await page.evaluate(() => localStorage.removeItem('blind-learner:auth'))
+  await addWord(page, 'AC', 'acid')
+  await page.goto('/login')
+  await askFor(page, 'ben@example.com')
+  await expect(question(page)).toContainText('1 change is in no account and will be lost.')
+  await question(page).getByRole('button', { name: 'Cancel' }).click()
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => service.records.has('pair/AC')).toBe(true)
 })
 
 test('backup: export, then restore by replacing', async ({ page }) => {

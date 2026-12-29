@@ -5,6 +5,8 @@ import { db, type Database } from '../data/db.ts'
 import type { Backend, User } from './backend.ts'
 import { claimDevice, OwnerChangedError, releaseDevice, sync } from './engine.ts'
 import { AUTH_KEY, errorCode } from './errors.ts'
+import { findOtherData, UnansweredError } from './otherData.ts'
+import { writePending } from './pendingLogin.ts'
 
 export type SyncStatus = 'syncing' | 'synced' | 'offline' | 'unavailable' | 'expired' | 'failed'
 
@@ -106,10 +108,17 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     return running
   }
 
-  async function enter(user: User, isFirstStart: boolean) {
+  async function enter(user: User, isFirstStart: boolean, answer?: string) {
     // A sync of the previous owner must not continue with the new one.
     await running
-    await claimDevice(db, user.id, user.email, isFirstStart)
+    try {
+      await claimDevice(db, user.id, user.email, isFirstStart, answer)
+    } catch (error) {
+      if (error instanceof UnansweredError) await leaveService()
+      throw error
+    }
+    // The code and the answer are used now, also if the first sync does not get through.
+    writePending(null)
     owner = user.id
     failures = 0
     // One that started just before the change may have stopped early.
@@ -185,17 +194,23 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
       }
     },
 
+    /** What a login with this address would remove from the device: ask before sending the email. */
+    findOtherData: (email: string) => findOtherData(db, email),
+
     sendCode: async (email: string) => (await load()).sendCode(email),
 
-    /** Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` see `claimDevice`. */
-    async verify(email: string, code: string, isFirstStart = false) {
-      await enter(await (await load()).verify(email, code), isFirstStart)
+    /**
+     * Logs in and does the first sync. Its outcome is in `state`. For `isFirstStart` and `answer` see
+     * `claimDevice`; after its `UnansweredError` nobody is logged in, and the code is used up.
+     */
+    async verify(email: string, code: string, isFirstStart = false, answer?: string) {
+      await enter(await (await load()).verify(email, code), isFirstStart, answer)
     },
 
-    /** For the link in the email. Returns whether it logged the user in. */
-    async finishLink(isFirstStart = false) {
+    /** Like `verify`, for the link in the email. Returns whether it logged the user in. */
+    async finishLink(isFirstStart = false, answer?: string) {
       const user = await (await load()).session()
-      if (user) await enter(user, isFirstStart)
+      if (user) await enter(user, isFirstStart, answer)
       return user !== null
     },
 

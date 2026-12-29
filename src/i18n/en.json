@@ -145,7 +145,7 @@
     "openLink": "Or open the link from the email in this same browser.",
     "appLink": "The link in the email opens your browser and won't log you in to this app, so use the code.",
     "skip": "Continue without an account",
-    "skipHint": "Your data stays on this device. You can log in later to sync.",
+    "skipHint": "Without logging in, your data stays on this device. You can log in later to sync.",
     "errors": {
       "offline": "You are offline. Connect to the internet and try again.",
       "unavailable": "The account service does not answer right now. Try again in a few minutes.",
@@ -158,6 +158,17 @@
       "link": "This link did not work. It was probably opened in a different browser than the one that asked for it, already used, or too old. Ask for a new email here, and open its link in this browser. If you asked from the home-screen app, enter the 6-digit code there instead.",
       "first-sync": "You are logged in, but your data could not be loaded yet."
     }
+  },
+  "otherData": {
+    "text": "This device has data of {{owner}}. When you log in, it is removed from this device.",
+    "textUnknown": "This device has data of another account. When you log in, it is removed from this device.",
+    "saved": "Your data is saved in that account.",
+    "lost_one": "{{count}} change is in no account and will be lost.",
+    "lost_other": "{{count}} changes are in no account and will be lost.",
+    "rest": "The rest is saved in that account.",
+    "restore": "To get it back, log in with {{owner}} and restore the file with {{merge}}.",
+    "restoreUnknown": "To get it back, log in with that account and restore the file with {{merge}}.",
+    "continue": "Continue"
   },
   "sync": {
     "now": "Sync now",

@@ -11,7 +11,9 @@ import { BackLink } from '../shell/Page.tsx'
 import { deviceStore } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { errorCode, type AccountErrorCode } from '../sync/errors.ts'
+import { UnansweredError } from '../sync/otherData.ts'
 import { readPending, writePending } from '../sync/pendingLogin.ts'
+import { OtherDataDialog } from './OtherDataDialog.tsx'
 
 const RESEND_MS = 60_000
 
@@ -53,7 +55,18 @@ export function LoginPage() {
   const [link] = useState(readLink)
   const [isCheckingLink, setCheckingLink] = useState(link !== null)
   const [isBusy, setBusy] = useState(link !== null)
+  /** The address whose login would remove the data of another account. */
+  const [asking, setAsking] = useState<string | null>(null)
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
+
+  const fail = (failure: unknown) => {
+    if (!(failure instanceof UnansweredError)) return setError(errorCode(failure))
+    // The code or link is used up.
+    writePending(null)
+    setPending(null)
+    setEmail(failure.email)
+    setAsking(failure.email)
+  }
 
   const work = async (task: () => Promise<void>) => {
     if (isBusy) return
@@ -62,7 +75,7 @@ export function LoginPage() {
     try {
       await task()
     } catch (failure) {
-      setError(errorCode(failure))
+      fail(failure)
     } finally {
       setBusy(false)
     }
@@ -80,11 +93,14 @@ export function LoginPage() {
     void navigate(setupDone || hasSettings ? '/' : '/setup', { replace: true })
   }
 
-  const send = () =>
+  /** `answer`: to the question about the data on the device. */
+  const send = (answer = pending?.answer) =>
     work(async () => {
       const address = email.trim()
+      const other = await account.findOtherData(address)
+      if (other && other.answer !== answer) return setAsking(address)
       await account.sendCode(address)
-      const sent = { email: address, sentAt: Date.now() }
+      const sent = { email: address, sentAt: Date.now(), answer }
       writePending(sent)
       setPending(sent)
       setCode('')
@@ -100,7 +116,7 @@ export function LoginPage() {
       void send()
     } else {
       void work(async () => {
-        await account.verify(pending.email, code, !setupDone)
+        await account.verify(pending.email, code, !setupDone, pending.answer)
         if (setupDone) await goOn()
       })
     }
@@ -112,11 +128,11 @@ export function LoginPage() {
     if (!link || checkedLink.current) return
     checkedLink.current = true
     const finish = async () => {
-      if (link === 'broken' || !(await account.finishLink(!setupDone))) return setError('link')
+      if (link === 'broken' || !(await account.finishLink(!setupDone, pending?.answer))) return setError('link')
       if (setupDone) await goOn()
     }
     void finish()
-      .catch((failure: unknown) => setError(errorCode(failure)))
+      .catch(fail)
       .finally(() => {
         setCheckingLink(false)
         setBusy(false)
@@ -255,6 +271,16 @@ export function LoginPage() {
         {t('login.skip')}
       </button>
       <p className="mt-3 text-center text-xs leading-[18px] text-muted">{t('login.skipHint')}</p>
+      {asking !== null && (
+        <OtherDataDialog
+          email={asking}
+          onCancel={() => setAsking(null)}
+          onContinue={(answer) => {
+            setAsking(null)
+            void send(answer)
+          }}
+        />
+      )}
     </main>
   )
 }
