@@ -37,4 +37,4 @@ Use these in `src/i18n/bg.json`, so the same thing always has the same name. Add
 | backwards (an algorithm) | отзад напред |
 | settings | настройки |
 
-**Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, multiblind, and all method names (OP, M2, Orozco, 3-style, r2, U2).
+**Stay in English:** buffer, parity, setup, helper, insert, interchange, wing, midge, x-center, +-center, slice, scramble, cycle, special case, tips and tricks, multiblind, big blind, and all method names (OP, M2, Orozco, 3-style, r2, U2).

@@ -180,9 +180,9 @@ function BlockPicture({ block, set, opened }: { block: Block; set?: CaseSet; ope
 
 /**
  * `type` is what the letters without a piece type stand for, `set` the method of the lesson. The alg picture of `opened`
- * is open from the start: the first one of the chapter.
+ * is open from the start: the first one of the chapter. `size` is the cube that the algs are for.
  */
-export function Blocks({ blocks, type, set, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; opened?: Block }) {
+export function Blocks({ blocks, type, set, size = set?.size, opened = set && firstPicture(set, blocks) }: { blocks: Block[]; type: PieceType; set?: CaseSet; size?: CubeSize; opened?: Block }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
       case 'text': {
@@ -190,7 +190,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
         return (
           <Fragment key={index}>
             <p className={isAlgAlone ? 'rounded-card border border-border bg-surface px-4 py-3.5' : ''}>
-              <Spans spans={block.spans} size={set?.size} />
+              <Spans spans={block.spans} size={size} />
             </p>
             <BlockPicture block={block} set={set} opened={opened} />
           </Fragment>
@@ -199,7 +199,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
       case 'remark':
         return (
           <p key={index} className="rounded-card bg-surface-2 px-4 py-3 text-sm leading-[21px] wrap-break-word">
-            <Spans spans={block.spans} size={set?.size} />
+            <Spans spans={block.spans} size={size} />
           </p>
         )
       case 'divider':
@@ -209,7 +209,7 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
           <ul key={index} className="flex list-disc flex-col gap-1.5 pl-5">
             {block.items.map((spans, item) => (
               <li key={item}>
-                <Spans spans={spans} size={set?.size} />
+                <Spans spans={spans} size={size} />
               </li>
             ))}
           </ul>
@@ -218,8 +218,8 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
         return (
           <Fragment key={index}>
             <div className="flex items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-2.5">
-              <CaseText type={type} size={set?.size} letter={block.letter}>
-                <Alg className="font-semibold" size={set?.size}>{caseText(block)}</Alg>
+              <CaseText type={type} size={size} letter={block.letter}>
+                <Alg className="font-semibold" size={size}>{caseText(block)}</Alg>
               </CaseText>
             </div>
             <BlockPicture block={block} set={set} opened={opened} />
@@ -231,10 +231,10 @@ export function Blocks({ blocks, type, set, opened = set && firstPicture(set, bl
             {block.rows.map(({ term, spans }) => (
               <div key={term} className="flex gap-3.5 px-3.5 py-3">
                 <dt className="w-26 shrink-0">
-                  <Alg className="font-bold text-accent-text" size={set?.size}>{term}</Alg>
+                  <Alg className="font-bold text-accent-text" size={size}>{term}</Alg>
                 </dt>
                 <dd className="min-w-0 flex-1 text-[15px]">
-                  <Spans spans={spans} size={set?.size} />
+                  <Spans spans={spans} size={size} />
                 </dd>
               </div>
             ))}

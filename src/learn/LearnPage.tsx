@@ -18,7 +18,6 @@ import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
 export function LearnPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
-  const multiblindStatus = useChapterStatus('multiblind')
   const [show, setShow] = useState<'learning' | 'all'>('learning')
   // The lessons on OP are steps of the path.
   const methodsOf = (type: PieceType) => METHODS[type].filter(({ id }) => id !== 'op' && (show === 'all' || learning[type].includes(id)))
@@ -41,7 +40,7 @@ export function LearnPage() {
         </div>
         {types.length === 0 && <p className="text-sm text-muted">{t('path.noOthers')}</p>}
       </div>
-      <PieceGroups types={types}>
+      <PieceGroups types={types} bigCubesFirst={<GuideCard name="bigblind" sign="5×5" />}>
         {(type) => (
           <ul className="divide-y divide-surface-2 rounded-card border border-border bg-surface">
             {methodsOf(type).map(({ id }) => (
@@ -52,7 +51,7 @@ export function LearnPage() {
           </ul>
         )}
       </PieceGroups>
-      <PageCard to="/learn/multiblind" sign="×3" title={t('multiblind.title')} meta={multiblindStatus ?? t('multiblind.meta')} />
+      <GuideCard name="multiblind" sign="×3" />
     </Page>
   )
 }
@@ -120,15 +119,18 @@ function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: S
     .join(' · ')
 }
 
-function PageCard({ to, sign, title, meta }: { to: string; sign: string; title: string; meta: string }) {
+/** A guide, with what is read of it, or what it is about. */
+function GuideCard({ name, sign }: { name: 'multiblind' | 'bigblind'; sign: string }) {
+  const { t } = useTranslation()
+  const status = useChapterStatus(name)
   return (
-    <Link to={to} className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
+    <Link to={`/learn/${name}`} className="flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3">
       <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-xl bg-surface-2 font-mono font-bold text-accent-text">
         {sign}
       </span>
       <span className="flex flex-1 flex-col">
-        <span className="font-semibold">{title}</span>
-        <span className="text-[13px] text-muted">{meta}</span>
+        <span className="font-semibold">{t(`${name}.title`)}</span>
+        <span className="text-[13px] text-muted">{status ?? t(`${name}.meta`)}</span>
       </span>
       <Icon name="forward" size={16} />
     </Link>

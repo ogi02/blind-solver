@@ -11,6 +11,8 @@ import { chapterId, saveDone } from './progress.ts'
 export const STEPS = ['start', 'letters', 'notation', 'corners', 'edges', 'solves', 'first', 'next'] as const
 export type Step = (typeof STEPS)[number]
 export const PATH = '/learn/path'
+/** The guide on big cubes, which leads to their lessons. */
+export const BIG_BLIND = '/learn/bigblind'
 /** An address of its own, so that a lesson knows whether it is part of the path, also after a reload. */
 export const pathOf = (step: Step) => `${PATH}/${step}`
 export const SOLVES_PATH = pathOf('solves')

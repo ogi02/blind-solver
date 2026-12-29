@@ -4,7 +4,7 @@ On a 4x4 and a 5x5, every edge has two **wings**, one on each side. There are 24
 The **buffer** is DFr, the wing at DF on the R side. `r2` swaps it with UBr, the **helper**. To solve a piece, bring the place where it belongs to UBr, do `r2`, and undo what you did.
 ---
 `r2` also swaps UFr and DBr, and turns the centers between them. The next `r2` swaps them back. So after an even number of targets the r slice is as it was, and after an odd number it is half turned.
-The corners, the centers and, on a 5x5, the middle edges stay as they are after every pair of targets. On a big cube the wings come after the centers.
+The corners, the centers and, on a 5x5, the middle edges stay as they are after every pair of targets.
 > This lesson assumes that you know M2 for the edges of a 3x3. The setups, the memorizing and the special targets work almost the same way here. Every algorithm also works on a 5x5.
 ## letters: Letters, buffer and helper
 A wing cannot be flipped in its place: each piece fits only one way. So every wing has just one letter, on the sticker that is second when you go clockwise around a face. {A} is UBr, the wing at UB on the R side, with its letter on the U face. {C} is UFl, at UF on the L side.

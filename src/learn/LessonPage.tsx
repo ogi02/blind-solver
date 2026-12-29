@@ -18,7 +18,7 @@ import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
-import { LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
+import { BIG_BLIND, LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
 import { StepBar } from './PathParts.tsx'
 import { useChapterIndex } from './useChapterIndex.ts'
 
@@ -40,6 +40,8 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   const index = useChapterIndex(`${type}/${method}`, chapters, step)
   if (!set || !lesson) return <NotFoundPage />
 
+  // Only texts that lead to lessons are a way back.
+  const isFromText = !step && [PATH, BIG_BLIND].some((address) => from?.startsWith(address))
   const view: View = VIEWS.find((name) => name === params.get('view')) ?? 'lesson'
   // Both lessons on OP explained parity before #101.
   if (set.id === 'corner/op' && view === 'lesson' && params.get('chapter') === 'parity') {
@@ -49,7 +51,7 @@ export function LessonPage({ step }: { step?: LessonStep }) {
   return (
     <Page
       title={step ? t(`path.steps.${step}`) : `${longMethodName(set.type, set.method)}: ${t(`pieces.${set.type}`)}`}
-      back={!step && from?.startsWith(PATH) ? from : '/learn'}
+      back={isFromText ? from! : '/learn'}
       actions={
         <LettersLink type={set.type} className="flex min-h-11 items-center rounded-chip px-2 text-sm font-semibold text-accent-text">
           {t('learn.letters')}
