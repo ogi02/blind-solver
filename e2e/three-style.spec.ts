@@ -109,10 +109,13 @@ test('3-style: a comm sheet is checked, previewed and imported, and the set expo
   await expect(page.getByRole('main').getByText('C is on the buffer piece')).toBeVisible()
   await isAccessible(page)
   await page.getByRole('button', { name: 'Import 1 algorithm' }).click()
+  const message = page.getByRole('main').getByRole('status').filter({ hasText: /import/i })
+  await expect(message).toHaveText('1 algorithm imported, 2 left out')
   await expect(pair(page, 'UB UR')).toContainText('yours')
   await pair(page, 'UB UR').click()
   await expect(page.getByText('Imported from a pasted sheet')).toBeVisible()
   await page.getByRole('link', { name: 'Cancel' }).click()
+  await expect(message).toHaveText('1 algorithm imported, 2 left out')
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as CSV' }).click()])
   expect(download.suggestedFilename()).toBe('3-style-edges.csv')
@@ -136,6 +139,11 @@ test('3-style: a comm sheet is checked, previewed and imported, and the set expo
   await page.getByRole('button', { name: 'Import 1 algorithm' }).click()
   await expect(pair(page, 'UB UR')).toContainText('[M2 D: [S, D2]]')
   await expect(pair(page, 'UB UR')).not.toContainText('yours')
+  await expect(message).toHaveText('1 algorithm imported')
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(message).toHaveText('Import undone')
+  await expect(pair(page, 'UB UR')).toContainText("M2 D S D2 S' D2 D' M2")
+  await expect(pair(page, 'UB UR')).toContainText('yours')
 })
 
 test.describe('without the file of the algorithms', () => {

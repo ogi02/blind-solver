@@ -1,21 +1,38 @@
 // Reading pasted lists and CSV files of letter pairs, and writing them.
 import { SPEFFZ, toDisplay } from '../cube'
-import { cleanWord, MAX_NOTE, MAX_WORD, type Pair, type Pairs } from './pairs.ts'
+import { readGrid, type GridCell } from './grid.ts'
+import { cleanWord, isDouble, MAX_NOTE, MAX_WORD, type Pair, type Pairs } from './pairs.ts'
 
-type Problem =
-  | { reason: 'not-a-pair' | 'no-word' | 'too-long' | 'cyrillic' | 'unreadable' }
+type LetterProblem =
+  | { reason: 'cyrillic' }
   | { reason: 'unknown-letter' | 'not-speffz'; letter: string }
   /** The letter exists in Speffz, but the user has replaced it. */
   | { reason: 'replaced-letter'; letter: string; instead: string }
+type Problem =
+  | LetterProblem
+  | { reason: 'not-a-pair' | 'no-word' | 'too-long' | 'unreadable' }
   | { reason: 'repeated'; pair: string }
+type WordProblem = { pair: string; word: string; reason: 'too-long' | 'unreadable' | 'repeated' }
+/** A row or column of a grid that is left out, with the number of its words. */
+type LineProblem = { line: 'row' | 'column'; count: number } & (
+  | ({ at: string } & LetterProblem)
+  | { words: string[]; reason: 'no-row-letter' | 'no-column-letter' }
+)
+export type GridProblem = LineProblem | WordProblem
+
+export type LettersUsed = 'speffz' | 'own'
 
 type ImportRow = { pair: string; word: string; note: string }
 export type Preview = {
   added: ImportRow[]
   changed: (ImportRow & { before: Pair })[]
   unchanged: number
-  /** Rows that are left out. */
+  /** Rows of a list that are left out. */
   problems: ({ line: string } & Problem)[]
+  /** How many words are left out. */
+  leftOut: number
+  /** If the text is a grid. `example`: a word of it, with the letters of its row and column as they are there. */
+  grid?: { problems: GridProblem[]; example: { row: string; column: string; word: string; pair: string } | null }
 }
 
 type Row = { line: string; pair: string; word: string; note: string }
@@ -117,39 +134,96 @@ export function decodeText(bytes: ArrayBuffer): string {
   }
 }
 
-function findProblem({ line, pair, word, note }: Row, uses: 'speffz' | 'own', own: string): Problem | null {
+/** `letter` can also be something else that a grid has in its place. */
+function findLetterProblem(letter: string, uses: LettersUsed, own: string): LetterProblem | null {
+  if (/^[А-Я]$/.test(letter)) return { reason: 'cyrillic' }
+  if (letter.length === 1 && (uses === 'speffz' ? SPEFFZ : own).includes(letter)) return null
+  if (uses === 'speffz') return { reason: 'not-speffz', letter }
+  const position = letter.length === 1 ? SPEFFZ.indexOf(letter) : -1
+  return position < 0 ? { reason: 'unknown-letter', letter } : { reason: 'replaced-letter', letter, instead: own[position] }
+}
+
+function findProblem({ line, pair, word, note }: Row, uses: LettersUsed, own: string): Problem | null {
   if (line.includes('\uFFFD')) return { reason: 'unreadable' }
   if (/[А-Яа-я]/.test(pair)) return { reason: 'cyrillic' }
   if (!/^[A-Z]{2}$/.test(pair)) return { reason: 'not-a-pair' }
-  const letter = [...pair].find((l) => !(uses === 'speffz' ? SPEFFZ : own).includes(l))
-  if (letter) {
-    if (uses === 'speffz') return { reason: 'not-speffz', letter }
-    const position = SPEFFZ.indexOf(letter)
-    return position < 0
-      ? { reason: 'unknown-letter', letter }
-      : { reason: 'replaced-letter', letter, instead: own[position] }
-  }
+  const problem = [...pair].map((letter) => findLetterProblem(letter, uses, own)).find((found) => found !== null)
+  if (problem) return problem
   if (!word) return { reason: 'no-word' }
   if (word.length > MAX_WORD || note.length > MAX_NOTE) return { reason: 'too-long' }
   return null
 }
 
-/** What importing `text` would do. `own` is the user's letter scheme. */
-export function previewImport(text: string, own: string, uses: 'speffz' | 'own', pairs: Pairs): Preview {
-  const preview: Preview = { added: [], changed: [], unchanged: 0, problems: [] }
+type Read = Pick<Preview, 'problems' | 'leftOut' | 'grid'> & { valid: Map<string, { word: string; note: string }> }
+
+function readList(text: string, own: string, uses: LettersUsed): Read {
+  const problems: Preview['problems'] = []
   const valid = new Map<string, Row>()
   for (const row of readRows(text)) {
     const problem = findProblem(row, uses, own)
     if (problem) {
-      preview.problems.push({ line: row.line, ...problem })
+      problems.push({ line: row.line, ...problem })
       continue
     }
     const pair = uses === 'speffz' ? toDisplay(row.pair, own) : row.pair
     // The last row wins; the earlier one is listed.
     const earlier = valid.get(pair)
-    if (earlier) preview.problems.push({ line: earlier.line, reason: 'repeated', pair })
+    if (earlier) problems.push({ line: earlier.line, reason: 'repeated', pair })
     valid.set(pair, row)
   }
+  return { valid, problems, leftOut: problems.length }
+}
+
+function checkGrid(cells: readonly GridCell[], own: string, uses: LettersUsed, isSwapped: boolean): Read {
+  // Each row and column is listed once.
+  const lines = new Map<string, LineProblem>()
+  const words: WordProblem[] = []
+  const valid = new Map<string, { word: string; note: string; cell: GridCell }>()
+  let leftOut = 0
+  /** Whether the letter is right. If not, counts the word. */
+  const checkLine = (line: 'row' | 'column', letter: string, index: number, word: string) => {
+    const problem = letter ? findLetterProblem(letter, uses, own) : null
+    if (letter && !problem) return true
+    const key = letter ? `${line} ${letter}` : `${line} at ${index}`
+    let listed = lines.get(key)
+    if (!listed) {
+      listed = problem ? { line, at: letter, count: 0, ...problem } : { line, words: [], count: 0, reason: `no-${line}-letter` }
+      lines.set(key, listed)
+    }
+    listed.count++
+    if ('words' in listed) listed.words.push(word)
+    return false
+  }
+  for (const cell of cells) {
+    const { row, column, word } = cell
+    const isRowRight = checkLine('row', row, cell.rowIndex, word)
+    if (!checkLine('column', column, cell.columnIndex, word) || !isRowRight) {
+      leftOut++
+      continue
+    }
+    const letters = isSwapped ? column + row : row + column
+    const pair = uses === 'speffz' ? toDisplay(letters, own) : letters
+    if (word.includes('\uFFFD') || word.length > MAX_WORD) {
+      words.push({ pair, word, reason: word.length > MAX_WORD ? 'too-long' : 'unreadable' })
+      continue
+    }
+    const earlier = valid.get(pair)
+    if (earlier) words.push({ pair, word: earlier.word, reason: 'repeated' })
+    valid.set(pair, { word, note: '', cell })
+  }
+  const shown = [...valid].find(([pair]) => !isDouble(pair))
+  const example = shown ? { row: shown[1].cell.row, column: shown[1].cell.column, word: shown[1].word, pair: shown[0] } : null
+  return { valid, problems: [], leftOut: leftOut + words.length, grid: { problems: [...lines.values(), ...words], example } }
+}
+
+/**
+ * What importing `text` would do. `own` is the user's letter scheme. `isSwapped` is for a grid with the first
+ * letters across the top.
+ */
+export function previewImport(text: string, own: string, uses: LettersUsed, pairs: Pairs, isSwapped = false): Preview {
+  const cells = readGrid(text)
+  const { valid, ...read } = cells ? checkGrid(cells, own, uses, isSwapped) : readList(text, own, uses)
+  const preview: Preview = { added: [], changed: [], unchanged: 0, ...read }
   for (const [pair, { word, note }] of valid) {
     const before = pairs.get(pair)
     // A row without a note keeps the one that exists.
