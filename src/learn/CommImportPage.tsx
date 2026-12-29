@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl } from '../components/controls.tsx'
 import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
-import { METHODS, SPEFFZ, stickerName, toDisplay } from '../cube'
+import { methodOf, SPEFFZ, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { setLastImport } from '../data/lastImport.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
@@ -62,7 +62,7 @@ function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overri
     [set, checkedText, uses, letters, transposed, overrides],
   )
   const changes = preview ? [...preview.added, ...(replaceAll === 'all' ? preview.changed : [])] : []
-  const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
+  const { buffer } = methodOf(set.type, set.method)
   const bufferName = `${stickerName(set.size, set.type, buffer)} (${toDisplay(buffer, letters)})`
 
   const mayLeave = useRef(false)

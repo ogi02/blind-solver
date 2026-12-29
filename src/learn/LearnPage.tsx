@@ -16,7 +16,7 @@ import { Blocks } from './Blocks.tsx'
 import { getLesson } from './lesson.ts'
 import { currentStep, resumeAddress, stepProgress, STEPS, type Step } from './path.ts'
 import { NextStep, StepBar } from './PathParts.tsx'
-import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
+import { chapterId, NOTHING, useFinishedChapters, useOldChapters } from './progress.ts'
 import { useContinueCard } from './useContinueCard.ts'
 
 /** How long Learn waits for the progress, in ms. Normally it takes a few. */
@@ -92,8 +92,6 @@ export function LearnPage() {
     </Page>
   )
 }
-
-const NOTHING: ReadonlySet<string> = new Set()
 
 /** The eight steps to the first blind solve. */
 function Path() {

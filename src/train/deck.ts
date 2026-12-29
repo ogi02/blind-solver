@@ -2,6 +2,7 @@
 import { formatAlg, parseMoves, stickerOfLetter, type Move } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
 import { defaultAlg, letterToSolve, overrideId, targetMoves, writtenOut, type CaseAlg, type CaseSet, type InPlace, type Overrides } from '../methods/cases.ts'
+import { shuffle } from '../review/drill.ts'
 
 /** Two stickers of one piece: a flip or twist of it and the buffer. */
 export function isSamePiece(set: CaseSet, pair: string) {
@@ -89,13 +90,11 @@ export const chooseCases = (cases: readonly TrainCase[], { first, second, target
 
 /** All keys in random order. The one that came last is not the first, so that no case comes twice in a row. */
 export function newRound(keys: readonly string[], last?: string, random: () => number = Math.random): string[] {
-  const round = [...keys]
-  const below = (limit: number) => Math.floor(random() * limit)
-  const swap = (i: number, j: number) => {
-    ;[round[i], round[j]] = [round[j], round[i]]
+  const round = shuffle(keys, random)
+  if (round.length > 1 && round[0] === last) {
+    const other = 1 + Math.floor(random() * (round.length - 1))
+    ;[round[0], round[other]] = [round[other], round[0]]
   }
-  for (let i = round.length - 1; i > 0; i--) swap(i, below(i + 1))
-  if (round.length > 1 && round[0] === last) swap(0, 1 + below(round.length - 1))
   return round
 }
 
