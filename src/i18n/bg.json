@@ -890,6 +890,8 @@
     "fromScramble": "Започни пак от scramble-а",
     "rightAgain": "Кубът ми пак е наред",
     "nextSolve": "Към нареждане {{number}}",
-    "allSolves": "Всички примерни нареждания"
+    "allSolves": "Всички примерни нареждания",
+    "compareLetters": "Сравни след всяка буква",
+    "backToLesson": "Назад към урока"
   }
 }

@@ -1,34 +1,24 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { primaryButton, secondaryButton } from '../components/controls.tsx'
-import { useKeys } from '../components/keys.ts'
 import { toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { useStorageFailed } from '../data/live.ts'
-import { Alg } from '../learn/Blocks.tsx'
 import { textLink } from '../learn/LettersLink.tsx'
 import { SOLVES_PATH } from '../learn/path.ts'
 import { useNextStep } from '../learn/useNextStep.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { PairWords } from '../pairs/PairWords.tsx'
-import { useHoldText } from '../picture/colours.ts'
 import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
-import { useTapGuard } from '../review/useTapGuard.ts'
-import { useScreenOn } from '../scramble/useWakeLock.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { Page } from '../shell/Page.tsx'
-import { Help } from './Help.tsx'
 import { finishSolve, progressOf, savePlace, useSolveRecords, type SolveProgress } from './progress.ts'
 import { SOLVES, scrambledCube } from './solves.ts'
 import type { SolveNumber } from './SolvesPage.tsx'
-import { SolvingText, TallPair } from './SolvingStep.tsx'
+import { SolveScreen, type StepContent } from './SolveScreen.tsx'
+import { ScrambleText, SolvingText, TallPair } from './SolvingStep.tsx'
 import { findStep, PARTS, solvedPlaces, solveSteps, type Part } from './steps.ts'
-
-/** The button that was used is gone, so its place takes the focus. */
-const focusOnMount = (element: HTMLElement | null) => element?.focus({ preventScroll: true })
 
 export function SolvePage() {
   const { number: text = '' } = useParams()
@@ -45,8 +35,6 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const { pieceOf } = usePlaceNames(3)
-  const hold = useHoldText()
-  useScreenOn()
 
   const solve = SOLVES[number - 1]
   const steps = useMemo(() => solveSteps(solve), [solve])
@@ -57,53 +45,25 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   }
 
   const [index, setIndex] = useState(() => (saved.isFinished || !saved.place ? 0 : findStep(steps, saved.place)))
-  const [isHelpOpen, setHelpOpen] = useState(false)
-  const helpButton = useRef<HTMLButtonElement>(null)
-  const nextButton = useRef<HTMLButtonElement>(null)
   const step = steps[index]
-  const isLast = index === steps.length - 1
   const nextStep = useNextStep('solves')
-  const guard = useTapGuard(isLast)
   const goTo = (next: number) => {
-    setHelpOpen(false)
     setIndex(next)
     if (next === steps.length - 1) void finishSolve(db, number)
     else if (!saved.isFinished) void savePlace(db, number, steps[next])
-  }
-  // Not while the help is open: it is about this step.
-  useKeys(
-    isHelpOpen
-      ? {}
-      : {
-          next: isLast ? undefined : () => goTo(index + 1),
-          back:
-            index > 0
-              ? () => {
-                  goTo(index - 1)
-                  // The link that had the focus gives way to the button.
-                  if (isLast) requestAnimationFrame(() => nextButton.current?.focus({ preventScroll: true }))
-                }
-              : undefined,
-        },
-  )
-  const startAgain = () => {
-    goTo(0)
-    // The button goes away.
-    document.querySelector<HTMLElement>('[data-page-title]')?.focus()
   }
 
   const memoOf = (part: Part) =>
     part === 'cornerMemo' ? ({ type: 'corner', memo: solve.corners } as const) : ({ type: 'edge', memo: solve.edges } as const)
 
-  const content = () => {
+  const content = (): StepContent => {
     switch (step.kind) {
       case 'scramble':
         return {
           picture: <TallPair state={scrambled} label={t('solves.scrambled')} />,
           text: (
             <>
-              <p className="text-[17px] leading-6"><Alg className="font-semibold">{solve.scramble}</Alg></p>
-              <p>{hold} {t('solves.compare')}</p>
+              <ScrambleText scramble={solve.scramble} />
               <p>{t('solves.openEyes')}</p>
             </>
           ),
@@ -140,37 +100,18 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
         }
     }
   }
-  const shown = content()
-
-  const move = (text: string, next: number, look: string) => {
-    const isEnd = next < 0
-    return (
-      <button
-        ref={next > index ? nextButton : undefined}
-        type="button"
-        aria-disabled={isEnd}
-        onClick={() => !isEnd && goTo(next)}
-        className={isEnd ? `${secondaryButton} cursor-default text-muted` : look}
-      >
-        {text}
-      </button>
-    )
-  }
+  const isLastSolve = number === SOLVES.length
 
   return (
-    // As high as the screen, so that the buttons stay in one place and the picture takes what is left.
-    <div className="flex min-h-dvh md:min-h-[min(100dvh,820px)] flex-col [&>main]:flex-1 [&>main]:gap-2 [&>main]:pt-0 [&>main]:pb-0">
-      <Page
-        title={t('solves.solve', { number, name: t(`solves.names.${`${number}` as SolveNumber}`) })}
-        back={SOLVES_PATH}
-        actions={
-          index > 0 && (
-            <button type="button" onClick={startAgain} className="min-h-11 shrink-0 rounded-chip px-2 text-sm font-semibold text-accent-text">
-              {t('solves.startAgain')}
-            </button>
-          )
-        }
-      >
+    <SolveScreen
+      title={t('solves.solve', { number, name: t(`solves.names.${`${number}` as SolveNumber}`) })}
+      back={{ to: SOLVES_PATH }}
+      steps={steps}
+      index={index}
+      onStep={goTo}
+      content={content()}
+      hasStartAgain
+      parts={(show) => (
         <div role="group" aria-label={t('solves.partsLabel')} className="-mx-3.5 grid auto-cols-fr grid-flow-col gap-1">
           {PARTS.filter((part) => steps.some((other) => other.part === part)).map((part) => {
             const isPast = PARTS.indexOf(part) <= PARTS.indexOf(step.part)
@@ -179,7 +120,7 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
                 key={part}
                 type="button"
                 aria-current={part === step.part ? 'step' : undefined}
-                onClick={() => goTo(steps.findIndex((other) => other.part === part))}
+                onClick={() => show(steps.findIndex((other) => other.part === part))}
                 className={`min-h-11 border-t-4 text-[11px] leading-[14px] font-semibold ${isPast ? 'border-accent-strong' : 'border-surface-2'} ${part === step.part ? '' : 'text-muted'}`}
               >
                 {t(`solves.parts.${part}`)}
@@ -187,70 +128,17 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
             )
           })}
         </div>
-        {isHelpOpen && step.kind === 'solving' ? (
-          <Help step={step} onStartAgain={startAgain} />
-        ) : (
-          <>
-            {'picture' in shown ? (
-              <div className="relative min-h-45 flex-1">
-                <div className="absolute inset-0 [&_svg]:h-full">{shown.picture}</div>
-              </div>
-            ) : (
-              <div className="flex flex-1 flex-col justify-center gap-2">{shown.words}</div>
-            )}
-            <div aria-live="polite" className="mx-auto flex max-w-prose flex-col gap-1 text-center text-[15px] leading-[21px]">
-              {shown.text}
-            </div>
-            <div className="flex min-h-11 flex-wrap justify-center gap-x-6">
-              {step.kind === 'solving' && (
-                <button ref={helpButton} type="button" onClick={() => setHelpOpen(true)} className={`${textLink} text-sm`}>
-                  {t('solves.different')}
-                </button>
-              )}
-              {isLast && (
-                <Link to={SOLVES_PATH} className={`${textLink} text-sm`}>
-                  {t('solves.allSolves')}
-                </Link>
-              )}
-            </div>
-          </>
-        )}
-        <div className="sticky bottom-0 -mx-5 flex gap-2.5 bg-bg px-5 pt-1 pb-[calc(12px+env(safe-area-inset-bottom))] *:flex-1">
-          {isHelpOpen ? (
-            <button
-              type="button"
-              onClick={() => {
-                setHelpOpen(false)
-                requestAnimationFrame(() => helpButton.current?.focus())
-              }}
-              className={primaryButton}
-            >
-              {t('solves.rightAgain')}
-            </button>
-          ) : (
-            <>
-              {move(t('algPicture.back'), index - 1, secondaryButton)}
-              {isLast ? (
-                <Link
-                  ref={focusOnMount}
-                  to={number < SOLVES.length ? `${SOLVES_PATH}/${number + 1}` : nextStep.to}
-                  onClick={(event) => {
-                    let isMeant = false
-                    guard(() => (isMeant = true))(event)
-                    if (!isMeant) event.preventDefault()
-                    else if (number === SOLVES.length) nextStep.pass()
-                  }}
-                  className={`${primaryButton} text-center`}
-                >
-                  {number < SOLVES.length ? t('solves.nextSolve', { number: number + 1 }) : nextStep.label}
-                </Link>
-              ) : (
-                move(t('algPicture.next'), index + 1, primaryButton)
-              )}
-            </>
-          )}
-        </div>
-      </Page>
-    </div>
+      )}
+      endLink={
+        <Link to={SOLVES_PATH} className={`${textLink} text-sm`}>
+          {t('solves.allSolves')}
+        </Link>
+      }
+      wayOn={{
+        to: isLastSolve ? nextStep.to : `${SOLVES_PATH}/${number + 1}`,
+        label: isLastSolve ? nextStep.label : t('solves.nextSolve', { number: number + 1 }),
+        onUse: isLastSolve ? nextStep.pass : undefined,
+      }}
+    />
   )
 }

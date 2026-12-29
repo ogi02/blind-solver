@@ -172,8 +172,8 @@ test('every step fits a small phone, in Bulgarian and the light theme', async ({
   await expect.poll(async () => { const box = (await last.boundingBox())!; return box.y + box.height }).toBe(920)
 })
 
-for (const keepAwake of [true, false]) {
-  test(`the screen ${keepAwake ? 'stays on until the solve is left' : 'may turn off'}, like in the scrambler`, async ({ page }) => {
+for (const [address, keepAwake] of [['/learn/path/solves/2', true], ['/learn/path/solves/2', false], ['/learn/path/corners/compare', true]] as const) {
+  test(`the screen ${keepAwake ? 'stays on until the solve is left' : 'may turn off'}, like in the scrambler: ${address}`, async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'wakeLock', {
         value: {
@@ -187,12 +187,12 @@ for (const keepAwake of [true, false]) {
       })
     })
     await setUp(page, { scramble: { event: '3bld', mbld: false, cubes: 2, keepAwake } })
-    await page.goto('/learn/path/solves/2')
+    await page.goto(address)
     await expect(page.getByText(/^Hold the cube/)).toBeVisible()
     if (!keepAwake) return expect(page.locator('html[data-locks]')).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('data-locks', '1')
     await page.getByRole('link', { name: 'Back', exact: true }).click()
-    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(10)
+    await expect(page.getByText(/^Hold the cube/)).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('data-locks', '0')
   })
 }

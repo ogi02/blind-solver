@@ -28,13 +28,16 @@
 //                              a word for each pair of a memo, and a story of the example words, both in English in every
 //                              language; for edges a sound too, and no story
 //   @scene LNPI | text         the same for the pairs of one spot in a memory palace, in corner words
+//   @setup T                   the pictures of a target with a swap alg: setup, swap and undo, always with the app's setup
+//   @compare                   in a lesson on OP: a button to the scramble of the chapter, solved letter by letter
+//   @more Title                a closed row, up to @end
 //   @stage id | Title          something to practise (path.ts), up to the next one or @end. A chapter with stages is only
 //                              part of the learning path, not of the lesson opened by itself
 //   @fail id | Title           a way to fail (failures.ts), also up to the next one or @end
 import { applyMoves, parseMoves, solvedCube, type CubeSize, type MethodId, type PieceType } from '../cube'
 import type { Face } from '../cube/geometry.ts'
 import type { ColourForm } from '../i18n/colourWords.ts'
-import { findCaseSet, type CaseSet } from '../methods/cases.ts'
+import { defaultAlg, findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { OP_PARITY } from '../methods/op.ts'
 import { J_PERM } from '../methods/threeStyle.ts'
 import { caseSteps, loneAlgSteps, type AlgPicture } from '../picture/algSteps.ts'
@@ -56,6 +59,9 @@ export type Block =
   | { kind: 'links'; links: { to: string; text: string }[] }
   | { kind: 'words'; type: 'edge' | 'corner'; memo: string; story?: string; isScene?: boolean }
   | { kind: 'stages' | 'failures'; items: Item[] }
+  | { kind: 'setup'; letter: string }
+  | { kind: 'compare' }
+  | { kind: 'more'; title: string; blocks: Block[] }
   | { kind: 'choice'; basic: Block[]; advanced: Block[] }
 /** A part with a title that is opened by itself. */
 export type Item = { id: string; title: string; blocks: Block[] }
@@ -113,7 +119,13 @@ function parseLesson(source: string, type: PieceType): Chapter[] {
       } else if (name === 'advanced' && choice) blocks = choice.advanced
       else if (name === 'end') blocks = chapters.at(-1)!.blocks
       else if (name === 'case') blocks.push({ kind: 'case', letter: parts[0], setup: parts[1], alg: parts[2] })
-      else if (name === 'letters') blocks.push({ kind: 'letterPicture', sizes: parts[0].split(' ').map(Number) as CubeSize[], isFlat: parts[1] === 'flat' })
+      else if (name === 'setup') blocks.push({ kind: 'setup', letter: parts[0] })
+      else if (name === 'compare') blocks.push({ kind: 'compare' })
+      else if (name === 'more') {
+        const row = { kind: 'more' as const, title: parts[0], blocks: [] }
+        blocks.push(row)
+        blocks = row.blocks
+      } else if (name === 'letters') blocks.push({ kind: 'letterPicture', sizes: parts[0].split(' ').map(Number) as CubeSize[], isFlat: parts[1] === 'flat' })
       else if (name === 'move') {
         const [size, move] = parts[0].split(' ')
         const last = blocks.at(-1)
@@ -179,6 +191,9 @@ export function blockPicture(set: CaseSet, block: Block): AlgPicture | null {
   return loneAlgSteps(set, block.spans[0].text)
 }
 
+/** Of a `setup` block, whatever own algs there are. */
+export const setupPicture = (set: CaseSet, letter: string) => caseSteps(set, letter, defaultAlg(set, letter))
+
 /** The first block of a chapter that has a picture of an alg. */
 export function firstPicture(set: CaseSet, blocks: Block[]): Block | undefined {
   for (const block of blocks) {
@@ -225,6 +240,12 @@ export function tracedMemo(block: SolveBlock, { type, method, size }: CaseSet) {
   const step = solveSteps(block, { type, method }).find((one) => one.kind !== 'parity' && STEP_TYPES[one.kind] === type)
   if (!step || step.kind === 'parity') throw new Error('No memo')
   return { state: applyMoves(solvedCube(size), parseMoves(block.scramble, size)), type, method: step.method, memo: step.memo }
+}
+
+/** What is solved letter by letter in a lesson on OP: the example of "Memorizing". */
+export function firstSolve(type: 'corner' | 'edge') {
+  const block = getLesson(`${type}/op`, 'en')!.all.find(({ id }) => id === 'tracing')!.blocks.find(({ kind }) => kind === 'solve') as SolveBlock
+  return { scramble: block.scramble, edges: block.edges, corners: block.corners }
 }
 
 const files = import.meta.glob<string>('./content/*.md', { query: '?raw', import: 'default', eager: true })

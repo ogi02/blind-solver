@@ -33,6 +33,8 @@ const hasTexts = (step: Step): step is TextStep => step in TEXTS
 /** The steps that are lessons, and what they are about. */
 export const LESSON_TYPES = { corners: 'corner', edges: 'edge' } as const satisfies Partial<Record<Step, PieceType>>
 export type LessonStep = keyof typeof LESSON_TYPES
+/** The scramble of "Memorizing", solved letter by letter with a picture after each. */
+export const comparePath = (step: LessonStep) => `${pathOf(step)}/compare`
 
 /** What there is to practise, in its order, with the scramble for each. */
 export const STAGE_EVENTS = {

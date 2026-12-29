@@ -69,11 +69,13 @@ function Sidebar() {
   )
 }
 
-/** Bottom bar on phones and tablets, sidebar from 1280px. Neither on a page opened from the first setup, and no bar during an example solve. `children` are for a page outside its routes. */
+/** Bottom bar on phones and tablets, sidebar from 1280px. Neither on a page opened from the first setup, and no bar where a solve is followed step by step. `children` are for a page outside its routes. */
 export function Shell({ children }: { children?: ReactNode }) {
   const { isInSetup } = useOrigin()
-  // An example solve needs the height, and has its own buttons at the bottom.
-  const hasBottomNav = !useMatch('/learn/path/solves/:number')
+  // These need the height, and have their own buttons at the bottom.
+  const isSolve = useMatch('/learn/path/solves/:number')
+  const isCompare = useMatch('/learn/path/:step/compare')
+  const hasBottomNav = !isSolve && !isCompare
   return (
     <>
       {!isInSetup && <Sidebar />}
