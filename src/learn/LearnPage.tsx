@@ -25,6 +25,7 @@ export function LearnPage() {
   return (
     <Page title={t('pages.learn.title')}>
       <Path />
+      <GuideCard name="fails" sign="?" />
       <div className="mt-2 flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h2 className="font-semibold">{t('path.otherMethods')}</h2>
@@ -51,7 +52,11 @@ export function LearnPage() {
           </ul>
         )}
       </PieceGroups>
-      <GuideCard name="multiblind" sign="×3" />
+      {/* Its own heading, so that it does not look like a part of the big cubes. */}
+      <section className="flex flex-col gap-3.5">
+        <h2 className="font-semibold">{t('multiblind.heading')}</h2>
+        <GuideCard name="multiblind" sign="×3" />
+      </section>
     </Page>
   )
 }
@@ -110,7 +115,8 @@ function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: S
   if (step === 'letters') return t('learn.lettersMeta')
   if (step === 'notation') return `${t('learn.notationMeta')} · ${t('path.optional')}`
   if (step === 'solves') return parts.done ? t('solves.count', parts) : t('solves.meta')
-  const isRead = parts.done === parts.total
+  // Step 7 has only its practice.
+  const isRead = parts.total > 0 ? parts.done === parts.total : isPassed || practice.done > 0
   return [
     !isRead && (parts.done ? t('learn.progress', { percent: Math.round((100 * parts.done) / parts.total) }) : t('path.notStarted')),
     // From the start it would only be one more thing to read.
@@ -121,7 +127,7 @@ function StepStatus({ finished, step }: { finished: ReadonlySet<string>; step: S
 }
 
 /** A guide, with what is read of it, or what it is about. */
-function GuideCard({ name, sign }: { name: 'multiblind' | 'bigblind'; sign: string }) {
+function GuideCard({ name, sign }: { name: 'multiblind' | 'bigblind' | 'fails'; sign: string }) {
   const { t } = useTranslation()
   const status = useChapterStatus(name)
   return (

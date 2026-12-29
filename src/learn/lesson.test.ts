@@ -134,8 +134,8 @@ test('dividers are only between parts of a text', () => {
       }
     }
   }
-  // The pages on letters and notation show their short chapters below each other, each with a heading.
-  expect(names.filter((name) => !withDividers.has(name)).sort()).toEqual(['letters', 'notation'])
+  // The pages on letters and notation show their short chapters below each other, each with a heading. Step 7 has only its practice.
+  expect(names.filter((name) => !withDividers.has(name)).sort()).toEqual(['first', 'letters', 'notation'])
 })
 
 test('the rule on the letters page is the one of the cube model', () => {

@@ -13,6 +13,8 @@ export type Step = (typeof STEPS)[number]
 export const PATH = '/learn/path'
 /** The guide on big cubes, which leads to their lessons. */
 export const BIG_BLIND = '/learn/bigblind'
+/** "When a solve fails": pictures of what can be left, and why (#124). */
+export const FAILS = '/learn/fails'
 /** An address of its own, so that a lesson knows whether it is part of the path, also after a reload. */
 export const pathOf = (step: Step) => `${PATH}/${step}`
 export const SOLVES_PATH = pathOf('solves')
@@ -102,8 +104,8 @@ export function stepProgress(finished: Finished, step: Step) {
   const practice = { done: stages.filter((stage) => isStageDone(finished, stage)).length, total: stages.length }
   /** Left with "Next": the card on Home has gone on, except from step 7. */
   const isPassed = finished.has(passedId(step))
-  // Letters and Notation have nothing to count.
-  const isFinished = parts.total > 0 ? parts.done === parts.total && practice.done === practice.total : isPassed
+  // Letters and Notation have nothing to count, and step 7 only its practice.
+  const isFinished = parts.total + practice.total > 0 ? parts.done === parts.total && practice.done === practice.total : isPassed
   return { parts, practice, isPassed, isFinished }
 }
 
@@ -171,7 +173,7 @@ export function currentStep(finished: Finished, old: Finished): Step | null {
 /** Where "Next" at the end of a step leads: to the following one, except for those who did the edges before the corners. */
 export function stepAfter(finished: Finished, old: Finished, step: Step): Step | undefined {
   const then = new Set([...finished, passedId(step)])
-  if (step === 'edges' && currentStep(then, old) === 'corners') return 'corners'
+  if (step === 'edges' && !isBehind(then, 'first') && lacksCorners(then, old)) return 'corners'
   if (step === 'corners' && !finished.has(passedId('corners')) && isBehind(finished, 'edges'))
     return beganBeforePath(old) && isBehind(finished, 'solves') ? 'first' : 'solves'
   return STEPS.at(indexOf(step) + 1)
@@ -184,13 +186,12 @@ export function continueCard(finished: Finished, old: Finished): Card | null {
   return step && { step, isNew: step === 'start' && stepProgress(finished, step).parts.done === 0 }
 }
 
-/** The chapter where the reader stopped: the first one not read, then practice that is open, then the beginning. In step 7 the practice as long as it is open. */
+/** The chapter where the reader stopped: the first one not read, then practice that is open, then the beginning. */
 export function resumeChapter(finished: Finished, step: Step): string | null {
   const chapters = chaptersOf(step)
   const { practice } = stepProgress(finished, step)
   const isOpen = practice.done < practice.total
   const next =
-    (step === 'first' && isOpen && chapters.find(({ isPractice }) => isPractice)) ||
     chapters.find(({ id, isPractice }) => !isRead(finished, step, id) && (!isPractice || isOpen)) ||
     chapters.find(({ isPractice }) => isPractice && isOpen) ||
     chapters.at(0)
@@ -212,6 +213,7 @@ export function oldGuideAddress(chapter: string | null, stage: string | null, fi
     return `${pathOf(step)}?chapter=practice${known ? `&stage=${known}` : ''}`
   }
   if (!chapter) return pathOf('start')
+  if (chapter === 'fails') return FAILS
   // Since #101 each lesson on OP explains how to remember its own memo.
   if (chapter === 'memo') return `${pathOf('corners')}?chapter=memo`
   const step = (['first', 'next'] as const).find((one) => chaptersOf(one).some(({ id }) => id === chapter)) ?? 'start'

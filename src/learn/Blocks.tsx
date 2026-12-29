@@ -163,7 +163,7 @@ function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
 function Links({ links }: Extract<Block, { kind: 'links' }>) {
   const { t } = useTranslation()
   const { pathname, search } = useLocation()
-  const { from, backState } = useOrigin()
+  const { from, backState, own } = useOrigin()
   return (
     <ul className="flex flex-wrap gap-x-5">
       {links.map(({ to, text }) => (
@@ -176,7 +176,7 @@ function Links({ links }: Extract<Block, { kind: 'links' }>) {
             </a>
           ) : (
             // A link to where the reader came from is a way back.
-            <Link to={to} state={to === from ? backState : { from: pathname + search }} className={textLink}>
+            <Link to={to} state={to === from ? backState : { from: pathname + search, backState: own }} className={textLink}>
               {text}
             </Link>
           )}

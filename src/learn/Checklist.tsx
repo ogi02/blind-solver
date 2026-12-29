@@ -4,7 +4,9 @@ import { Link, useLocation, useSearchParams } from 'react-router'
 import { secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
+import { withEvent } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
+import { FailsLink } from './FailsLink.tsx'
 import { useFinishedChapters } from './progress.ts'
 import { isStageDone, setStageDone, STAGE_EVENTS, type Stage } from './path.ts'
 
@@ -49,6 +51,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
           const stage = id as Stage
           const isDone = isStageDone(finished, stage)
           const isOpen = open === stage
+          const address = `${pathname}?chapter=${chapter}&stage=${stage}`
           const dot = isDone ? 'border-accent bg-accent text-on-accent' : stage === current ? 'border-accent-strong' : 'border-border text-muted'
           return (
             <li key={stage}>
@@ -73,8 +76,8 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   {body}
                   <Link
                     to="/scramble"
-                    state={{ from: `${pathname}?chapter=${chapter}&stage=${stage}`, isPractice: true }}
-                    onClick={() => setDevice((s) => ({ ...s, scramble: { ...s.scramble, event: STAGE_EVENTS[stage], mbld: false } }))}
+                    state={{ from: address, isPractice: true, isBefore: true }}
+                    onClick={() => setDevice((s) => withEvent(s, STAGE_EVENTS[stage]))}
                     className={secondaryButton}
                   >
                     {t('start.scrambler')}
@@ -82,6 +85,7 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   <button type="button" onClick={() => (isDone ? void setStageDone(db, stage, false) : tick(stage))} className={secondaryButton}>
                     {t(isDone ? 'start.undo' : 'start.tick')}
                   </button>
+                  <FailsLink practice={address} event={STAGE_EVENTS[stage]} className="-mt-1 -mb-2 self-center" />
                 </div>
               )}
             </li>
