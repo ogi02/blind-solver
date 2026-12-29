@@ -137,7 +137,7 @@ test('import a grid, and take it back', async ({ page, isMobile }) => {
   if (isMobile) await expect(message(page)).toHaveCount(0)
 })
 
-test('says when undoing fails, and can try again', { tag: '@phone' }, async ({ page }) => {
+test('says when undoing fails, and can try again', async ({ page }) => {
   await page.goto('/pairs/import')
   await page.getByLabel(/Paste your list/).fill('AB abbey')
   await page.getByRole('button', { name: 'Import 1 pair' }).click()
@@ -238,7 +238,7 @@ test('filling pairs one after another on a phone', { tag: '@phone' }, async ({ p
   await expect(page).toHaveURL('/')
 })
 
-test('says when the browser blocks the storage', { tag: '@phone' }, async ({ page }) => {
+test('says when the browser blocks the storage', async ({ page }) => {
   await page.addInitScript(() => {
     IDBFactory.prototype.open = () => {
       throw new DOMException('blocked', 'SecurityError')

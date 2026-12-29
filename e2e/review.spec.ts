@@ -276,6 +276,7 @@ test('done for now: the countdown, Undo, Home and Continue', async ({ page }) =>
   // With a card that is ready, the session starts at once.
   await page.getByRole('link', { name: 'Start review' }).click()
   await expect(card(page)).toContainText('AB')
+  await expect(button(page, 'Show word')).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('4')
   await expect(page.getByText(/^Next card in (9|8) min$/)).toBeVisible()
