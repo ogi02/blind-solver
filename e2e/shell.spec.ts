@@ -47,6 +47,8 @@ const ROUTES = [
   '/train/edge/m2',
   '/train/corner/op',
   '/train/wing/r2',
+  '/train/corner/orozco',
+  '/train/corner/orozco/session',
   '/train/edge/3style',
   '/train/edge/3style/session',
   '/scramble',

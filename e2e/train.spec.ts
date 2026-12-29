@@ -171,6 +171,78 @@ test('3-style: the choice of letters, also after reloading and going back', asyn
   await expect(page).toHaveURL('/train/edge/3style')
 })
 
+test('Orozco: 1st target, 2nd target or both, also after reloading and going back', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  /** One round, by keyboard. */
+  const round = async (count: number) => {
+    const seen: string[] = []
+    await expect(button(page, 'Next')).toBeVisible()
+    for (let i = 0; i < count; i++) {
+      seen.push(await shown(page))
+      await page.keyboard.press('ArrowRight')
+    }
+    expect(new Set(seen).size).toBe(count)
+    return seen.sort()
+  }
+  const letters = [...'ADEFGHIKLNOPQRSTUVWX']
+  const twist = 'Twist UFR UFL, UFR clockwise, UFL counterclockwise'
+  const target = page.getByRole('radiogroup', { name: 'Targets' })
+  const start = page.getByRole('link', { name: 'Start', exact: true })
+
+  await page.goto('/learn/corner/orozco/H')
+  await page.getByRole('textbox', { name: 'Your algorithm' }).fill("[R D' R', U']")
+  await button(page, 'Save').click()
+  await expect(page).toHaveURL(/view=algs/)
+  await page.goto('/train')
+  await page.getByRole('radio', { name: 'All methods' }).check()
+  await page.getByRole('link', { name: /^Orozco/ }).click()
+  await expect(page).toHaveURL('/train/corner/orozco')
+  await expect(target.getByRole('radio')).toHaveCount(3)
+  await expect(target.getByRole('radio', { name: 'Both' })).toBeChecked()
+  await isAccessible(page)
+  expect(await fits(page)).toBe(true)
+  await start.click()
+  await expect(page).toHaveURL('/train/corner/orozco/session')
+  const both = letters.flatMap((letter) => [`1st target, ${letter}`, `2nd target, ${letter}`])
+  expect(await round(41)).toEqual([...both, twist].sort())
+  await goTo(page, '1st target, H')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText('1st target')
+  await expect(card(page)).toContainText("[R D' R', U']")
+  await expect(card(page)).toContainText('yours')
+  await isAccessible(page)
+
+  await page.getByRole('link', { name: 'End session' }).click()
+  await expect(page).toHaveURL('/train/corner/orozco')
+  await target.getByRole('radio', { name: '2nd target' }).check()
+  await page.reload()
+  await expect(target.getByRole('radio', { name: '2nd target' })).toBeChecked()
+  await start.click()
+  await expect(page).toHaveURL('/train/corner/orozco/session?target=second')
+  await page.reload()
+  expect(await round(20)).toEqual(letters)
+  await goTo(page, 'H')
+  await page.keyboard.press('ArrowDown')
+  await expect(card(page)).toContainText("U' R D' R' U R D R'")
+  await expect(card(page)).toContainText('backwards')
+
+  await page.goBack()
+  await expect(target.getByRole('radio', { name: '2nd target' })).toBeChecked()
+  await target.getByRole('radio', { name: '1st target' }).check()
+  await start.click()
+  await expect(page).toHaveURL('/train/corner/orozco/session?target=first')
+  expect(await round(21)).toEqual([...letters, twist].sort())
+  await page.getByRole('link', { name: 'End session' }).click()
+  await expect(page).toHaveURL('/train/corner/orozco?target=first')
+
+  // What cannot be chosen is left out.
+  await page.goto('/train/corner/orozco?target=third')
+  await expect(target.getByRole('radio', { name: 'Both' })).toBeChecked()
+  await page.goto('/train/corner/orozco/session?target=third&first=C')
+  await expect(button(page, 'Next')).toBeVisible()
+  expect(await shown(page)).toMatch(/^(1st|2nd) target, |^Twist /)
+})
+
 test('old addresses open the drill, and unknown sets are not found', async ({ page }) => {
   for (const old of ['specials', 'specials/session?mode=drill', 'session?mode=drill&weak=1', 'lists/abc', 'lists/new', 'specials/lists/abc']) {
     await page.goto(`/train/edge/op/${old}`)
@@ -187,7 +259,16 @@ test('old addresses open the drill, and unknown sets are not found', async ({ pa
     await expect(button(page, 'Next')).toBeVisible()
     await expect(page).toHaveURL(`/train/corner/3style/${now}`)
   }
-  for (const unknown of ['edge/nothing', 'wing/3style', 'wing/3style/session', 'edge/nothing/specials', 'nothing/op']) {
+  for (const [old, now] of [
+    ['specials', 'session'],
+    ['lists/abc', 'session'],
+    ['session?mode=drill&weak=1', 'session?mode=drill&weak=1'],
+  ]) {
+    await page.goto(`/train/corner/orozco/${old}`)
+    await expect(button(page, 'Next')).toBeVisible()
+    await expect(page).toHaveURL(`/train/corner/orozco/${now}`)
+  }
+  for (const unknown of ['edge/orozco', 'edge/orozco/session', 'edge/nothing', 'wing/3style', 'wing/3style/session', 'edge/nothing/specials', 'nothing/op']) {
     await page.goto(`/train/${unknown}`)
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
@@ -199,6 +280,10 @@ test('offline, also a 3-style set that was never opened', async ({ page, context
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await context.setOffline(true)
   await page.goto('/train/corner/3style/session')
+  await expect(button(page, 'Next')).toBeVisible()
+  await page.goto('/train/corner/orozco')
+  await page.getByRole('radio', { name: '2nd target' }).check()
+  await page.getByRole('link', { name: 'Start', exact: true }).click()
   await expect(button(page, 'Next')).toBeVisible()
   await page.goto('/train/wing/r2')
   await expect(page.getByText('Big cubes (4x4 and 5x5)')).toBeVisible()

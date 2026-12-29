@@ -14,7 +14,7 @@ import { useUserSettings } from '../settings/store.ts'
 import { StorageNotice } from '../shell/Page.tsx'
 import { Shell } from '../shell/Shell.tsx'
 import { choicePath, drillPath, readChoice } from './address.ts'
-import { chooseCases, newRound, trainCases, type TrainCase } from './deck.ts'
+import { chooseCases, EVERYTHING, hasTargetChoice, newRound, trainCases, type TargetChoice, type TrainCase } from './deck.ts'
 import { useCaseName, useSetName } from './names.ts'
 
 /** The addresses of the sessions, specials and lists that the trainer had before #99. */
@@ -22,7 +22,7 @@ export function OldAddress({ method }: { method?: string }) {
   const params = useParams()
   const [search] = useSearchParams()
   const set = findCaseSet(params.type ?? '', method ?? params.method ?? '')
-  return set ? <Navigate to={drillPath(set, readChoice(search))} replace /> : <Shell><NotFoundPage /></Shell>
+  return set ? <Navigate to={drillPath(set, readChoice(set, search))} replace /> : <Shell><NotFoundPage /></Shell>
 }
 
 export function DrillPage({ method }: { method?: string }) {
@@ -35,15 +35,15 @@ export function DrillPage({ method }: { method?: string }) {
   const set = useCaseSet(type, id)
   const overrides = useOverrides()
   const setName = useSetName()
-  const { first, second } = readChoice(search)
-  const cases = useMemo(() => (set && overrides ? chooseCases(trainCases(set, overrides), { first, second }) : null), [set, overrides, first, second])
+  const cases = useMemo(() => (set && overrides ? chooseCases(trainCases(set, overrides), readChoice(set, search)) : null), [set, overrides, search])
   // Not a drill, so with the navigation.
   if (!found) return <Shell><NotFoundPage /></Shell>
+  const choice = readChoice(found, search)
   const isBig = found.type === 'wing' || found.type === 'xcenter'
   return (
     <SessionFrame
       title={setName(found)}
-      closeTo={cases?.length === 0 ? choicePath(found, { first: '', second: '' }) : found.byPair ? choicePath(found, { first, second }) : '/train'}
+      closeTo={cases?.length === 0 ? choicePath(found, EVERYTHING) : found.byPair || hasTargetChoice(found) ? choicePath(found, choice) : '/train'}
       tags={isBig ? [t('pieceGroups.big')] : []}
     >
       <StorageNotice />
@@ -52,18 +52,18 @@ export function DrillPage({ method }: { method?: string }) {
       ) : cases.length === 0 ? (
         <>
           <p className="py-3 text-center text-muted">{t('train.none')}</p>
-          <Link to={choicePath(found, { first: '', second: '' })} className={primaryButton}>
+          <Link to={choicePath(found, EVERYTHING)} className={primaryButton}>
             {t('train.chooseOther')}
           </Link>
         </>
       ) : (
-        <Drill key={`${found.id} ${first} ${second}`} set={found} cases={cases} />
+        <Drill key={`${found.id} ${choice.first} ${choice.second} ${choice.target}`} set={found} cases={cases} target={choice.target} />
       )}
     </SessionFrame>
   )
 }
 
-function Drill({ set, cases }: { set: CaseSet; cases: readonly TrainCase[] }) {
+function Drill({ set, cases, target }: { set: CaseSet; cases: readonly TrainCase[]; target: TargetChoice }) {
   const [{ round, index, turn }, setPlace] = useState(() => ({ round: newRound(cases.map(({ key }) => key)), index: 0, turn: 0 }))
   const next = () =>
     setPlace((place) =>
@@ -72,17 +72,17 @@ function Drill({ set, cases }: { set: CaseSet; cases: readonly TrainCase[] }) {
         : { round: newRound(place.round, place.round[place.index]), index: 0, turn: place.turn + 1 },
     )
   // Looked up every time: an own alg can arrive from another device.
-  return <Turn key={turn} set={set} item={cases.find(({ key }) => key === round[index])!} onNext={next} />
+  return <Turn key={turn} set={set} item={cases.find(({ key }) => key === round[index])!} target={target} onNext={next} />
 }
 
 const isOnControl = (event: KeyboardEvent) => event.target instanceof Element && event.target.closest('button, a') !== null
 
 /** One case. Space, Enter or the right arrow is Next, the down arrow shows the alg. */
-function Turn({ set, item, onNext }: { set: CaseSet; item: TrainCase; onNext: () => void }) {
+function Turn({ set, item, target, onNext }: { set: CaseSet; item: TrainCase; target: TargetChoice; onNext: () => void }) {
   const { t } = useTranslation()
   const [isRevealed, setRevealed] = useState(false)
   const [{ showPositions }] = useUserSettings()
-  const { name, tag, note } = useCaseName()(set, item)
+  const { name, tag, note } = useCaseName()(set, item, target)
   const positions = showPositions && item.letters ? [...item.letters].map((letter) => stickerName(set.size, set.type, letter)).join(' → ') : ''
   const nextButton = useRef<HTMLButtonElement>(null)
   const question = useId()

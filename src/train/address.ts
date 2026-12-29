@@ -1,17 +1,24 @@
-// The addresses of the trainer. A set of letters opens its drill at once, a set of pairs first asks for letters.
+// The addresses of the trainer. A set opens its drill at once, unless there is something to choose first.
 import type { CaseSet } from '../methods/cases.ts'
-import type { LetterChoice } from './deck.ts'
+import { hasTargetChoice, type Choice } from './deck.ts'
 
 export const setPath = (set: CaseSet) => `/train/${set.id}`
 
-const query = ({ first, second }: LetterChoice) => {
-  const text = new URLSearchParams({ ...(first && { first }), ...(second && { second }) }).toString()
+const query = (set: CaseSet, { first, second, target }: Choice) => {
+  const text = new URLSearchParams({
+    ...(set.byPair && first && { first }),
+    ...(set.byPair && second && { second }),
+    ...(hasTargetChoice(set) && target !== 'both' && { target }),
+  }).toString()
   return text && `?${text}`
 }
-export const choicePath = (set: CaseSet, choice: LetterChoice) => setPath(set) + (set.byPair ? query(choice) : '')
-export const drillPath = (set: CaseSet, choice: LetterChoice) => (set.byPair ? `${setPath(set)}/session${query(choice)}` : setPath(set))
+export const choicePath = (set: CaseSet, choice: Choice) => setPath(set) + query(set, choice)
+export const drillPath = (set: CaseSet, choice: Choice) =>
+  set.byPair || hasTargetChoice(set) ? `${setPath(set)}/session${query(set, choice)}` : setPath(set)
 
-export function readChoice(params: URLSearchParams): LetterChoice {
-  const letter = (name: string) => (/^[A-X]$/.test(params.get(name) ?? '') ? params.get(name)! : '')
-  return { first: letter('first'), second: letter('second') }
+/** Only what can be chosen for this set. Anything else in the address chooses nothing. */
+export function readChoice(set: CaseSet, params: URLSearchParams): Choice {
+  const letter = (name: string) => (set.byPair && /^[A-X]$/.test(params.get(name) ?? '') ? params.get(name)! : '')
+  const target = hasTargetChoice(set) ? params.get('target') : null
+  return { first: letter('first'), second: letter('second'), target: target === 'first' || target === 'second' ? target : 'both' }
 }
