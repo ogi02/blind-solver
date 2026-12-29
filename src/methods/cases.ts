@@ -1,5 +1,5 @@
 // The algs of a method, one per target, and the user's own versions of them.
-import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
+import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, simplify, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
 import { changeWithUndo, type Undo } from '../data/undo.ts'
 import { useEffect, useSyncExternalStore } from 'react'
@@ -147,6 +147,16 @@ export function wholeAlg({ swap, size }: CaseSet, { text, isSetup }: CaseAlg, n 
   if (swap.isInterchange && moves.length === 0) return []
   const swapMoves = parseMoves(swap.alg, n)
   return [...moves, ...swapMoves, ...invert(moves), ...(swap.isInterchange ? invert(swapMoves) : [])]
+}
+
+/**
+ * Every move of the alg, in the stored form, for reading. In 3-style, turns of the same layer that meet at the
+ * brackets are one turn, as they are done (#133). An alg without brackets stays as it is written.
+ */
+export function writtenOut(set: CaseSet, alg: CaseAlg): string {
+  const moves = wholeAlg(set, alg)
+  const text = formatAlg(moves, set.size)
+  return set.byPair && text !== alg.text ? formatAlg(simplify(moves, set.size), set.size) : text
 }
 
 /** The moves for the target at `index` in the memo, from 0, on the cube of the set or on one of `alsoSizes`. */

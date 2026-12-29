@@ -1,7 +1,7 @@
 // The cases of the alg trainer: one drill per case set, with parity, flips and twists among the letters (#99).
 import { formatAlg, parseMoves, stickerOfLetter, type Move } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
-import { defaultAlg, letterToSolve, overrideId, targetMoves, type CaseAlg, type CaseSet, type InPlace, type Overrides } from '../methods/cases.ts'
+import { defaultAlg, letterToSolve, overrideId, targetMoves, writtenOut, type CaseAlg, type CaseSet, type InPlace, type Overrides } from '../methods/cases.ts'
 
 /** Two stickers of one piece: a flip or twist of it and the buffer. */
 export function isSamePiece(set: CaseSet, pair: string) {
@@ -41,7 +41,7 @@ export function trainCases(set: CaseSet, overrides: Overrides): TrainCase[] {
       alg: algOf(solved),
       isOwn: own(solved) !== undefined,
       isBackwards: index === 1 && hasTargetChoice(set),
-      moves: write(targetMoves(set, letters, index, algOf(solved))),
+      moves: set.byPair ? writtenOut(set, algOf(solved)) : write(targetMoves(set, letters, index, algOf(solved))),
     }
   }
   const withoutLetters = (key: string, kind: TrainCase['kind'], text: string, inPlace?: InPlace): TrainCase => ({

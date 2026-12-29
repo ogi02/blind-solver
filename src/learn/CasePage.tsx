@@ -14,6 +14,7 @@ import {
   saveOverride,
   useOverrides,
   wholeAlg,
+  writtenOut,
   type CaseAlg,
   type CaseSet,
 } from '../methods/cases.ts'
@@ -128,7 +129,7 @@ function Backwards({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
 function AlgText({ set, alg }: { set: CaseSet; alg: CaseAlg }) {
   const { t } = useTranslation()
   // In the stored form, like the alg: `Alg` shows both in the user's slice style.
-  const moves = formatAlg(wholeAlg(set, alg), set.size)
+  const moves = writtenOut(set, alg)
   return (
     <>
       <p className="text-lg font-semibold">{alg.text ? <Alg size={set.size}>{alg.text}</Alg> : t(set.swap?.isInterchange ? 'learn.noInsert' : 'learn.noSetup')}</p>
