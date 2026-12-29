@@ -196,7 +196,7 @@ Checking the user's own memo, and tracing the user's scrambles (#8, #18), are no
 - **Several words in a row (#130):** a pair without a word opens with the cursor in its word field. "Save and next", or Enter there, saves and opens the next empty pair in alphabetical order of the user's letters, around the end and without doubles; "Skip" while word and note are empty. Search and "Only empty" make no difference. Whether a pair had a word is decided when it is opened, so the buttons do not change during a save or a sync (agent). "Save" saves and does not go on.
   - The next pair takes the place of the last one in the history, so back leads to the list. "AB saved." is next to the letters of the new pair for 4 seconds, where the keyboard of a phone does not cover it (agent). A held Enter and a double tap save or skip once.
 - All 576 pairs listed; progress counts 552 (doubles excluded). Layout: **sections** (one section per first letter, 6-column grid, A–Z jump bar with 44px buttons that scrolls sideways, search, "Only empty" toggle); the 24×24 matrix was rejected.
-- Scrambler event picker: all six types visible at once (3×2 grid), no horizontal scrolling.
+- Scrambler event picker: all six types visible at once (3×2 grid, one row on a phone held sideways, #131), no horizontal scrolling.
 
 ## Flashcards (FSRS)
 - Separate cards per direction; word→pair off by default. A new word → pair card waits until the day after its pair → word card (#7).
@@ -259,8 +259,9 @@ Checking the user's own memo, and tracing the user's scrambles (#8, #18), are no
 - 3BLD, 4BLD, 5BLD, MBLD (N cubes), corners-only, edges-only; no orientation moves.
 - Corners-only / edges-only never have parity.
 - 5x5 scrambles are 60 random moves picked by the app, not cubing.js (no random-state 5x5 solver; WCA uses random moves too; saves 210 KB) (#14).
-- MBLD: list of N scrambles only, copy all. Changing the number of cubes adds or removes cubes at the end; cancelling goes back to the set before (#14).
+- MBLD: list of N scrambles only, copy all. Changing the number of cubes adds or removes cubes at the end; cancelling goes back to the set before (#14). Removed cubes are stored with the set and come back in their old order before new ones are made, until a new set is made. Another number while cubes are being made goes on with those that are ready, also in a new set. A number that is not allowed shows "1 to 100 cubes", and the old one stays (#131).
 - No memo checking or trace. The screen stays on while a scramble, an example solve or a drill of the trainer or the flashcards is shown, not in the daily review (one setting for the device, on by default, under "Screen", #127). No progress marker / text-size control.
+- The letters of a single scramble fill the card, up to 40 px (#131). They are measured before the scramble is shown, against the window with the address bar visible, so that hiding the bar changes nothing (agent). In a low upright window, where the buttons at the bottom cover a part of the card, they fill only the part above the buttons (agent).
 - Every event shows its latest scramble until "New scramble"; the 20 sets before these, of all events together, are on a page of their own. Kept on device only, in a database of their own that logout, sync and backups do not touch (#14).
 - The next scramble is made ahead, and 4x4 has its own worker (#14).
 
