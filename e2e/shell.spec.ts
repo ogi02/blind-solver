@@ -268,7 +268,7 @@ for (const language of ['en', 'bg']) {
     for (const setupDone of [true, false]) {
       test(`every page fits and is accessible: ${language}, ${theme}${setupDone ? '' : ', first start'}`, async ({ page, isMobile }) => {
         // Many pages, each with a full check.
-        test.slow()
+        test.setTimeout(120_000)
         await startWith(page, { language, theme, setupDone })
         if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
         for (const route of setupDone ? ROUTES : FIRST_ROUTES) {

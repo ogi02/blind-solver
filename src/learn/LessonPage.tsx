@@ -204,7 +204,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
 
   // Back from one of them. After a reload, the pair that is typed.
   const opened = state?.opened
-  useShowOpened(findCase, true, found && 'pairs' in found && typed.length === 2 ? found.pairs[0] : undefined)
+  const returned = useShowOpened(findCase, true, found && 'pairs' in found && typed.length === 2 ? found.pairs[0] : undefined)
   const asked = params.get('first') ?? ''
   const first = opened?.[0] ?? (firsts.includes(asked) ? asked : firsts[0])
 
@@ -219,7 +219,9 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
       (old) => {
         const { pair: _, ...others } = Object.fromEntries(old)
         const next = readTyped(text)
-        return { ...others, first, ...(next && { pair: next }) }
+        // Without what was typed, the list is at the first letter of the pair that was opened.
+        const isReturned = returned !== undefined && found && 'pairs' in found && found.pairs.includes(returned)
+        return { ...others, first: isReturned ? returned[0] : first, ...(next && { pair: next }) }
       },
       { replace: true, preventScrollReset: true, state: { keepFocus: true, isTyping: true, from, backState } },
     )

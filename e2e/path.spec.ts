@@ -366,15 +366,15 @@ test('MBLD between the scrambler and the way back to the practice', async ({ pag
   await expect(page).toHaveURL('/learn/path/corners?chapter=practice&stage=cornersBlind')
   await expect(stage(page, 'Corners, blindfolded')).toHaveAttribute('aria-expanded', 'true')
 
-  // With the browser's back button the scrambler opens MBLD again, and still knows the practice.
+  // The browser's back button leads to the scrambler that was left too, and does not open MBLD again (#134).
   await scrambler(page).click()
   await page.getByRole('link', { name: 'MBLD' }).click()
   // The address changes first. The focus comes after the page has stored that MBLD is open.
   await expect(page.getByRole('heading', { name: 'MBLD' })).toBeFocused()
   await page.goBack()
-  await expect(page).toHaveURL('/scramble/mbld')
-  await back(page).click()
+  await expect(page).toHaveURL('/scramble')
   await expect(toStage).toBeVisible()
+  await expect(page.getByRole('radio', { name: '3x3 corners' })).toBeChecked()
 })
 
 test('a lesson opened from "When a solve fails" leads back to it, also after other chapters and algs', async ({ page }) => {

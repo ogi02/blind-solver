@@ -217,6 +217,7 @@ test.describe('the list of pairs', () => {
         const y = await topOf(page.locator(`#pair-${pair}`))
         await page.locator(`#pair-${pair}`).click()
         await expect(page).toHaveURL(`/pairs/${pair}`)
+        await expect(word(page)).toBeVisible()
         await back(page)
         await expect(page).toHaveURL('/pairs')
         await isWhole(page, pair)
@@ -533,7 +534,10 @@ test.describe('with content that comes late', () => {
       await expect(pair).toHaveCount(0)
       if (scrolls) {
         await page.mouse.move(180, 300)
+        // The page hears about it a moment later.
+        await page.evaluate(() => addEventListener('wheel', () => (document.body.dataset.wheel = 'heard'), { once: true }))
         await page.mouse.wheel(0, 20)
+        await expect(page.locator('body')).toHaveAttribute('data-wheel', 'heard')
       }
       release()
       await expect(pair).toBeAttached()

@@ -182,7 +182,8 @@ function capture(place: Place, isStaying = false) {
   // Left before it was found: it is still the place.
   if (!goal || goal.isReached) {
     place.y = scrollY
-    place.anchor = findAnchor()
+    // At the top the header is in view, and stays there.
+    place.anchor = scrollY > 0 ? findAnchor() : undefined
   }
   if (!isStaying) place.opened = undefined
 }
