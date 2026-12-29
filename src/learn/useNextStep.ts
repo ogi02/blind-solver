@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { db } from '../data/db.ts'
 import { passStep, resumeAddress, stepAfter, type Step } from './path.ts'
-import { useFinishedChapters } from './progress.ts'
+import { useFinishedChapters, useOldChapters } from './progress.ts'
 
 const NOTHING: ReadonlySet<string> = new Set()
 
@@ -9,7 +9,8 @@ const NOTHING: ReadonlySet<string> = new Set()
 export function useNextStep(step: Step, chapter?: string) {
   const { t } = useTranslation()
   const finished = useFinishedChapters() ?? NOTHING
-  const next = stepAfter(finished, step)
+  const old = useOldChapters() ?? NOTHING
+  const next = stepAfter(finished, old, step)
   return {
     to: next ? resumeAddress(finished, next) : '/learn',
     label: next ? t('path.nextStep', { step: t(`path.steps.${next}`) }) : t('learn.finish'),

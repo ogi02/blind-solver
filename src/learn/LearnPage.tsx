@@ -61,10 +61,11 @@ const NOTHING: ReadonlySet<string> = new Set()
 /** The eight steps to the first blind solve. */
 function Path() {
   const { t } = useTranslation()
-  const finished = useFinishedChapters() ?? NOTHING
+  const known = useFinishedChapters()
+  const finished = known ?? NOTHING
   const old = useOldChapters()
   // Not marked until both are known.
-  const current = old && currentStep(finished, old)
+  const current = known && old && currentStep(known, old)
   return (
     <section aria-labelledby="path" className="flex flex-col gap-2">
       <h2 id="path" className="font-semibold">
