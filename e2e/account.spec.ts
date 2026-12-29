@@ -551,6 +551,7 @@ test('the question fits at 360 px with its buttons stacked, and says when the ba
   await keepData(page, context, {})
   await askFor(page, 'ben@example.com')
   await page.setViewportSize({ width: 360, height: 640 })
+  await expect(question(page).getByRole('button')).toHaveCount(3)
   const boxes = await question(page).getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON()))
   expect(boxes).toHaveLength(3)
   for (const [i, box] of boxes.entries()) {
