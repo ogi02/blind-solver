@@ -6,11 +6,15 @@ import { db } from '../data/db.ts'
 import type { CardSettings } from '../settings/schema.ts'
 import { StorageNotice } from '../shell/Page.tsx'
 import { formatDays, formatInterval } from './format.ts'
+import { countReview } from './counts.ts'
+import { dayOf } from './days.ts'
 import { createReview, GRADES, saveReview, sortReviews, undoReview, type Grade, type Review } from './logs.ts'
+import { NotStarted } from './NotStarted.tsx'
 import { pairsWith, type PairCard } from './pairCards.ts'
-import { getProgress, getQueue, getStats, isDoneForNow, isWeak, nextDay, previewGrades, readyCards } from './schedule.ts'
+import { countNotStarted, getProgress, getQueue, getStats, isDoneForNow, isWeak, nextDay, previewGrades, readyCards } from './schedule.ts'
 import { Answer, Finished, FlashCard, GradeButtons, Numbers, PairList, PairText, SessionFrame, ShowButton, WordText } from './Session.tsx'
 import { useClock } from './useNow.ts'
+import { isCardReview, useNoReviews } from './useNoReviews.ts'
 import { usePairCards } from './usePairCards.ts'
 import { ContinueButton, Countdown, DoneForNow } from './Waiting.tsx'
 
@@ -30,6 +34,8 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   // What was graded here counts at once, before the database has told everybody about it.
   const [added, setAdded] = useState<Review[]>([])
   const [undone, setUndone] = useState<ReadonlySet<string>>(new Set())
+  // Of a day before: the counter starts again when a finished session goes on the next day.
+  const [earlier, setEarlier] = useState<ReadonlySet<string>>(new Set())
   const [canUndo, setCanUndo] = useState(false)
   const [hasFailed, setFailed] = useState(false)
   const all = useMemo(() => {
@@ -47,6 +53,9 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     return { id: look(all, now).next?.id ?? null, now }
   })
   const [isRevealed, setRevealed] = useState(false)
+  const hasNoReviews = useNoReviews() && !all.some(({ id }) => isCardReview(id))
+  // Decided when the answer is shown, so that nothing moves below the finger later.
+  const [explainsGrades, setExplainsGrades] = useState(false)
   const [clock, tick] = useClock(all)
   const { progress, queue, next } = look(all, clock)
   const ready = new Set(readyCards(queue).map(({ id }) => id))
@@ -62,6 +71,10 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     tick()
     setTurn({ id, now })
     setRevealed(false)
+  }
+  const reveal = () => {
+    setExplainsGrades(hasNoReviews)
+    setRevealed(true)
   }
   const drop = (id: string) => {
     setUndone((ids) => new Set(ids).add(id))
@@ -91,6 +104,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     show(last.card, Date.now())
     undoReview(db, last.id).catch(() => {
       // It still counts, so it must not be hidden either.
+      setAdded((list) => sortReviews([...list, last]))
       setUndone((ids) => new Set([...ids].filter((id) => id !== last.id)))
       setFailed(true)
     })
@@ -108,7 +122,12 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         {t('review.undo')}
       </button>
     )
-    const continueButton = <ContinueButton queue={queue} onContinue={() => show(next?.id ?? null, clock)} />
+    const goOn = () => {
+      const latest = added.at(-1)
+      if (latest && dayOf(latest.at) < dayOf(clock)) setEarlier(new Set(added.map(({ id }) => id)))
+      show(next?.id ?? null, clock)
+    }
+    const continueButton = <ContinueButton queue={queue} onContinue={goOn} />
     const countdown = { queue, progress, now: clock, onTick: tick } as const
     if (isDoneForNow(queue)) {
       return (
@@ -148,13 +167,14 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
           items={[
             { name: t('review.stats.today'), value: String(stats.today) },
             {
-              name: t('review.stats.retention'),
-              value: stats.retention === null ? '–' : `${Math.round(100 * stats.retention)}%`,
+              name: t('review.stats.remembered'),
+              value: stats.remembered === null ? '–' : `${Math.round(100 * stats.remembered)}%`,
               isAccent: true,
             },
             { name: t('review.stats.learnedToday'), value: String(stats.learnedToday) },
           ]}
         />
+        <NotStarted count={countNotStarted(cards, progress, queue)} perDay={newPerDay} className="-my-2 justify-center text-center text-sm" />
         {weak.length > 0 && <PairList title={t('review.weak')} pairs={weak} />}
         <div className="mt-auto flex flex-col gap-2.5">
           {continueButton}
@@ -171,8 +191,6 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     )
   }
 
-  const left = new Set([...ready, ...queue.waiting.map(({ id }) => id)])
-  const done = new Set(added.map((review) => review.card).filter((id) => !left.has(id))).size
   const asksWord = card.asks === 'word'
   const own = progress.get(card.id)
   const intervals = previewGrades(own, Math.max(turn.now, own?.outcomes.at(-1)?.at ?? 0), retention)
@@ -184,8 +202,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     <SessionFrame
       title={t(own ? 'review.title' : 'review.newCard')}
       closeTo="/"
-      done={done}
-      total={done + left.size}
+      count={countReview(added.filter(({ id }) => !earlier.has(id)), queue, card)}
       onUndo={last && undo}
       tags={[t(asksWord ? 'review.pairToWord' : 'review.wordToPair')]}
     >
@@ -193,7 +210,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       <FlashCard
         key={key}
         isRevealed={isRevealed}
-        onReveal={() => setRevealed(true)}
+        onReveal={reveal}
         onSwipe={(direction) => grade(direction === 'left' ? 1 : 3)}
         prompt={asksWord ? <PairText>{card.pair}</PairText> : <WordText>{card.word}</WordText>}
         answer={
@@ -205,13 +222,16 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         }
       />
       {isRevealed ? (
-        <GradeButtons grades={GRADES} hints={hints} onGrade={grade} />
+        <>
+          {explainsGrades && hasNoReviews && <p className="text-center text-[13px] leading-[19px] text-muted">{t('review.howWell')}</p>}
+          <GradeButtons grades={GRADES} hints={hints} onGrade={grade} />
+        </>
       ) : (
         <ShowButton
           key={`show ${key}`}
           label={t(asksWord ? 'review.showWord' : 'review.showPair')}
           question={asksWord ? [...card.pair].join(' ') : card.word}
-          onShow={() => setRevealed(true)}
+          onShow={reveal}
         />
       )}
     </SessionFrame>

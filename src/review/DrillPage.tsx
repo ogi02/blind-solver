@@ -1,13 +1,15 @@
 // Free practice. Nothing here is saved, so it cannot change when cards are due.
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useBlocker, useSearchParams } from 'react-router'
 import { primaryButton, Row, secondaryButton, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
 import { usePairs, type Pairs } from '../pairs/pairs.ts'
 import { useScreenOn } from '../scramble/useWakeLock.ts'
 import type { UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { Page, StorageNotice } from '../shell/Page.tsx'
+import { useOrigin } from '../shell/origin.ts'
+import { BackLink, Page, StorageNotice } from '../shell/Page.tsx'
+import { answerCard, countRound, getResult, hasAnswer, isFinished, startRound } from './drill.ts'
 import { useReviews, type Grade, type Review } from './logs.ts'
 import { pairCards, pairsWith, type Asks, type PairCard } from './pairCards.ts'
 import { getProgress, isWeak, sameAnswer } from './schedule.ts'
@@ -116,7 +118,7 @@ export function DrillPage() {
         <SwitchRow label={t('drill.typing')} checked={filter.typing} onChange={(typing) => change({ typing })} />
       </Section>
       {count > 0 ? (
-        <Link to={`/drill/cards?${writeFilter(filter)}`} className={primaryButton}>
+        <Link to={`/drill/cards?${writeFilter(filter)}`} state={{ from: '/drill', isBefore: true }} className={primaryButton}>
           {t('drill.start', { count })}
         </Link>
       ) : (
@@ -135,21 +137,6 @@ export function DrillSessionPage() {
   return <DrillSession data={data} filter={readFilter(params)} />
 }
 
-function shuffle<T>(items: readonly T[]): T[] {
-  const result = [...items]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[result[i], result[j]] = [result[j], result[i]]
-  }
-  return result
-}
-
-const startRound = (cards: readonly PairCard[]) => ({
-  queue: shuffle(cards),
-  total: cards.length,
-  missed: [] as PairCard[],
-  turn: 0,
-})
 const DRILL_GRADES: readonly Grade[] = [1, 3]
 
 function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
@@ -158,46 +145,60 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
   const [all] = useState(() => filterCards(data, { ...filter, weak: false, first: '', second: '' }))
   const [round, setRound] = useState(() => startRound(filterCards(data, filter)))
   const [isRevealed, setRevealed] = useState(false)
-  const { queue, total, missed, turn } = round
-  const card = queue.at(0)
-  useScreenOn(card !== undefined)
+  const { queue, total, turn } = round
+  const isOver = isFinished(round)
+  useScreenOn(!isOver)
   const setup = `/drill?${writeFilter(filter)}`
+  const { isBefore } = useOrigin()
+
+  // Going back shows the result first. No entry of its own in the history, so from there back leads to the choice.
+  const hasResult = hasAnswer(round) && !isOver
+  const close = () => setRound((current) => ({ ...current, isClosed: true }))
+  const blocker = useBlocker(({ historyAction }) => {
+    if (!hasResult || historyAction !== 'POP') return false
+    close()
+    return true
+  })
+  useEffect(() => {
+    if (blocker.state === 'blocked') blocker.reset()
+  }, [blocker])
 
   const answer = (isRight: boolean) => {
     setRevealed(false)
-    setRound((current) => {
-      const [first, ...rest] = current.queue
-      return {
-        ...current,
-        turn: current.turn + 1,
-        queue: isRight ? rest : [...rest, first],
-        missed: isRight || current.missed.includes(first) ? current.missed : [...current.missed, first],
-      }
-    })
+    setRound((current) => answerCard(current, isRight))
   }
 
-  if (!card) {
+  if (isOver) {
+    const { answered, firstTime, missed, next } = getResult(round)
     return (
       <Finished title={t(total ? 'drill.finished' : 'drill.none')}>
-        {total > 0 && (
+        {firstTime !== null && (
           <Numbers
             items={[
-              { name: t('drill.practised'), value: String(total) },
-              { name: t('drill.firstTime'), value: `${Math.round((100 * (total - missed.length)) / total)}%`, isAccent: true },
+              { name: t('drill.practised', { count: answered }), value: String(answered) },
+              { name: t('drill.firstTime'), value: `${Math.round(100 * firstTime)}%`, isAccent: true },
             ]}
           />
         )}
         {missed.length > 0 && <PairList title={t('drill.missed')} pairs={missed.map(({ pair }) => pair)} />}
         <div className="mt-auto flex flex-col gap-2.5">
-          {missed.length > 0 && (
-            <button type="button" className={primaryButton} onClick={() => setRound(startRound(missed))}>
+          {next.length > 0 && (
+            <button
+              type="button"
+              className={primaryButton}
+              onClick={() => {
+                setRevealed(false)
+                setRound(startRound(next, true))
+              }}
+            >
               {t('drill.missedAgain')}
             </button>
           )}
-          <Link to={setup} className={secondaryButton}>
+          <BackLink to={setup} inHistory={isBefore} replace className={secondaryButton}>
             {t('drill.other')}
-          </Link>
-          <Link to="/" className={secondaryButton}>
+          </BackLink>
+          {/* Going back from Home would start another drill. */}
+          <Link to="/" replace className={secondaryButton}>
             {t('review.home')}
           </Link>
         </div>
@@ -205,6 +206,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
     )
   }
 
+  const card = queue[0]
   const asksWord = card.asks === 'word'
   const question = asksWord ? [...card.pair].join(' ') : card.word
   const answers = asksWord ? [card.word] : pairsWith(all, card.word)
@@ -212,8 +214,9 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
     <SessionFrame
       title={t('drill.title')}
       closeTo={setup}
-      done={total - queue.length}
-      total={total}
+      closeBy={isBefore ? 'back' : 'replace'}
+      onClose={hasResult ? close : undefined}
+      count={countRound(round)}
       tags={[t(asksWord ? 'review.pairToWord' : 'review.wordToPair')]}
     >
       <FlashCard

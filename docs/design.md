@@ -95,7 +95,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Switch | 52×32, track `accent-strong` when on, knob `on-accent`; `role="switch"` |
 | Radio row | ring + dot in `accent-strong` |
 | Badges | Active (filled), custom (outline `accent-text`) |
-| Progress bar | 4–6px, `surface-2` track, `accent-strong` fill |
+| Progress bar | 4–6px, `surface-2` track, `accent-strong` fill. In the flashcards a second part, `accent-strong` at 40%, for the cards that still come back (#129) |
 | Letter pad | 6-column grid of the user's display letters (A–W + Z), backspace, primary action; physical keyboard also works |
 | "Use this one" | Below an alg in the tips, inside its box: text button in `accent-text`, 44px high. Once in use "You use this one" in `muted`, and "Undo" next to it until the page is left. An error below, in `danger` (#127) |
 | Pair cell | mono pair + word (ellipsis), doubles dimmed and disabled, selected = `accent-strong` outline |
