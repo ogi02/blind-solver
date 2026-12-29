@@ -37,6 +37,7 @@ const nextNoon = (page: Page, days: number) => page.clock.setSystemTime(new Date
 test('an import says how many flashcards start over, and undoing it brings their progress back', async ({ page }) => {
   await addWords(page, 'AB, abbey\nAC acid')
   await page.goto('/review')
+  await expect(button(page, 'Show word')).toBeFocused()
   await settle(page)
   await button(page, 'Show word').click()
   await settle(page)
@@ -212,6 +213,7 @@ test('drill with typed answers does not change the schedule', async ({ page }) =
 test('a double tap grades nothing', async ({ page }) => {
   await addWords(page, 'AB abbey')
   await page.goto('/review')
+  await expect(button(page, 'Show word')).toBeFocused()
   await settle(page)
   const box = (await button(page, 'Show word').boundingBox())!
   await page.mouse.dblclick(box.x + box.width * 0.6, box.y + box.height / 2)
@@ -967,6 +969,7 @@ test.describe('correcting a word from its flashcard', () => {
   test('a tap with a finger opens it, and does not swipe the card', { tag: '@phone' }, async ({ page }) => {
     await addWords(page, 'AB abbey')
     await page.goto('/review')
+    await expect(button(page, 'Show word')).toBeFocused()
     await settle(page)
     await button(page, 'Show word').tap()
     await settle(page)
