@@ -226,7 +226,7 @@ describe('undoing an import', () => {
     await undoChange(phone, undo)
     await syncAll(phone, laptop)
     for (const db of [phone, laptop]) {
-      const found = await readOverrides(db)
+      const found = await readOverrides(db, set)
       expect([...found.keys()]).toEqual(['edge/3style/AB'])
       expect(found.get('edge/3style/AB')!.text).toBe("M2 D S D2 S' D2 D' M2")
     }
@@ -273,19 +273,19 @@ describe('undoing an import', () => {
     const own = "M2 D S D2 S' D2 D' M2"
     await saveImported(phone, set, [{ pair: 'AB', text: own, isDefault: false }], { from: 'file', name: 'mine.csv' })
     await saveOverride(phone, set, 'AD', { text: set.cases.AD, isSetup: false })
-    const before = await readOverrides(phone)
+    const before = await readOverrides(phone, set)
     const undo = await saveImported(
       phone,
       set,
       [{ pair: 'AB', text: app, isDefault: true }, { pair: 'BA', text: set.cases.BA, isDefault: false }, { pair: 'AD', text: set.cases.AD, isDefault: false }],
       { from: 'paste' },
     )
-    expect([...(await readOverrides(phone)).keys()].sort()).toEqual(['edge/3style/AD', 'edge/3style/BA'])
+    expect([...(await readOverrides(phone, set)).keys()].sort()).toEqual(['edge/3style/AD', 'edge/3style/BA'])
     await syncAll(phone, laptop, phone)
     await undoChange(phone, undo)
     await syncAll(phone, laptop)
-    expect(await readOverrides(phone)).toEqual(before)
-    expect(await readOverrides(laptop)).toEqual(before)
+    expect(await readOverrides(phone, set)).toEqual(before)
+    expect(await readOverrides(laptop, set)).toEqual(before)
   })
 
   test('all pairs take a moment only', async () => {

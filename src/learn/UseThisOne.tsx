@@ -28,7 +28,7 @@ const buttonClass = 'min-h-11 text-sm font-semibold text-accent-text'
 
 function Action({ set, choices, setChoices, letter, text }: Tips & { letter: string; text: string }) {
   const { t } = useTranslation()
-  const overrides = useOverrides()
+  const overrides = useOverrides(set)
   const records = useAlgRecords()
   const [hasFailed, setFailed] = useState(false)
   const isBusy = useRef(false)

@@ -112,7 +112,7 @@ test('own algs stay as they are, also those that were the app\'s own before #116
     await saveOverride(database, r2, letter, checked.alg)
   }
   const expected = own.map(([letter, text]) => [`wing/r2/${letter}`, { text, isSetup: !'IS'.includes(letter) }])
-  expect(Object.fromEntries(await readOverrides(database))).toEqual(Object.fromEntries(expected))
+  expect(Object.fromEntries(await readOverrides(database, r2))).toEqual(Object.fromEntries(expected))
 })
 
 test('all 23 x 22 ordered pairs make exactly their cycle on 4x4 and 5x5, with I and S swapped as second targets', () => {

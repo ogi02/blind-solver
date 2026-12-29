@@ -19,13 +19,16 @@ const subscribeToFailures = (listener: () => void) => {
 }
 export const useStorageFailed = () => useSyncExternalStore(subscribeToFailures, () => failing.size > 0)
 
+/** For `useSyncExternalStore`. */
+export type LiveStore<T> = { subscribe: (listener: () => void) => () => void; get: () => T | null }
+
 /**
- * A hook for data from the database that follows every change, from any tab or device.
+ * Data from the database that follows every change, from any tab or device.
  * The query starts with the first component that needs it and then stays, so that
  * coming back to a screen shows it at once. `null` until the first result.
  * `database` is the one that the query reads.
  */
-export function createLive<T>(read: () => Promise<T>, database: Dexie = db): () => T | null {
+export function createLiveStore<T>(read: () => Promise<T>, database: Dexie = db): LiveStore<T> {
   const query = Symbol()
   let value: T | null = null
   let isStarted = false
@@ -60,5 +63,11 @@ export function createLive<T>(read: () => Promise<T>, database: Dexie = db): () 
     }
     return () => void listeners.delete(listener)
   }
-  return () => useSyncExternalStore(subscribe, () => value)
+  return { subscribe, get: () => value }
+}
+
+/** The same as a hook. */
+export function createLive<T>(read: () => Promise<T>, database?: Dexie): () => T | null {
+  const { subscribe, get } = createLiveStore(read, database)
+  return () => useSyncExternalStore(subscribe, get)
 }

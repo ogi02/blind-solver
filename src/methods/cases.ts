@@ -3,7 +3,7 @@ import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, sim
 import { db, type Database } from '../data/db.ts'
 import { changeWithUndo, type Undo } from '../data/undo.ts'
 import { useEffect, useSyncExternalStore } from 'react'
-import { createLive } from '../data/live.ts'
+import { createLiveStore, type LiveStore } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
 import { OP_CORNERS, OP_EDGES } from './op.ts'
 import { OROZCO_CORNERS } from './orozco.ts'
@@ -206,22 +206,33 @@ export function checkAlg(set: CaseSet, letters: string, input: string): CheckedA
 /** The user's own algs by case set and letters, such as "edge/op/L". */
 export type Overrides = ReadonlyMap<string, CaseAlg>
 
-export async function readOverrides(database: Database): Promise<Overrides> {
-  const overrides = new Map<string, CaseAlg>()
-  const records = await database.list('alg')
-  // After the last read from the database: a live query must not wait for anything else before one.
-  const used = new Set(records.map(({ id }) => id.slice(0, id.lastIndexOf('/'))))
-  await Promise.all(CASE_SETS.filter((set) => used.has(set.id)).map(loadCaseSet))
-  for (const { id, data } of records) {
-    const cut = id.lastIndexOf('/')
-    const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
-    const letters = id.slice(cut + 1)
-    const { text, source } = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {}
-    if (!set || !Object.hasOwn(set.cases, letters) || typeof text !== 'string') continue
-    // Checked again: a backup or another version of the app can hold anything.
+/** The last text that was checked for a case, and its alg if it was right. A full 3-style set takes a moment to check. */
+const checkedTexts = new Map<string, { text: string; alg: CaseAlg | null }>()
+function checkStored(set: CaseSet, letters: string, text: string): CaseAlg | null {
+  const id = overrideId(set, letters)
+  let last = checkedTexts.get(id)
+  if (last?.text !== text) {
     const checked = checkAlg(set, letters, text)
+    last = { text, alg: 'alg' in checked ? checked.alg : null }
+    checkedTexts.set(id, last)
+  }
+  return last!.alg
+}
+
+/** Those of one set. Without its cases nobody can say which there are, and "none" would be wrong: exports and imports rely on it. */
+export async function readOverrides(database: Database, set: CaseSet): Promise<Overrides> {
+  if (!isLoaded(set)) throw new Error(`The cases of ${set.id} are not loaded`)
+  const overrides = new Map<string, CaseAlg>()
+  const start = overrideId(set, '')
+  const records = await database.records.where('[kind+id]').between(['alg', start], ['alg', `${start}\uffff`]).toArray()
+  for (const { id, data, deleted } of records) {
+    const letters = id.slice(start.length)
+    const { text, source } = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {}
+    if (deleted || !Object.hasOwn(set.cases, letters) || typeof text !== 'string') continue
+    // Checked here too: a backup or another version of the app can hold anything.
+    const alg = checkStored(set, letters, text)
     const from = readSource(source)
-    if ('alg' in checked) overrides.set(id, from ? { ...checked.alg, source: from } : checked.alg)
+    if (alg) overrides.set(id, from ? { ...alg, source: from } : alg)
   }
   return overrides
 }
@@ -229,12 +240,13 @@ export async function readOverrides(database: Database): Promise<Overrides> {
 /**
  * Deletes the user's algs for these case sets that no longer do what the set needs, such as OP corner
  * algs from when the buffer was A (#47). Deleted, not only ignored, so that the account loses them too.
+ * Not those of a set that is not loaded: without its cases, every alg would look wrong.
  */
 export async function removeInvalidOverrides(database: Database, setIds: readonly string[]) {
   const invalid = (await database.list('alg')).flatMap(({ id, data }) => {
     const cut = id.lastIndexOf('/')
     const set = CASE_SETS.find((other) => other.id === id.slice(0, cut))
-    if (!set || !setIds.includes(set.id)) return []
+    if (!set || !setIds.includes(set.id) || !isLoaded(set)) return []
     const letters = id.slice(cut + 1)
     const text = typeof data === 'object' && data !== null ? (data as Record<string, unknown>).text : null
     const valid = Object.hasOwn(set.cases, letters) && typeof text === 'string' && 'alg' in checkAlg(set, letters, text)
@@ -243,8 +255,22 @@ export async function removeInvalidOverrides(database: Database, setIds: readonl
   if (invalid.length > 0) await database.remove('alg', invalid)
 }
 
-/** `null` until they are loaded. */
-export const useOverrides = createLive(() => readOverrides(db))
+const overrideStores = new Map<string, LiveStore<Overrides>>()
+const NOT_KNOWN: LiveStore<Overrides> = { subscribe: () => () => {}, get: () => null }
+
+/**
+ * The user's own algs of this set. `null` until they are read, which starts once the cases of the set are loaded: see
+ * `useCaseSet`. So a file that is missing keeps back only the own algs of its set, and `null` never means "none".
+ */
+export function useOverrides(set: CaseSet): Overrides | null {
+  const isReady = useSyncExternalStore(subscribeToLoads, () => isLoaded(set))
+  let store = NOT_KNOWN
+  if (isReady) {
+    store = overrideStores.get(set.id) ?? createLiveStore(() => readOverrides(db, set))
+    overrideStores.set(set.id, store)
+  }
+  return useSyncExternalStore(store.subscribe, store.get)
+}
 
 export const overrideId = (set: CaseSet, letters: string) => `${set.id}/${letters}`
 

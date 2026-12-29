@@ -65,7 +65,7 @@ describe('"Use this one"', () => {
     for (const { set, letter, text } of all) {
       await takeOver(db, set, letter, text)
       expect(await stored(db, set, letter), `${set.id} ${letter}`).toEqual({ text })
-      const used = (await readOverrides(db)).get(overrideId(set, letter))!
+      const used = (await readOverrides(db, set)).get(overrideId(set, letter))!
       // As if it was typed.
       expect(used).toEqual((checkAlg(set, letter, text) as { alg: object }).alg)
       expect(formatAlg(wholeAlg(set, used), 3)).not.toBe(formatAlg(wholeAlg(set, defaultAlg(set, letter)), 3))

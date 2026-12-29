@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { useStorageFailed } from '../data/live.ts'
 import { goBackTo } from './place.ts'
+import { useIsUnsaved } from './unsaved.ts'
 
 type PageProps = {
   title: string
@@ -23,6 +24,16 @@ export function StorageNotice() {
   return (
     <p role="alert" className="rounded-card border border-danger px-4 py-3 text-sm">
       {t('common.storageFailed')}
+    </p>
+  )
+}
+
+/** That something the user did was not saved, such as a finished chapter. */
+export function NotSaved({ className = '' }: { className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <p role="alert" className={`text-sm text-danger ${className}`}>
+      {t('pairs.failed')}
     </p>
   )
 }
@@ -69,6 +80,7 @@ export function BackLink({ ref, to, replace, state, label, onClick, className, c
 /** Header and content of one screen; also sets the document title. */
 export function Page({ title, back, backState, actions, children }: PageProps) {
   const { t } = useTranslation()
+  const isUnsaved = useIsUnsaved()
   return (
     <>
       <title>{`${title} · Blind Learner`}</title>
@@ -91,6 +103,7 @@ export function Page({ title, back, backState, actions, children }: PageProps) {
       </header>
       <main className="flex flex-col gap-5 px-5 pt-2 pb-8">
         <StorageNotice />
+        {isUnsaved && <NotSaved />}
         {children}
       </main>
     </>

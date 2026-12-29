@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
+import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { AlgError, displayAlg, formatAlg, invert, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
+import { useStorageFailed } from '../data/live.ts'
 import {
   checkAlg,
   defaultAlg,
@@ -41,19 +43,26 @@ const backTo = (letters: string, { from, backState }: ReturnType<typeof useOrigi
 
 /** One target: its alg, and a field for the user's own. `step` is the lesson of the learning path that it was opened from. */
 export function CasePage({ step }: { step?: LessonStep }) {
-  const { t } = useTranslation()
   const { letters = '', ...address } = useParams()
   const type = step ? LESSON_TYPES[step] : (address.type ?? '')
   const method = step ? 'op' : (address.method ?? '')
-  const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
-  const overrides = useOverrides()
-  const [params] = useSearchParams()
-  const origin = useOrigin()
   const set = useCaseSet(type, method)
   const lesson = step ? pathOf(step) : `/learn/${type}/${method}`
   useTellOpened(lesson, letters)
   if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
   if (!set || !Object.hasOwn(set.cases, letters)) return <NotFoundPage />
+  return <Case set={set} letters={letters} lesson={lesson} />
+}
+
+/** `lesson` is its address. */
+function Case({ set, letters, lesson }: { set: CaseSet; letters: string; lesson: string }) {
+  const { t } = useTranslation()
+  const [{ letters: scheme, showAdjustedLetters }] = useUserSettings()
+  const overrides = useOverrides(set)
+  // If the storage cannot be read, the page says so, and the app's algs are still of use.
+  const isKnown = useStorageFailed() || overrides !== null
+  const [params] = useSearchParams()
+  const origin = useOrigin()
   const name = toDisplay(letters, scheme)
   const list = algsAddress(lesson, params)
   const own = overrides?.get(overrideId(set, letters)) ?? null
@@ -85,15 +94,15 @@ export function CasePage({ step }: { step?: LessonStep }) {
           </PlaceScope>
         </section>
       )}
-      {set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
-      {partner && (
+      {isKnown && set.swap?.isInterchange && letters !== 'B' && <Backwards set={set} alg={own ?? defaultAlg(set, letters)} />}
+      {isKnown && partner && (
         <section className="flex flex-col gap-1 rounded-card border border-border bg-surface px-4 py-3.5">
           <h2 className="text-[13px] text-muted">{t('learn.second', { letter: toDisplay(partner, scheme) })}</h2>
           <AlgText set={set} alg={overrides?.get(overrideId(set, partner)) ?? defaultAlg(set, partner)} />
         </section>
       )}
-      {/* The field starts with the saved alg, so it waits for it. */}
-      {overrides && <OwnAlg key={own?.text} set={set} letters={letters} name={name} own={own} list={list} />}
+      {/* The field shows the saved alg, so it waits for it. */}
+      {overrides && <OwnAlg key={overrideId(set, letters)} set={set} letters={letters} name={name} own={own} list={list} />}
     </Page>
   )
 }
@@ -159,10 +168,16 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
   const origin = useOrigin()
   const [{ sliceStyle }] = useUserSettings()
   // In the user's slice style; checkAlg stores it in r style again.
-  const [text, setText] = useState(own ? displayAlg(own.text, set.size, sliceStyle) : '')
+  const saved = own ? displayAlg(own.text, set.size, sliceStyle) : ''
+  /** `null` while it is the saved one, which a sync can change. What was typed stays. */
+  const [typed, setTyped] = useState<string | null>(null)
+  const text = typed ?? saved
+  const mayLeave = useRef(false)
   const [hasFailed, setFailed] = useState(false)
   const checked = checkAlg(set, letters, text)
   const isDefault = 'alg' in checked && checked.alg.text === defaultAlg(set, letters).text
+  // The saved one, written another way, such as "Lw" for "l", is no change.
+  const isSaved = text.trim() === saved.trim() || ('alg' in checked && checked.alg.text === own?.text)
   const canSave = text.trim() !== '' && 'alg' in checked && !isDefault
 
   const message = () => {
@@ -180,7 +195,14 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
     return t(`learn.errors.${code}`, { found })
   }
   const back = () => goBack(list, { state: backTo(letters, origin) })
-  const change = (work: Promise<unknown>) => void work.then(back, () => setFailed(true))
+  const change = (work: Promise<unknown>) =>
+    void work.then(
+      () => {
+        mayLeave.current = true
+        back()
+      },
+      () => setFailed(true),
+    )
 
   return (
     <form
@@ -198,7 +220,7 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         rows={2}
         maxLength={MAX_ALG}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => setTyped(event.target.value === saved ? null : event.target.value)}
         lang="en"
         autoComplete="off"
         autoCorrect="off"
@@ -232,13 +254,20 @@ function OwnAlg({ set, letters, name, own, list }: OwnAlgProps) {
         </button>
       )}
       <div className="mt-2 flex gap-2.5 *:flex-1 *:last:flex-2">
-        <BackLink to={list} state={backTo(letters, origin)} className={secondaryButton}>
+        <BackLink
+          to={list}
+          state={backTo(letters, origin)}
+          // Whoever cancels means it. With a key pressed the page stays, next to a new tab.
+          onClick={(event) => (mayLeave.current = !(event.ctrlKey || event.metaKey || event.shiftKey))}
+          className={secondaryButton}
+        >
           {t('common.cancel')}
         </BackLink>
         <button type="submit" disabled={!canSave} className={`${primaryButton} disabled:bg-surface-2 disabled:text-muted`}>
           {t('pairs.save')}
         </button>
       </div>
+      <DiscardQuestion isChanged={!isSaved} mayLeave={mayLeave} text={t('pairs.unsavedText', { pair: name })} />
     </form>
   )
 }

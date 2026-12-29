@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { secondaryButton } from '../components/controls.tsx'
@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon.tsx'
 import { db } from '../data/db.ts'
 import { withEvent } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
+import { NotSaved } from '../shell/Page.tsx'
 import { FailsLink } from './FailsLink.tsx'
 import { useFinishedChapters } from './progress.ts'
 import { isStageDone, setStageDone, STAGE_EVENTS, type Stage } from './path.ts'
@@ -30,8 +31,15 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
   /** `null` for the current one. */
   const setOpen = (stage: Stage | 'none' | null) =>
     setParams({ chapter, ...(stage && { stage }) }, { replace: true, preventScrollReset: true, state: { keepFocus: true } })
+  /** Its last tick, or taking that back, was not saved. */
+  const [unsaved, setUnsaved] = useState<Stage | null>(null)
+  const save = (stage: Stage, isDone: boolean) => {
+    // Said again if it fails again.
+    setUnsaved(null)
+    setStageDone(db, stage, isDone).catch(() => setUnsaved(stage))
+  }
   const tick = (stage: Stage) => {
-    void setStageDone(db, stage, true)
+    save(stage, true)
     setOpen(null)
     // The button goes away with the text of the stage.
     const next = stages.find((other) => other !== stage && !isStageDone(finished, other)) ?? stage
@@ -82,12 +90,13 @@ export function Checklist({ items }: { items: readonly { id: string; title: stri
                   >
                     {t('start.scrambler')}
                   </Link>
-                  <button type="button" onClick={() => (isDone ? void setStageDone(db, stage, false) : tick(stage))} className={secondaryButton}>
+                  <button type="button" onClick={() => (isDone ? save(stage, false) : tick(stage))} className={secondaryButton}>
                     {t(isDone ? 'start.undo' : 'start.tick')}
                   </button>
                   <FailsLink practice={address} event={STAGE_EVENTS[stage]} className="-mt-1 -mb-2 self-center" />
                 </div>
               )}
+              {unsaved === stage && <NotSaved className="px-3.5 pb-3.5" />}
             </li>
           )
         })}

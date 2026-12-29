@@ -41,9 +41,9 @@ test('own algs are saved, checked when read, and reverted', async () => {
     { id: 'edge/unknown/A', data: { text: 'R' } },
     { id: 'edge/op/A', data: null },
   ])
-  expect([...(await readOverrides(database))]).toEqual([['edge/op/L', { text: 'L Lw2', isSetup: true }]])
+  expect([...(await readOverrides(database, edges))]).toEqual([['edge/op/L', { text: 'L Lw2', isSetup: true }]])
   await revertOverride(database, edges, 'L')
-  expect((await readOverrides(database)).size).toBe(0)
+  expect((await readOverrides(database, edges)).size).toBe(0)
 })
 
 test('OP corners: the buffer is E, swapped with V, and the setups are the chosen ones (#47)', () => {

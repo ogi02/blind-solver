@@ -66,12 +66,15 @@ export const isStageDone = (finished: Finished, stage: Stage) =>
 
 export async function setStageDone(database: Database, stage: Stage, isDone: boolean) {
   if (isDone) return saveDone(database, [stageId(stage)])
-  if (CORNERS.includes(stage) && (await database.list('lesson')).some(({ id }) => id === OLD_CORNERS)) {
-    // Only this half of the old tick is taken back.
-    await database.save('lesson', CORNERS.filter((other) => other !== stage).map((other) => ({ id: stageId(other), data: true })))
-    await database.remove('lesson', [OLD_CORNERS])
-  }
-  await database.remove('lesson', [stageId(stage)])
+  // All of it or nothing.
+  await database.transaction('rw', database.records, async () => {
+    if (CORNERS.includes(stage) && (await database.list('lesson')).some(({ id }) => id === OLD_CORNERS)) {
+      // Only this half of the old tick is taken back.
+      await database.save('lesson', CORNERS.filter((other) => other !== stage).map((other) => ({ id: stageId(other), data: true })))
+      await database.remove('lesson', [OLD_CORNERS])
+    }
+    await database.remove('lesson', [stageId(stage)])
+  })
 }
 
 export const closeCard = (database: Database) => database.save('lesson', [{ id: CLOSED, data: true }])

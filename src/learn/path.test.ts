@@ -321,6 +321,15 @@ test('undoing one half of the old corners tick keeps the other', async () => {
   expect(await read()).toEqual(['cornersBlind'])
 })
 
+test('undoing one half of the old corners tick is stored completely or not at all (#156)', async () => {
+  const db = device()
+  await db.save('lesson', [{ id: 'start/stage-corners', data: true }])
+  const before = await db.records.toArray()
+  db.remove = () => Promise.reject(new DOMException('full', 'QuotaExceededError'))
+  await expect(setStageDone(db, 'cornersBlind', false)).rejects.toThrow('full')
+  expect(await db.records.toArray()).toEqual(before)
+})
+
 test('the card stays closed for people who closed the old one, and a tick that is undone does not bring it back', async () => {
   const db = device()
   await db.save('lesson', ticks('edges', 'edgesBlind', 'whole', 'wholeBlind').map((id) => ({ id, data: true })))

@@ -7,6 +7,7 @@ import { db } from '../data/db.ts'
 import type { CaseSet } from '../methods/cases.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { PlaceScope } from '../shell/PlaceScope.tsx'
+import { watchSaving } from '../shell/unsaved.ts'
 import { Blocks } from './Blocks.tsx'
 import type { Chapter } from './lesson.ts'
 import type { Step } from './path.ts'
@@ -88,7 +89,7 @@ export function ChapterView({ name, chapters, index, type, set, size, step, chil
           <Link
             to={next ? address(next) : '/learn'}
             state={next && state}
-            onClick={() => void finishChapter(db, name, id)}
+            onClick={() => watchSaving(finishChapter(db, name, id))}
             className={primaryButton}
           >
             {t(next ? 'learn.next' : 'learn.finish')}

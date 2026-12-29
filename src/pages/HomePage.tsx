@@ -18,6 +18,7 @@ import { usePairCards } from '../review/usePairCards.ts'
 import { Countdown } from '../review/Waiting.tsx'
 import { deviceStore, useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { watchSaving } from '../shell/unsaved.ts'
 import { useAccount } from '../sync/account.ts'
 import { readPending } from '../sync/pendingLogin.ts'
 import { SyncButton } from '../sync/SyncStatus.tsx'
@@ -93,7 +94,7 @@ function Boxes() {
             onClose={() => {
               focusTitle()
               setClosing('closed')
-              void closeCard(db)
+              watchSaving(closeCard(db))
             }}
           />
         )}

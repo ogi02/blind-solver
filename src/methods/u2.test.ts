@@ -131,7 +131,7 @@ describe.each(TYPES)('U2 for $type', ({ type, names, buffer, helper, special, si
       await saveOverride(database, u2, letter, checked.alg)
     }
     const expected = own.map(([letter, text]) => [`${u2.id}/${letter}`, { text, isSetup: !special.includes(letter) }])
-    expect(Object.fromEntries(await readOverrides(database))).toEqual(Object.fromEntries(expected))
+    expect(Object.fromEntries(await readOverrides(database, u2))).toEqual(Object.fromEntries(expected))
   })
 
   test('without the other letter, a special goes wrong in the second place', () => {
