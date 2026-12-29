@@ -18,7 +18,7 @@ import { Page } from '../shell/Page.tsx'
 import { isSamePiece } from '../train/deck.ts'
 import { Alg, Blocks, CaseText } from './Blocks.tsx'
 import { ChapterView } from './ChapterView.tsx'
-import { bufferOf, findPairs, readTyped } from './findPair.ts'
+import { bufferOf, cutTyped, findPairs, readTyped } from './findPair.ts'
 import { getLesson } from './lesson.ts'
 import { LettersLink } from './LettersLink.tsx'
 import { BIG_BLIND, FAILS, LESSON_TYPES, PATH, pathOf, type LessonStep } from './path.ts'
@@ -226,7 +226,9 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
   const shown = problem ? [] : pairs.filter((pair) => (found && 'pairs' in found ? found.pairs.includes(pair) : pair[0] === first))
   const choose = (letter: string) =>
     setParams((old) => ({ ...Object.fromEntries(old), first: letter }), { replace: true, state: { keepFocus: true, from, backState } })
-  const type = (text: string) => {
+  const type = (value: string) => {
+    const text = cutTyped(value)
+    if (text === query) return
     setQuery(text)
     setParams(
       (old) => {
@@ -326,7 +328,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
           id="pair"
           type="search"
           value={query}
-          maxLength={2}
+          // No maxLength: it would cut a pasted "B F" before the space is taken out.
           onChange={(event) => type(event.target.value)}
           lang="en"
           autoComplete="off"

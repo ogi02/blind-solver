@@ -4,8 +4,11 @@ import type { CaseSet } from '../methods/cases.ts'
 
 export const bufferOf = (set: CaseSet) => METHODS[set.type].find(({ id }) => id === set.method)!.buffer
 
+const firstTwo = (text: string) => [...text].slice(0, 2).join('')
+/** What the field keeps of a text that is typed or pasted, such as "B F". */
+export const cutTyped = (text: string) => firstTwo(text.replace(/\s/g, ''))
 /** What was typed, or stands in the address, as it is compared: at most two capitals. */
-export const readTyped = (text: string) => [...text.replace(/\s/g, '').toUpperCase()].slice(0, 2).join('')
+export const readTyped = (text: string) => firstTwo(cutTyped(text).toUpperCase())
 
 export type Found =
   | { pairs: string[] }

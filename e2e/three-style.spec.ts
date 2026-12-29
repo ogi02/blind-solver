@@ -321,3 +321,45 @@ test('the last chapter leads to the scramble with both memos, and the header sti
   await page.getByRole('link', { name: 'Back', exact: true }).click()
   await expect(page).toHaveURL(opened)
 })
+
+test('the field takes a pasted pair with a space, and never more than two letters', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/learn/edge/3style?view=algs')
+  const result = page.getByRole('main').getByRole('listitem')
+  const paste = async (text: string) => {
+    await page.evaluate((copied) => navigator.clipboard.writeText(copied), text)
+    await field(page).press('ControlOrMeta+a')
+    await field(page).press('ControlOrMeta+v')
+  }
+  for (const text of ['B F', ' B F ', 'BF']) {
+    await field(page).fill('')
+    await paste(text)
+    await expect(field(page)).toHaveValue('BF')
+    await expect(result).toHaveCount(1)
+    await expect(page).toHaveURL(/pair=BF/)
+  }
+  // A third letter, a space, and the first letter again.
+  await field(page).press('End')
+  await field(page).pressSequentially('g ')
+  await expect(field(page)).toHaveValue('BF')
+  await expect(pair(page, 'UR LF')).toBeVisible()
+  await field(page).press('Backspace')
+  await expect(field(page)).toHaveValue('B')
+  await expect(result).toHaveCount(21)
+  await paste('Я Б Г')
+  await expect(field(page)).toHaveValue('ЯБ')
+  await expect(status(page)).toHaveText('Type the letters of your scheme.')
+
+  // Letters that are composed, as by the keyboard of an Android phone.
+  await field(page).fill('')
+  const client = await context.newCDPSession(page)
+  for (const text of ['b', 'bf']) await client.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
+  await expect(field(page)).toHaveValue('bf')
+  await expect(result).toHaveCount(1)
+  await client.send('Input.insertText', { text: 'bf' })
+  await expect(field(page)).toHaveValue('bf')
+  await client.send('Input.imeSetComposition', { text: 'g', selectionStart: 1, selectionEnd: 1 })
+  await client.send('Input.insertText', { text: 'g' })
+  await expect(field(page)).toHaveValue('bf')
+  await expect(result).toHaveCount(1)
+})

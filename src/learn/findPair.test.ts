@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 import { pieceName, SPEFFZ, toDisplay } from '../cube'
 import { findCaseSet, loadAllCaseSets } from '../methods/cases'
-import { bufferOf, findPairs, readTyped } from './findPair'
+import { bufferOf, cutTyped, findPairs, readTyped } from './findPair'
 
 beforeAll(loadAllCaseSets)
 
@@ -12,6 +12,10 @@ const CYRILLIC_B = 'В'
 
 test('what is typed is read as at most two capitals', () => {
   expect(['bf', ' b f ', 'B', '', ' ', 'bfg', 'б1'].map(readTyped)).toEqual(['BF', 'BF', 'B', '', '', 'BF', 'Б1'])
+})
+
+test('the field keeps two letters as they were typed, without spaces', () => {
+  expect(['b f', ' B\tF\n', 'bfg', 'B ', ' ', 'я', 'яб г'].map(cutTyped)).toEqual(['bf', 'BF', 'bf', 'B', '', 'я', 'яб'])
 })
 
 describe.each([['edge', 'UF', 'CI'], ['corner', 'UFR', 'CJM']])('3-style %s', (type, buffer, onBuffer) => {

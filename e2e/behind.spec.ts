@@ -156,3 +156,45 @@ for (const language of ['en', 'bg']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   })
 }
+
+test('if the database does not answer, the steps are open, and stay so when it does', async ({ page }) => {
+  test.slow()
+  await start(page)
+  await home(page)
+  await store(page, { [CLOSED]: true, 'path/letters': true })
+  await page.addInitScript(() => {
+    // Opens for real only once it is let go.
+    const open = indexedDB.open.bind(indexedDB)
+    const waiting: (() => void)[] = []
+    let isFree = false
+    Object.assign(window, {
+      letGo: () => {
+        isFree = true
+        waiting.forEach((go) => go())
+      },
+    })
+    IDBFactory.prototype.open = (...args) => {
+      if (isFree) return open(...args)
+      let real: IDBOpenDBRequest | undefined
+      const request = {
+        get result() { return real!.result },
+        get error() { return real!.error },
+        get transaction() { return real!.transaction },
+      } as IDBOpenDBRequest
+      waiting.push(() => {
+        real = open(...args)
+        for (const name of ['onsuccess', 'onerror', 'onblocked', 'onupgradeneeded'] as const)
+          real[name] = (event: Event) => (request[name] as ((event: Event) => void) | null)?.(event)
+      })
+      return request
+    }
+  })
+  await page.goto('/learn')
+  await expect(step(page, 'OP corners')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('link', { name: /^r2/ })).toBeVisible()
+  await expect(step(page, 'Letters')).not.toContainText('Done')
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo())
+  await expect(step(page, 'Letters')).toContainText('Done')
+  await expect(step(page, 'OP corners')).toBeVisible()
+  await expect(row(page)).toHaveCount(0)
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
@@ -18,10 +18,13 @@ import { NextStep, StepBar } from './PathParts.tsx'
 import { chapterId, useFinishedChapters, useOldChapters } from './progress.ts'
 import { useContinueCard } from './useContinueCard.ts'
 
+/** How long Learn waits for the progress, in ms. Normally it takes a few. */
+const GIVE_UP_AFTER = 1000
+
 /**
  * Whether the steps are one row, because they are behind the learner: there is no Continue card, and lessons for other
  * methods are being learned (#128). Decided once, so that nothing folds or unfolds while Learn is on the screen. `null`
- * until it is known.
+ * until it is known. A database that cannot be read, or does not answer, leaves them open.
  */
 function useIsPathBehind() {
   const [{ learning }] = useUserSettings()
@@ -29,6 +32,10 @@ function useIsPathBehind() {
   const card = useContinueCard(state?.passed)
   const hasFailed = useStorageFailed()
   const [isBehind, setBehind] = useState<boolean | null>(null)
+  useEffect(() => {
+    const timer = setTimeout(() => setBehind((now) => now ?? false), GIVE_UP_AFTER)
+    return () => clearTimeout(timer)
+  }, [])
   if (isBehind !== null) return isBehind
   const learnsOthers = Object.values(learning).some((methods) => methods.some((id) => id !== 'op'))
   const decided = !learnsOthers || hasFailed ? false : card === undefined ? null : card === null
