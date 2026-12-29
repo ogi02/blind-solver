@@ -248,7 +248,7 @@ test('every open stage has the link, ticked or not', async ({ page }) => {
 test('multiblind has a heading of its own in Learn, not that of the big cubes', async ({ page }) => {
   await startIn(page)
   await page.goto('/learn')
-  const several = page.locator('section', { has: page.getByRole('heading', { name: 'Several cubes' }) })
+  const several = page.locator('section', { has: page.getByRole('heading', { name: 'More than one cube' }) })
   await expect(several.getByRole('link')).toHaveCount(1)
   await expect(several.getByRole('link')).toContainText('Multiblind')
 })

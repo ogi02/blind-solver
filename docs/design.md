@@ -88,7 +88,7 @@ All shown on the **Components** board of the prototype unless noted.
 | Card / list group | `surface`, 1px `border`, radius 16, rows separated by `surface-2` lines, rows ≥ 44px |
 | Segmented control | `surface-2` track, selected segment `surface`; `role="radiogroup"` |
 | Choice chips | pill, selected = `accent` fill; wrap, never scroll sideways |
-| Piece groups | "3x3" and "Big cubes (4x4 and 5x5)" as 16px semibold headings, the piece types below them in 13px `muted`; in the setup, Settings, Learn and Train (#96). In Learn the card on multiblind has the heading "Several cubes" in the same style (#124) |
+| Piece groups | "3x3" and "Big cubes (4x4 and 5x5)" as 16px semibold headings, the piece types below them in 13px `muted`; in the setup, Settings, Learn and Train (#96). In Learn the card on multiblind has the heading "More than one cube" in the same style (#124) |
 | Event grid | Scrambler: 3×2 grid of all six events, no horizontal scrolling |
 | Switch | 52×32, track `accent-strong` when on, knob `on-accent`; `role="switch"` |
 | Radio row | ring + dot in `accent-strong` |
