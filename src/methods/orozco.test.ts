@@ -59,7 +59,7 @@ test('own algs: inserts, whole algs, and the second target instead of the first'
 test('own algs are saved, read and reverted', async () => {
   const database = new Database('orozco')
   await saveOverride(database, orozco, 'T', { text: "D R D' R'", isSetup: true })
-  expect([...(await readOverrides(database))]).toEqual([['corner/orozco/T', { text: "D R D' R'", isSetup: true }]])
+  expect([...(await readOverrides(database, orozco))]).toEqual([['corner/orozco/T', { text: "D R D' R'", isSetup: true }]])
   await revertOverride(database, orozco, 'T')
-  expect((await readOverrides(database)).size).toBe(0)
+  expect((await readOverrides(database, orozco)).size).toBe(0)
 })

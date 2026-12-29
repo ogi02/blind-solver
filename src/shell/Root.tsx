@@ -2,13 +2,16 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import { UpdateToast } from '../pwa/UpdateToast.tsx'
 import { showPlace } from './place.ts'
+import { showsEntry } from './unsaved.ts'
 import { hasShownItemFocus, Place } from './usePlace.ts'
 
 /** Around every screen, setup included. */
 export function Root() {
   const { key, pathname, state } = useLocation() as { key: string; pathname: string; state: { keepFocus?: boolean } | null }
-  const isBack = useNavigationType() === 'POP'
+  const action = useNavigationType()
+  const isBack = action === 'POP'
   useLayoutEffect(showPlace, [key])
+  useLayoutEffect(() => showsEntry(key, pathname, action === 'REPLACE'), [key, pathname, action])
   // For screens that focus something better by themselves.
   const keepFocus = state?.keepFocus
 

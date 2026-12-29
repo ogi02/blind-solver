@@ -28,18 +28,19 @@ export function OldAddress({ method }: { method?: string }) {
 }
 
 export function DrillPage({ method }: { method?: string }) {
-  const { t } = useTranslation()
   const params = useParams()
+  const found = findCaseSet(params.type ?? '', method ?? params.method ?? '')
+  // Not a drill, so with the navigation.
+  return found ? <DrillOf found={found} /> : <Shell><NotFoundPage /></Shell>
+}
+
+function DrillOf({ found }: { found: CaseSet }) {
+  const { t } = useTranslation()
   const [search] = useSearchParams()
-  const type = params.type ?? ''
-  const id = method ?? params.method ?? ''
-  const found = findCaseSet(type, id)
-  const set = useCaseSet(type, id)
-  const overrides = useOverrides()
+  const set = useCaseSet(found.type, found.method)
+  const overrides = useOverrides(found)
   const setName = useSetName()
   const cases = useMemo(() => (set && overrides ? chooseCases(trainCases(set, overrides), readChoice(set, search)) : null), [set, overrides, search])
-  // Not a drill, so with the navigation.
-  if (!found) return <Shell><NotFoundPage /></Shell>
   const choice = readChoice(found, search)
   const isBig = found.type === 'wing' || found.type === 'xcenter'
   return (

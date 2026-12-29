@@ -6,7 +6,7 @@ import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { METHODS, SPEFFZ, stickerName, toDisplay } from '../cube'
 import { db } from '../data/db.ts'
 import { setLastImport } from '../data/lastImport.ts'
-import { LoadingCasesPage } from '../methods/LoadingCases.tsx'
+import { LoadingCases } from '../methods/LoadingCases.tsx'
 import { findCaseSet, saveImported, useCaseSet, useOverrides, type CaseSet, type Overrides } from '../methods/cases.ts'
 import { previewSheet, sheetSource, type SheetChange, type SheetIssue, type SheetLetters, type SheetPreview } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
@@ -23,18 +23,29 @@ const SHOWN_ROWS = 100
 /** A comm sheet for a pair set: pasted or from a file, checked, previewed and saved as own algs (#12). */
 export function CommImportPage() {
   const { type = '', method = '' } = useParams()
-  const set = useCaseSet(type, method)
-  const overrides = useOverrides()
-  if (set === undefined) return <LoadingCasesPage set={findCaseSet(type, method)!} />
-  if (!set?.byPair) return <NotFoundPage />
-  // Waits for the user's algs, which the preview compares with.
-  return overrides && <SheetImport set={set} overrides={overrides} />
+  const set = findCaseSet(type, method)
+  return set?.byPair ? <ImportOf set={set} /> : <NotFoundPage />
 }
 
-function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides }) {
+function ImportOf({ set }: { set: CaseSet }) {
+  const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const { from } = useOrigin()
+  const loaded = useCaseSet(set.type, set.method)
+  const overrides = useOverrides(set)
+  const back = `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '' })}`
+  return (
+    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
+      {/* Waits for the user's algs, which the preview compares with. */}
+      {!loaded ? <LoadingCases set={set} /> : overrides && <SheetImport set={loaded} overrides={overrides} back={back} />}
+    </Page>
+  )
+}
+
+/** `back` is the address of the list. */
+function SheetImport({ set, overrides, back }: { set: CaseSet; overrides: Overrides; back: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
   const { from } = useOrigin()
   const [{ letters }] = useUserSettings()
   const [text, setText] = useState('')
@@ -53,7 +64,6 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   const changes = preview ? [...preview.added, ...(replaceAll === 'all' ? preview.changed : [])] : []
   const buffer = METHODS[set.type].find(({ id }) => id === set.method)!.buffer
   const bufferName = `${stickerName(set.size, set.type, buffer)} (${toDisplay(buffer, letters)})`
-  const back = `/learn/${set.id}?${new URLSearchParams({ view: 'algs', chapter: params.get('chapter') ?? '' })}`
 
   const mayLeave = useRef(false)
   const isSaving = useRef(false)
@@ -80,7 +90,7 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
   }
 
   return (
-    <Page title={t('sheet.title', { pieces: `${longMethodName(set.type, set.method)} ${t(`pieces.${set.type}`).toLowerCase()}` })} back={back} backState={{ from }}>
+    <>
       <p className="max-w-prose text-sm leading-6 text-muted">{t('sheet.intro', { buffer: bufferName })}</p>
       <div className="flex flex-col gap-2">
         <label htmlFor="sheet" className="text-sm font-medium">
@@ -194,7 +204,7 @@ function SheetImport({ set, overrides }: { set: CaseSet; overrides: Overrides })
         </div>
       )}
       <DiscardQuestion isChanged={text.trim() !== '' && !isAllSame} mayLeave={mayLeave} text={t('import.notImported')} />
-    </Page>
+    </>
   )
 }
 

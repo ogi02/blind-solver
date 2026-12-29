@@ -161,7 +161,7 @@ test.each([edges, corners])('$id: the exported grid imports again as it is', (se
 test('imported algs are stored with their source', async () => {
   const database = new Database(`sheet-${Math.random()}`)
   await saveImported(database, edges, [{ pair: 'AB', text: flat(edges.cases.AB), isDefault: false }], { from: 'file', name: 'comms.csv' })
-  expect((await readOverrides(database)).get('edge/3style/AB')).toEqual({ text: flat(edges.cases.AB), isSetup: false, source: { from: 'file', name: 'comms.csv' } })
+  expect((await readOverrides(database, edges)).get('edge/3style/AB')).toEqual({ text: flat(edges.cases.AB), isSetup: false, source: { from: 'file', name: 'comms.csv' } })
   await saveImported(database, edges, [{ pair: 'AB', text: edges.cases.AB, isDefault: true }], { from: 'paste' })
-  expect((await readOverrides(database)).size).toBe(0)
+  expect((await readOverrides(database, edges)).size).toBe(0)
 })

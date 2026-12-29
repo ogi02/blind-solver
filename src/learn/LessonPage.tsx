@@ -7,8 +7,9 @@ import { Icon } from '../components/Icon.tsx'
 import { ImportMessage } from '../components/ImportMessage.tsx'
 import { pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
 import { download } from '../data/download.ts'
+import { useStorageFailed } from '../data/live.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
-import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet } from '../methods/cases.ts'
+import { defaultAlg, findCaseSet, overrideId, useCaseSet, useOverrides, type CaseSet, type Overrides } from '../methods/cases.ts'
 import { sheetFileName, toSheetCsv } from '../methods/commSheet.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { longMethodName } from '../settings/labels.ts'
@@ -106,11 +107,19 @@ export function LessonPage({ step }: { step?: LessonStep }) {
 
 const findCase = (letters: string) => document.getElementById(`case-${letters}`)
 
+type AlgsProps = { set: CaseSet; chapter: string; base: string }
+
+/** Waits a moment for the user's own algs. If the storage cannot be read, the page says so, and the app's are still of use. */
+function Algs(props: AlgsProps) {
+  const overrides = useOverrides(props.set)
+  const hasFailed = useStorageFailed()
+  return (overrides || hasFailed) && <AlgList {...props} overrides={overrides} />
+}
+
 /** `base` is the address of the lesson. */
-function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: string }) {
+function AlgList({ set, chapter, base, overrides }: AlgsProps & { overrides: Overrides | null }) {
   const { t } = useTranslation()
   const [{ letters, showAdjustedLetters }] = useUserSettings()
-  const overrides = useOverrides()
   // By the user's own letters, because that is how a case is looked up.
   const display = (letter: string) => toDisplay(letter, letters)
   const cases = Object.keys(set.cases).sort((a, b) => (display(a) < display(b) ? -1 : 1))
@@ -173,14 +182,15 @@ function Algs({ set, chapter, base }: { set: CaseSet; chapter: string; base: str
 /** The algs of a pair set come in a file of their own. */
 function PairAlgs({ set, chapter }: { set: CaseSet; chapter: string }) {
   const loaded = useCaseSet(set.type, set.method)
-  return loaded ? <PairList set={loaded} chapter={chapter} /> : <LoadingCases set={set} />
+  const overrides = useOverrides(set)
+  const hasFailed = useStorageFailed()
+  return loaded && (overrides || hasFailed) ? <PairList set={loaded} chapter={chapter} overrides={overrides} /> : <LoadingCases set={set} />
 }
 
 /** Pairs of targets: too many for one list, so by their first letter, or found by typing them. */
-function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
+function PairList({ set, chapter, overrides }: { set: CaseSet; chapter: string; overrides: Overrides | null }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
-  const overrides = useOverrides()
   const [params, setParams] = useSearchParams()
   const [isMoreOpen, setMoreOpen] = usePlaceState('more', false)
   const display = (pair: string) => toDisplay(pair, letters)

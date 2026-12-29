@@ -13,6 +13,7 @@ import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { watchSaving } from '../shell/unsaved.ts'
 import { usePlaceState } from '../shell/usePlace.ts'
 import { finishSolve, progressOf, savePlace, useSolveRecords, type SolveProgress } from './progress.ts'
 import { SOLVES, scrambledCube } from './solves.ts'
@@ -51,8 +52,9 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
   const nextStep = useNextStep('solves')
   const goTo = (next: number) => {
     setIndex(next)
-    if (next === steps.length - 1) void finishSolve(db, number)
-    else if (!saved.isFinished) void savePlace(db, number, steps[next])
+    if (next === steps.length - 1) watchSaving(finishSolve(db, number))
+    // In the background, so without a word if it fails.
+    else if (!saved.isFinished) savePlace(db, number, steps[next]).catch(() => {})
   }
 
   const memoOf = (part: Part) =>
