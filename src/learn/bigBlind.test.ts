@@ -5,7 +5,7 @@ import { applyMoves, isSolved, letterAt, letterTable, parseMoves, permutesExactl
 import { pieceStickers } from '../cube/geometry'
 import { findCaseSet, loadAllCaseSets, memoMoves } from '../methods/cases'
 import { M2_PARITY } from '../methods/m2'
-import { OP_PARITY } from '../methods/op'
+import { EDGE_FLIP, OP_PARITY } from '../methods/op'
 import { R2_PARITY } from '../methods/r2'
 import { traceCenters } from '../methods/u2Trace'
 import { getLesson } from './lesson'
@@ -66,6 +66,12 @@ test('OP for edges does not work on a 5x5: the T-perm moves wings', () => {
   expect(isSolved(applyMoves(solvedCube(5), parseMoves(findCaseSet('edge', 'op')!.swap!.alg, 5)), 'wing')).toBe(false)
 })
 
+test('some 3-style algorithms for edges, but not all, move +-centers to other faces', () => {
+  const { cases } = findCaseSet('edge', '3style')!
+  const works = Object.values(cases).map((alg) => isSolved(applyMoves(solvedCube(5), parseMoves(alg, 5)), 'tcenter'))
+  expect(new Set(works)).toEqual(new Set([true, false]))
+})
+
 describe('centers that change places among themselves', () => {
   const isUntouched = (n: Size, moves: Move[]) =>
     centersOf(n).every((type) => isSolved(applyMoves(solvedCube(n), moves), type, { centersByColour: false }))
@@ -92,12 +98,15 @@ describe('centers that change places among themselves', () => {
         for (const { pair, moves } of pairsOf(type, method, n)) expect(isUntouched(n, moves), `${n} ${method} ${pair}`).toBe(true)
   })
 
-  test('after middle edges with M2 only if C or W is among the letters', () => {
+  test('after some algorithms of M2: C, W and the flip', () => {
     for (const { pair, moves } of pairsOf('edge', 'm2', 5)) {
       expect(isUntouched(5, moves), pair).toBe(!/[CW]/.test(pair))
       expect(isSameByColour(5, moves), pair).toBe(true)
     }
     expect(isSolved(applyMoves(solvedCube(5), parseMoves(`M2 ${M2_PARITY}`, 5)), 'tcenter', { centersByColour: false })).toBe(true)
+    const flip = parseMoves(EDGE_FLIP.alg, 5)
+    expect(isUntouched(5, flip)).toBe(false)
+    expect(isSameByColour(5, flip)).toBe(true)
   })
 })
 

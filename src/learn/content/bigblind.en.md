@@ -41,13 +41,13 @@ With Orozco or 3-style corners, an odd number leaves UBR and UFR swapped: the pa
 **Pieces and methods**
 - **Corners, wings and x-centers:** as on a 4x4, with your 3x3 method for the corners, r2 for the wings and U2 for the x-centers.
 - **+-centers:** U2 again, with letters and setups of their own.
-- **Middle edges:** M2, as on a 3x3. `M` turns only the middle slice. OP for edges does not work on a 5x5, because the T-perm moves wings too.
+- **Middle edges:** M2, as on a 3x3. `M` turns only the middle slice. OP for edges does not work on a 5x5, because the T-perm moves wings too. Some 3-style algorithms for edges do not work either, because they move +-centers to other faces.
 ---
 **Order**
 Here too, you generally solve first what you memorized last, and the order is a matter of personal preference, with one exception. All centers have to be solved before:
 - the parity algorithm of the wings
 - the corners, if you use OP for them or if the number of corner letters is odd
-- the middle edges, if {C} or {W} is among their letters (only the +-centers)
+- the middle edges (only the +-centers), because some algorithms of M2 move them
 
 All of these move centers of one colour among themselves, which you only see if the centers are not solved yet.
 ---
@@ -66,7 +66,7 @@ Both r2 and U2 work like M2: a setup, a swap of one move, and the undoing. If yo
 @link /learn/edge/m2 | Lesson: M2 edges
 ---
 **First the 4x4**
-Everything that you learn for it, you also need on a 5x5.
+Almost everything that you learn for it, you also need on a 5x5.
 - **r2 for the wings** is the easiest to begin with, because you memorize as on a 3x3.
 - **U2 for the x-centers** comes next. What is new is that you memorize by colour.
 @link /learn/wing/r2 | Lesson: r2 wings
@@ -74,7 +74,7 @@ Everything that you learn for it, you also need on a 5x5.
 With these two and your corners you can solve a whole 4x4.
 ---
 **Then the 5x5**
-Only the +-centers are new. They work like the x-centers.
+The +-centers are new, and work like the x-centers. After an odd number of corner letters, the algorithm for the wings is a different one.
 @link /learn/tcenter/u2 | Lesson: U2 +-centers
 ---
 To see these lessons in Learn, and their algorithms in Train, choose the methods under “Active methods” in Settings.

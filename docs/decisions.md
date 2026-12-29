@@ -153,7 +153,7 @@ Parity interplay tests (#16, #17): `r2` + the r2 parity alg and `M2` + the M2 pa
 
 ### Big blind (#118)
 - A guide in four chapters at `/learn/bigblind`, first in the group of the big cubes in Learn: what changes, the 4x4, the 5x5, where to start. The 4x4 and the 5x5 can be read separately, so some sentences are in both.
-- No order is prescribed. The exceptions are those that the cube model gives: centers before the wing parity alg, before OP corners (every Y-perm turns the U centers, also in an even number) or an odd number of corners with any method, and on a 5x5 the +-centers before middle edges with C or W, whose M2 algs move some of them (agent).
+- No order is prescribed. The exceptions are those that the cube model gives: centers before the wing parity alg, before OP corners (every Y-perm turns the U centers, also in an even number) or an odd number of corners with any method, and on a 5x5 the +-centers before the middle edges, since the M2 algs of C and W and the flip move some of them (agent).
 - Algs are shown in the user's slice style, as in the lessons on big cubes (agent). A lesson opened from the guide leads back to it (agent).
 
 ### Multiblind (#83)
