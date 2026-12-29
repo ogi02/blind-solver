@@ -1,6 +1,6 @@
 // Export everything to one JSON file, and read it back.
 import { isFirstChoice, mergeActive, restoreDefaultMethods } from '../settings/firstMethods.ts'
-import { isStorable, type Database, type StoredRecord } from './db.ts'
+import { isStorable, NEXT, type Database, type StoredRecord } from './db.ts'
 
 const SCHEMA_VERSION = 1
 
@@ -73,7 +73,7 @@ export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'rep
       const merged = mode === 'merge' && current && key === 'setting/active' ? mergeActive(current, { data, updatedAt }) : null
       existing.delete(key)
       if (mode === 'replace') {
-        const later = Math.max(now, (current?.updatedAt ?? 0) + 1)
+        const later = Math.max(now, (current?.updatedAt ?? 0) + NEXT)
         changes.push({ kind, id, data, deleted: false, updatedAt: later, dirty: 1 })
       } else if (merged) {
         changes.push(merged)
@@ -87,7 +87,7 @@ export function restoreBackup(db: Database, backup: Backup, mode: 'merge' | 'rep
     if (mode === 'replace') {
       for (const record of existing.values()) {
         if (record.deleted) continue
-        const later = Math.max(now, record.updatedAt + 1)
+        const later = Math.max(now, record.updatedAt + NEXT)
         changes.push({ ...record, data: null, deleted: true, updatedAt: later, dirty: 1 })
       }
     }

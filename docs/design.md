@@ -101,8 +101,9 @@ All shown on the **Components** board of the prototype unless noted.
 | Choice before a drill | 3-style: a list group with the two letters. Orozco: choice chips "1st target", "2nd target", "Both". The primary button below starts the drill (#99, #119) |
 | Grade bar | 4 buttons Again / Hard / Good / Easy with next interval |
 | Alg field | mono textarea; live validation message (success in `accent-text`, error in `danger`) |
-| Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …" |
+| Import preview | counts (new / changed / invalid or valid / invalid / empty), options, invalid rows with reasons, primary "Import N …". For letter pairs also how many flashcards start over, and for a grid an example of how it was read with "Swap first and second letter" (#126) |
 | Toast | inverted (`text` background, `bg` text), optional Undo |
+| Import message | Looks like a toast, but in the page, first above the list: "280 algorithms imported, 14 left out", Undo, close. Stays until closed (#126) |
 | Dialog | log-out "Keep data on this device?" (default off); login with another address: "Download backup" and "Cancel" (secondary), "Continue" (`danger`), stacked on a phone, the focus starts on the first (#123) |
 | Sync states | synced, syncing, offline, failed — cloud icon with glyph + colour |
 | Cube picture | 3D cube or flat cube, still. Stickers in their colour or grey, with a letter or an `accent` outline; colour is never the only signal (#76) |

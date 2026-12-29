@@ -1,7 +1,8 @@
 // The flashcards of the letter pairs.
 import { isPairOf, type Pairs } from '../pairs/pairs.ts'
 import type { UserSettings } from '../settings/schema.ts'
-import type { Card } from './schedule.ts'
+import type { Review } from './logs.ts'
+import { countedReviews, type Card } from './schedule.ts'
 
 /** `word`: the pair is shown and the word is the answer. `pair`: the other way round. */
 export type Asks = 'word' | 'pair'
@@ -35,6 +36,19 @@ export function pairCards(pairs: Pairs, { letters, cards }: Pick<UserSettings, '
     if (cards.wordToPair) list.push({ ...base, id: pairCardId(pair, 'pair'), asks: 'pair', after: pairCardId(pair) })
     return list
   })
+}
+
+/** How many cards lose their progress when these pairs get new words. One that had the new word before gets that progress back. */
+export function countStartingOver(
+  pairs: Pairs,
+  changes: readonly { pair: string; word: string }[],
+  settings: Pick<UserSettings, 'letters' | 'cards'>,
+  reviews: readonly Review[],
+): number {
+  const words = new Map(changes.map(({ pair, word }) => [pair, word]))
+  const cards = pairCards(pairs, settings).filter(({ pair }) => words.has(pair))
+  const kept = countedReviews(cards.map((card) => ({ ...card, answer: words.get(card.pair)! })), reviews)
+  return [...countedReviews(cards, reviews).keys()].filter((id) => !kept.has(id)).length
 }
 
 /** Every pair with this word is a right answer. */

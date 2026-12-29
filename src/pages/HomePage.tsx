@@ -114,7 +114,7 @@ function PairReviews({ hasCard }: { hasCard: boolean }) {
     return (
       <section aria-labelledby="reviews" className={`${box} flex flex-col gap-3`}>
         <h2 id="reviews" className="font-semibold">
-          {t('pages.pairs.title')}
+          {t('home.pairs')}
         </h2>
         <p className="text-sm text-muted">{t('home.noWords')}</p>
         <Link to="/pairs" className={hasCard ? secondaryButton : primaryButton}>
@@ -133,7 +133,7 @@ function PairReviews({ hasCard }: { hasCard: boolean }) {
     <section aria-labelledby="reviews" className={`${box} flex flex-col gap-3.5`}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="reviews" className="font-semibold">
-          {t('pages.pairs.title')}
+          {t('home.pairs')}
         </h2>
         <span className="text-[13px] text-muted">{t('home.today')}</span>
       </div>

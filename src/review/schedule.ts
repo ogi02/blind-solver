@@ -61,22 +61,30 @@ function replay(reviews: readonly Review[], retention: number): Progress {
 /** Reviews hardly ever change, so replays are kept. */
 const replays = new Map<string, { key: string; progress: Progress }>()
 
-/** The progress of every card that was reviewed with its present answer. */
-export function getProgress(
-  cards: readonly Card[],
-  reviews: readonly Review[],
-  retention: number,
-): Map<string, Progress> {
+/** The reviews of each card with its present answer, which are the ones that count. Without cards that have none. */
+export function countedReviews(cards: readonly Card[], reviews: readonly Review[]): Map<string, Review[]> {
   const byCard = new Map<string, Review[]>()
   for (const review of reviews) {
     const list = byCard.get(review.card)
     if (list) list.push(review)
     else byCard.set(review.card, [review])
   }
-  const result = new Map<string, Progress>()
+  const result = new Map<string, Review[]>()
   for (const { id, answer } of cards) {
     const own = byCard.get(id)?.filter((review) => sameAnswer(review.answer, answer))
-    if (!own?.length) continue
+    if (own?.length) result.set(id, own)
+  }
+  return result
+}
+
+/** The progress of every card that was reviewed with its present answer. */
+export function getProgress(
+  cards: readonly Card[],
+  reviews: readonly Review[],
+  retention: number,
+): Map<string, Progress> {
+  const result = new Map<string, Progress>()
+  for (const [id, own] of countedReviews(cards, reviews)) {
     const key = `${retention} ${own.map((review) => review.id).join(' ')}`
     let kept = replays.get(id)
     if (kept?.key !== key) {

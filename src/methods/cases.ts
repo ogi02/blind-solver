@@ -1,6 +1,7 @@
 // The algs of a method, one per target, and the user's own versions of them.
 import { AlgError, formatAlg, invert, parseAlg, parseMoves, permutesExactly, type CubeSize, type Cycle, type MethodId, type Move, type PieceType } from '../cube'
 import { db, type Database } from '../data/db.ts'
+import { changeWithUndo } from '../data/undo.ts'
 import { useEffect, useSyncExternalStore } from 'react'
 import { createLive } from '../data/live.ts'
 import { M2_EDGES } from './m2.ts'
@@ -248,8 +249,7 @@ export async function saveImported(
 ) {
   const reverted = algs.filter(({ isDefault }) => isDefault).map(({ pair }) => overrideId(set, pair))
   const saved = algs.filter(({ isDefault }) => !isDefault).map(({ pair, text }) => ({ id: overrideId(set, pair), data: { text, source } }))
-  if (saved.length > 0) await database.save('alg', saved)
-  if (reverted.length > 0) await database.remove('alg', reverted)
+  return changeWithUndo(database, 'alg', saved, reverted)
 }
 
 export const revertOverride = (database: Database, set: CaseSet, letters: string) =>
