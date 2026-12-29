@@ -72,6 +72,7 @@ If the number of targets is odd, the last one has no partner. Do its algorithm a
 - Trace the corners first, so that you know if their number is odd. Then trace the edges.
 - With OP edges, solve the corners first. With M2 edges, solve the edges first.
 - Each pair: the first target with its algorithm, the second backwards.
+A scramble with both memos is under [Parity](parity), once for OP edges and once for M2 edges.
 ---
 If exactly three corners are wrong at the end, you probably forgot to do a second target backwards. With {N} or {Q} as the second target, two corners are twisted instead. If UFR and UBR are swapped, together with UB and UL, you forgot the parity algorithm of OP.
 Begin with the corners only, eyes open. Learn the special algorithms last, and use the two steps until then.

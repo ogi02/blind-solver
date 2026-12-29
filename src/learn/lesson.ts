@@ -6,6 +6,7 @@
 //   {colour:U} is the colour of the U face as the user holds the cube, {Colour:U} the same at the start of a sentence and
 //   {colour:U theNeuter} in another form (COLOUR_FORMS). A colour is never named directly.
 //   - list item
+//   [Parity](parity)          in a text: a link to another chapter of the same lesson
 //   > remark
 //   ---                        a thin line, where a new thought starts
 //   @basic / @advanced / @end  two ways to do the same
@@ -41,6 +42,7 @@ import { caseSteps, loneAlgSteps, type AlgPicture } from '../picture/algSteps.ts
 export type Span =
   | { kind: 'text' | 'bold' | 'alg'; text: string }
   | { kind: 'letters'; type: PieceType; letters: string }
+  | { kind: 'chapter'; text: string; chapter: string }
   | { kind: 'colour'; face: Face; form?: ColourForm; isCapital: boolean }
 export type Block =
   | { kind: 'text' | 'remark'; spans: Span[] }
@@ -72,16 +74,17 @@ export type SolveBlock = {
 }
 export type Chapter = Item
 
-const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(colour|Colour):(\w)(?: (\w+))?\}|\{(?:(\w+):)?([A-X]+)\}/g
+const SPAN = /`([^`]+)`|\*\*([^*]+)\*\*|\{(colour|Colour):(\w)(?: (\w+))?\}|\{(?:(\w+):)?([A-X]+)\}|\[([^\]]+)\]\(([\w-]+)\)/g
 
 function readSpans(line: string, type: PieceType): Span[] {
   const spans: Span[] = []
   let end = 0
   for (const match of line.matchAll(SPAN)) {
     if (match.index > end) spans.push({ kind: 'text', text: line.slice(end, match.index) })
-    const [all, alg, bold, colour, face, form, other, letters] = match
+    const [all, alg, bold, colour, face, form, other, letters, link, chapter] = match
     if (alg) spans.push({ kind: 'alg', text: alg })
     else if (bold) spans.push({ kind: 'bold', text: bold })
+    else if (chapter) spans.push({ kind: 'chapter', text: link, chapter })
     else if (colour) spans.push({ kind: 'colour', face: face as Face, form: form as ColourForm | undefined, isCapital: colour === 'Colour' })
     else spans.push({ kind: 'letters', type: (other as PieceType | undefined) ?? type, letters })
     end = match.index + all.length

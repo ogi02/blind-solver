@@ -15,6 +15,8 @@ const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }
 
 test('3-style edges: pairs by first letter, found by typing, with an own alg', async ({ page }) => {
   await page.goto('/learn/edge/3style?view=algs')
+  await expect(page.getByText('UF C')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Buffer, parity, import and export' }).click()
   await expect(page.getByText('UF C')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'A', exact: true })).toBeChecked()
   // 22 targets, and no pair with the buffer.
@@ -39,15 +41,14 @@ test('3-style edges: pairs by first letter, found by typing, with an own alg', a
   await field.fill("U' R' E R U R' E' R")
   await expect(page.getByText('Solves BF exactly.')).toBeVisible()
   await page.getByRole('button', { name: 'Save' }).click()
-  // Back at its first letter, and at the same place.
-  await expect(page.getByRole('radio', { name: 'B', exact: true })).toBeChecked()
+  // Back at what was typed.
+  await expect(page.getByRole('searchbox', { name: 'Find a pair' })).toHaveValue('BF')
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
   await expect(pair(page, 'UR LF')).toBeFocused()
   await expect(pair(page, 'UR LF')).toContainText('yours')
-
-  await page.getByRole('searchbox', { name: 'Find a pair' }).fill('CA')
-  await expect(page.getByText('No pair starts with CA.')).toBeVisible()
-  await page.getByRole('searchbox', { name: 'Find a pair' }).fill('X')
-  await expect(page.getByText('No pair starts with X. Type the letters of your scheme.')).toBeVisible()
+  // Without it, at its first letter.
+  await page.getByRole('searchbox', { name: 'Find a pair' }).fill('')
+  await expect(page.getByRole('radio', { name: 'B', exact: true })).toBeChecked()
 })
 
 test('3-style corners: the lesson, the twists and the parity alg', async ({ page }) => {
@@ -61,6 +62,7 @@ test('3-style corners: the lesson, the twists and the parity alg', async ({ page
   await expect(page.getByText('GB PR WI S').first()).toBeVisible()
   await page.getByRole('navigation', { name: 'Parts of this lesson' }).getByRole('link', { name: 'Algorithms' }).click()
   await expect(page.getByRole('radiogroup', { name: 'First letter' })).toBeVisible()
+  await page.getByRole('button', { name: 'Buffer, parity, import and export' }).click()
   await expect(page.getByText("R U R' F' R U R' U' R' F R2 U' R' U'")).toBeVisible()
   await page.getByRole('radio', { name: 'D', exact: true }).click()
   await expect(page.getByRole('radio', { name: 'D', exact: true })).toBeChecked()
@@ -80,6 +82,7 @@ test('the algs, which load separately, also work offline', async ({ page, contex
 
 test('3-style: a comm sheet is checked, previewed and imported, and the set exports as CSV', async ({ page }) => {
   await page.goto('/learn/edge/3style?view=algs')
+  await page.getByRole('button', { name: 'Buffer, parity, import and export' }).click()
   await page.getByRole('link', { name: 'Import a comm sheet' }).click()
   await expect(page.getByRole('heading', { name: 'Import comms: 3-style 3x3 edges', level: 1 })).toBeVisible()
   const sheet = page.getByRole('textbox', { name: 'Paste your sheet' })
@@ -117,6 +120,7 @@ test('3-style: a comm sheet is checked, previewed and imported, and the set expo
   await page.getByRole('link', { name: 'Cancel' }).click()
   await expect(message).toHaveText('1 algorithm imported, 2 left out')
 
+  await page.getByRole('button', { name: 'Buffer, parity, import and export' }).click()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as CSV' }).click()])
   expect(download.suggestedFilename()).toBe('3-style-edges.csv')
   const csv = (await readFile(await download.path())).toString('utf8')
@@ -169,4 +173,193 @@ test.describe('without the file of the algorithms', () => {
       await expect(address.startsWith('/train') ? page.getByRole('button', { name: 'Next' }) : page.getByRole('heading', { level: 1 })).toBeFocused()
     })
   }
+})
+
+const field = (page: Page) => page.getByRole('searchbox', { name: 'Find a pair' })
+const status = (page: Page) => page.getByRole('main').getByRole('status')
+
+test('the typed pair stays, however it was left, and the focus is on it', async ({ page }) => {
+  await page.goto('/learn')
+  await page.goto('/learn/edge/3style?view=algs')
+  await field(page).pressSequentially('bf')
+  await expect(page).toHaveURL(/pair=BF/)
+  const isBack = async () => {
+    await expect(field(page)).toHaveValue(/^bf$/i)
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+    await expect(pair(page, 'UR LF')).toBeFocused()
+  }
+  const open = async () => {
+    await pair(page, 'UR LF').click()
+    await expect(page.getByRole('heading', { name: 'Algorithm for BF', level: 1 })).toBeFocused()
+  }
+  await open()
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await isBack()
+  await open()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await isBack()
+  await open()
+  await page.goBack()
+  await isBack()
+  await open()
+  await page.reload()
+  await page.goBack()
+  await isBack()
+  await page.reload()
+  await isBack()
+  // Also when the address was opened, which leaves nothing in the history but itself.
+  await page.goto('/learn/edge/3style?view=algs&pair=BF')
+  await isBack()
+  await open()
+  await page.goBack()
+  await isBack()
+  // One letter: the pair that was opened.
+  await field(page).fill('D')
+  await expect(page).toHaveURL(/pair=D(&|$)/)
+  await pair(page, 'UL BU').click()
+  await expect(page.getByRole('heading', { name: 'Algorithm for DQ', level: 1 })).toBeFocused()
+  await page.goBack()
+  await expect(field(page)).toHaveValue('D')
+  await expect(pair(page, 'UL BU')).toBeFocused()
+  // The tab starts again.
+  await page.getByRole('link', { name: 'Algorithms', exact: true }).click()
+  await expect(field(page)).toHaveValue('')
+})
+
+test('typing adds nothing to the history', async ({ page }) => {
+  await page.goto('/learn/multiblind')
+  await page.goto('/learn/corner/3style?view=algs')
+  await field(page).pressSequentially('bf')
+  await expect(page).toHaveURL(/pair=BF/)
+  await page.goBack()
+  await expect(page).toHaveURL('/learn/multiblind')
+})
+
+for (const [language, label, more, buffer, double, unknown] of [
+  ['en', 'Find a pair', 'Buffer, parity, import and export', 'No algorithm for JB: J is on the buffer piece UFR, so it is never a target.', 'No algorithm for BB: a pair has two different letters.', 'Type the letters of your scheme.'],
+  ['bg', 'Намери двойка', 'Buffer, parity, импорт и експорт', 'Няма алгоритъм за JB: J е на buffer парчето UFR и затова никога не е цел.', 'Няма алгоритъм за BB: двойката е от две различни букви.', 'Пиши буквите от своята схема.'],
+]) {
+  test(`a typed pair is answered above the keyboard of a phone: ${language}`, async ({ page }) => {
+    await page.addInitScript((lang) => localStorage.setItem('blind-learner:device', JSON.stringify({ language: lang, theme: 'dark', setupDone: true })), language)
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.goto('/learn/corner/3style?view=algs')
+    const input = page.getByRole('searchbox', { name: label })
+    const row = page.getByRole('button', { name: more })
+    const bottom = async (locator: ReturnType<typeof status>) => {
+      const box = (await locator.boundingBox())!
+      return box.y + box.height
+    }
+    const chips = page.getByRole('main').getByRole('radiogroup')
+    expect(await bottom(input)).toBeLessThan(await bottom(chips))
+    expect(await bottom(chips)).toBeLessThan(await bottom(row))
+    expect(await bottom(row)).toBeLessThan(await bottom(page.getByRole('main').getByRole('listitem').first()))
+    await expect(row).toHaveAttribute('aria-expanded', 'false')
+
+    await input.fill('BF')
+    const result = page.getByRole('main').getByRole('listitem')
+    await expect(result).toHaveCount(1)
+    expect(await bottom(result)).toBeLessThanOrEqual(340)
+    expect(await bottom(result)).toBeLessThan(await bottom(row))
+    for (const [typed, message] of [['J', buffer.replace('JB', 'J')], ['JB', buffer], ['JJ', buffer.replace('JB', 'JJ')], ['BB', double], ['X', unknown], ['JX', unknown], ['Б', unknown], ['5', unknown]]) {
+      await input.fill(typed)
+      await expect(status(page)).toHaveText(message)
+      await expect(result).toHaveCount(0)
+      expect(await bottom(status(page))).toBeLessThanOrEqual(340)
+    }
+    await isAccessible(page)
+  })
+}
+
+test('the letters are those of a changed scheme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('blind-learner:settings', '{"letters":"ZWVUTSRQPONMLKJIHGFEDCBA"}'))
+  await page.goto('/learn/corner/3style?view=algs')
+  // B and F of Speffz.
+  await field(page).fill('ws')
+  await expect(pair(page, 'UBR LUF')).toHaveText(/^WS/)
+  // O is J of Speffz.
+  await field(page).fill('OW')
+  await expect(status(page)).toHaveText('No algorithm for OW: O is on the buffer piece UFR, so it is never a target.')
+  await field(page).fill('J')
+  await expect(status(page)).toHaveText('20 pairs')
+  await field(page).fill('X')
+  await expect(status(page)).toHaveText('Type the letters of your scheme.')
+})
+
+test('the message after an import is directly above the row and the list, and below the result of a typed pair', async ({ page }) => {
+  await page.goto('/learn/edge/3style/import')
+  await page.getByRole('textbox', { name: 'Paste your sheet' }).fill("AB, M2 D S D2 S' D2 D' M2")
+  await page.getByRole('button', { name: 'Import 1 algorithm' }).click()
+  const undo = page.getByRole('button', { name: 'Undo' })
+  const top = async (locator: ReturnType<typeof status>) => (await locator.boundingBox())!.y
+  await expect(undo).toBeInViewport()
+  expect(await top(page.getByRole('radio', { name: 'Z', exact: true }))).toBeLessThan(await top(undo))
+  expect(await top(undo)).toBeLessThan(await top(pair(page, 'UB UR')))
+  await field(page).fill('AB')
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  expect(await top(undo)).toBeGreaterThan(await top(pair(page, 'UB UR')))
+})
+
+test('the last chapter leads to the scramble with both memos, and the header still to where the lesson was opened', async ({ page }) => {
+  for (const lesson of ['edge/m2', 'corner/orozco', 'corner/3style', 'edge/3style']) {
+    await page.goto(`/learn/${lesson}?chapter=solve`)
+    await page.getByRole('main').getByRole('link', { name: 'Parity', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Parity', level: 2 })).toBeFocused()
+    await expect(page.getByRole('main').getByText('Scramble', { exact: true }).first()).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(`/learn/${lesson}?chapter=solve`)
+  }
+  await page.goto('/learn/bigblind')
+  const chapters = page.getByRole('combobox', { name: 'Chapters' })
+  const toLesson = page.getByRole('link', { name: 'Lesson: M2 edges' })
+  for (let index = 0; !(await toLesson.count()); index++) await chapters.selectOption({ index })
+  const opened = page.url()
+  await toLesson.click()
+  await expect(page.getByRole('heading', { name: 'M2: 3x3 edges', level: 1 })).toBeFocused()
+  await chapters.selectOption({ label: '8. A whole solve' })
+  await page.getByRole('main').getByRole('link', { name: 'Parity', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Parity', level: 2 })).toBeFocused()
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await expect(page).toHaveURL(opened)
+})
+
+test('the field takes a pasted pair with a space, and never more than two letters', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/learn/edge/3style?view=algs')
+  const result = page.getByRole('main').getByRole('listitem')
+  const paste = async (text: string) => {
+    await page.evaluate((copied) => navigator.clipboard.writeText(copied), text)
+    await field(page).press('ControlOrMeta+a')
+    await field(page).press('ControlOrMeta+v')
+  }
+  for (const text of ['B F', ' B F ', 'BF']) {
+    await field(page).fill('')
+    await paste(text)
+    await expect(field(page)).toHaveValue('BF')
+    await expect(result).toHaveCount(1)
+    await expect(page).toHaveURL(/pair=BF/)
+  }
+  // A third letter, a space, and the first letter again.
+  await field(page).press('End')
+  await field(page).pressSequentially('g ')
+  await expect(field(page)).toHaveValue('BF')
+  await expect(pair(page, 'UR LF')).toBeVisible()
+  await field(page).press('Backspace')
+  await expect(field(page)).toHaveValue('B')
+  await expect(result).toHaveCount(21)
+  await paste('Я Б Г')
+  await expect(field(page)).toHaveValue('ЯБ')
+  await expect(status(page)).toHaveText('Type the letters of your scheme.')
+
+  // Letters that are composed, as by the keyboard of an Android phone.
+  await field(page).fill('')
+  const client = await context.newCDPSession(page)
+  for (const text of ['b', 'bf']) await client.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
+  await expect(field(page)).toHaveValue('bf')
+  await expect(result).toHaveCount(1)
+  await client.send('Input.insertText', { text: 'bf' })
+  await expect(field(page)).toHaveValue('bf')
+  await client.send('Input.imeSetComposition', { text: 'g', selectionStart: 1, selectionEnd: 1 })
+  await client.send('Input.insertText', { text: 'g' })
+  await expect(field(page)).toHaveValue('bf')
+  await expect(result).toHaveCount(1)
 })
