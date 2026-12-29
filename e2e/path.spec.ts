@@ -201,8 +201,10 @@ test('the box with the filled pairs never flashes next to the card, and comes wi
   await expect(card(page)).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { sawBox: boolean }).sawBox)).toBe(false)
   await page.goto('/pairs/AB')
-  await page.getByLabel('Word').fill('abbey')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByLabel('Word', { exact: true }).fill('abbey')
+  await page.getByRole('button', { name: 'Save' }).click()
+  // Shown once it is stored.
+  await expect(page.getByText('1 / 552')).toBeVisible()
   await page.goto('/')
   await expect(link(page, /^Letter pairs filled/)).toBeVisible()
   await expect(card(page)).toBeVisible()
