@@ -195,12 +195,15 @@ export function LoginPage() {
     wasPending.current = pending !== null
   }, [pending])
 
-  // After a logout in another tab, the address of the waiting login must not stay here.
+  // After a logout in another tab, neither the known address nor that of the waiting login may stay here.
   const wasLoggedInAs = useRef(loggedInAs)
   useEffect(() => {
-    const isLogout = wasLoggedInAs.current !== null && loggedInAs === null
+    const before = wasLoggedInAs.current
     wasLoggedInAs.current = loggedInAs
-    if (!isLogout || !pending || readPending()) return
+    if (before === null || loggedInAs !== null) return
+    setAsking(null)
+    setEntered((address) => (address === before ? null : address))
+    if (!pending || readPending()) return
     answer.current = undefined
     setPending(null)
     setEntered(null)

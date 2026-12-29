@@ -1009,6 +1009,26 @@ test('a logout while the login has expired leaves no address on the login page',
   expect(await stored(page)).toContain('abbey')
 })
 
+test('a logout in another tab also clears the known address after "Change email", and closes the question', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await expire(page)
+  const [tab, asked] = [await context.newPage(), await context.newPage()]
+  await tab.goto('/login')
+  await tab.getByRole('button', { name: 'Send me an email' }).click()
+  await tab.getByRole('button', { name: 'Change email' }).click()
+  await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await asked.goto('/login')
+  await askFor(asked, 'ben@example.com')
+  await expect(question(asked)).toBeVisible()
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('checkbox', { name: 'Keep data on this device' }).check()
+  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click()
+  await expect(tab.getByLabel('Email')).toHaveValue('')
+  await expect(question(asked)).toHaveCount(0)
+  await expect(asked.getByLabel('Email')).toHaveValue('ben@example.com')
+})
+
 test('after an expired login, another address is asked too', async ({ page, context }) => {
   const service = await keepData(page, context, {})
   await logIn(page)

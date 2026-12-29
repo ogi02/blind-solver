@@ -37,7 +37,7 @@ export function SyncButton({ withText = false }: { withText?: boolean }) {
     return (
       <Link
         to="/login"
-        className={withText ? className : 'flex min-h-11 items-center rounded-chip border border-danger px-2 text-[13px] font-semibold whitespace-nowrap text-danger'}
+        className={withText ? className : 'flex min-h-11 items-center rounded-chip border border-danger px-2 text-[13px] font-semibold text-danger'}
       >
         {withText ? content : t('account.logInAgain')}
       </Link>
