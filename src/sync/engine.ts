@@ -1,6 +1,7 @@
 // Exchanges the local records with the account. Knows nothing about Supabase or the UI.
 import type { Database, StoredRecord } from '../data/db.ts'
 import { decideFirstStart, yieldToAccount } from '../settings/firstMethods.ts'
+import { readOtherData, UnansweredError } from './otherData.ts'
 
 export type Change = Omit<StoredRecord, 'dirty'>
 export type RemoteRecord = Change & { rev: number }
@@ -22,13 +23,16 @@ export class OwnerChangedError extends Error {}
 
 /**
  * Ties the local data to the account before the first sync. Data that never had an account is
- * uploaded; data of another account is removed from this device first.
+ * uploaded; data of another account is removed from this device first. That needs the `answer` for exactly
+ * this data and address (see `OtherData`): without it nothing changes, and it throws an `UnansweredError`.
  * `isFirstStart`: the setup is not finished, so the settings chosen in it give way to an account that is in use.
  */
-export function claimDevice(db: Database, userId: string, email = '', isFirstStart = false) {
+export function claimDevice(db: Database, userId: string, email = '', isFirstStart = false, answer?: string) {
   return db.transaction('rw', db.records, db.meta, async () => {
     const owner = await db.getMeta<string>('owner')
     if (owner !== undefined && owner !== userId) {
+      const other = await readOtherData(db, email)
+      if (other && other.answer !== answer) throw new UnansweredError(email)
       await db.records.clear()
       await db.meta.clear()
     }

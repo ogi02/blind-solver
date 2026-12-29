@@ -11,7 +11,9 @@ import { BackLink } from '../shell/Page.tsx'
 import { deviceStore } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { errorCode, type AccountErrorCode } from '../sync/errors.ts'
+import { UnansweredError } from '../sync/otherData.ts'
 import { readPending, writePending } from '../sync/pendingLogin.ts'
+import { OtherDataDialog } from './OtherDataDialog.tsx'
 
 const RESEND_MS = 60_000
 
@@ -53,7 +55,20 @@ export function LoginPage() {
   const [link] = useState(readLink)
   const [isCheckingLink, setCheckingLink] = useState(link !== null)
   const [isBusy, setBusy] = useState(link !== null)
+  /** The address whose login would remove the data of another account. */
+  const [asking, setAsking] = useState<string | null>(null)
+  /** The last "Continue". The login checks whether it still fits the data. */
+  const answer = useRef(pending?.answer)
   const resendIn = useSecondsUntil((pending?.sentAt ?? 0) + RESEND_MS)
+
+  const fail = (failure: unknown) => {
+    if (!(failure instanceof UnansweredError)) return setError(errorCode(failure))
+    // The code or link is used up.
+    writePending(null)
+    setPending(null)
+    setEmail(failure.email)
+    setAsking(failure.email)
+  }
 
   const work = async (task: () => Promise<void>) => {
     if (isBusy) return
@@ -62,7 +77,7 @@ export function LoginPage() {
     try {
       await task()
     } catch (failure) {
-      setError(errorCode(failure))
+      fail(failure)
     } finally {
       setBusy(false)
     }
@@ -73,7 +88,6 @@ export function LoginPage() {
   const needsFirstSync = loggedInAs !== null && lastSync === null && status !== 'expired'
 
   const goOn = async () => {
-    writePending(null)
     // Those of an unfinished setup do not count: it still has to be finished.
     const hasSettings = (await db.getMeta('firstStart')) !== 'own' && (await db.list('setting')).length > 0
     if (hasSettings) deviceStore.set((s) => ({ ...s, setupDone: true }))
@@ -83,8 +97,10 @@ export function LoginPage() {
   const send = () =>
     work(async () => {
       const address = email.trim()
+      const other = await account.findOtherData(address)
+      if (other && other.answer !== answer.current) return setAsking(address)
       await account.sendCode(address)
-      const sent = { email: address, sentAt: Date.now() }
+      const sent = { email: address, sentAt: Date.now(), answer: answer.current }
       writePending(sent)
       setPending(sent)
       setCode('')
@@ -100,7 +116,7 @@ export function LoginPage() {
       void send()
     } else {
       void work(async () => {
-        await account.verify(pending.email, code, !setupDone)
+        await account.verify(pending.email, code, !setupDone, pending.answer)
         if (setupDone) await goOn()
       })
     }
@@ -112,11 +128,11 @@ export function LoginPage() {
     if (!link || checkedLink.current) return
     checkedLink.current = true
     const finish = async () => {
-      if (link === 'broken' || !(await account.finishLink(!setupDone))) return setError('link')
+      if (link === 'broken' || !(await account.finishLink(!setupDone, pending?.answer))) return setError('link')
       if (setupDone) await goOn()
     }
     void finish()
-      .catch((failure: unknown) => setError(errorCode(failure)))
+      .catch(fail)
       .finally(() => {
         setCheckingLink(false)
         setBusy(false)
@@ -233,6 +249,7 @@ export function LoginPage() {
                 type="button"
                 className={textButton}
                 onClick={() => {
+                  answer.current = undefined
                   writePending(null)
                   setPending(null)
                   setError(null)
@@ -255,6 +272,17 @@ export function LoginPage() {
         {t('login.skip')}
       </button>
       <p className="mt-3 text-center text-xs leading-[18px] text-muted">{t('login.skipHint')}</p>
+      {asking !== null && (
+        <OtherDataDialog
+          email={asking}
+          onCancel={() => setAsking(null)}
+          onContinue={(given) => {
+            answer.current = given
+            setAsking(null)
+            void send()
+          }}
+        />
+      )}
     </main>
   )
 }

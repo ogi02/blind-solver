@@ -3,11 +3,13 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 type DialogProps = {
   title: string
   onClose: () => void
+  /** The id of a text that screen readers read together with the title. */
+  describedBy?: string
   children: ReactNode
 }
 
 /** Open while mounted. Escape closes it; the browser keeps the focus inside and gives it back. */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, describedBy, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -19,6 +21,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
