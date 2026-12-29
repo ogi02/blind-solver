@@ -137,6 +137,34 @@ test('opens the page if the browser does not go back, once, and not when it is o
   expect(open).not.toHaveBeenCalled()
 })
 
+test('does not leave a page that was opened while the browser was still going back', async () => {
+  await go('/learn')
+  await go('/learn/a')
+  vi.spyOn(history, 'go').mockImplementation(() => {})
+  const open = vi.fn()
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  await go('/pairs')
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  expect(open).not.toHaveBeenCalled()
+})
+
+test('waits for a page that the browser says is there, and can try again', async () => {
+  await go('/learn')
+  await go('/learn/a')
+  vi.stubGlobal('navigation', { currentEntry: { index: 2 } })
+  const spy = vi.spyOn(history, 'go').mockImplementation(() => {})
+  const open = vi.fn()
+  // A second tap does not go too far.
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  expect(spy).toHaveBeenCalledTimes(1)
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  expect(open).not.toHaveBeenCalled()
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  expect(spy).toHaveBeenCalledTimes(2)
+  vi.unstubAllGlobals()
+})
+
 test('does not try to go back to a page that the browser says is dropped', async () => {
   await go('/learn')
   await go('/learn/a')

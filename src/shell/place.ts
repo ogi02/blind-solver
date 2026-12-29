@@ -71,6 +71,8 @@ export function followPlaces(followed: Router) {
     const left = places.get(current)
     if (left) capture(left)
     letGo()
+    // Wherever this leads: whoever waits to go back would leave it again.
+    hasGone()
     const from = current
     const path = location.pathname
     current = location.key
@@ -162,11 +164,11 @@ function stepsBackTo(address: string): number | null {
   return null
 }
 
-/** Browsers drop the first entries of a long history, Chromium after 50. */
-function isDropped(steps: number) {
+/** Browsers drop the first entries of a long history, Chromium after 50. `undefined` if the browser does not say. */
+function isStillThere(steps: number): boolean | undefined {
   const { navigation } = window as { navigation?: Navigation }
   const at = navigation?.currentEntry?.index
-  return at !== undefined && at >= 0 && steps > at
+  return at === undefined || at < 0 ? undefined : steps <= at
 }
 
 /** The browser goes back a moment later. A second tap until then would go too far. */
@@ -192,9 +194,12 @@ function wait(turns: number, giveUp: () => void) {
 export function goBackTo(address: string, open: () => void): boolean {
   if (going !== undefined) return true
   const steps = stepsBackTo(address)
-  if (steps === null || isDropped(steps)) return false
+  if (steps === null) return false
+  const isThere = isStillThere(steps)
+  if (isThere === false) return false
   if (steps > 0) {
-    wait(5, open)
+    // An entry that is there needs no other way, however late the browser is.
+    wait(5, isThere ? () => {} : open)
     void router!.navigate(-steps)
   }
   return true
