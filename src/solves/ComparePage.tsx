@@ -48,7 +48,7 @@ function Compare({ step: lesson }: { step: LessonStep }) {
           ? { picture: <TallPair state={step.after} step={step} />, text: <SolvingText steps={steps} index={index} /> }
           : { picture: <TallPair state={scrambledCube(solve)} label={t('solves.scrambled')} />, text: <ScrambleText scramble={solve.scramble} /> }
       }
-      wayOn={{ ...back, label: t('solves.backToLesson') }}
+      wayOn={{ ...back, isBack: true, label: t('solves.backToLesson') }}
     />
   )
 }

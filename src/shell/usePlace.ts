@@ -1,7 +1,7 @@
 // The place that was left, for components. See place.ts.
-import { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 import { useNavigate, type NavigateOptions } from 'react-router'
-import { goBackTo, isHeld, openedFrom, recall, remember, showItem, tellOpened } from './place.ts'
+import { goBackTo, isHeld, openedFrom, recall, remember, showItem, tellOpened, timesForgotten } from './place.ts'
 
 type PlaceContext = {
   /** The key of the entry in the history. */
@@ -18,10 +18,11 @@ export function usePlaceState<T>(name: string, initial: T) {
   const { entry, isBack, scope } = useContext(Place)
   const id = scope + name
   const recalled = () => recall(entry, id) as T | undefined
-  const [held, setHeld] = useState(() => ({ entry, id, value: recalled() ?? initial }))
-  if (held.id !== id) setHeld({ entry, id, value: recalled() ?? initial })
+  const forgotten = useSyncExternalStore(timesForgotten.subscribe, timesForgotten.get)
+  const [held, setHeld] = useState(() => ({ entry, id, forgotten, value: recalled() ?? initial }))
+  if (held.id !== id || held.forgotten !== forgotten) setHeld({ entry, id, forgotten, value: recalled() ?? initial })
   // The page can stay on the screen while the entry changes.
-  else if (held.entry !== entry) setHeld({ entry, id, value: (isBack ? recalled() : undefined) ?? held.value })
+  else if (held.entry !== entry) setHeld({ entry, id, forgotten, value: (isBack ? recalled() : undefined) ?? held.value })
   const { value } = held
   useEffect(() => remember(entry, id, value), [entry, id, value])
   return [value, (next: T) => setHeld((old) => ({ ...old, value: next }))] as const
@@ -31,7 +32,8 @@ export function usePlaceState<T>(name: string, initial: T) {
 export function useGoBack() {
   const navigate = useNavigate()
   return (to: string, options?: NavigateOptions) => {
-    if (!goBackTo(to)) void navigate(to, options)
+    const open = () => void navigate(to, options)
+    if (!goBackTo(to, open)) open()
   }
 }
 

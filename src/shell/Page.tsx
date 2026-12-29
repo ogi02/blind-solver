@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
 import { useStorageFailed } from '../data/live.ts'
 import { goBackTo } from './place.ts'
@@ -40,10 +40,12 @@ type BackLinkProps = {
 }
 
 /**
+ * Only for ways back, not for ways on: those are a `Link`, also to a page that was open before.
  * To the place that was left on the page at `to`, like the phone's back button. `state` and `replace` are for a user who did
  * not come from there. `label` is for screen readers.
  */
 export function BackLink({ ref, to, replace, state, label, onClick, className, children }: BackLinkProps) {
+  const navigate = useNavigate()
   return (
     <Link
       ref={ref}
@@ -54,7 +56,7 @@ export function BackLink({ ref, to, replace, state, label, onClick, className, c
         onClick?.(event)
         // With a key pressed, the browser opens the address in a new tab.
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return
-        if (goBackTo(to)) event.preventDefault()
+        if (goBackTo(to, () => void navigate(to, { replace, state }))) event.preventDefault()
       }}
       aria-label={label}
       className={className}

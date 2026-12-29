@@ -1,6 +1,7 @@
 // The screen of everything that is solved step by step next to a cube: the example solves, and the first solving in a lesson.
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { useKeys } from '../components/keys.ts'
 import { textLink } from '../learn/LettersLink.tsx'
@@ -28,7 +29,7 @@ type SolveScreenProps = {
   /** Above the buttons of the last step. */
   endLink?: ReactNode
   /** Takes the place of "Next" at the last step. */
-  wayOn: Way & { label: string; onUse?: () => void }
+  wayOn: Way & { label: string; isBack?: boolean; onUse?: () => void }
 }
 
 /** The button that was used is gone, so its place takes the focus. */
@@ -91,6 +92,8 @@ export function SolveScreen({ title, back, steps, index, onStep, content, hasSta
     else event.preventDefault()
   }
 
+  const WayOn = wayOn.isBack ? BackLink : Link
+
   return (
     // As high as the screen, so that the buttons stay in one place and the picture takes what is left.
     <div className="flex min-h-dvh md:min-h-[min(100dvh,820px)] flex-col [&>main]:flex-1 [&>main]:gap-2 [&>main]:pt-0 [&>main]:pb-0">
@@ -147,9 +150,9 @@ export function SolveScreen({ title, back, steps, index, onStep, content, hasSta
             <>
               {move(t('algPicture.back'), index - 1, secondaryButton)}
               {isLast ? (
-                <BackLink ref={focusOnMount} to={wayOn.to} state={wayOn.state} onClick={leave} className={`${primaryButton} text-center`}>
+                <WayOn ref={focusOnMount} to={wayOn.to} state={wayOn.state} onClick={leave} className={`${primaryButton} text-center`}>
                   {wayOn.label}
-                </BackLink>
+                </WayOn>
               ) : (
                 move(t('algPicture.next'), index + 1, primaryButton)
               )}

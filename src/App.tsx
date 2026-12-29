@@ -32,6 +32,7 @@ import { HistoryPage } from './scramble/HistoryPage.tsx'
 import { MbldPage } from './scramble/MbldPage.tsx'
 import { ScramblePage } from './scramble/ScramblePage.tsx'
 import { followPlaces, preparePlaces } from './shell/place.ts'
+import { followOwner } from './shell/placeOwner.ts'
 import { Root } from './shell/Root.tsx'
 import { Shell } from './shell/Shell.tsx'
 import { DrillPage as TrainDrillPage, OldAddress } from './train/DrillPage.tsx'
@@ -103,6 +104,7 @@ const router = createBrowserRouter([
   },
 ])
 followPlaces(router)
+followOwner()
 
 export default function App() {
   return <RouterProvider router={router} />

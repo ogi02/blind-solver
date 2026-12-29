@@ -25,17 +25,16 @@ export function ScramblePage() {
   // Someone who goes back from MBLD wants another event.
   const { state } = useLocation() as { state: { choose?: boolean } | null }
   const [wasShown, setShown] = usePlaceState('choose', false)
-  const [isBack] = useState(wasShown)
-  const isChoosing = state?.choose === true || isBack
-  const isMbld = scramble.mbld
+  // Decided once, when the page is opened: another tab may be at MBLD.
+  const [isMbld] = useState(scramble.mbld && !state?.choose && !wasShown)
   useEffect(() => {
     if (!isMbld && !wasShown) setShown(true)
   })
   useEffect(() => {
-    if (isMbld && isChoosing) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: false } }))
-  }, [isMbld, isChoosing, setDevice])
+    if (!isMbld) setDevice((s) => (s.scramble.mbld ? { ...s, scramble: { ...s.scramble, mbld: false } } : s))
+  }, [isMbld, setDevice])
 
-  if (isMbld && !isChoosing) return <Navigate to="/scramble/mbld" replace state={state} />
+  if (isMbld) return <Navigate to="/scramble/mbld" replace state={state} />
   return <SingleScramble event={scramble.event} />
 }
 

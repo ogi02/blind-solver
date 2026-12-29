@@ -623,3 +623,214 @@ test('a drill that was closed leaves the choice as it was', async ({ page }) => 
   await page.goForward()
   await expect(page.getByLabel('First letter')).toHaveValue('B')
 })
+
+for (const [name, get] of [
+  ['returned to', async (page: Page) => void (await page.reload())],
+  ['reached from MBLD', async (page: Page) => {
+    await page.goto('/scramble/mbld')
+    await arrow(page).click()
+  }],
+] as const) {
+  test(`the scrambler and MBLD in two tabs leave each other alone: ${name}`, async ({ page, context }) => {
+    await setUp(page)
+    await page.goto('/scramble')
+    await expect(page.getByRole('radio', { name: '3BLD' })).toBeVisible()
+    await get(page)
+    await expect(page).toHaveURL('/scramble')
+    await expect(page.getByRole('radio', { name: '3BLD' })).toBeVisible()
+    const other = await context.newPage()
+    for (const each of [page, other]) {
+      if (each === other) await other.goto('/about')
+      await each.evaluate(() => addEventListener('storage', () => (document.body.dataset.changes = `${Number(document.body.dataset.changes ?? 0) + 1}`)))
+    }
+    await tab(other, 'Scramble').click()
+    if (!other.url().endsWith('mbld')) await link(other, 'MBLD').click()
+    await expect(other).toHaveURL('/scramble/mbld')
+    await page.waitForTimeout(1000)
+    for (const each of [page, other]) expect(await each.evaluate(() => Number(document.body.dataset.changes ?? 0))).toBeLessThan(5)
+    await expect(page).toHaveURL('/scramble')
+    await expect(page.getByRole('radio', { name: '3BLD' })).toBeVisible()
+    await expect(other).toHaveURL('/scramble/mbld')
+    // Nor is there a way that is closed: the arrow of MBLD, while the other tab is still there.
+    await arrow(other).click()
+    await expect(other).toHaveURL('/scramble')
+    await expect(other.getByRole('radio', { name: '3BLD' })).toBeVisible()
+  })
+}
+
+test('the way on after an example solve starts the next one, also when that was looked at before', async ({ page }) => {
+  await setUp(page)
+  const next = page.getByRole('button', { name: 'Next', exact: true })
+  const solveToEnd = async (number: number) => {
+    await page.locator(`main a[href="/learn/path/solves/${number}"]`).click()
+    await expect(page).toHaveURL(`/learn/path/solves/${number}`)
+    // To the last part, and from there step by step.
+    await page.getByRole('group', { name: 'Parts of the solve' }).getByRole('button').last().click()
+    while (await next.count()) await next.click()
+    await expect(link(page, 'All example solves')).toBeVisible()
+    // A tap sooner than this is not meant for the link.
+    await settle(page)
+  }
+  await page.goto('/learn/path/solves')
+  await solveToEnd(2)
+  await link(page, 'All example solves').click()
+  await solveToEnd(1)
+  await link(page, 'Go to solve 2').click()
+  await expect(page).toHaveURL('/learn/path/solves/2')
+  await expect(page.getByRole('button', { name: 'Start again' })).toHaveCount(0)
+  await expect(next).toBeVisible()
+  // It is a new entry, and the arrow leads to the solve before.
+  await page.goBack()
+  await expect(page).toHaveURL('/learn/path/solves/1')
+  await expect(link(page, 'Go to solve 2')).toBeVisible()
+
+  // After the last one, to the next step of the path, although that was looked at before.
+  await page.goto('/learn/path/first')
+  await tab(page, 'Learn').click()
+  await page.locator('main a[href^="/learn/path/solves"]').click()
+  await solveToEnd(10)
+  const before = await page.evaluate(() => history.length)
+  await page.locator('main a[href^="/learn/path/first"]').click()
+  await expect(page).toHaveURL(/path\/first/)
+  expect(await page.evaluate(() => history.length)).toBe(before + 1)
+})
+
+test('the arrow works when the browser has already dropped the page from its history', async ({ page }) => {
+  test.slow()
+  await setUp(page)
+  await page.goto('/learn')
+  await page.getByRole('radio', { name: 'All methods' }).check()
+  await page.locator('main a[href="/learn/edge/m2"]').click()
+  for (let turn = 0; turn < 27; turn++) {
+    await link(page, 'Next').click()
+    await heading(page, 'Buffer and helper', 2)
+    await link(page, 'Previous').click()
+    await heading(page, 'How it works', 2)
+  }
+  // Pages after this one in the history, so that its length alone does not say how far back it goes.
+  await page.goBack()
+  await page.goBack()
+  await heading(page, 'How it works', 2)
+  await arrow(page).evaluate((element: HTMLElement) => {
+    element.click()
+    element.click()
+  })
+  await expect(page).toHaveURL('/learn')
+  await heading(page, 'Learn')
+  await page.waitForTimeout(1500)
+  await expect(page).toHaveURL('/learn')
+  await page.goBack()
+  await expect(page).toHaveURL(/edge\/m2/)
+})
+
+test.describe('in a browser that does not say what is in its history', () => {
+  /** `delay`: when it goes back, in ms. `null`: never. */
+  const withoutEntries = (page: Page, delay: number | null) =>
+    page.evaluate((wait) => {
+      Object.defineProperty(window, 'navigation', { value: undefined, configurable: true })
+      const go = history.go.bind(history)
+      history.go = (steps) => void (wait !== null && setTimeout(() => go(steps), wait))
+    }, delay)
+  const length = (page: Page) => page.evaluate(() => history.length)
+  const twice = (locator: Locator) =>
+    locator.evaluate((element: HTMLElement) => {
+      element.click()
+      element.click()
+    })
+
+  test('a page that is not there any more is opened, once', async ({ page }) => {
+    await setUp(page)
+    for (const [address, open, back] of [
+      ['/learn', 'a[href="/learn/letters"], a[href^="/learn/path/letters"]', arrow],
+      ['/train', 'a[href="/train/wing/r2"]', cross],
+      ['/learn/edge/m2?view=algs&chapter=idea', '#case-R', (at: Page) => link(at, 'Cancel')],
+    ] as const) {
+      await page.goto(address)
+      await page.getByRole('main').locator(open).first().click()
+      await expect(back(page)).toBeVisible()
+      await withoutEntries(page, null)
+      const before = await length(page)
+      await twice(back(page))
+      await expect(page).toHaveURL(address)
+      await page.waitForTimeout(1500)
+      await expect(page).toHaveURL(address)
+      expect(await length(page)).toBe(before + 1)
+    }
+  })
+
+  test('one that comes late is not opened a second time', async ({ page }) => {
+    await setUp(page)
+    await page.goto('/learn')
+    await page.getByRole('radio', { name: 'All methods' }).check()
+    await page.locator('main a[href="/learn/edge/m2"]').click()
+    await link(page, 'Next').click()
+    await expect(page).toHaveURL(/chapter=/)
+    await withoutEntries(page, 600)
+    const before = await length(page)
+    await twice(arrow(page))
+    await expect(page).toHaveURL('/learn')
+    await page.waitForTimeout(1500)
+    await expect(page).toHaveURL('/learn')
+    expect(await length(page)).toBe(before)
+    await expect(page.getByRole('radio', { name: 'All methods' })).toBeChecked()
+  })
+
+  for (const delay of [0, null]) {
+    test(`unsaved words are asked about once: ${delay === null ? 'the page is gone' : 'the page is there'}`, async ({ page }) => {
+      await small(page)
+      await setUp(page)
+      await page.goto('/pairs')
+      await page.locator('#pair-AD').click()
+      await page.getByLabel('Word', { exact: true }).fill('adder')
+      await withoutEntries(page, delay)
+      const dialog = page.getByRole('dialog', { name: 'Discard your changes?' })
+      await arrow(page).click()
+      await dialog.getByRole('button', { name: 'Keep editing' }).click()
+      await page.waitForTimeout(1500)
+      await expect(dialog).toHaveCount(0)
+      await expect(page).toHaveURL('/pairs/AD')
+      await arrow(page).click()
+      await dialog.getByRole('button', { name: 'Discard' }).click()
+      await expect(page).toHaveURL('/pairs')
+      await page.waitForTimeout(1500)
+      await expect(dialog).toHaveCount(0)
+      await expect(page).toHaveURL('/pairs')
+    })
+  }
+})
+
+test('on a laptop the list next to the editor stays where it is', async ({ page }) => {
+  test.skip(test.info().project.name === 'phone', 'the size of a laptop')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await setUp(page)
+  await page.goto('/')
+  await tab(page, 'Pairs').click()
+  await page.getByRole('navigation', { name: 'Go to a letter' }).getByRole('button', { name: 'P', exact: true }).click()
+  await isCalm(page)
+  const first = page.locator('#pair-PD')
+  const second = page.locator('#pair-SD')
+  const y = await topOf(first)
+  await first.click()
+  await expect(page).toHaveURL('/pairs/PD')
+  await heading(page, 'PD', 2)
+  await isStill(first, y)
+  await toMiddle(page, second)
+  const [firstLeft, secondLeft] = [await topOf(first), await topOf(second)]
+  await second.click()
+  await expect(page).toHaveURL('/pairs/SD')
+  await heading(page, 'SD', 2)
+  await isStill(second, secondLeft)
+  await page.reload()
+  await heading(page, 'SD', 2)
+  await isStill(second, secondLeft)
+  await page.goBack()
+  await heading(page, 'PD', 2)
+  await isStill(first, firstLeft)
+  await page.reload()
+  await heading(page, 'PD', 2)
+  await isStill(first, firstLeft)
+  await page.goBack()
+  await expect(page).toHaveURL('/pairs')
+  await expect(page.getByText('Choose a pair to edit it.')).toBeVisible()
+  await isStill(first, y)
+})

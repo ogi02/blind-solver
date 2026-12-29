@@ -26,7 +26,7 @@ const back = async (steps = -1) => {
 /** Whether it went back in the history, and where to. */
 const goBackTo = async (address: string) => {
   const before = key()
-  const isKnown = place.goBackTo(address)
+  const isKnown = place.goBackTo(address, () => {})
   if (isKnown) await vi.waitFor(() => expect(key()).not.toBe(before))
   return isKnown && at()
 }
@@ -116,4 +116,53 @@ test('the storage does not grow without end, and a logout empties it', async () 
   place.forgetPlaces()
   expect(stored()).toBe(1)
   expect(await goBackTo('/learn/117')).toBe(false)
+})
+
+test('opens the page if the browser does not go back, once, and not when it is only late', async () => {
+  await go('/learn')
+  await go('/learn/a')
+  const browser = history.go.bind(history)
+  const spy = vi.spyOn(history, 'go').mockImplementation(() => {})
+  const open = vi.fn()
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  expect(place.goBackTo('/learn', open)).toBe(true)
+  await vi.waitFor(() => expect(open).toHaveBeenCalled(), 3000)
+  expect(spy).toHaveBeenCalledTimes(1)
+
+  open.mockClear()
+  spy.mockImplementation((steps) => void setTimeout(() => browser(steps), 500))
+  place.goBackTo('/learn', open)
+  await vi.waitFor(() => expect(at()).toBe('/learn'), 3000)
+  await new Promise((resolve) => setTimeout(resolve, 1200))
+  expect(open).not.toHaveBeenCalled()
+})
+
+test('does not try to go back to a page that the browser says is dropped', async () => {
+  await go('/learn')
+  await go('/learn/a')
+  await go('/learn/b')
+  const entries = { currentEntry: { index: 1 } }
+  vi.stubGlobal('navigation', entries)
+  expect(await goBackTo('/learn')).toBe(false)
+  entries.currentEntry.index = 2
+  expect(await goBackTo('/learn')).toBe('/learn')
+  vi.unstubAllGlobals()
+})
+
+test('data of another account or none forgets the places, and a first login keeps them', async () => {
+  await go('/pairs')
+  place.remember(key(), 'filter', 'abbey')
+  place.setLast('pairs', 'abbey')
+  for (const owner of [undefined, 'a', 'a']) place.ownPlaces(owner)
+  // A tab that was closed or asleep hears about it later.
+  dispatchEvent(new Event('pagehide'))
+  await open()
+  expect(place.recall(key(), 'filter')).toBe('abbey')
+  place.setLast('pairs', 'abbey')
+  place.ownPlaces('b')
+  expect(place.recall(key(), 'filter')).toBeUndefined()
+  expect(place.lastOf('pairs', '')).toBe('')
+  place.remember(key(), 'filter', 'abbey')
+  place.ownPlaces(undefined)
+  expect(sessionStorage.getItem('blind-learner:places')).not.toContain('abbey')
 })

@@ -19,6 +19,8 @@ type Place = {
 }
 
 const STORE = 'blind-learner:places'
+/** Whose data the places are about. */
+const OWNER = 'blind-learner:places-owner'
 const KEPT = 100
 /** How long a place is looked for, in ms. Lists and fonts normally take a moment. */
 const GIVE_UP_AFTER = 10_000
@@ -97,18 +99,49 @@ export function followPlaces(followed: Router) {
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && save())
   // The page as it was, after other pages of the app were opened by their address in this tab.
   addEventListener('pageshow', (event) => event.persisted && load())
-  addEventListener('popstate', () => (goingSince = null))
+  addEventListener('popstate', hasGone)
   addEventListener('click', (event) => (usedLink = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('main a[href]') : null), true)
   // Whoever does something looks at the page as it is now.
   for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(type, stopLooking, { capture: true, passive: true })
   addEventListener('scroll', () => hasScrolled() && letGo(), { passive: true })
 }
 
-/** After a logout: searches and the like are the user's. */
+/** What a page starts with when it is opened anew: what it had last. Until a reload. */
+const last = new Map<string, unknown>()
+export const lastOf = <T>(name: string, initial: T) => (last.has(name) ? (last.get(name) as T) : initial)
+export const setLast = (name: string, value: unknown) => void last.set(name, value)
+
+/** How often the places were forgotten. What is on the screen starts again then. */
+let forgotten = 0
+const listeners = new Set<() => void>()
+export const timesForgotten = {
+  get: () => forgotten,
+  subscribe(listener: () => void) {
+    listeners.add(listener)
+    return () => void listeners.delete(listener)
+  },
+}
+
+/** When the data goes: searches and the like are the user's. */
 export function forgetPlaces() {
+  last.clear()
   const path = places.get(current)?.path
   places = new Map(path === undefined ? [] : [[current, { path, before: null }]])
   store()
+  forgotten++
+  listeners.forEach((listener) => listener())
+}
+
+/** Data without an account goes on with the one that it is sent to. */
+export function ownPlaces(owner: string | undefined) {
+  try {
+    const before = sessionStorage.getItem(OWNER)
+    if (before && before !== owner) forgetPlaces()
+    if (owner) sessionStorage.setItem(OWNER, owner)
+    else sessionStorage.removeItem(OWNER)
+  } catch {
+    // Without the storage there is nothing that lasts.
+  }
 }
 
 export const recall = (key: string, name: string) => places.get(key)?.state?.[name]
@@ -129,15 +162,39 @@ function stepsBackTo(address: string): number | null {
   return null
 }
 
+/** Browsers drop the first entries of a long history, Chromium after 50. */
+function isDropped(steps: number) {
+  const { navigation } = window as { navigation?: Navigation }
+  const at = navigation?.currentEntry?.index
+  return at !== undefined && at >= 0 && steps > at
+}
+
 /** The browser goes back a moment later. A second tap until then would go too far. */
-let goingSince: number | null = null
-/** Goes back in the history to the page with this address. Returns false if the user did not come from there. */
-export function goBackTo(address: string): boolean {
-  if (goingSince !== null && performance.now() - goingSince < 1000) return true
+let going: ReturnType<typeof setTimeout> | undefined
+function hasGone() {
+  clearTimeout(going)
+  going = undefined
+}
+const TURN = 200
+/** Waits in turns, because one long wait would also be over when the page was only busy. */
+function wait(turns: number, giveUp: () => void) {
+  going = setTimeout(() => {
+    if (turns > 1) return wait(turns - 1, giveUp)
+    hasGone()
+    giveUp()
+  }, TURN)
+}
+
+/**
+ * Goes back in the history to the page with this address. Returns false if the user did not come from there, or the browser
+ * has dropped it. Not every browser says so: `open` is called if it does not go back.
+ */
+export function goBackTo(address: string, open: () => void): boolean {
+  if (going !== undefined) return true
   const steps = stepsBackTo(address)
-  if (steps === null) return false
+  if (steps === null || isDropped(steps)) return false
   if (steps > 0) {
-    goingSince = performance.now()
+    wait(5, open)
     void router!.navigate(-steps)
   }
   return true

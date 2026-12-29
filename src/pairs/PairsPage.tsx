@@ -8,13 +8,10 @@ import { useIsWide } from '../components/useIsWide.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
-import { isHeld } from '../shell/place.ts'
+import { isHeld, lastOf, setLast } from '../shell/place.ts'
 import { usePlaceState, useShowOpened, useTellOpened } from '../shell/usePlace.ts'
 import { PairEditor } from './PairEditor.tsx'
 import { countFilled, isDouble, isPairOf, PAIRS_TO_FILL, pairSections, searchPairs, usePairs, type Pairs } from './pairs.ts'
-
-/** Kept while the app is open, for the next time that the list is opened. */
-let lastFilter = { query: '', onlyEmpty: false }
 
 export function PairsPage() {
   const { t } = useTranslation()
@@ -72,11 +69,12 @@ function PairList({ selected }: { selected?: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const pairs = usePairs()
-  const [filter, setFilter] = usePlaceState('filter', lastFilter)
+  const [filter, setFilter] = usePlaceState('filter', lastOf('pairs', { query: '', onlyEmpty: false }))
   const { query, onlyEmpty } = filter
   const change = (changes: Partial<typeof filter>) => {
-    lastFilter = { ...filter, ...changes }
-    setFilter(lastFilter)
+    const next = { ...filter, ...changes }
+    setLast('pairs', next)
+    setFilter(next)
   }
   const opened = useShowOpened(findCell, pairs !== null)
   useShowNext(pairs !== null, selected)

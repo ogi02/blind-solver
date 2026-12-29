@@ -17,7 +17,7 @@ import { useScrambles } from './useScrambles.ts'
 export function MbldPage() {
   const { t } = useTranslation()
   const [device, setDevice] = useDeviceSettings()
-  const { cubes, mbld } = device.scramble
+  const { cubes } = device.scramble
   const { current, progress, hasFailed, cancel, makeNew, changeCount, retry } = useScrambles('mbld', cubes)
   const { copy, toast } = useCopy()
   // The practice in the learning path that the scrambler was opened from.
@@ -26,9 +26,10 @@ export function MbldPage() {
   /** Counts the numbers of cubes that were not allowed, since the last one that was. */
   const [refused, setRefused] = useState(0)
 
+  // Once, when the page is opened: another tab may be at another event.
   useEffect(() => {
-    if (!mbld) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: true } }))
-  }, [mbld, setDevice])
+    setDevice((s) => (s.scramble.mbld ? s : { ...s, scramble: { ...s.scramble, mbld: true } }))
+  }, [setDevice])
 
   const setCubes = (count: number) => setDevice((s) => ({ ...s, scramble: { ...s.scramble, cubes: count } }))
   // What is on the screen counts: the set can be older than the setting.
