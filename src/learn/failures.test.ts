@@ -3,8 +3,10 @@ import { describe, expect, test } from 'vitest'
 import { applyMoves, invert, isSolved, parseMoves, pieceName, pieceStatus, solvedCube, SPEFFZ, type CubeState } from '../cube'
 import { opMoves, opSolve, type OpMemo, type OpStep } from '../methods/opSolve'
 import { memoSteps } from '../picture/memoSteps'
-import { cubeAfter, EVEN, FAILURES, ODD, wrongPlaces } from './failures'
+import { cubeAfter, EVEN, getFailures, ODD, wrongPlaces } from './failures'
 import { getLesson } from './lesson'
+
+const FAILURES = getFailures()
 
 type Kind = 'edge' | 'corner'
 /** The pieces in the wrong place, and those that are only flipped or twisted. */
