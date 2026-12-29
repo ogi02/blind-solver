@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 import { Chips, secondaryButton } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { ImportMessage } from '../components/ImportMessage.tsx'
 import { METHODS, pieceName, stickerName, toDisplay, type CubeSize } from '../cube'
 import { download } from '../data/download.ts'
 import { LoadingCases } from '../methods/LoadingCases.tsx'
@@ -204,6 +205,7 @@ function PairList({ set, chapter }: { set: CaseSet; chapter: string }) {
 
   return (
     <>
+      <ImportMessage target={set.id} />
       <section className="rounded-card border border-border bg-surface px-4 py-3.5">
         <h2 className="text-[13px] text-muted">{t('learn.buffer')}</h2>
         <p className="font-semibold">

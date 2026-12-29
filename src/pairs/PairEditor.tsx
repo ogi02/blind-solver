@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useBlocker, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { dangerButton, Dialog } from '../components/Dialog.tsx'
+import { DiscardQuestion } from '../components/DiscardQuestion.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
 import { db } from '../data/db.ts'
 import { dayOf } from '../review/days.ts'
@@ -37,16 +38,6 @@ export function PairEditor({ pair }: { pair: string }) {
   const isChanged = cleanWord(word) !== (stored?.word ?? '') || note.trim() !== (stored?.note ?? '')
 
   const mayLeave = useRef(false)
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      isChanged && !mayLeave.current && currentLocation.pathname !== nextLocation.pathname,
-  )
-  useEffect(() => {
-    if (!isChanged) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [isChanged])
 
   if (!pairs) return null
   const others = alsoUsedBy(letters, pairs, pair, word)
@@ -194,19 +185,7 @@ export function PairEditor({ pair }: { pair: string }) {
           </div>
         </Dialog>
       )}
-      {blocker.state === 'blocked' && (
-        <Dialog title={t('pairs.unsavedTitle')} onClose={() => blocker.reset()}>
-          <p className="text-sm text-muted">{t('pairs.unsavedText', { pair })}</p>
-          <div className="flex gap-2.5">
-            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => blocker.reset()}>
-              {t('pairs.keepEditing')}
-            </button>
-            <button type="button" className={`${dangerButton} flex-1`} onClick={() => blocker.proceed()}>
-              {t('pairs.discard')}
-            </button>
-          </div>
-        </Dialog>
-      )}
+      <DiscardQuestion isChanged={isChanged} mayLeave={mayLeave} text={t('pairs.unsavedText', { pair })} />
     </form>
   )
 }

@@ -221,7 +221,7 @@
     "startsOver": "With a new word, the flashcard of this pair starts over.",
     "edit": "Edit pair",
     "choose": "Choose a pair to edit it.",
-    "import": "Import",
+    "import": "Import / export",
     "search": "Search pair or word",
     "onlyEmpty": "Only empty",
     "empty": "empty",
@@ -319,6 +319,7 @@
     "morning": "Good morning",
     "afternoon": "Good afternoon",
     "evening": "Good evening",
+    "pairs": "Letter pairs",
     "today": "Today",
     "due": "due",
     "new": "new",
@@ -602,8 +603,10 @@
     "retentionHint": "The share of cards that you want to know when they come back. A higher share means more reviews."
   },
   "import": {
-    "title": "Import letter pairs",
-    "paste": "Paste your list, one pair per line",
+    "title": "Import and export pairs",
+    "paste": "Paste your list or grid",
+    "listForm": "List: one pair per line",
+    "gridForm": "Grid: first letters down the side, second letters across the top",
     "chooseFile": "Choose a CSV file",
     "uses": "Letters in this list",
     "own": "My letters",
@@ -615,6 +618,25 @@
     "overwrite": "Overwrite changed pairs",
     "overwriteHint": "Off keeps your current words",
     "noteChanges": "new note",
+    "startOver_one": "{{count}} flashcard starts over",
+    "startOver_other": "{{count}} flashcards start over",
+    "grid": "Recognised as a grid.",
+    "example": "Row {{row}}, column {{column}}: {{word}} is {{pair}}",
+    "swap": "Swap first and second letter",
+    "row_one": "Row {{letter}}, {{count}} word:",
+    "row_other": "Row {{letter}}, {{count}} words:",
+    "column_one": "Column {{letter}}, {{count}} word:",
+    "column_other": "Column {{letter}}, {{count}} words:",
+    "notImported": "This list is not imported yet.",
+    "done": {
+      "pairs_one": "{{count}} pair imported",
+      "pairs_other": "{{count}} pairs imported",
+      "algs_one": "{{count}} algorithm imported",
+      "algs_other": "{{count}} algorithms imported",
+      "leftOut": ", {{left}} left out",
+      "undone": "Import undone",
+      "undoFailed": "This could not be undone. Try again."
+    },
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more",
     "apply_one": "Import {{count}} pair",
@@ -631,7 +653,9 @@
       "not-speffz": "{{letter}} is not a Speffz letter. Choose “My letters” if this list uses yours.",
       "unknown-letter": "{{letter}} is not one of your letters",
       "replaced-letter": "You use {{instead}} instead of {{letter}}",
-      "repeated": "{{pair}} comes again later. The last row counts."
+      "repeated": "{{pair}} comes again later. The last row counts.",
+      "no-row-letter": "The letter at the side is missing",
+      "no-column-letter": "The letter at the top is missing"
     }
   },
   "sheet": {

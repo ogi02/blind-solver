@@ -2,6 +2,7 @@
 // the letters C and T, wherever they are on the cube.
 import { db, type Database } from '../data/db.ts'
 import { createLive } from '../data/live.ts'
+import { changeWithUndo } from '../data/undo.ts'
 
 export const MAX_WORD = 60
 export const MAX_NOTE = 500
@@ -9,7 +10,7 @@ export const MAX_NOTE = 500
 export type Pair = {
   word: string
   note: string
-  /** When the pair was last saved. */
+  /** When the user last saved the pair. Undoing an import does not count: see `undoChange`. */
   changedAt: number
 }
 export type Pairs = ReadonlyMap<string, Pair>
@@ -19,9 +20,9 @@ export const cleanWord = (word: string) => word.trim().replace(/\s+/g, ' ')
 
 function parsePair(data: unknown, changedAt: number): Pair | null {
   if (typeof data !== 'object' || data === null) return null
-  const { word, note } = data as Record<string, unknown>
+  const { word, note, savedAt } = data as Record<string, unknown>
   if (typeof word !== 'string' || !cleanWord(word)) return null
-  return { word: cleanWord(word), note: typeof note === 'string' ? note : '', changedAt }
+  return { word: cleanWord(word), note: typeof note === 'string' ? note : '', changedAt: Number.isSafeInteger(savedAt) ? (savedAt as number) : changedAt }
 }
 
 export async function readPairs(database: Database): Promise<Pairs> {
@@ -36,18 +37,20 @@ export async function readPairs(database: Database): Promise<Pairs> {
 /** `null` until they are loaded. */
 export const usePairs = createLive(() => readPairs(db))
 
-export async function savePairs(
-  database: Database,
-  entries: readonly { pair: string; word: string; note: string }[],
-): Promise<void> {
-  await database.save(
-    'pair',
-    entries.map(({ pair, word, note }) => {
-      if (!cleanWord(word)) throw new RangeError(`No word for ${pair}`)
-      return { id: pair, data: { word: cleanWord(word), note: note.trim() } }
-    }),
-  )
+type Entry = { pair: string; word: string; note: string }
+
+const toRecords = (entries: readonly Entry[]) =>
+  entries.map(({ pair, word, note }) => {
+    if (!cleanWord(word)) throw new RangeError(`No word for ${pair}`)
+    return { id: pair, data: { word: cleanWord(word), note: note.trim() } }
+  })
+
+export async function savePairs(database: Database, entries: readonly Entry[]): Promise<void> {
+  await database.save('pair', toRecords(entries))
 }
+
+/** Like `savePairs`, but can be taken back. */
+export const importPairs = async (database: Database, entries: readonly Entry[]) => changeWithUndo(database, 'pair', toRecords(entries))
 
 export const clearPair = (database: Database, pair: string) => database.remove('pair', [pair])
 

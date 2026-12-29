@@ -24,6 +24,33 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', {
 const isAccessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 const nextNoon = (page: Page, days: number) => page.clock.setSystemTime(new Date(2026, 2, 10 + days, 12))
 
+test('an import says how many flashcards start over, and undoing it brings their progress back', async ({ page }) => {
+  await addWords(page, 'AB, abbey\nAC acid')
+  await page.goto('/review')
+  await settle(page)
+  await button(page, 'Show word').click()
+  await settle(page)
+  await button(page, /^Easy/).click()
+  await expect(card(page)).toContainText('AC')
+  await page.getByRole('link', { name: 'End session' }).click()
+  await expect(page.getByText('1 card learned')).toBeVisible()
+
+  await page.goto('/pairs/import')
+  await page.getByLabel(/Paste your list/).fill('AB abbot\nAC acorn')
+  await expect(page.getByText('1 flashcard starts over')).toBeVisible()
+  await page.getByRole('switch', { name: 'Overwrite changed pairs' }).click()
+  await expect(page.getByText('1 flashcard starts over')).toHaveCount(0)
+  await page.getByRole('switch', { name: 'Overwrite changed pairs' }).click()
+  await page.getByRole('button', { name: 'Import 2 pairs' }).click()
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await nav.getByRole('link', { name: 'Home' }).click()
+  await expect(page.getByText('0 cards learned')).toBeVisible()
+  await nav.getByRole('link', { name: 'Pairs' }).click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await nav.getByRole('link', { name: 'Home' }).click()
+  await expect(page.getByText('1 card learned')).toBeVisible()
+})
+
 test('learn new cards, undo a grade, and come back on another day', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Good afternoon' })).toBeVisible()

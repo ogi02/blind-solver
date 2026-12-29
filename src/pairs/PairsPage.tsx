@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
+import { ImportMessage } from '../components/ImportMessage.tsx'
 import { useIsWide } from '../components/useIsWide.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { useUserSettings } from '../settings/store.ts'
@@ -33,6 +34,7 @@ export function PairsPage() {
         )
       }
     >
+      {!isEditing && <ImportMessage target="pairs" />}
       <div className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-7">
         {!isEditing && <PairList selected={pair} />}
         {/* The same element on every screen, so that rotating a tablet does not lose what was typed. */}

@@ -17,6 +17,7 @@ import {
   type AlgErrorCode,
   type PieceType,
 } from '../cube'
+import { splitRows } from '../data/table.ts'
 import { checkAlg, defaultAlg, overrideId, type AlgSource, type CaseSet, type Overrides } from './cases.ts'
 
 /** How single letters in a sheet are read. Sticker names such as UBL are always read as such. */
@@ -43,6 +44,8 @@ export type SheetPreview = {
   changed: SheetChange[]
   unchanged: number
   issues: SheetIssue[]
+  /** How many algs are left out. A target with a problem is one issue, but can have many of them. */
+  leftOut: number
   /** More algs fit with rows and columns swapped: the sheet is probably transposed. */
   looksTransposed: boolean
   /** Some targets or algs are for a different buffer. */
@@ -53,61 +56,6 @@ export type SheetPreview = {
 const MAX_SHEET_ALG = 300
 /** A cell without any move in it, such as "-" on the diagonal. */
 const isBlank = (cell: string) => !/[A-Za-z]/.test(cell) || /^\s*x\s*$/i.test(cell)
-
-/**
- * Splits CSV or pasted spreadsheet cells. Separators inside quotes or brackets do not split, so that
- * `AB, [R, U]` is two fields without any quotes. Tabs always split, and a line with a bracket that is
- * not closed is split again without brackets, so that one broken cell cannot take the next ones with it.
- */
-export function splitRows(text: string, separator: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = []
-  let field = ''
-  let depth = 0
-  let isQuoted = false
-  let rowStart = 0
-  let ignoresBrackets = false
-  // Ends with a line break, so that the last line is checked like the others.
-  const input = `${text.replace(/^\uFEFF/, '')}\n`
-  for (let i = 0; i < input.length; i++) {
-    const char = input[i]
-    if (isQuoted) {
-      if (char === '"' && input[i + 1] === '"') {
-        field += '"'
-        i++
-      } else if (char === '"') isQuoted = false
-      else field += char
-    } else if (char === '"' && !field.trim()) {
-      isQuoted = true
-      field = ''
-    } else if (char === separator && (depth === 0 || ignoresBrackets || separator === '\t')) {
-      row.push(field.trim())
-      field = ''
-    } else if ((char === '\r' || char === '\n') && depth > 0 && !ignoresBrackets) {
-      // Again from the start of the line.
-      i = rowStart - 1
-      row = []
-      field = ''
-      depth = 0
-      ignoresBrackets = true
-    } else if (char === '\r' || char === '\n') {
-      if (char === '\r' && input[i + 1] === '\n') i++
-      row.push(field.trim())
-      rows.push(row)
-      row = []
-      field = ''
-      depth = 0
-      rowStart = i + 1
-      ignoresBrackets = false
-    } else {
-      if (char === '[' || char === '(') depth++
-      if ((char === ']' || char === ')') && depth > 0) depth--
-      field += char
-    }
-  }
-  if (field.trim() || row.length > 0) rows.push([...row, field.trim()])
-  return rows.filter((fields) => fields.some(Boolean))
-}
 
 /** Tabs from a spreadsheet, else what separates the first line of several cells outside brackets. A title may come first. */
 function findSeparator(text: string): string {
@@ -161,7 +109,7 @@ function splitPair(type: PieceType, field: string): [string, string] | null {
 /** A cell of the sheet, before its targets are read. */
 type RawCell = { first: string; second: string; alg: string; line: string }
 
-function readCells(type: PieceType, text: string): { layout: 'grid' | 'list'; cells: RawCell[]; issues: SheetIssue[] } {
+function readCells(type: PieceType, text: string): Pick<SheetPreview, 'layout' | 'issues' | 'leftOut'> & { cells: RawCell[] } {
   const rows = splitRows(text, findSeparator(text))
   const issues: SheetIssue[] = []
   const isHeader = ([, ...columns]: string[]) => columns.filter(Boolean).length >= 2 && columns.every((token) => !token || isTarget(type, token))
@@ -170,9 +118,12 @@ function readCells(type: PieceType, text: string): { layout: 'grid' | 'list'; ce
   const header = start >= 0 && isHeader(rows[start]) ? start : -1
   if (header >= 0) {
     const columns = rows[header].slice(1)
+    let leftOut = 0
     const cells = rows.slice(header + 1).flatMap(([first = '', ...algs]) => {
       if (!first) {
-        if (algs.some((alg) => !isBlank(alg))) issues.push({ at: algs.filter(Boolean).join(' ').slice(0, 60), reason: 'not-a-pair' })
+        const count = algs.filter((alg) => !isBlank(alg)).length
+        if (count) issues.push({ at: algs.filter(Boolean).join(' ').slice(0, 60), reason: 'not-a-pair' })
+        leftOut += count
         return []
       }
       return algs.flatMap((alg, column) => {
@@ -180,12 +131,13 @@ function readCells(type: PieceType, text: string): { layout: 'grid' | 'list'; ce
         // A cell without a column: listed, not left out without a word.
         if (!columns[column]) {
           issues.push({ at: first, alg, reason: 'not-a-pair' })
+          leftOut++
           return []
         }
         return [{ first, second: columns[column], alg, line: `${first} ${columns[column]}` }]
       })
     })
-    return { layout: 'grid', cells, issues }
+    return { layout: 'grid', cells, issues, leftOut }
   }
   const cells = rows.flatMap((fields, index): RawCell[] => {
     const line = fields.filter(Boolean).join(', ')
@@ -212,7 +164,7 @@ function readCells(type: PieceType, text: string): { layout: 'grid' | 'list'; ce
     }
     return isBlank(alg) ? [] : [{ first: pair[0], second: pair[1], alg, line }]
   })
-  return { layout: 'list', cells, issues }
+  return { layout: 'list', cells, issues, leftOut: issues.length }
 }
 
 /** Whether the alg is a 3-cycle of pieces without the buffer piece: an alg for another buffer. */
@@ -233,8 +185,9 @@ type PreviewOptions = { uses: SheetLetters; own: string; transposed: boolean; ov
 
 /** What importing `text` into the set would do. The set's cases must be loaded. */
 export function previewSheet(set: CaseSet, text: string, { uses, own, transposed, overrides }: PreviewOptions): SheetPreview {
-  const { layout, cells, issues } = readCells(set.type, text)
-  const preview: SheetPreview = { layout, added: [], changed: [], unchanged: 0, issues, looksTransposed: false, isOtherBuffer: false }
+  const { layout, cells, issues, leftOut } = readCells(set.type, text)
+  const preview: SheetPreview = { layout, added: [], changed: [], unchanged: 0, issues, leftOut, looksTransposed: false, isOtherBuffer: false }
+  const fromCells = issues.length
   // A target with a problem is listed once, not for every cell of its row or column.
   const listed = new Set<string>()
   const valid = new Map<string, { text: string; line: string }>()
@@ -247,6 +200,7 @@ export function previewSheet(set: CaseSet, text: string, { uses, own, transposed
       const at = layout === 'grid' ? bad.problem.token : cell.line
       if (!listed.has(at)) preview.issues.push({ at, ...bad.problem })
       listed.add(at)
+      preview.leftOut++
       continue
     }
     const letters = 'letter' in first && 'letter' in second ? first.letter + second.letter : ''
@@ -279,6 +233,8 @@ export function previewSheet(set: CaseSet, text: string, { uses, own, transposed
     if ('alg' in checkAlg(set, pair[1] + pair[0], cell.alg)) fitsOtherWay++
     preview.issues.push({ at, alg: cell.alg, reason: isForOtherBuffer(set, cell.alg) ? 'other-buffer' : 'wrong' })
   }
+  // Those that `readCells` found are counted there, and a problem of a target with every alg above.
+  preview.leftOut += preview.issues.filter((issue) => !('token' in issue)).length - fromCells
   preview.looksTransposed = fitsOtherWay > valid.size
   preview.isOtherBuffer = preview.issues.some(({ reason }) => reason === 'buffer' || reason === 'other-buffer')
   for (const [pair, { text }] of valid) {
