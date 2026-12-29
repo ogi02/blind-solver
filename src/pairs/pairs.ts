@@ -64,6 +64,14 @@ export const isDouble = (pair: string) => pair[0] === pair[1]
 /** Doubles such as AA hardly ever come up, so they do not count towards the progress. */
 export const PAIRS_TO_FILL = 24 * 23
 
+/** The next pair without a word, in alphabetical order and around the end, or `null` when no other one is empty. */
+export function nextEmpty(letters: string, pairs: Pairs, pair: string): string | null {
+  const all = pairSections(letters).flatMap((section) => section.pairs)
+  const start = all.indexOf(pair) + 1
+  const others = [...all.slice(start), ...all.slice(0, start)]
+  return others.find((other) => other !== pair && !isDouble(other) && !pairs.has(other)) ?? null
+}
+
 export const isPairOf = (letters: string, pair: string) =>
   pair.length === 2 && [...pair].every((letter) => letters.includes(letter))
 

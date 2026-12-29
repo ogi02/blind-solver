@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
+import { usePairs } from '../pairs/pairs.ts'
 import type { CardSettings } from '../settings/schema.ts'
 import { StorageNotice } from '../shell/Page.tsx'
+import { useBackAction } from '../shell/useBackAction.ts'
+import { CardEditor, type CardEditorHandle } from './CardEditor.tsx'
 import { formatDays, formatInterval } from './format.ts'
 import { countReview } from './counts.ts'
 import { dayOf } from './days.ts'
@@ -21,7 +24,6 @@ import { ContinueButton, Countdown, DoneForNow } from './Waiting.tsx'
 export function ReviewPage() {
   const data = usePairCards()
   if (!data) return <StorageNotice />
-  if (!data.cards.length) return <Navigate to="/" replace />
   return <ReviewSession {...data} />
 }
 
@@ -43,12 +45,14 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     return sortReviews([...reviews, ...added.filter(({ id }) => !known.has(id))].filter(({ id }) => !undone.has(id)))
   }, [reviews, added, undone])
 
-  const look = (current: readonly Review[], now: number) => {
+  /** `open` is a card that stays on the screen. */
+  const look = (current: readonly Review[], now: number, open: string | null = null) => {
     const progress = getProgress(cards, current, retention)
-    const queue = getQueue(cards, progress, now, newPerDay)
+    const queue = getQueue(cards, progress, now, newPerDay, open)
     return { progress, queue, next: readyCards(queue).at(0) }
   }
-  const [turn, setTurn] = useState(() => {
+  // `isBack`: taken back. It stays, also when its word was changed and the new cards of today are used up.
+  const [turn, setTurn] = useState<{ id: string | null; now: number; isBack?: boolean }>(() => {
     const now = Date.now()
     return { id: look(all, now).next?.id ?? null, now }
   })
@@ -57,9 +61,14 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
   // Decided when the answer is shown, so that nothing moves below the finger later.
   const [explainsGrades, setExplainsGrades] = useState(false)
   const [clock, tick] = useClock(all)
-  const { progress, queue, next } = look(all, clock)
+  const { progress, queue, next } = look(all, clock, isRevealed || turn.isBack ? turn.id : null)
   const ready = new Set(readyCards(queue).map(({ id }) => id))
-  const card = cards.find(({ id }) => id === turn.id) ?? null
+  // The card whose editor is open. It stays, also when a sync takes its word away.
+  const [editing, setEditing] = useState<PairCard | null>(null)
+  const editor = useRef<CardEditorHandle>(null)
+  useBackAction(editing ? () => editor.current?.back() : undefined)
+  const pairs = usePairs()
+  const card = cards.find(({ id }) => id === turn.id) ?? editing
 
   // This card was graded or lost its word elsewhere. A card with a visible answer stays.
   if (turn.id !== null && (!card || (!isRevealed && !ready.has(card.id)))) {
@@ -67,9 +76,9 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     setRevealed(false)
   }
 
-  const show = (id: string | null, now: number) => {
+  const show = (id: string | null, now: number, isBack = false) => {
     tick()
-    setTurn({ id, now })
+    setTurn({ id, now, isBack })
     setRevealed(false)
   }
   const reveal = () => {
@@ -94,14 +103,14 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
     saveReview(db, review).catch(() => {
       drop(review.id)
       setFailed(true)
-      show(review.card, Date.now())
+      show(review.card, Date.now(), true)
     })
   }
   const last = canUndo ? added.at(-1) : undefined
   const undo = () => {
     if (!last) return
     drop(last.id)
-    show(last.card, Date.now())
+    show(last.card, Date.now(), true)
     undoReview(db, last.id).catch(() => {
       // It still counts, so it must not be hidden either.
       setAdded((list) => sortReviews([...list, last]))
@@ -115,6 +124,9 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       {t('pairs.failed')}
     </p>
   )
+
+  // No words, or none any more. Not while the only one is edited: saving brings it back.
+  if (!cards.length && !editing) return <Navigate to="/" replace />
 
   if (!card) {
     const undoButton = last && (
@@ -212,6 +224,8 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
         isRevealed={isRevealed}
         onReveal={reveal}
         onSwipe={(direction) => grade(direction === 'left' ? 1 : 3)}
+        onEdit={() => setEditing(card)}
+        isCovered={editing !== null}
         prompt={asksWord ? <PairText>{card.pair}</PairText> : <WordText>{card.word}</WordText>}
         answer={
           isRevealed ? (
@@ -224,7 +238,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
       {isRevealed ? (
         <>
           {explainsGrades && hasNoReviews && <p className="text-center text-[13px] leading-[19px] text-muted">{t('review.howWell')}</p>}
-          <GradeButtons grades={GRADES} hints={hints} onGrade={grade} />
+          <GradeButtons grades={GRADES} hints={hints} onGrade={grade} isCovered={editing !== null} />
         </>
       ) : (
         <ShowButton
@@ -234,6 +248,7 @@ function ReviewSession({ cards, reviews, settings }: SessionProps) {
           onShow={reveal}
         />
       )}
+      {editing && pairs && <CardEditor ref={editor} pair={editing.pair} pairs={pairs} onClose={() => setEditing(null)} />}
     </SessionFrame>
   )
 }

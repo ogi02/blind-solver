@@ -98,7 +98,7 @@ test('warns when filled-in words are hidden, and they come back', async ({ page 
   await start(page, { setupDone: true }, { letters: Z_FOR_X })
   await page.goto('/pairs/AZ')
   await page.getByLabel('Word', { exact: true }).fill('azure')
-  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('link', { name: /^AZ ?: ?azure$/ })).toBeVisible()
 
   await page.goto('/settings/letters')

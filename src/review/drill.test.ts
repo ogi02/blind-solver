@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { answerCard, countRound, getResult, hasAnswer, isFinished, startRound, type Round } from './drill'
+import { answerCard, changeCards, countRound, getResult, hasAnswer, isFinished, startRound, type Round } from './drill'
 
 /** Answers the first cards: "+" is right and "-" is wrong. */
 const play = (round: Round<string>, answers: string) => [...answers].reduce((now, answer) => answerCard(now, answer === '+'), round)
@@ -24,6 +24,20 @@ test.each<[string, string, string, boolean, ReturnType<typeof look>]>([
   ['missed cards: to the end', 'ABCD', '++++', true, { count: '4 0 4', answered: 4, firstTime: 1, missed: '', next: '' }],
 ])('%s', (_, cards, answers, isOfMissed, expected) => {
   expect(look(play(start(cards, isOfMissed), answers))).toEqual(expected)
+})
+
+test('a card that is changed in the middle keeps its place and its numbers', () => {
+  const make = (id: string) => ({ id, word: id })
+  type Card = ReturnType<typeof make>
+  const [a, b, c] = [...'abc'].map(make)
+  const before = [false, true].reduce(answerCard<Card>, { ...startRound([a, b, c]), queue: [a, b, c] })
+  const edited = { ...a, word: 'new' }
+  const after = changeCards(before, (card) => (card.id === 'a' ? edited : card))
+  expect(countRound(after)).toEqual(countRound(before))
+  expect(after.queue).toEqual([c, edited])
+  const end = [true, true].reduce(answerCard<Card>, after)
+  expect(countRound(end)).toEqual({ done: 3, again: 0, total: 3 })
+  expect(getResult(end)).toEqual({ answered: 3, firstTime: 2 / 3, missed: [edited], next: [edited] })
 })
 
 test('is over at the end or when it is closed, and nothing is answered after that', () => {

@@ -92,10 +92,14 @@ type FlashCardProps = {
   /** A tap anywhere on the card. */
   onReveal?: () => void
   onSwipe?: (direction: 'left' | 'right') => void
+  /** Shows "Edit" below the answer. */
+  onEdit?: () => void
+  /** Something is open over the session. Afterwards the focus is on the answer again, as when it appeared. */
+  isCovered?: boolean
 }
 
 /** Give it a `key` per turn, so that it starts in the middle again. */
-export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: FlashCardProps) {
+export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe, onEdit, isCovered = false }: FlashCardProps) {
   const [offset, setOffset] = useState(0)
   const start = useRef<number | null>(null)
   const result = useRef<HTMLDivElement>(null)
@@ -104,8 +108,8 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: Fla
 
   // The button that showed the answer is gone. Screen readers read the answer from here.
   useEffect(() => {
-    if (isRevealed) result.current?.focus({ preventScroll: true })
-  }, [isRevealed])
+    if (isRevealed && !isCovered) result.current?.focus({ preventScroll: true })
+  }, [isRevealed, isCovered])
 
   const end = (isSwipe: boolean) => {
     if (start.current === null) return
@@ -136,7 +140,24 @@ export function FlashCard({ prompt, answer, isRevealed, onReveal, onSwipe }: Fla
       <div ref={result} tabIndex={-1} className="flex flex-col items-center gap-3 outline-none">
         {answer}
       </div>
+      {isRevealed && onEdit && <EditButton onEdit={onEdit} isCovered={isCovered} />}
     </div>
+  )
+}
+
+function EditButton({ onEdit, isCovered }: { onEdit: () => void; isCovered: boolean }) {
+  const { t } = useTranslation()
+  const guard = useTapGuard(isCovered)
+  return (
+    <button
+      type="button"
+      // A finger here does not swipe the card, which would take the tap.
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={guard(onEdit)}
+      className="-my-2 min-h-11 min-w-11 px-3 text-sm font-semibold text-accent-text"
+    >
+      {t('review.edit')}
+    </button>
   )
 }
 
@@ -203,14 +224,14 @@ const GRADE_STYLES: Record<Grade, { name: 'again' | 'hard' | 'good' | 'easy'; co
   4: { name: 'easy', colour: 'bg-easy' },
 }
 
-type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void }
+type GradeButtonsProps = { grades: readonly Grade[]; hints?: Record<Grade, string>; onGrade: (grade: Grade) => void; isCovered: boolean }
 
 const GOOD: Grade = 3
 
-/** The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
-export function GradeButtons({ grades, hints, onGrade }: GradeButtonsProps) {
+/** `isCovered`: something is open over them. A second tap on that must not reach them. The keys 1 to 4 do the same as the buttons, and Space or Enter is Good. */
+export function GradeButtons({ grades, hints, onGrade, isCovered }: GradeButtonsProps) {
   const { t } = useTranslation()
-  const guard = useTapGuard()
+  const guard = useTapGuard(isCovered)
   useKeys({ main: () => onGrade(GOOD), grade: { grades, onGrade } })
   return (
     <>
