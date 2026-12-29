@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { toDisplay } from '../cube'
@@ -13,6 +13,7 @@ import { FlatCube } from '../picture/CubePicture.tsx'
 import { useMemoViews } from '../picture/useMemoViews.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { finishSolve, progressOf, savePlace, useSolveRecords, type SolveProgress } from './progress.ts'
 import { SOLVES, scrambledCube } from './solves.ts'
 import type { SolveNumber } from './SolvesPage.tsx'
@@ -44,7 +45,8 @@ function Solve({ number, saved }: { number: number; saved: SolveProgress }) {
     edgeMemo: useMemoViews({ state: scrambled, type: 'edge', method: 'op', memo: solve.edges }),
   }
 
-  const [index, setIndex] = useState(() => (saved.isFinished || !saved.place ? 0 : findStep(steps, saved.place)))
+  const [chosen, setIndex] = usePlaceState('step', saved.isFinished || !saved.place ? 0 : findStep(steps, saved.place))
+  const index = steps[chosen] ? chosen : 0
   const step = steps[index]
   const nextStep = useNextStep('solves')
   const goTo = (next: number) => {

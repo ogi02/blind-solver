@@ -20,7 +20,7 @@ export function ComparePage() {
 function Compare({ step: lesson }: { step: LessonStep }) {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const { from, isBefore } = useOrigin()
+  const { from } = useOrigin()
   const { solve, steps } = useMemo(() => {
     const solve = firstSolve(LESSON_TYPES[lesson])
     return { solve, steps: solveSteps(solve, false) }
@@ -32,10 +32,10 @@ function Compare({ step: lesson }: { step: LessonStep }) {
   })
   const goTo = (next: number) => {
     setIndex(next)
-    setParams(next > 0 ? { letter: `${next}` } : {}, { replace: true, preventScrollReset: true, state: { from, isBefore } })
+    setParams(next > 0 ? { letter: `${next}` } : {}, { replace: true, preventScrollReset: true, state: { from } })
   }
   const step = steps[index]
-  const back = { to: from ?? `${pathOf(lesson)}?chapter=tracing`, inHistory: isBefore }
+  const back = { to: from ?? `${pathOf(lesson)}?chapter=tracing` }
   return (
     <SolveScreen
       title={t('solves.compareLetters')}
@@ -48,7 +48,7 @@ function Compare({ step: lesson }: { step: LessonStep }) {
           ? { picture: <TallPair state={step.after} step={step} />, text: <SolvingText steps={steps} index={index} /> }
           : { picture: <TallPair state={scrambledCube(solve)} label={t('solves.scrambled')} />, text: <ScrambleText scramble={solve.scramble} /> }
       }
-      wayOn={{ ...back, label: t('solves.backToLesson') }}
+      wayOn={{ ...back, isBack: true, label: t('solves.backToLesson') }}
     />
   )
 }

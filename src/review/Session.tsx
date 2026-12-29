@@ -12,8 +12,8 @@ type FrameProps = {
   title: string
   /** Where "End session" goes. */
   closeTo: string
-  /** `back`: `closeTo` is the entry before this one in the history. `replace`: it takes the place of this one. */
-  closeBy?: 'back' | 'replace'
+  /** `closeTo` takes the place of this page in the history if the user did not come from there. */
+  closeReplaces?: boolean
   /** Instead of going to `closeTo`. */
   onClose?: () => void
   /** Without it there is no progress to show, as in the drill of the alg trainer, which has no end. */
@@ -27,7 +27,7 @@ const closeButton = 'flex size-11 items-center justify-center rounded-chip'
 const share = (part: number, total: number) => ({ width: `${(100 * part) / Math.max(1, total)}%` })
 
 /** The whole screen, without the navigation. */
-export function SessionFrame({ title, closeTo, closeBy, onClose, count, onUndo, tags, children }: FrameProps) {
+export function SessionFrame({ title, closeTo, closeReplaces, onClose, count, onUndo, tags, children }: FrameProps) {
   const { t } = useTranslation()
   return (
     <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -38,7 +38,7 @@ export function SessionFrame({ title, closeTo, closeBy, onClose, count, onUndo, 
             <Icon name="close" />
           </button>
         ) : (
-          <BackLink to={closeTo} inHistory={closeBy === 'back'} replace={closeBy === 'replace'} label={t('review.close')} className={closeButton}>
+          <BackLink to={closeTo} replace={closeReplaces} label={t('review.close')} className={closeButton}>
             <Icon name="close" />
           </BackLink>
         )}

@@ -23,7 +23,7 @@ export function FailsLink({ practice, event, isOnScrambler, className = '' }: Fa
   const { t } = useTranslation()
   const origin = isOnScrambler ? { from: SCRAMBLER, backState: { from: practice, isPractice: true } } : { from: practice }
   return (
-    <Link to={FAILS} state={{ ...origin, isBefore: true, practice, event }} className={`${textLink} ${className}`}>
+    <Link to={FAILS} state={{ ...origin, practice, event }} className={`${textLink} ${className}`}>
       {t('fails.link')}
     </Link>
   )

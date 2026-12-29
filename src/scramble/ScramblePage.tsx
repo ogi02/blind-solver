@@ -8,6 +8,7 @@ import { HoldCube } from '../settings/HoldCube.tsx'
 import { withEvent } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
 import { BackLink, Page } from '../shell/Page.tsx'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { is3x3, SINGLE_EVENTS, type SingleEvent } from './events.ts'
 import { BottomBar, MakingFailed, ScrambleActions } from './parts.tsx'
 import { ScrambleText } from './ScrambleText.tsx'
@@ -23,25 +24,28 @@ export function ScramblePage() {
   const [{ scramble }, setDevice] = useDeviceSettings()
   // Someone who goes back from MBLD wants another event.
   const { state } = useLocation() as { state: { choose?: boolean } | null }
-  const isChoosing = state?.choose === true
-  const isMbld = scramble.mbld
+  const [wasShown, setShown] = usePlaceState('choose', false)
+  // Decided once, when the page is opened: another tab may be at MBLD.
+  const [isMbld] = useState(scramble.mbld && !state?.choose && !wasShown)
   useEffect(() => {
-    if (isMbld && isChoosing) setDevice((s) => ({ ...s, scramble: { ...s.scramble, mbld: false } }))
-  }, [isMbld, isChoosing, setDevice])
+    if (!isMbld && !wasShown) setShown(true)
+  })
+  useEffect(() => {
+    if (!isMbld) setDevice((s) => (s.scramble.mbld ? { ...s, scramble: { ...s.scramble, mbld: false } } : s))
+  }, [isMbld, setDevice])
 
-  if (isMbld && !isChoosing) return <Navigate to="/scramble/mbld" replace state={state} />
+  if (isMbld) return <Navigate to="/scramble/mbld" replace state={state} />
   return <SingleScramble event={scramble.event} />
 }
 
 function SingleScramble({ event }: { event: SingleEvent }) {
   const { t } = useTranslation()
   // Opened from the practice in the learning path.
-  const { from, isPractice, isBefore = false } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean; isBefore?: boolean }
+  const { from, isPractice } = (useLocation().state ?? {}) as { from?: string; isPractice?: boolean }
   const toPractice = (className: string) =>
     from &&
     isPractice && (
-      // After MBLD or "When a solve fails" the practice is not the entry before this one.
-      <BackLink to={from} inHistory={isBefore} className={`${className} min-h-11 items-center gap-1.5 font-semibold text-accent-text`}>
+      <BackLink to={from} className={`${className} min-h-11 items-center gap-1.5 font-semibold text-accent-text`}>
         <Icon name="back" size={16} />
         {t('start.backToPractice')}
       </BackLink>

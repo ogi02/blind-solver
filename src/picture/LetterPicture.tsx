@@ -1,10 +1,11 @@
-import { useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton, SegmentedControl } from '../components/controls.tsx'
 import { letterOfSticker, letterTable, pieceName, solvedCube, SPEFFZ, stickerName, stickerOfLetter, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { faceOfIndex, FACES, pieceStickers } from '../cube/geometry.ts'
 import { capitalized } from '../i18n/colourWords.ts'
 import { useUserSettings } from '../settings/store.ts'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { useColourWord } from './colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
 import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type Point, type View } from './projection.ts'
@@ -12,7 +13,7 @@ import { flatPlaceAt, nearestFlatPlace, nearestPlace, placeAt, viewOfFace, type 
 /** The letters on cubes of several sizes, with a switch. The marked piece and the side that is shown stay. */
 export function LetterPictures({ sizes, type }: { sizes: readonly CubeSize[]; type: PieceType }) {
   const { t } = useTranslation()
-  const [size, setSize] = useState(sizes[0])
+  const [size, setSize] = usePlaceState('size', sizes[0])
   return (
     <>
       {sizes.length > 1 && (
@@ -38,8 +39,9 @@ export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeS
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const colourWord = useColourWord()
-  const [selected, setSelected] = useState(start)
-  const [view, setView] = useState<View>('front')
+  const [selected, setSelected] = usePlaceState('letter', start)
+  const [view, setView] = usePlaceState<View>('side', 'front')
+  const [isTextOpen, setTextOpen] = usePlaceState('text', false)
   const name = useId()
   const radios = useRef<HTMLDivElement>(null)
 
@@ -130,7 +132,7 @@ export function LetterPicture({ size, type, start = 'A', isFlat }: { size: CubeS
           {flat}
         </>
       )}
-      <details className="rounded-card border border-border bg-surface px-3.5">
+      <details open={isTextOpen} onToggle={(event) => setTextOpen(event.currentTarget.open)} className="rounded-card border border-border bg-surface px-3.5">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{t('cube.asText')}</summary>
         <dl className="flex flex-col gap-1.5 pb-3">
           {FACES.map((face, index) => (

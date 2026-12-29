@@ -470,6 +470,8 @@ test.describe('a drill closed early', () => {
     await page.getByLabel('First letter').selectOption('A')
     await page.getByRole('link', { name: 'Start with 3 cards' }).click()
     await expect(count(page)).toHaveText('0 of 3 done')
+    // Before that the keys do nothing.
+    await expect(button(page, 'Show word')).toBeFocused()
   })
   const isChoice = async (page: Page) => {
     await expect(page).toHaveURL('/drill?first=A')

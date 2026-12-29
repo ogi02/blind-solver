@@ -8,9 +8,6 @@ import { deviceStore, useDeviceSettings } from '../settings/store.ts'
 import { Illustration } from '../shell/Logo.tsx'
 import { StorageNotice } from '../shell/Page.tsx'
 
-/** So that "Back" on the next page goes back in the history, like the phone's button. */
-const FROM_HERE = { from: '/welcome' }
-
 /** Comes first on a device without a finished setup. Home sends people here: see `HomePage`. */
 export function WelcomePage() {
   const { t } = useTranslation()
@@ -31,7 +28,7 @@ export function WelcomePage() {
         deviceStore.set((s) => ({ ...s, setupDone: true }))
         void navigate('/', { replace: true })
       } else {
-        void navigate('/setup', { state: { ...FROM_HERE, isRestored: true } })
+        void navigate('/setup', { state: { isRestored: true } })
       }
     } catch (failure) {
       setError(failure instanceof BackupError ? failure.code : 'failed')
@@ -54,10 +51,10 @@ export function WelcomePage() {
         <StorageNotice />
       </div>
       <div className="flex flex-col gap-2.5">
-        <Link to="/setup" state={FROM_HERE} className={primaryButton}>
+        <Link to="/setup" className={primaryButton}>
           {t('welcome.start')}
         </Link>
-        <Link to="/login" state={FROM_HERE} className={secondaryButton}>
+        <Link to="/login" className={secondaryButton}>
           {t('welcome.logIn')}
         </Link>
         <p role="alert" className="text-center text-sm text-danger empty:hidden">

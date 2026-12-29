@@ -9,6 +9,7 @@ import { BackupError, parseBackup, restoreBackup, type Backup } from '../data/ba
 import { db } from '../data/db.ts'
 import { downloadBackup } from '../data/protect.ts'
 import { deviceStore, forgetUnsavedSettings } from '../settings/store.ts'
+import { forgetPlaces } from '../shell/place.ts'
 import { account, useAccount } from '../sync/account.ts'
 import { SyncIcon } from '../sync/SyncStatus.tsx'
 
@@ -23,7 +24,10 @@ function LogoutDialog({ onClose }: { onClose: () => void }) {
     if (!keep) forgetUnsavedSettings()
     await account.logOut(keep)
     if (keep) onClose()
-    else void navigate('/welcome', { replace: true })
+    else {
+      forgetPlaces()
+      void navigate('/welcome', { replace: true })
+    }
   }
 
   return (
@@ -216,7 +220,7 @@ export function DataSection() {
             file.current!.click()
           }}
         />
-        <LinkRow to="/pairs/import" label={t('data.pairsCsv')} />
+        <LinkRow to="/pairs/import" state={{ from: '/settings' }} label={t('data.pairsCsv')} />
       </Section>
       <input
         ref={file}

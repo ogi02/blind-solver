@@ -125,7 +125,8 @@ test('from a practice and back to its stage, also after a reload, a lesson and t
   await back(page).click()
   await atFails(page)
   await expect(picture(page, twist)).toHaveAttribute('aria-expanded', 'true')
-  await expect(page.getByRole('region', { name: twist }).getByRole('listitem').first()).toBeInViewport()
+  // The place that was left: the way to the lesson, below the pictures.
+  await expect(page.getByRole('link', { name: 'Lesson: cycle breaks and twisted corners' })).toBeInViewport()
   await page.reload()
   await back(page).click()
   await atPractice()

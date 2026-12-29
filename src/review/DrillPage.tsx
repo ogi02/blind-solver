@@ -9,7 +9,6 @@ import { ignoreHeldEnter } from '../pairs/usePairDraft.ts'
 import { useScreenOn } from '../scramble/useWakeLock.ts'
 import type { UserSettings } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
-import { useOrigin } from '../shell/origin.ts'
 import { BackLink, Page, StorageNotice } from '../shell/Page.tsx'
 import { useBackAction } from '../shell/useBackAction.ts'
 import { CardEditor, type CardEditorHandle } from './CardEditor.tsx'
@@ -122,7 +121,7 @@ export function DrillPage() {
         <SwitchRow label={t('drill.typing')} checked={filter.typing} onChange={(typing) => change({ typing })} />
       </Section>
       {count > 0 ? (
-        <Link to={`/drill/cards?${writeFilter(filter)}`} state={{ from: '/drill', isBefore: true }} className={primaryButton}>
+        <Link to={`/drill/cards?${writeFilter(filter)}`} state={{ from: '/drill' }} className={primaryButton}>
           {t('drill.start', { count })}
         </Link>
       ) : (
@@ -153,7 +152,6 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
   const isOver = isFinished(round)
   useScreenOn(!isOver)
   const setup = `/drill?${writeFilter(filter)}`
-  const { isBefore } = useOrigin()
 
   // Going back shows the result first. No entry of its own in the history, so from there back leads to the choice.
   const hasResult = hasAnswer(round) && !isOver
@@ -200,7 +198,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
               {t('drill.missedAgain')}
             </button>
           )}
-          <BackLink to={setup} inHistory={isBefore} replace className={secondaryButton}>
+          <BackLink to={setup} replace className={secondaryButton}>
             {t('drill.other')}
           </BackLink>
           {/* Going back from Home would start another drill. */}
@@ -220,7 +218,7 @@ function DrillSession({ data, filter }: { data: Data; filter: Filter }) {
     <SessionFrame
       title={t('drill.title')}
       closeTo={setup}
-      closeBy={isBefore ? 'back' : 'replace'}
+      closeReplaces
       onClose={hasResult ? close : undefined}
       count={countRound(round)}
       tags={[t(asksWord ? 'review.pairToWord' : 'review.wordToPair')]}

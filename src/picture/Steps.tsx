@@ -1,9 +1,10 @@
 // Two ways to show the steps of something: one at a time, and all of them as still pictures.
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { secondaryButton } from '../components/controls.tsx'
 import { useKeys } from '../components/keys.ts'
 import type { CubeState } from '../cube'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { CubeArrows, FlatArrows } from './Arrows.tsx'
 import type { ArrowEnds, Mark } from './algSteps.ts'
 import { Cube3D, FlatCube, type StickerLook } from './CubePicture.tsx'
@@ -46,11 +47,11 @@ let chosenPicture: string | null = null
  * One step at a time: picture, text, Back and Next. The buttons keep the focus at both ends, and stay where they are:
  * the space for the text fits the longest step. All of it fits between header and navigation, with a smaller picture if
  * needed. On very low screens the picture does not get smaller still, and the page scrolls. The arrow keys are Back and
- * Next too, for one picture of the page.
+ * Next too, for one picture of the page. Whoever comes back to the page finds the same step.
  */
 export function StepByStep({ steps, label }: { steps: readonly StepView[]; label: string }) {
   const { t } = useTranslation()
-  const [chosen, setIndex] = useState(0)
+  const [chosen, setIndex] = usePlaceState('step', 0)
   // The steps can change to fewer ones while they are shown.
   const index = Math.min(chosen, steps.length - 1)
   const id = useId()

@@ -695,6 +695,39 @@ test('the question fits at 360 px with its buttons stacked, and says when the ba
   await expect(question(page).getByRole('status')).toHaveText('The backup could not be made. Try again.')
 })
 
+for (const email of ['ben@example.com', 'cuber@example.com']) {
+  test(`what was left on the pages is forgotten in every tab when a login replaces the data, and only then: ${email}`, async ({ page, context }) => {
+    await keepData(page, context, {})
+    const tab = await context.newPage()
+    const search = (at: Page) => at.getByRole('searchbox')
+    for (const each of [page, tab]) {
+      await each.goto('/pairs')
+      await search(each).fill('abbey')
+      await each.locator('#pair-AB').click()
+      await expect(each).toHaveURL('/pairs/AB')
+    }
+    await page.goto('/login')
+    const left = (at: Page) => at.evaluate(() => JSON.stringify({ ...sessionStorage }))
+    for (const each of [page, tab]) expect(await left(each)).toContain('abbey')
+    if (email === 'cuber@example.com') await logIn(page)
+    else {
+      await askFor(page, email)
+      await question(page).getByRole('button', { name: 'Continue' }).click()
+      await page.getByLabel(/6-digit code/).fill('123456')
+      await page.getByRole('button', { name: 'Log in' }).click()
+    }
+    await expect(page).toHaveURL('/')
+    for (const each of [page, tab]) {
+      if (email === 'cuber@example.com') expect(await left(each)).toContain('abbey')
+      else await expect.poll(() => left(each)).not.toContain('abbey')
+      await each.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Pairs' }).click()
+      await expect(each).toHaveURL('/pairs')
+      await expect(search(each)).toHaveValue(email === 'cuber@example.com' && each === tab ? 'abbey' : '')
+      if (email !== 'cuber@example.com') expect(await left(each)).not.toContain('abbey')
+    }
+  })
+}
+
 for (const way of ['code', 'link'] as const) {
   test(`after "Continue", the ${way} logs in without asking again, also after a reload`, async ({ page, context }) => {
     const service = await keepData(page, context, way === 'code' ? { AC: 'acid' } : {})

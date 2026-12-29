@@ -11,7 +11,7 @@ import { SCRAMBLER, useFailsState } from './useFailsState.ts'
 /** Pictures of what can be left after a solve with OP, and what probably happened. Looked up at any time, so it is no progress. */
 export function FailsPage() {
   const { t, i18n } = useTranslation()
-  const { from, backState, isBefore } = useOrigin()
+  const { from, backState } = useOrigin()
   const { event } = useFailsState()
   const [, setDevice] = useDeviceSettings()
   // The scrambler that was opened from here may show another event by now. The way back leads to the one from before.
@@ -19,7 +19,7 @@ export function FailsPage() {
     if (from === SCRAMBLER && event) setDevice((s) => withEvent(s, event))
   }, [from, event, setDevice])
   return (
-    <Page title={t('fails.title')} back={from ?? '/learn'} backInHistory={isBefore} backState={backState}>
+    <Page title={t('fails.title')} back={from ?? '/learn'} backState={backState}>
       <article className="flex max-w-prose flex-col gap-4 leading-6">
         <Blocks blocks={getLesson('fails', i18n.language)!.chapters[0].blocks} type="edge" />
       </article>

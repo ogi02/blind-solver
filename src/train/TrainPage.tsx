@@ -1,5 +1,5 @@
 // The alg trainer: the sets, and the choice before the drill of 3-style (letters) and Orozco (1st or 2nd target).
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { Chips, primaryButton, Section, SegmentedControl } from '../components/controls.tsx'
@@ -12,6 +12,7 @@ import { PieceGroups } from '../settings/PieceGroups.tsx'
 import { ALL_PIECE_TYPES } from '../settings/schema.ts'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { choicePath, drillPath, readChoice, setPath } from './address.ts'
 import { chooseCases, trainCases, type Choice, type TargetChoice } from './deck.ts'
 import { useSetName } from './names.ts'
@@ -19,7 +20,7 @@ import { useSetName } from './names.ts'
 export function TrainPage() {
   const { t } = useTranslation()
   const [{ learning }] = useUserSettings()
-  const [show, setShow] = useState<'learning' | 'all'>('learning')
+  const [show, setShow] = usePlaceState<'learning' | 'all'>('show', 'learning')
   const name = useSetName()
   const setsOf = (type: PieceType) =>
     METHODS[type].filter(({ id }) => show === 'all' || learning[type].includes(id)).flatMap(({ id }) => findCaseSet(type, id) ?? [])

@@ -5,6 +5,7 @@ import { dangerButton, Dialog } from '../components/Dialog.tsx'
 import { HoldCube } from '../settings/HoldCube.tsx'
 import { useOrigin } from '../shell/origin.ts'
 import { Page } from '../shell/Page.tsx'
+import { usePlaceState } from '../shell/usePlace.ts'
 import { asText, previousSets, scrambleDb, useScrambleSets, type ScrambleSet } from './history.ts'
 import { ScrambleList } from './ScrambleList.tsx'
 import { useCopy } from './useCopy.tsx'
@@ -25,7 +26,7 @@ export function HistoryPage() {
   }
 
   return (
-    <Page title={t('scramble.history')} back={from ?? '/scramble'} backInHistory={from !== null}>
+    <Page title={t('scramble.history')} back={from ?? '/scramble'}>
       <p className="text-[13px] text-muted">{t('scramble.historyNote')}</p>
       {sets && !previous.length && <p>{t('scramble.historyEmpty')}</p>}
       {previous.length > 0 && (
@@ -61,6 +62,7 @@ function Entry({ set, copy }: { set: ScrambleSet; copy: ReturnType<typeof useCop
   const { t, i18n } = useTranslation()
   const nameOf = useEventName()
   const text = useRef<HTMLDivElement>(null)
+  const [isOpen, setOpen] = usePlaceState(`set ${set.id}`, false)
   const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(set.id)
   const heading = `${nameOf(set.event)} · ${time}`
   return (
@@ -78,7 +80,7 @@ function Entry({ set, copy }: { set: ScrambleSet; copy: ReturnType<typeof useCop
       </div>
       <div ref={text} className="pr-2">
         {set.event === 'mbld' ? (
-          <details>
+          <details open={isOpen} onToggle={(event) => setOpen(event.currentTarget.open)}>
             <summary className="min-h-11 cursor-pointer py-2.5 font-medium">
               {t('scramble.cubeCount', { count: set.scrambles.length })}
             </summary>

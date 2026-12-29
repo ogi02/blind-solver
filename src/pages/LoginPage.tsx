@@ -6,7 +6,6 @@ import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { db } from '../data/db.ts'
 import { isStandalone } from '../pwa/standalone.ts'
 import { Illustration } from '../shell/Logo.tsx'
-import { useOrigin } from '../shell/origin.ts'
 import { BackLink } from '../shell/Page.tsx'
 import { deviceStore } from '../settings/store.ts'
 import { account, useAccount } from '../sync/account.ts'
@@ -47,7 +46,6 @@ export function LoginPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { setupDone } = deviceStore.get()
-  const { from } = useOrigin()
   const [pending, setPending] = useState(readPending)
   /** What the user entered. `null` until then. */
   const [entered, setEntered] = useState(pending?.email ?? null)
@@ -230,7 +228,6 @@ export function LoginPage() {
       {!setupDone && (
         <BackLink
           to="/welcome"
-          inHistory={from === '/welcome'}
           replace
           className="absolute top-[calc(12px+env(safe-area-inset-top))] left-3 flex min-h-11 items-center gap-1 rounded-chip pr-3 pl-2 text-sm text-muted"
         >

@@ -122,9 +122,9 @@ export function Row({ label, hint, children }: { label: string; hint?: string; c
   )
 }
 
-export function LinkRow({ to, label, hint, value }: { to: string; label: string; hint?: string; value?: string }) {
+export function LinkRow({ to, state, label, hint, value }: { to: string; state?: unknown; label: string; hint?: string; value?: string }) {
   return (
-    <Link to={to} className={`${row} -outline-offset-2`}>
+    <Link to={to} state={state} className={`${row} -outline-offset-2`}>
       <RowText label={label} hint={hint} />
       <span className="flex items-center gap-1.5 text-right text-sm text-muted">
         {value}

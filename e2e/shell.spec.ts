@@ -268,7 +268,7 @@ for (const language of ['en', 'bg']) {
     for (const setupDone of [true, false]) {
       test(`every page fits and is accessible: ${language}, ${theme}${setupDone ? '' : ', first start'}`, async ({ page, isMobile }) => {
         // Many pages, each with a full check.
-        test.slow()
+        test.setTimeout(120_000)
         await startWith(page, { language, theme, setupDone })
         if (isMobile) await page.setViewportSize({ width: 360, height: 640 })
         for (const route of setupDone ? ROUTES : FIRST_ROUTES) {
@@ -306,6 +306,27 @@ for (const language of ['en', 'bg']) {
   }
 }
 
+/** The labels in `<main>` that are not whole, next to a choice of any kind. `count`: how many choices there are at least. */
+async function coveredLabels(page: Page, count: number, message: string) {
+  const choices = page.getByRole('main').locator('[role=radiogroup], select, [role=switch]')
+  await expect.poll(() => choices.count(), message).toBeGreaterThanOrEqual(count)
+  return choices.evaluateAll(async (all) => {
+    await document.fonts.ready
+    return all.flatMap((choice) => {
+      const label = choice.previousElementSibling
+      // Chips stand below a heading of their own.
+      if (!label) return []
+      const range = document.createRange()
+      range.selectNodeContents(label)
+      const box = choice.getBoundingClientRect()
+      const isWhole = [...range.getClientRects()].every(
+        ({ left, right, top, bottom }) => left >= 0 && right <= innerWidth && (right <= box.left || bottom <= box.top || top >= box.bottom),
+      )
+      return isWhole && box.right <= innerWidth ? [] : [label.textContent]
+    })
+  })
+}
+
 for (const language of ['en', 'bg']) {
   test(`in rows with a choice the label is whole at 360 px: ${language}`, async ({ page }) => {
     await startWith(page, { language })
@@ -316,24 +337,21 @@ for (const language of ['en', 'bg']) {
       ['/drill', 5], ['/settings', 6], ['/settings/cards', 2], ['/train/edge/3style', 2], ['/pairs/import', 1], ['/learn/edge/3style/import', 1],
     ] as const) {
       await page.goto(route)
-      const choices = page.getByRole('main').locator('section').locator('[role=radiogroup], select, [role=switch]')
-      await expect.poll(() => choices.count(), route).toBeGreaterThanOrEqual(count)
-      const covered = await choices.evaluateAll(async (all) => {
-        await document.fonts.ready
-        return all.flatMap((choice) => {
-          const label = choice.previousElementSibling
-          // Chips stand below a heading of their own.
-          if (!label) return []
-          const range = document.createRange()
-          range.selectNodeContents(label)
-          const box = choice.getBoundingClientRect()
-          const isWhole = [...range.getClientRects()].every(
-            ({ left, right, top, bottom }) => left >= 0 && right <= innerWidth && (right <= box.left || bottom <= box.top || top >= box.bottom),
-          )
-          return isWhole && box.right <= innerWidth ? [] : [label.textContent]
-        })
-      })
-      expect(covered, route).toEqual([])
+      expect(await coveredLabels(page, count, route), route).toEqual([])
+    }
+    // Rows that come with a list over something of the user's own: "Overwrite changed pairs", and "Import: Replace all / Keep mine".
+    for (const [route, mine, other, row] of [
+      ['/pairs/import', 'AB abbey', 'AB acorn', '[role=switch]'],
+      ['/learn/edge/3style/import', "AB, M2 D S D2 S' D2 D' M2", 'AB, [M2 D: [S, D2]]', '[value=kept]'],
+    ] as const) {
+      await page.goto(route)
+      await page.locator('textarea').fill(mine)
+      await page.getByRole('button', { name: /^(Import|Импортирай) 1 / }).click()
+      await expect(page).not.toHaveURL(route)
+      await page.goto(route)
+      await page.locator('textarea').fill(other)
+      await expect(page.getByRole('main').locator(row)).toHaveCount(1)
+      expect(await coveredLabels(page, 2, route), route).toEqual([])
     }
   })
 }

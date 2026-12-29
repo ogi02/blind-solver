@@ -8,11 +8,10 @@ import { useIsWide } from '../components/useIsWide.ts'
 import { NotFoundPage } from '../pages/placeholders.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
+import { isHeld, lastOf, setLast } from '../shell/place.ts'
+import { usePlaceState, useShowOpened, useTellOpened } from '../shell/usePlace.ts'
 import { PairEditor } from './PairEditor.tsx'
 import { countFilled, isDouble, isPairOf, PAIRS_TO_FILL, pairSections, searchPairs, usePairs, type Pairs } from './pairs.ts'
-
-/** Kept while the app is open, so that the list is as it was after editing a pair. */
-let lastFilter = { query: '', onlyEmpty: false }
 
 export function PairsPage() {
   const { t } = useTranslation()
@@ -20,13 +19,14 @@ export function PairsPage() {
   const [{ letters }] = useUserSettings()
   const isWide = useIsWide()
   const [saved, showSaved] = useSavedToNext()
-  if (pair && !isPairOf(letters, pair)) return <NotFoundPage />
   const isEditing = pair !== undefined && !isWide
+  useTellOpened('/pairs', isEditing ? pair : undefined)
+  if (pair && !isPairOf(letters, pair)) return <NotFoundPage />
   return (
     <Page
       title={t(isEditing ? 'pairs.edit' : 'pages.pairs.title')}
       back={isEditing ? '/pairs' : undefined}
-      backState={{ edited: pair, keepFocus: true }}
+      backState={{ opened: pair, keepFocus: true }}
       actions={
         !isEditing && (
           <Link to="/pairs/import" className="flex min-h-11 items-center rounded-xl border border-border px-3.5 text-sm font-medium">
@@ -69,13 +69,14 @@ function PairList({ selected }: { selected?: string }) {
   const { t } = useTranslation()
   const [{ letters }] = useUserSettings()
   const pairs = usePairs()
-  const [filter, setFilter] = useState(lastFilter)
+  const [filter, setFilter] = usePlaceState('filter', lastOf('pairs', { query: '', onlyEmpty: false }))
   const { query, onlyEmpty } = filter
   const change = (changes: Partial<typeof filter>) => {
-    lastFilter = { ...filter, ...changes }
-    setFilter(lastFilter)
+    const next = { ...filter, ...changes }
+    setLast('pairs', next)
+    setFilter(next)
   }
-  useShowEdited(pairs !== null)
+  const opened = useShowOpened(findCell, pairs !== null)
   useShowNext(pairs !== null, selected)
 
   if (!pairs) return <div />
@@ -119,7 +120,7 @@ function PairList({ selected }: { selected?: string }) {
             {t('pairs.onlyEmpty')}
           </button>
         </div>
-        {!isSearching && <JumpBar sections={sections.filter(({ shown }) => shown.length).map(({ letter }) => letter)} />}
+        {!isSearching && <JumpBar sections={sections.filter(({ shown }) => shown.length).map(({ letter }) => letter)} opened={opened?.[0]} />}
       </div>
 
       {isSearching ? (
@@ -193,7 +194,8 @@ function PairGrid({ pairs, words, selected }: { pairs: string[]; words: Pairs; s
   )
 }
 
-function JumpBar({ sections }: { sections: string[] }) {
+/** `opened`: the letter of the pair that was last opened. It is marked until the list is scrolled. */
+function JumpBar({ sections, opened }: { sections: string[]; opened?: string }) {
   const { t } = useTranslation()
   const bar = useRef<HTMLElement>(null)
   const [current, setCurrent] = useState(sections[0])
@@ -202,6 +204,7 @@ function JumpBar({ sections }: { sections: string[] }) {
   // Marks the section that is being read, and keeps its letter visible in the bar.
   useEffect(() => {
     const update = () => {
+      if (opened && key.includes(opened) && isHeld()) return setCurrent(opened)
       const top = (bar.current?.getBoundingClientRect().bottom ?? 0) + 24
       const read = [...key].findLast((letter) => (document.getElementById(`pairs-${letter}`)?.getBoundingClientRect().top ?? Infinity) <= top)
       setCurrent(read ?? key[0])
@@ -209,7 +212,7 @@ function JumpBar({ sections }: { sections: string[] }) {
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
-  }, [key])
+  }, [key, opened])
   useEffect(() => {
     const link = bar.current?.querySelector<HTMLElement>('[aria-current]')
     if (link) bar.current!.scrollLeft = link.offsetLeft - bar.current!.clientWidth / 2 + link.clientWidth / 2
@@ -244,16 +247,8 @@ function useShowNext(isLoaded: boolean, selected?: string) {
   }, [isLoaded, isNext, selected])
 }
 
-/** After editing on a phone: back to the same place in the list. */
-function useShowEdited(isLoaded: boolean) {
-  const { state } = useLocation() as { state: { edited?: string } | null }
-  const edited = state?.edited
-  useEffect(() => {
-    if (!isLoaded || !edited) return
-    const cells = [...document.querySelectorAll<HTMLElement>('[id^="pair-"]')]
-    // With "Only empty" on, a pair that just got its word is gone: the next one is up.
-    const cell = document.getElementById(`pair-${edited}`) ?? cells.find(({ id }) => id >= `pair-${edited}`) ?? cells.at(-1)
-    cell?.scrollIntoView({ block: 'center' })
-    ;(cell ?? document.querySelector<HTMLElement>('h1'))?.focus({ preventScroll: true })
-  }, [isLoaded, edited])
+/** With "Only empty" on, a pair that just got its word is gone: the next one is up. */
+function findCell(pair: string) {
+  const cells = [...document.querySelectorAll<HTMLElement>('[id^="pair-"]')]
+  return document.getElementById(`pair-${pair}`) ?? cells.find(({ id }) => id >= `pair-${pair}`) ?? cells.at(-1) ?? null
 }
