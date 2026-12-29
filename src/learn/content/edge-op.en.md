@@ -11,9 +11,10 @@ These are the letters of the edges. Every edge has two.
 @letters 3 | flat
 The buffer is {B}, and the sticker on its side is {M}. You never go to these two, so there are 22 targets.
 ## setups: Setup moves
-A setup brings the target sticker to {D}, on top of UL. Three examples:
+A setup brings the target sticker to {D}, on top of UL. This is how it goes for {L} (FL):
+@setup L
+Two more examples:
 - {D} is there already. Just do the T-perm.
-- {L} (FL) needs `L'`. So do `L'`, the T-perm, and `L` to undo it.
 - {J} (FR) needs `Dw2 L`. Undo it with `L' Dw2`.
 ---
 A setup must not move the buffer UR or the corners UBR and UFR. That leaves the moves L, D, Lw and Dw.
@@ -22,7 +23,8 @@ Find the setups yourself again, on a solved cube, and compare with the Algorithm
 ## tracing: Memorizing
 Tracing works as with the corners, and it is easier, because an edge has only two stickers. In this scramble only the edges are mixed. Hold {colour:U} on top and {colour:F} in front again:
 @trace R2 F2 U L2 F2 D' L2 U' B2 D2 U' R' D2 B' F' R2 D' F L' R' U' | DPSHKILNXQ |
-Now solve with your eyes open: the T-perm for {D}, then the setup for {P}, the T-perm, undo, and so on. After every letter one more edge is solved.
+Now solve the edges in the same order, with your eyes open. After every letter one more edge is solved.
+@compare
 ## memo: Sounds
 There are more edges than corners, so this memo is longer. Many people don't make words for it, but say each pair as a short sound, one after the other:
 @words edge | DPSHKILNXQ

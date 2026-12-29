@@ -59,10 +59,18 @@ describe('the texts', () => {
     expect(getLesson('edge/op', 'en')!.all.at(-1)!.id).toBe('practice')
   })
 
+  test('nothing stands between the stages and "Next", so that both are in sight after the last tick', () => {
+    for (const step of Object.keys(PRACTICE) as TextStep[]) {
+      const { blocks } = getLesson(TEXTS[step].content, 'en')!.all.at(-1)!
+      expect(blocks.at(-1)!.kind, step).toBe('stages')
+      expect(blocks.filter(({ kind }) => kind === 'more')).toHaveLength(step === 'corners' ? 1 : 0)
+    }
+  })
+
   test.each(['en', 'bg'])('link to other pages only at the end: %s', (language) => {
     const linked = [...Object.values(TEXTS).map(({ content }) => content), 'letters', 'notation'].flatMap((name) =>
       getLesson(name, language)!.all.flatMap(({ id, blocks }) => {
-        const inside = blocks.flatMap((block) => (block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => item.blocks) : [block]))
+        const inside = blocks.flatMap((block) => (block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => item.blocks) : block.kind === 'more' ? block.blocks : [block]))
         return inside.some(({ kind }) => kind === 'links') ? [`${name} ${id}`] : []
       }),
     )

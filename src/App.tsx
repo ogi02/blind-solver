@@ -24,6 +24,7 @@ import { SetupPage } from './pages/SetupPage.tsx'
 import { WelcomePage } from './pages/WelcomePage.tsx'
 import { ImportPage } from './pairs/ImportPage.tsx'
 import { PairsPage } from './pairs/PairsPage.tsx'
+import { ComparePage } from './solves/ComparePage.tsx'
 import { SolvePage } from './solves/SolvePage.tsx'
 import { DrillPage, DrillSessionPage } from './review/DrillPage.tsx'
 import { ReviewPage } from './review/ReviewPage.tsx'
@@ -66,6 +67,7 @@ const router = createBrowserRouter([
           { path: '/learn', element: <LearnPage /> },
           { path: '/learn/path', element: <Navigate to="/learn" replace /> },
           { path: '/learn/path/:step', element: <PathPage /> },
+          { path: '/learn/path/:step/compare', element: <ComparePage /> },
           { path: '/learn/path/:step/:letters', element: <PathCasePage /> },
           { path: '/learn/path/solves/:number', element: <SolvePage /> },
           { path: '/learn/start', element: <OldGuide /> },

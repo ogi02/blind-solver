@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { Icon } from '../components/Icon.tsx'
@@ -28,19 +28,32 @@ export function StorageNotice() {
   )
 }
 
-type BackLinkProps = { to: string; inHistory?: boolean; replace?: boolean; state?: unknown; label?: string; className: string; children: ReactNode }
+type BackLinkProps = {
+  ref?: Ref<HTMLAnchorElement>
+  to: string
+  inHistory?: boolean
+  replace?: boolean
+  state?: unknown
+  label?: string
+  /** Can keep the link from doing anything with `preventDefault`. */
+  onClick?: (event: MouseEvent) => void
+  className: string
+  children: ReactNode
+}
 
 /** With `inHistory`, `to` is the entry before this one. `label` is for screen readers. */
-export function BackLink({ to, inHistory, replace, state, label, className, children }: BackLinkProps) {
+export function BackLink({ ref, to, inHistory, replace, state, label, onClick, className, children }: BackLinkProps) {
   const navigate = useNavigate()
   return (
     <Link
+      ref={ref}
       to={to}
       replace={replace}
       state={state}
       onClick={(event) => {
+        onClick?.(event)
         // With a key pressed, the browser opens the address in a new tab.
-        if (!inHistory || event.ctrlKey || event.metaKey || event.shiftKey) return
+        if (event.defaultPrevented || !inHistory || event.ctrlKey || event.metaKey || event.shiftKey) return
         event.preventDefault()
         void navigate(-1)
       }}

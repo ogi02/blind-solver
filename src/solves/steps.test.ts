@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { applyMoves, isSolved, letterOfSticker, parseMoves, pieceStatus, pieceName, simplify, SPEFFZ, stickerOfLetter, type CubeState } from '../cube'
 import { pieceStickers } from '../cube/geometry'
 import { exampleSound, exampleWord, pairsOf } from '../pairs/examples'
+import { firstSolve } from '../learn/lesson'
 import { memoSteps } from '../picture/memoSteps'
 import { SOLVES, scrambledCube } from './solves'
 import { findStep, likelyMistakes, outcome, PARTS, solvedPlaces, solveSteps } from './steps'
@@ -158,5 +159,25 @@ describe.each(all.map((one, index) => [index + 1, one] as const))('solve %i', (_
       expect(kinds.includes('partly')).toBe(op.setup.length > 1)
       expect(kinds.filter((kind) => kind === 'otherLetter')).toHaveLength(op.kind === 'edge' ? 1 : 2)
     }
+  })
+})
+
+test.each([['corner', 'IVXLJQ'], ['edge', 'DPSHKILNXQ']] as const)('the first solving of the %ss: the scrambled cube, then one step for each letter, up to the solved cube', (type, memo) => {
+  const solve = firstSolve(type)
+  const steps = solveSteps(solve, false)
+  expect(steps.map((step) => (step.kind === 'solving' ? step.op.letter : step.kind))).toEqual(['scramble', ...memo])
+  let state = scrambledCube(solve)
+  steps.slice(1).forEach((step, at) => {
+    if (step.kind !== 'solving') throw new Error('Not a letter')
+    expect(step.before.stickers).toEqual(state.stickers)
+    state = applyMoves(state, [...step.op.setup, ...step.op.swap, ...step.op.undo])
+    expect(step.after.stickers).toEqual(state.stickers)
+    // As the lesson says: one more piece after every letter, and the whole cube after the last one.
+    const { result, isAllSolved } = outcome(steps, at + 1)
+    expect(result).toBe('solved')
+    expect(pieceStatus(state, type, memo[at])).toBe('solved')
+    expect(isAllSolved).toBe(at === memo.length - 1)
+    expect(isSolved(state)).toBe(at === memo.length - 1)
+    for (const { state: wrong, fix } of likelyMistakes(step)) expect(applyMoves(wrong, fix).stickers).toEqual(state.stickers)
   })
 })

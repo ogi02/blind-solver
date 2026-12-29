@@ -885,6 +885,8 @@
     "fromScramble": "Start again from the scramble",
     "rightAgain": "My cube is right again",
     "nextSolve": "Go to solve {{number}}",
-    "allSolves": "All example solves"
+    "allSolves": "All example solves",
+    "compareLetters": "Compare after every letter",
+    "backToLesson": "Back to the lesson"
   }
 }

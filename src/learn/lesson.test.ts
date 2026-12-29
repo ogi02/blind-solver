@@ -11,7 +11,7 @@ import { traceWings } from '../methods/r2Trace'
 import { traceCenters } from '../methods/u2Trace'
 import { methodOf } from '../cube/methods'
 import { memoSteps } from '../picture/memoSteps'
-import { getLesson, solveSteps, tracedMemo, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
+import { getLesson, setupPicture, solveSteps, tracedMemo, type Block, type Chapter, type SolveBlock, type Span } from './lesson'
 
 // The 3-style algs are in files of their own.
 beforeAll(loadAllCaseSets)
@@ -26,6 +26,7 @@ const flatten = (blocks: Block[]): Block[] =>
   blocks.flatMap((block) => {
     if (block.kind === 'choice') return [block, ...flatten(block.basic), ...flatten(block.advanced)]
     if (block.kind === 'stages' || block.kind === 'failures') return [block, ...block.items.flatMap((item) => flatten(item.blocks))]
+    if (block.kind === 'more') return [block, ...flatten(block.blocks)]
     return [block]
   })
 const spansOf = (block: Block): Span[] => {
@@ -51,6 +52,8 @@ const skeleton = (chapters: Chapter[]) =>
             ? block.items.map(({ id, blocks }) => `${id}: ${blocks.map(({ kind }) => kind).join(' ')}`)
             : undefined,
       links: block.kind === 'links' ? block.links.map(({ to }) => to) : undefined,
+      title: undefined,
+      blocks: block.kind === 'more' ? block.blocks.length : undefined,
       basic: undefined,
       advanced: undefined,
       facts: spansOf(block)
@@ -136,6 +139,7 @@ test('dividers are only between parts of a text', () => {
     blocks,
     ...blocks.flatMap((block) => {
       if (block.kind === 'choice') return [...lists(block.basic), ...lists(block.advanced)]
+      if (block.kind === 'more') return lists(block.blocks)
       return block.kind === 'stages' || block.kind === 'failures' ? block.items.flatMap((item) => lists(item.blocks)) : []
     }),
   ]
@@ -470,7 +474,11 @@ test('the setups that the lessons on OP name are those of the app, and are undon
     for (const language of ['en', 'bg']) {
       const { blocks } = chaptersOf(`${type}/op`, language).find(({ id }) => id === 'setups')!
       const items = blocks.flatMap((block) => (block.kind === 'list' ? block.items : []))
-      expect(items).toHaveLength(type === 'corner' ? 4 : 3)
+      expect(items).toHaveLength(type === 'corner' ? 3 : 2)
+      // The letter in the pictures is not in the list too.
+      const shown = blocks.flatMap((block) => (block.kind === 'setup' ? [block.letter] : []))
+      expect(shown).toEqual([type === 'corner' ? 'T' : 'L'])
+      expect(items.flat().flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))).not.toContain(shown[0])
       for (const item of items) {
         const letter = item.flatMap((span) => (span.kind === 'letters' ? [span.letters] : []))[0]
         const algs = item.flatMap((span) => (span.kind === 'alg' ? [span.text] : []))
@@ -480,8 +488,23 @@ test('the setups that the lessons on OP name are those of the app, and are undon
       }
     }
   }
-  expect(algsIn('corner/op', 'tracing')).toEqual([parseMoves("F R'", 3), parseMoves("F R'", 3), parseMoves("R F'", 3)])
-  expect(findCaseSet('corner', 'op')!.cases.I).toBe("F R'")
+  // The steps of the first solving show them.
+  expect([...algsIn('corner/op', 'tracing'), ...algsIn('edge/op', 'tracing')]).toEqual([])
+})
+
+test.each([['corner', 'T', 'E', 'V'], ['edge', 'L', 'B', 'D']] as const)('the setup pictures of %s %s: the target comes to the helper, is swapped there and goes back', (type, target, buffer, helper) => {
+  const set = findCaseSet(type, 'op')!
+  const { kind, steps } = setupPicture(set, target)!
+  expect(kind).toBe('setup')
+  expect(steps.map((step) => step.kind)).toEqual(['start', 'setup', 'swap', 'undoSetup'])
+  expect(steps.map(({ moves }) => moves)).toEqual(['', set.cases[target], set.swap!.alg, formatAlg(invert(parseMoves(set.cases[target], 3)), 3)])
+  steps.slice(1).forEach(({ moves, state }, index) => expect(state.stickers).toEqual(applyMoves(steps[index].state, parseMoves(moves, 3)).stickers))
+  /** Where the piece of a place is after each step. */
+  const placesOf = (letter: string) => steps.map(({ state }) => SPEFFZ[letterTable(3, type).indexOf(state.stickers.indexOf(stickerOfLetter(3, type, letter)))])
+  expect(placesOf(target)).toEqual([buffer, buffer, helper, target])
+  expect(placesOf(buffer)).toEqual([target, helper, buffer, buffer])
+  // "Every letter has these pictures in the Algorithms tab."
+  for (const letter of Object.keys(set.cases)) expect(setupPicture(set, letter), letter).not.toBeNull()
 })
 
 test('the slices tip: E for Dw and M for Lw work in every setup for the edges', () => {

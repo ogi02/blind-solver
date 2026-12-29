@@ -32,7 +32,8 @@ type Kind =
 export type SolvingStep = { kind: 'solving'; op: OpStep; before: CubeState; after: CubeState }
 export type SolveStep = Place & Kind
 
-export function solveSteps(solve: ExampleSolve): SolveStep[] {
+/** Without `withMemo`, the scramble is followed by the letters. */
+export function solveSteps(solve: Omit<ExampleSolve, 'story'>, withMemo = true): SolveStep[] {
   const scrambled = scrambledCube(solve)
   const steps: SolveStep[] = []
   const add = (part: Part, letter: number, step: Kind) => {
@@ -42,7 +43,8 @@ export function solveSteps(solve: ExampleSolve): SolveStep[] {
   }
 
   add('scramble', 0, { kind: 'scramble' })
-  for (const [part, type, memo] of [['cornerMemo', 'corner', solve.corners], ['edgeMemo', 'edge', solve.edges]] as const) {
+  const memos = [['cornerMemo', 'corner', solve.corners], ['edgeMemo', 'edge', solve.edges]] as const
+  for (const [part, type, memo] of withMemo ? memos : []) {
     if (solve.showsSolved) add(part, 0, { kind: 'solved' })
     memoSteps(scrambled, type, 'op', memo).forEach((step, index) => add(part, step.memo.length, { kind: 'trace', index }))
     add(part, memo.length, { kind: 'words' })

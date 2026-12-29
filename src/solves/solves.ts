@@ -76,4 +76,4 @@ export const SOLVES: readonly ExampleSolve[] = [
   },
 ]
 
-export const scrambledCube = ({ scramble }: ExampleSolve): CubeState => applyMoves(solvedCube(3), parseMoves(scramble, 3))
+export const scrambledCube = ({ scramble }: Pick<ExampleSolve, 'scramble'>): CubeState => applyMoves(solvedCube(3), parseMoves(scramble, 3))

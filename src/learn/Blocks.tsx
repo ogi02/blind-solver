@@ -3,11 +3,12 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
+import { Disclosure } from '../components/Disclosure.tsx'
 import { ExternalLink } from '../components/ExternalLink.tsx'
 import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
 import { capitalized } from '../i18n/colourWords.ts'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
-import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
+import { AlgPicture, AlgPictureToggle } from '../picture/AlgPicture.tsx'
 import { useColourWord } from '../picture/colours.ts'
 import { LetterPicture, LetterPictures } from '../picture/LetterPicture.tsx'
 import { AdjustedLabel, AdjustedMemo } from '../picture/Memo.tsx'
@@ -18,8 +19,9 @@ import { PairWords } from '../pairs/PairWords.tsx'
 import { useUserSettings } from '../settings/store.ts'
 import { useOrigin } from '../shell/origin.ts'
 import { Checklist } from './Checklist.tsx'
+import { CompareLink } from './CompareLink.tsx'
 import { Failures } from './Failures.tsx'
-import { blockPicture, caseText, firstPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
+import { blockPicture, caseText, firstPicture, setupPicture, solveSteps, STEP_TYPES, tracedMemo, type Block, type SolveBlock, type Span } from './lesson.ts'
 import { textLink } from './LettersLink.tsx'
 import { UseThisOne } from './UseThisOne.tsx'
 
@@ -158,6 +160,16 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
   )
 }
 
+/** Closed at first. */
+function More({ title, children }: { title: string; children: ReactNode }) {
+  const [isOpen, setOpen] = useState(false)
+  return (
+    <Disclosure title={title} isOpen={isOpen} onToggle={setOpen}>
+      <div className="flex flex-col gap-3 px-3.5 py-3">{children}</div>
+    </Disclosure>
+  )
+}
+
 function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
   const colourText = useColourText()
   return (
@@ -248,6 +260,18 @@ export function Blocks({ blocks, type, set, size = set?.size, opened = set && fi
             </div>
             <BlockPicture block={block} set={set} opened={opened} />
           </Fragment>
+        )
+      case 'setup': {
+        const picture = set && setupPicture(set, block.letter)
+        return picture && <AlgPicture key={index} picture={picture} />
+      }
+      case 'compare':
+        return <CompareLink key={index} step={type === 'corner' ? 'corners' : 'edges'} />
+      case 'more':
+        return (
+          <More key={index} title={block.title}>
+            <Blocks blocks={block.blocks} type={type} set={set} />
+          </More>
         )
       case 'table':
         return (

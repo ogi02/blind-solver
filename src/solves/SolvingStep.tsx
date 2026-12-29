@@ -1,9 +1,10 @@
 // One letter of a solve, or the parity alg: the cube after it, its moves and what they did.
 import { useTranslation } from 'react-i18next'
-import { formatAlg, stickerOfLetter, type CubeState } from '../cube'
+import { formatAlg, isSolved, stickerOfLetter, type CubeState } from '../cube'
 import { pieceStickers } from '../cube/geometry.ts'
 import { Alg } from '../learn/Blocks.tsx'
 import type { OpStep } from '../methods/opSolve.ts'
+import { useHoldText } from '../picture/colours.ts'
 import { Cube3D, FlatCube, type StickerLook } from '../picture/CubePicture.tsx'
 import { usePlaceNames } from '../picture/usePlaceNames.ts'
 import { outcome, swapName, type SolvingStep, type SolveStep } from './steps.ts'
@@ -19,6 +20,18 @@ export function TallPair({ state, step, label }: { state: CubeState; step?: Solv
       <Cube3D state={state} look={look} label={label} />
       <FlatCube state={state} look={look} />
     </div>
+  )
+}
+
+/** At the start: the scramble, and how to hold the cube. */
+export function ScrambleText({ scramble }: { scramble: string }) {
+  const { t } = useTranslation()
+  const hold = useHoldText()
+  return (
+    <>
+      <p className="text-[17px] leading-6"><Alg className="font-semibold">{scramble}</Alg></p>
+      <p>{hold} {t('solves.compare')}</p>
+    </>
   )
 }
 
@@ -61,7 +74,7 @@ export function SolvingText({ steps, index }: { steps: readonly SolveStep[]; ind
   const inBuffer = () => {
     // The text about a flipped or twisted piece says it already.
     if (result === 'turned') return []
-    if (isAllSolved) return [t(isEdge ? 'solves.allEdges' : 'solves.allSolved')]
+    if (isAllSolved) return [t(isSolved(step.after) ? 'solves.allSolved' : 'solves.allEdges')]
     return [next === undefined ? t('solves.bufferBack') : t('solves.nextPiece', { place: nameOf(next) })]
   }
   const swapped = () => {
