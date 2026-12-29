@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { NO_DEVICE } from './e2e/oneDevice.ts'
 
 const port = 4173
 
@@ -8,7 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // Less than the 10 minutes of the job, so that a part that hangs still writes its report.
+  globalTimeout: process.env.CI ? 8 * 60_000 : 0,
+  reporter: [...(process.env.CI ? ([['github'], ['html', { open: 'never' }]] as const) : ([['list']] as const)), ['./e2e/oneDevice.ts']],
   use: { baseURL: `http://localhost:${port}`, trace: 'on-first-retry' },
   // Every test runs on both, unless a tag names the only one: `test('…', { tag: '@phone' }, …)`.
   // Tag a test `@phone` if the screen size makes no difference to it, such as sync, data and offline,
@@ -17,6 +20,8 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] }, grepInvert: /@desktop\b/ },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, grepInvert: /@phone\b/ },
+    // Empty, unless a test has both tags and would run nowhere. Then e2e/oneDevice.ts fails the run.
+    { name: NO_DEVICE, grep: /(?=.*@phone\b)(?=.*@desktop\b)/ },
   ],
   webServer: {
     command: `npm run preview -- --port ${port} --strictPort`,
