@@ -55,9 +55,9 @@ jobs:
           path: dist
           if-no-files-found: error
           retention-days: 7
-  # The browser tests in 4 parts. Needs no secrets.
+  # The browser tests, in as many parts as the matrix has. Needs no secrets.
   e2e:
-    name: e2e ${{ matrix.part }}/4
+    name: e2e ${{ matrix.part }}/${{ strategy.job-total }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -83,7 +83,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npm run e2e -- --shard=${{ matrix.part }}/4 --workers=2
+      - run: npm run e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }} --workers=2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
