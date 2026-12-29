@@ -426,7 +426,7 @@ test('an address without an invite is told so, and nothing waits for a code', as
   await page.getByLabel('Email').fill('stranger@example.com')
   await page.getByRole('button', { name: 'Send me an email' }).click()
   await expect(page.getByRole('alert')).toHaveText(
-    'Accounts are invite-only for now, and this address has none. The whole app works without an account: use “Continue without an account” below.',
+    'Accounts are invite-only for now, and this address has none. The whole app works without an account.',
   )
   await expect(page.getByLabel('Email')).toHaveValue('stranger@example.com')
   await expect(page.getByLabel(/6-digit code/)).toHaveCount(0)
@@ -438,6 +438,128 @@ test('an address without an invite is told so, and nothing waits for a code', as
   await expect(page.getByLabel('Email')).toBeVisible()
   await expect(page.getByLabel(/6-digit code/)).toHaveCount(0)
   expect(service.emails).toEqual([])
+})
+
+for (const language of ['en', 'bg'] as const) {
+  test(`after a refused address, the way on is the filled button in sight: ${language}`, async ({ page, context }) => {
+    const service = fakeService()
+    await service.connect(context)
+    await page.addInitScript((language) => localStorage.setItem('blind-learner:device', JSON.stringify({ language, setupDone: true })), language)
+    await page.setViewportSize({ width: 360, height: 640 })
+    await page.goto('/login')
+    const text =
+      language === 'en'
+        ? { email: 'Email', send: 'Send me an email', skip: 'Continue without an account', hint: 'We email you a 6-digit code.', tooMany: 'Too many attempts.' }
+        : { email: 'Имейл', send: 'Изпрати ми имейл', skip: 'Продължи без акаунт', hint: 'Ще ти изпратим 6-цифрен код', tooMany: 'Твърде много опити.' }
+    const email = page.getByLabel(text.email)
+    const [send, skip] = [page.getByRole('button', { name: text.send }), page.getByRole('button', { name: text.skip })]
+    const look = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('main button, main input, main p')].map((element) => {
+          const { top, left, width, height } = element.getBoundingClientRect()
+          return [element.textContent, Math.round(top + scrollY), left, width, height, getComputedStyle(element).backgroundColor]
+        }),
+      )
+    await email.fill('stranger@example.co')
+    const before = await look()
+    const colour = (button: typeof send) => button.evaluate((element) => getComputedStyle(element).backgroundColor)
+    const filled = await colour(send)
+    await email.fill('stranger@example.com')
+    await send.click()
+    await expect(page.getByRole('alert')).not.toBeEmpty()
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+    const [message, way, again] = await Promise.all([page.getByRole('alert').boundingBox(), skip.boundingBox(), send.boundingBox()])
+    expect(way!.y - (message!.y + message!.height)).toBeLessThanOrEqual(24)
+    expect(way!.y).toBeGreaterThan(message!.y + message!.height)
+    expect(way!.y + way!.height).toBeLessThanOrEqual(640)
+    expect(again!.y).toBeGreaterThan(way!.y + way!.height)
+    await expect(skip).toHaveCount(1)
+    expect([await colour(skip), await colour(send)]).toEqual([filled, 'rgba(0, 0, 0, 0)'])
+    await expect(page.getByText(text.hint)).toHaveCount(0)
+
+    // Another address: as before.
+    await email.fill('stranger@example.co')
+    await expect(page.getByText(text.hint)).toBeVisible()
+    expect(await look()).toEqual(before)
+
+    // Another reason keeps its own message, and the buttons their places.
+    service.invited.add('cuber@example.com')
+    service.isLimited = true
+    await email.fill('cuber@example.com')
+    await send.click()
+    await expect(page.getByRole('alert')).toContainText(text.tooMany)
+    expect([await colour(send), await colour(skip)]).toEqual([filled, 'rgba(0, 0, 0, 0)'])
+  })
+}
+
+test('a double tap on "Send me an email" does not go on without an account', async ({ page, context }) => {
+  await fakeService().connect(context)
+  await page.addInitScript(() => localStorage.setItem('blind-learner:device', '{"language":"en","setupDone":true}'))
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('stranger@example.com')
+  /** Presses the first button, and the other one as soon as the message has moved it under the finger. */
+  const doubleTap = () =>
+    page.evaluate(async () => {
+      const button = (name: string) => [...document.querySelectorAll('button')].find(({ textContent }) => textContent === name)!
+      button('Send me an email').click()
+      await new Promise<void>((resolve) => {
+        const check = () => (document.querySelector('[role=alert]')!.textContent && button('Send me an email') ? resolve() : requestAnimationFrame(check))
+        requestAnimationFrame(check)
+      })
+      button('Continue without an account').click()
+    })
+  await doubleTap()
+  await page.waitForTimeout(600)
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByRole('alert')).toContainText('this address has none')
+
+  // Asking again leaves the buttons where they are, so a double tap stays on the same one.
+  const skip = page.getByRole('button', { name: 'Continue without an account' })
+  const place = await skip.boundingBox()
+  await page.evaluate(() => {
+    const alert = document.querySelector('[role=alert]')!
+    new MutationObserver((changes) => {
+      if (changes.some(({ addedNodes }) => addedNodes.length)) alert.setAttribute('data-again', alert.textContent)
+    }).observe(alert, { childList: true })
+  })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/auth\/v1\/otp/, async (route) => {
+    await gate
+    await route.fallback()
+  })
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByRole('button', { name: 'One moment…' })).toBeVisible()
+  expect(await skip.boundingBox()).toEqual(place)
+  release()
+  await expect(page.getByRole('button', { name: 'Send me an email' })).toBeVisible()
+  expect(await skip.boundingBox()).toEqual(place)
+  // The message is new for screen readers.
+  await expect(page.getByRole('alert')).toHaveAttribute('data-again', /this address has none/)
+
+  await skip.click()
+  await expect(page).toHaveURL('/')
+})
+
+test('a refusal is not shown for an address that was not sent', async ({ page, context }) => {
+  await fakeService().connect(context)
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/auth\/v1\/otp/, async (route) => {
+    await gate
+    await route.fallback()
+  })
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('stranger@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await page.getByLabel('Email').fill('cuber@example.com')
+  await expect(page.getByRole('button', { name: 'One moment…' })).toBeVisible()
+  release()
+  await expect(page.getByRole('button', { name: 'Send me an email' })).toBeVisible()
+  await expect(page.getByRole('alert')).toBeHidden()
+  await expect(page.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeFocused()
 })
 
 test('in the home-screen app, the page says to use the code', async ({ page, context }) => {
@@ -718,6 +840,193 @@ test('a refused email after the question does not bring it back', async ({ page,
   await page.getByRole('button', { name: 'Send me an email' }).click()
   await expect(page.getByLabel(/6-digit code/)).toBeVisible()
   await expect(question(page)).toHaveCount(0)
+})
+
+/** Logged in with the data of `keepData`, then the login ends. */
+async function expire(page: Page) {
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await page.goto('/settings')
+  await expect(status(page)).toContainText('Synced ·')
+  await page.evaluate(() => localStorage.removeItem('blind-learner:auth'))
+}
+
+test('after an expired login, the cloud on Home is a button with text, and nothing moves', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await logIn(page)
+  await expect(page).toHaveURL('/')
+  await page.setViewportSize({ width: 360, height: 640 })
+  /** Everything on the page but the cloud. */
+  const places = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('header, h1, header a[href="/settings"], main, main *')].map((element) => {
+        const { top, left, right, bottom } = element.getBoundingClientRect()
+        // The title gives the button some of its empty space.
+        return element.tagName === 'H1' ? [top, left, bottom] : [top, left, right, bottom]
+      }),
+    )
+  for (const [language, name, titles] of [
+    ['en', 'Log in again', ['Good morning', 'Good afternoon', 'Good evening']],
+    ['bg', 'Влез отново', ['Добро утро', 'Добър ден', 'Добър вечер']],
+  ] as const) {
+    await changeDevice(page, { language })
+    await page.reload()
+    const cloud = page.locator('header button')
+    await expect(cloud).toHaveAccessibleName(language === 'en' ? 'Synced' : 'Синхронизирано')
+    await expect(page.getByRole('main').getByRole('link').first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const before = await places()
+    const auth = await page.evaluate(() => localStorage.getItem('blind-learner:auth')!)
+    await page.evaluate(() => localStorage.removeItem('blind-learner:auth'))
+    await cloud.click()
+    const button = page.getByRole('banner').getByRole('link', { name, exact: true })
+    await expect(button).toHaveText(name)
+    await expect(cloud).toHaveCount(0)
+    expect(await places()).toEqual(before)
+    // Every greeting has space next to it, on one line.
+    for (const title of titles) {
+      const fits = await page.getByRole('heading', { level: 1 }).evaluate((heading, title) => {
+        const old = heading.textContent
+        heading.textContent = title
+        const range = document.createRange()
+        range.selectNodeContents(heading)
+        const [text, link, gear] = [range, ...document.querySelectorAll('header a')].map((part) => part.getBoundingClientRect())
+        const found = { lines: range.getClientRects().length, isFree: text.right <= link.left, isInOrder: link.right <= gear.left, gear: gear.right <= innerWidth, height: link.height }
+        heading.textContent = old
+        return found
+      }, title)
+      expect(fits, title).toEqual({ lines: 1, isFree: true, isInOrder: true, gear: true, height: 44 })
+    }
+    // Very large text does not make the page wider than the screen.
+    const width = await page.evaluate((titles) => {
+      const [root, heading] = [document.documentElement, document.querySelector('h1')!]
+      const old = heading.textContent
+      root.style.fontSize = '24px'
+      const widths = titles.map((title) => {
+        heading.textContent = title
+        return root.scrollWidth
+      })
+      root.style.fontSize = ''
+      heading.textContent = old
+      return Math.max(...widths)
+    }, titles)
+    expect(width).toBe(360)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    if (language === 'bg') {
+      await button.click()
+      await expect(page).toHaveURL('/login')
+      await expect(page.getByLabel('Имейл')).toHaveValue('cuber@example.com')
+    }
+    await page.evaluate((auth) => localStorage.setItem('blind-learner:auth', auth), auth)
+  }
+})
+
+test('after an expired login, the known address is filled in and logs in without a question', async ({ page, context }) => {
+  const service = await keepData(page, context, {})
+  // After a logout that keeps the data, it is not.
+  await page.waitForTimeout(500)
+  await expect(page.getByLabel('Email')).toHaveValue('')
+  await expire(page)
+  await addWord(page, 'AC', 'acid')
+  await page.goto('/login')
+  const email = page.getByLabel('Email')
+  await expect(email).toHaveValue('cuber@example.com')
+
+  // It can be changed, also to nothing, and stays that way when the login is checked again.
+  await email.fill('')
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.waitForTimeout(500)
+  await expect(email).toHaveValue('')
+
+  service.emails.length = 0
+  await page.reload()
+  await expect(email).toHaveValue('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeFocused()
+  await expect(question(page)).toHaveCount(0)
+  expect(service.emails).toEqual(['cuber@example.com'])
+  await page.getByLabel(/6-digit code/).fill('123456')
+  await page.getByRole('button', { name: 'Log in' }).click()
+  await expect(page).toHaveURL('/')
+  await expect.poll(() => service.records.has('pair/AC')).toBe(true)
+})
+
+test('the known address never replaces what was typed, or the address that waits for its code', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await expire(page)
+  // The check of the login ends only after the typing.
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  await context.route(/\/assets\/backend-.*\.js/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  await page.goto('/login')
+  const email = page.getByLabel('Email')
+  await expect(email).toHaveValue('')
+  // Only the focus, then the known address, then the typing.
+  await email.focus()
+  release()
+  const tab = await context.newPage()
+  await tab.goto('/login')
+  await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await tab.close()
+  await page.waitForTimeout(500)
+  await page.keyboard.type('ben@')
+  await expect(email).toHaveValue('ben@')
+
+  await askFor(page, 'ben@example.com')
+  await question(page).getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Enter the 6-digit code we sent to ben@example.com')).toBeVisible()
+  await page.waitForTimeout(500)
+  await page.getByRole('button', { name: 'Change email' }).click()
+  await expect(email).toHaveValue('ben@example.com')
+})
+
+test('a logout while the login has expired leaves no address on the login page', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await expire(page)
+  await page.goto('/login')
+  await expect(page.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await page.getByRole('button', { name: 'Send me an email' }).click()
+  await expect(page.getByLabel(/6-digit code/)).toBeVisible()
+  const tab = await context.newPage()
+  await tab.goto('/login')
+  await expect(tab.getByLabel('Enter the 6-digit code we sent to cuber@example.com')).toBeVisible()
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('checkbox', { name: 'Keep data on this device' }).check()
+  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click()
+  await expect(page.getByText('Sync your data between your devices')).toBeVisible()
+  // Also not in another tab.
+  await expect(tab.getByLabel('Email')).toHaveValue('')
+  await expect(tab.getByRole('main')).not.toContainText('cuber@example.com')
+  await page.goto('/login')
+  await page.waitForTimeout(500)
+  await expect(page.getByLabel('Email')).toHaveValue('')
+  expect(await stored(page)).toContain('abbey')
+})
+
+test('a logout in another tab also clears the known address after "Change email", and closes the question', async ({ page, context }) => {
+  await keepData(page, context, {})
+  await expire(page)
+  const [tab, asked] = [await context.newPage(), await context.newPage()]
+  await tab.goto('/login')
+  await tab.getByRole('button', { name: 'Send me an email' }).click()
+  await tab.getByRole('button', { name: 'Change email' }).click()
+  await expect(tab.getByLabel('Email')).toHaveValue('cuber@example.com')
+  await asked.goto('/login')
+  await askFor(asked, 'ben@example.com')
+  await expect(question(asked)).toBeVisible()
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await page.getByRole('checkbox', { name: 'Keep data on this device' }).check()
+  await page.getByRole('dialog').getByRole('button', { name: 'Log out' }).click()
+  await expect(tab.getByLabel('Email')).toHaveValue('')
+  await expect(question(asked)).toHaveCount(0)
+  await expect(asked.getByLabel('Email')).toHaveValue('ben@example.com')
 })
 
 test('after an expired login, another address is asked too', async ({ page, context }) => {

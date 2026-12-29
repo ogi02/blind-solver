@@ -153,7 +153,7 @@
       "wrong-code": "This code is wrong or no longer valid.",
       "bad-email": "This email address does not work. Check it for typos.",
       "too-many": "Too many attempts. Wait a while, then try again.",
-      "invite-only": "Accounts are invite-only for now, and this address has none. The whole app works without an account: use “{{skip}}” below.",
+      "invite-only": "Accounts are invite-only for now, and this address has none. The whole app works without an account.",
       "failed": "Something went wrong. Try again.",
       "link": "This link did not work. It was probably opened in a different browser than the one that asked for it, already used, or too old. Ask for a new email here, and open its link in this browser. If you asked from the home-screen app, enter the 6-digit code there instead.",
       "first-sync": "You are logged in, but your data could not be loaded yet."

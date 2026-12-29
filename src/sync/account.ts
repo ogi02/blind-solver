@@ -218,6 +218,8 @@ export function createAccount(db: Database, load: () => Promise<Backend>) {
     },
 
     async logOut(keepData: boolean) {
+      // The login page must not show the address of a login that was still waiting for its code.
+      writePending(null)
       await leaveOnDevice(() => (keepData ? db.setMeta('loggedOut', true) : db.wipe()))
       await leaveService()
     },
