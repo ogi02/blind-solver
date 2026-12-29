@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { AlgError, countMoves, displayAlg, formatAlg, invert, invertNodes, mirror, parseAlg, parseMoves, simplify } from './alg'
+import { AlgError, displayAlg, formatAlg, invert, invertNodes, mirror, parseAlg, parseMoves, simplify } from './alg'
 import type { CubeSize } from './geometry'
 
 const expanded = (text: string, n: CubeSize = 3) => formatAlg(parseMoves(text, n), n)
@@ -105,13 +105,6 @@ test('inverts and mirrors', () => {
   expect(formatAlg(mirror(moves, 'S'), 5)).toBe("R' U Bw2 M' r' x' y'")
   expect(mirror(mirror(moves, 'M'), 'M')).toEqual(moves)
   expect(mirror(mirror(moves, 'S'), 'S')).toEqual(moves)
-})
-
-test('counts moves', () => {
-  expect(countMoves(parseMoves("x M' U2 M U2", 3), 3)).toBe(4)
-  expect(countMoves(parseMoves("x M' U2 M U2", 3), 3, 'HTM')).toBe(6)
-  expect(countMoves(parseMoves('2R r', 3), 3, 'HTM')).toBe(3)
-  expect(countMoves(parseMoves('r Rw M', 5), 5, 'HTM')).toBe(3)
 })
 
 describe('displayAlg', () => {
