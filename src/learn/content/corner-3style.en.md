@@ -26,7 +26,7 @@ The **buffer** is UFR, with its sticker on the U face: {C}. Its other sides are 
 Two targets on different corners make one of 378 pairs, and the Algorithms tab has all of them. Find a pair by its first letter, or type it.
 > Why UFR: most 3-style solvers start the corners from UFR. It is easy to reach with R, U and D moves, most comm sheets are written for it, and it is also the buffer of Orozco. Some solvers use another buffer, such as UBL, the buffer of OP. With another buffer every algorithm is different. The app teaches UFR only, and all its algorithms are for UFR.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UFR. Scramble a cube like this, with white on top and green in front:
+Memorize as in OP, but start from the buffer UFR. Scramble a cube like this, with {colour:U} on top and {colour:F} in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | FTGAMEJWRU | NRFKSU | | 3style
 The pairs are {NR}, {FK} and {SU}. Each pair is one algorithm.
 ## breaks: Cycle breaks and twisted corners

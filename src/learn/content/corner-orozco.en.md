@@ -49,7 +49,7 @@ If you do not know them yet, take two steps. An L move brings the target to the 
 @case Q | | [R' D R D' R' D R, U]
 Every special algorithm is done backwards in the second place of a pair too. For {D} that is `[L: [U', R D2 R']]`.
 ## tracing: Memorizing
-Memorize as in OP, but start from the buffer UFR. Scramble a cube like this, with white on top and green in front:
+Memorize as in OP, but start from the buffer UFR. Scramble a cube like this, with {colour:U} on top and {colour:F} in front:
 @trace R2 F D' L' B' L2 U2 L' F' U' B2 U F2 U2 R U' L' U | DPSHKILNXQ | NRFKSU
 The pairs are {NR}, {FK} and {SU}. The first letter of each pair is solved with its algorithm, and the second with its algorithm backwards.
 ## breaks: Cycle breaks and twisted corners

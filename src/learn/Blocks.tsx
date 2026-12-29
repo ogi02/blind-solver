@@ -5,8 +5,10 @@ import { Link, useLocation } from 'react-router'
 import { SegmentedControl } from '../components/controls.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { displayAlg, methodOf, stickerName, toDisplay, type CubeSize, type PieceType } from '../cube'
+import { capitalized } from '../i18n/colourWords.ts'
 import { findCaseSet, type CaseSet } from '../methods/cases.ts'
 import { AlgPictureToggle } from '../picture/AlgPicture.tsx'
+import { useColourWord } from '../picture/colours.ts'
 import { LetterPicture, LetterPictures } from '../picture/LetterPicture.tsx'
 import { AdjustedLabel, AdjustedMemo } from '../picture/Memo.tsx'
 import { MemoPicture } from '../picture/MemoPicture.tsx'
@@ -33,7 +35,16 @@ export function Alg({ children, className = '', size = 3 }: { children: string; 
   )
 }
 
+function useColourText() {
+  const colourWord = useColourWord()
+  return ({ face, form, isCapital }: Extract<Span, { kind: 'colour' }>) => {
+    const word = colourWord(face, form)
+    return isCapital ? capitalized(word) : word
+  }
+}
+
 function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
+  const colourText = useColourText()
   const [{ letters }] = useUserSettings()
   return spans.map((span, index) => {
     if (span.kind === 'letters') {
@@ -43,6 +54,7 @@ function Spans({ spans, size }: { spans: Span[]; size?: CubeSize }) {
         </Alg>
       )
     }
+    if (span.kind === 'colour') return <Fragment key={index}>{colourText(span)}</Fragment>
     if (span.kind === 'bold') return <strong key={index}>{span.text}</strong>
     if (span.kind === 'alg') return <Alg key={index} className="font-semibold" size={size}>{span.text}</Alg>
     return <Fragment key={index}>{span.text}</Fragment>
@@ -134,12 +146,13 @@ function Choice({ block, ...rest }: { block: Extract<Block, { kind: 'choice' }>;
 }
 
 function Moves({ size, moves }: Extract<Block, { kind: 'moves' }>) {
+  const colourText = useColourText()
   return (
     // On a phone the thin layers of a big cube need larger pictures.
     <ul className={`grid max-w-xl gap-1 ${size === 3 ? 'grid-cols-6' : 'grid-cols-4 md:grid-cols-6'}`}>
       {moves.map(({ move, spans }) => (
         <li key={move} className="text-center">
-          <MovePicture size={size} move={move} label={spans.map((span) => ('text' in span ? span.text : span.letters)).join('')} />
+          <MovePicture size={size} move={move} label={spans.map((span) => (span.kind === 'colour' ? colourText(span) : 'text' in span ? span.text : span.letters)).join('')} />
           <Alg className="font-bold text-accent-text" size={size}>{move}</Alg>
         </li>
       ))}

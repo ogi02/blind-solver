@@ -1,17 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import { LinkRow, Row, Section, SegmentedControl, SwitchRow } from '../components/controls.tsx'
+import { capitalized, colourWord } from '../i18n/colourWords.ts'
 import { activeName } from '../settings/labels.ts'
 import { lettersSummary } from '../settings/letters.ts'
-import { ALL_PIECE_TYPES, THEMES } from '../settings/schema.ts'
+import { ALL_PIECE_TYPES, THEMES, type Colour } from '../settings/schema.ts'
 import { useDeviceSettings, useUserSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
 import { AccountSection, DataSection } from './accountSettings.tsx'
 
 export function SettingsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [device, setDevice] = useDeviceSettings()
   const [user, setUser] = useUserSettings()
   const { top, front } = user.orientation
+  const name = (colour: Colour) => capitalized(colourWord(i18n.language, colour))
 
   return (
     <Page title={t('settings.title')} back="/">
@@ -38,6 +40,14 @@ export function SettingsPage() {
         </Row>
       </Section>
 
+      <Section title={t('settings.cube')}>
+        <LinkRow
+          to="/settings/orientation"
+          label={t('settings.orientation')}
+          hint={t('settings.orientationValue', { top: name(top), front: name(front) })}
+        />
+      </Section>
+
       <Section title={t('settings.letters')}>
         <LinkRow to="/settings/letters" label={t('settings.letterScheme')} hint={lettersSummary(t, user.letters)} />
       </Section>
@@ -60,14 +70,6 @@ export function SettingsPage() {
           to="/settings/learning"
           label={t('settings.learning')}
           value={t('settings.learningCount', { count: Object.values(user.learning).flat().length })}
-        />
-      </Section>
-
-      <Section title={t('settings.bigCubes')}>
-        <LinkRow
-          to="/settings/orientation"
-          label={t('settings.orientation')}
-          hint={t('settings.orientationValue', { top: t(`colours.${top}`), front: t(`colours.${front}`) })}
         />
       </Section>
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { primaryButton, secondaryButton } from '../components/controls.tsx'
 import { textLink } from '../learn/LettersLink.tsx'
+import { HoldCube } from '../settings/HoldCube.tsx'
 import { isCubeCount } from '../settings/schema.ts'
 import { useDeviceSettings } from '../settings/store.ts'
 import { Page } from '../shell/Page.tsx'
@@ -53,6 +54,7 @@ export function MbldPage() {
         <Link to="/learn/multiblind" state={{ from: '/scramble/mbld', backState: { from, isPractice } }} className={`${textLink} -my-2 self-start`}>
           {t('multiblind.link')}
         </Link>
+        <HoldCube />
         {hasFailed && <MakingFailed onRetry={() => changeCount(cubes)} />}
         {progress && progress.total > 1 && (
           <div className="flex items-center gap-3">

@@ -2,6 +2,8 @@
 import type { MouseEvent, ReactNode } from 'react'
 import type { CubeState } from '../cube'
 import { faceOfIndex, FACES, type Face } from '../cube/geometry.ts'
+import type { Colour } from '../settings/schema.ts'
+import { useFaceColours } from './colours.ts'
 import {
   CUBE_BOX, faceCorners, flatBox, FLAT_CELL, flatCentre, flatFace, onSticker, stickerCorners, viewOfFace, visiblePlaces,
   type Point, type View,
@@ -22,18 +24,17 @@ type PictureProps = {
   children?: ReactNode
 }
 
-/** White on top and green in front, whatever the orientation setting. */
-const FILLS: Record<Face, string> = {
-  U: 'fill-sticker-white',
-  L: 'fill-sticker-orange',
-  F: 'fill-sticker-green',
-  R: 'fill-sticker-red',
-  B: 'fill-sticker-blue',
-  D: 'fill-sticker-yellow',
+const FILLS: Record<Colour, string> = {
+  white: 'fill-sticker-white',
+  orange: 'fill-sticker-orange',
+  green: 'fill-sticker-green',
+  red: 'fill-sticker-red',
+  blue: 'fill-sticker-blue',
+  yellow: 'fill-sticker-yellow',
 }
 
-const shapeClass = ({ n }: CubeState, home: number, { grey, outline }: StickerLook) =>
-  `${grey ? 'fill-sticker-grey' : FILLS[faceOfIndex(n, home)]} ${outline ? 'stroke-accent' : ''}`
+const shapeClass = (colours: Record<Face, Colour>, { n }: CubeState, home: number, { grey, outline }: StickerLook) =>
+  `${grey ? 'fill-sticker-grey' : FILLS[colours[faceOfIndex(n, home)]]} ${outline ? 'stroke-accent' : ''}`
 
 function Letter({ look, transform, size }: { look: StickerLook; transform: string; size: number }) {
   if (!look.letter) return null
@@ -73,6 +74,7 @@ const points = (corners: readonly Point[]) => corners.map((corner) => corner.map
 
 export function Cube3D({ state, view = 'front', look, children, ...rest }: PictureProps & { view?: View }) {
   const { n, stickers } = state
+  const colours = useFaceColours()
   return (
     <Picture box={CUBE_BOX} {...rest}>
       {FACES.filter((face) => viewOfFace(face) === view).map((face) => (
@@ -83,7 +85,7 @@ export function Cube3D({ state, view = 'front', look, children, ...rest }: Pictu
         const sticker = look?.(place, home) ?? {}
         return (
           <g key={place} data-place={place}>
-            <polygon points={points(stickerCorners(n, view, place))} strokeWidth={5} strokeLinejoin="round" className={shapeClass(state, home, sticker)} />
+            <polygon points={points(stickerCorners(n, view, place))} strokeWidth={5} strokeLinejoin="round" className={shapeClass(colours, state, home, sticker)} />
             <Letter look={sticker} transform={onSticker(n, view, place)} size={1.3} />
           </g>
         )
@@ -96,6 +98,7 @@ export function Cube3D({ state, view = 'front', look, children, ...rest }: Pictu
 /** A sticker is 26 wide. Larger letters are for big cubes on a phone, where only a few stickers have one. */
 export function FlatCube({ state, look, letterSize = 20, children, ...rest }: PictureProps & { letterSize?: number }) {
   const { n, stickers } = state
+  const colours = useFaceColours()
   return (
     <Picture box={flatBox(n)} {...rest}>
       {FACES.map((face) => {
@@ -107,7 +110,7 @@ export function FlatCube({ state, look, letterSize = 20, children, ...rest }: Pi
         const sticker = look?.(place, home) ?? {}
         return (
           <g key={place} data-place={place}>
-            <rect x={x - 13} y={y - 13} width={26} height={26} rx={4} strokeWidth={4} className={shapeClass(state, home, sticker)} />
+            <rect x={x - 13} y={y - 13} width={26} height={26} rx={4} strokeWidth={4} className={shapeClass(colours, state, home, sticker)} />
             <Letter look={sticker} transform={`translate(${x} ${y})`} size={letterSize} />
           </g>
         )
