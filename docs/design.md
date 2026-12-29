@@ -61,7 +61,7 @@ Self-hosted, subset to Latin + Cyrillic, precached by the service worker.
 | Big numbers (due counts) | 40–56px | 700 |
 | Pair on edit/override screens | 48–56px mono, letter-spacing 6px | 700 |
 | Flashcard / trainer target | 96px mono | 700 |
-| Scramble | 22px (3x3), 17px (4x4), 15px (5x5) mono, line height 1.55 | 500 |
+| Scramble | As large as fits in the card, and above the buttons that cover its end in a low upright window, in whole px up to 40px, at least 22px (3x3), 17px (4x4), 15px (5x5): the exception to the fixed sizes. Mono, line height 1.55. In multiblind 18px / 28px, in the previous scrambles 14px / 21px (#131) | 500 |
 | Algs in lists | 13–16px mono | 500 |
 
 Cubing jargon (M2, OP, U2, r2, buffer, Scramble, parity, commutator…) stays in English in the Bulgarian UI.
@@ -71,6 +71,7 @@ Cubing jargon (M2, OP, U2, r2, buffer, Scramble, parity, commutator…) stays in
 - **Breakpoints:** 360 (phone, designed at 390), 768 (tablet), 1280 (desktop).
 - **Phone:** content padding 20px; fixed bottom nav with 5 tabs — Home, Learn, Pairs, Train, Scramble (icon + label, active tab in `accent-text`, `aria-current="page"`). Settings is the gear on Home; sync status is an icon in the Home header.
 - **Desktop (≥1280):** 232px left sidebar with the same 5 sections + Settings + sync status at the bottom; content max-width 960px. List/detail screens (letter pairs) show the list and the editor side by side.
+- **Phone sideways, scrambler** (window up to 480px high, wider than high, 480 to 1279px wide): the six events in one row, below them the card with "Copy" and "New scramble" in a column next to it. The card ends 12px above the navigation, or grows with a long scramble; the sentence on holding the cube is below it. "Back to practice" is in the header. The page keeps clear of the camera. Multiblind keeps its layout (#131).
 - **Sub-pages:** header with a 44px back button and title; primary actions in a bottom bar (Cancel + primary, 54px tall, primary twice the width).
 - **Spacing scale:** 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32px.
 - **Radii:** 6–8px badges and keys · 10–12px chips, small buttons, inputs · 14px buttons · 16px cards and list groups · 20–24px hero cards (flashcard, scramble) · 999px pills.
@@ -89,7 +90,8 @@ All shown on the **Components** board of the prototype unless noted.
 | Segmented control | `surface-2` track, selected segment `surface`; `role="radiogroup"` |
 | Choice chips | pill, selected = `accent` fill; wrap, never scroll sideways |
 | Piece groups | "3x3" and "Big cubes (4x4 and 5x5)" as 16px semibold headings, the piece types below them in 13px `muted`; in the setup, Settings, Learn and Train (#96). In Learn the card on multiblind has the heading "More than one cube" in the same style (#124) |
-| Event grid | Scrambler: 3×2 grid of all six events, no horizontal scrolling |
+| Event grid | Scrambler: 3×2 grid of all six events, no horizontal scrolling; one row on a phone held sideways (#131) |
+| Number of cubes | Multiblind: label with − / number / + on the right. After a number that is not allowed, "1 to 100 cubes" in 13px `danger` under the label, where nothing moves (#131) |
 | Switch | 52×32, track `accent-strong` when on, knob `on-accent`; `role="switch"` |
 | Radio row | ring + dot in `accent-strong` |
 | Badges | Active (filled), custom (outline `accent-text`) |
