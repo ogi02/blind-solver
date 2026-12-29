@@ -102,7 +102,7 @@
     "intro": "Learn and the trainers show these methods. The active one is always included. If a type has no active method, the first one you choose here becomes active."
   },
   "orientation": {
-    "intro": "How you hold the cube when you memorize.",
+    "intro": "How you hold the cube when you scramble and memorize.",
     "top": "Top",
     "front": "Front",
     "hold": "Hold the cube {{withTop}} on top and {{front}} in front.",

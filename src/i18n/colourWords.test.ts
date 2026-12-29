@@ -27,11 +27,19 @@ test('finds a colour in every form, and nothing else', () => {
   expect(named('Отбележи, забележи, бележка, синхронизирай, covered, stored, {colour:U} and {Colour:U theNeuter}')).toEqual([])
 })
 
+const unread = (text: string) => [...text.matchAll(/^#.*$|\*\*[^*]+\*\*|`[^`]+`/gm)].map(([part]) => part).filter((part) => /\{colour/i.test(part))
+
+test('finds a placeholder where it is not replaced', () => {
+  expect(unread('## id: The {colour:U} face\n**{Colour:U}** and `{colour:F}`, but {colour:U} **is** read')).toHaveLength(3)
+})
+
 test.each(Object.entries(lessons))('%s names a colour only through its face', (_, text) => {
   expect(named(text)).toEqual([])
   const placeholders = [...text.matchAll(/\{([^}]*olour[^}]*)\}/g)].map(([, inside]) => inside)
   const allowed = new RegExp(`^[cC]olour:[${FACES.join('')}](?: (?:${COLOUR_FORMS.join('|')}))?$`)
   expect(placeholders.filter((inside) => !allowed.test(inside))).toEqual([])
+  // A placeholder in a title, in bold text or in an alg would be shown as it is.
+  expect(unread(text)).toEqual([])
 })
 
 test('no other text names a colour', () => {
